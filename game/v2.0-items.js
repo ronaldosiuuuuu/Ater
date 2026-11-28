@@ -51,11 +51,11 @@ function prismFix(n,ids){ if(!ids||!ids.includes('n:프리즘')) return; let bes
 /* ── 장비: 소속 인장 · 세트 ── */
 const TWSET={폭풍:{name:'폭풍 기사',t2:'이동속도 +8%',t3:'6초마다 다음 기본 공격이 번개가 되어 둘레 3칸에 기본 공격의 100% 피해'},고목:{name:'고목의 수호',t2:'받는 회복 +15%',t3:'체력이 처음 30% 아래로 떨어지면 5초간 매 초 최대 체력의 4% 회복'}};
 { const G=(slot,g,name,mods,syn,extra,set)=>{ const id='g'+Object.keys(GEAR).length; GEAR[id]={id,slot,grade:GGR[g],gi:g,name,mods,src:'2.0',note:extra||undefined,set}; POWERS['@'+id]=Object.assign(modHooks(mods),{name,gear:true,lv:0,tier:GGR[g],syn}); return id; };
-  for(const [nm,sy,m] of [['제국의 훈장','제국',{hp:30}],['소모라의 금화','소모라',{hp:10}],['판테온의 파편','판테온',{take:2}],['마탑의 패','마탑',{skill:3}],['부족의 뼈 목걸이','부족',{hp:40}],['용의 비늘','용족',{brave:4}],['극동의 매듭','극동',{basicP:3}],['기사단 문장','기사단',{barrier:20}],['명계의 등불','명계',{killheal:5}],['조개껍질 부적','바다',{speed:3}]])
+  for(const [nm,sy,m] of [['제국의 훈장','제국',{hp:30}],['소모라의 금화','소모라',{hp:10}],['판테온의 파편','판테온',{take:2}],['마탑의 패','마탑',{skill:3}],['하겔의 뼈 목걸이','하겔',{hp:40}],['용의 비늘','진룡',{brave:4}],['극동의 매듭','극동',{basicP:3}],['기사도 문장','기사도',{barrier:20}],['명계의 등불','명계',{killheal:5}],['조개껍질 부적','바다',{speed:3}]])
     G('t',2,nm,m,[sy],'「'+sy+'」 시너지 1점'+(sy==='소모라'?' · 얻을 때 증표 +5':''));
   const S=(set,g,parts,syn)=>parts.forEach(([slot,nm,m])=>G(slot,g,nm,m,syn,TWSET[set].name+' 세트 · 2개: '+TWSET[set].t2+' · 3개: '+TWSET[set].t3,set));
   S('폭풍',4,[['w','폭풍 창',{atk:5,basicP:6}],['a','폭풍 갑옷',{hp:180}],['t','폭풍 깃',{speed:8,cdr:6}]],['뇌전','질풍']);
-  S('고목',3,[['w','고목 지팡이',{atk:2,skill:12}],['a','고목 껍질',{hp:130,take:8}],['t','고목 씨앗',{regen:3,heal:15}]],['자연','철벽']); }
+  S('고목',3,[['w','고목 지팡이',{atk:2,skill:12}],['a','고목 껍질',{hp:130,take:8}],['t','고목 씨앗',{regen:3,heal:15}]],['세계수','철벽']); }
 const twSetN=()=>{ const n={}; if(typeof TW!=='undefined'&&TW&&TW.gear) for(const s of ['w','a','t']){ const g=GEAR[TW.gear[s]]; if(g&&g.set) n[g.set]=(n[g.set]||0)+1; } return n; };
 /* 세트를 하나 가지면 남은 조각이 보상 · 상인에 더 자주 나온다 */
 { const rg=rollGear; rollGear=function(f,up,skip){ try{ const n=twSetN(),own=Object.values(TW.gear||{}); for(const set in n){ if(n[set]>=3||Math.random()>.3) continue; const L=Object.values(GEAR).filter(g=>g.set===set&&!own.includes(g.id)&&!(skip&&skip.includes(g.id))&&g.gi<=twGearT(f,true)+1); if(L.length) return rnd(L).id; } }catch(x){} return rg.apply(this,arguments); }; }

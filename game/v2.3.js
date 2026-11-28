@@ -2,7 +2,7 @@
 /* ════════════════ 2.3 등반: 권능 · 장비 · 시너지 보완, 보기 좋게 ════════════════
    · 새 권능 16개: 빌드를 바꾸는 것 8(전설 · 신화) + 두 시너지를 엮는 것 8. hpMul을 적으면 최대 체력에 곱한다.
    · 새 장비 20개: 소속 무기 10 · 세트 2벌(심연의 사도 · 별의 순례자) · 저주받은 장비 4(세지만 대가가 있다). 번호는 g219부터 차례로.
-   · 시너지 스킬 6개 더(화염 · 서리 · 기사단 · 용족 · 극동 · 심연). 약한 시너지 손질과 끝 단계 효과는 game/v2.0.js에서 고쳤다.
+   · 시너지 스킬 6개 더(화염 · 서리 · 기사도 · 진룡 · 극동 · 심연). 약한 시너지 손질과 끝 단계 효과는 game/v2.0.js에서 고쳤다.
    · 화면: 싸우는 중 시너지 줄 · 적 머리 위 화상/냉기 표시(v2.0.js) · 보상 칸에 지금 낀 장비와의 차이 · 시너지 도감 · 등반 끝 요약 · 고른 캐릭터의 시너지 */
 
 /* ── 새 권능 ── */
@@ -20,9 +20,9 @@
   /* 두 시너지를 엮는 권능 */
   N('증기 폭발','증기 폭발',6,['화염','서리'],null,'화상과 냉기가 함께 걸린 적에게 주는 피해 20% 증가.',{modDeal:(e,t,a)=>t._burn&&t._burn.until>now&&t._cold&&t._cold.until>now?a*1.2:a});
   N('폭풍우','폭풍우',6,['뇌전','바다'],null,'둔화된 적을 때리면 번개가 떨어진다. (기본 공격의 60% · 1초에 한 번)',{onDeal(e,t,a,l,o,P){ if((o&&o.amp)||t.dead||!P||!has(t,'slow')||P.cd>now) return; P.cd=now+1; damage(e,t,e.atk*.6,'폭풍우',{amp:true}); }});
-  N('성전','성전',6,['기사단','성광'],null,'보호막이 있는 동안 받는 회복 25% 증가, 받는 피해 5% 감소.',{modHeal:(e,a)=>e.sh.some(s=>s.v>0)?a*1.25:a,modTake:(e,src,a)=>src!==e&&e.sh.some(s=>s.v>0)?a*.95:a});
+  N('성전','성전',6,['기사도','성광'],null,'보호막이 있는 동안 받는 회복 25% 증가, 받는 피해 5% 감소.',{modHeal:(e,a)=>e.sh.some(s=>s.v>0)?a*1.25:a,modTake:(e,src,a)=>src!==e&&e.sh.some(s=>s.v>0)?a*.95:a});
   N('암흑 계약','암흑 계약',6,['심연','혈'],null,'잃은 체력 10%마다 준 피해의 1%를 더 회복한다.',{onDeal(e,t,a,l,o){ if((o&&o.amp)||!(a>0)) return; const k=Math.floor((1-e.hp/e.max)*10); if(k>0) heal(e,a*.01*k,true); }});
-  N('야수의 심장','야수의 심장',6,['부족','용족'],null,'최대 체력 10% 증가. 내 체력이 50% 이하일 때 이동속도 15% 증가.',{hpMul:1.1,speed:e=>e.hp<=e.max*.5?1.15:1});
+  N('야수의 심장','야수의 심장',6,['하겔','진룡'],null,'최대 체력 10% 증가. 내 체력이 50% 이하일 때 이동속도 15% 증가.',{hpMul:1.1,speed:e=>e.hp<=e.max*.5?1.15:1});
   N('그림자 일섬','그림자 일섬',6,['극동','질풍'],null,'3초 동안 공격하지 않다가 하는 첫 기본 공격이 2배가 된다.',{modDeal(e,t,a,l,o,P){ if(!P||(o&&o.amp)) return a; const idle=now-(P.last==null?-9:P.last)>=3; P.last=now; return idle&&o&&o.basic?a*2:a; }});
   N('황금 갑주','황금 갑주',6,['소모라','철벽'],null,'가진 증표 10개마다 받는 피해 1% 감소. (최대 10%)',{modTake:(e,src,a)=>{ if(src===e) return a; const B=twBagOf(e); return a*(1-Math.min(.1,Math.floor(((B&&B.gold)|0)/10)*.01)); }});
   N('망자의 군세','망자의 군세',6,['명계','강철'],null,'적을 쓰러뜨린 자리에 6초간 포탑이 선다. (초당 기본 공격의 15%)',{onKill(e,t){ if(!t||t.team===e.team) return; zone(e,{x:t.x,y:t.y,r:.8,dur:6,every:1,label:'망자의 포탑',tick:z=>turFire(z)}); }}); }
@@ -31,7 +31,7 @@
 Object.assign(TWSET,{심연:{name:'심연의 사도',t2:'주는 피해 +6%',t3:'체력이 처음 30% 아래로 떨어지면 4초간 준 피해의 20% 회복'},별:{name:'별의 순례자',t2:'재사용 대기시간 6% 빨리',t3:'10초마다 스킬 하나의 재사용 2초 감소 + 체력 3% 회복'}});
 { const G=(slot,g,name,mods,syn,note,extra)=>{ mods=nerfBasic(mods); const id='g'+Object.keys(GEAR).length; GEAR[id]=Object.assign({id,slot,grade:GGR[g],gi:g,name,mods,src:'2.3',note:note||undefined},extra&&extra.gear||{}); POWERS['@'+id]=Object.assign(modHooks(mods),extra&&extra.hooks||{},{name,gear:true,lv:0,tier:GGR[g],syn}); return id; };
   /* 소속 무기 */
-  for(const [g,nm,m,sy] of [[3,'제국 근위창',{atk:22,take:4},['제국','철벽']],[2,'밀수꾼의 단검',{atk:12,crit:[.24,2.2]},['소모라','연격']],[3,'신전의 망치',{atk:20,hp:60},['판테온','철벽']],[3,'마탑의 수정 홀',{atk:8,skill:15},['마탑','연마']],[2,'부족의 뼈 도끼',{atk:18,exec:12},['부족','사냥']],[4,'용아창',{atk:30,brave:15},['용족','역경']],[4,'무명도',{atk:25,crit:[.36,2.6]},['극동','연격']],[3,'서약의 검',{atk:22,barrier:40},['기사단','선봉']],[3,'저승의 낫',{atk:20,killheal:20},['명계','사냥']],[3,'조류의 삼지창',{atk:20,onhit:['slow',.15,1.5,.2]},['바다','속박']]])
+  for(const [g,nm,m,sy] of [[3,'제국 근위창',{atk:22,take:4},['제국','철벽']],[2,'밀수꾼의 단검',{atk:12,crit:[.24,2.2]},['소모라','연격']],[3,'신전의 망치',{atk:20,hp:60},['판테온','철벽']],[3,'마탑의 수정 홀',{atk:8,skill:15},['마탑','연마']],[2,'하겔의 뼈 도끼',{atk:18,exec:12},['하겔','사냥']],[4,'용아창',{atk:30,brave:15},['진룡','역경']],[4,'무명도',{atk:25,crit:[.36,2.6]},['극동','연격']],[3,'서약의 검',{atk:22,barrier:40},['기사도','선봉']],[3,'저승의 낫',{atk:20,killheal:20},['명계','사냥']],[3,'조류의 삼지창',{atk:20,onhit:['slow',.15,1.5,.2]},['바다','속박']]])
     G('w',g,nm,m,sy,'「'+sy.join('」 · 「')+'」 시너지 1점씩');
   /* 세트 2벌 */
   const S=(set,g,parts,syn)=>parts.forEach(([slot,nm,m])=>G(slot,g,nm,m,syn,TWSET[set].name+' 세트 · 2개: '+TWSET[set].t2+' · 3개: '+TWSET[set].t3,{gear:{set}}));
@@ -47,11 +47,11 @@ Object.assign(TWSET,{심연:{name:'심연의 사도',t2:'주는 피해 +6%',t3:'
 syKit('sy_fstorm','화염 폭풍',{name:'화염 폭풍',cd:16,r:5,txt:'둘레 4칸에 기본 공격의 150% 피해와 3초 화상.',ai:(e,d)=>d<=4,cast(e){ S.circle(e,4,e.atk*1.5,'화염 폭풍',{knock:0,v:'flame',el:'fire',post:t=>{ if(!t.dead){ t._burn={until:now+3,by:e,k:.6,acc:0}; if(!has(t,'syburn')) add(t,'syburn',3,0,{self:true,end:()=>{}}); } }}); }});
 syKit('sy_frost','빙결 파동',{name:'빙결 파동',cd:18,r:5,txt:'둘레 4칸에 기본 공격의 80% 피해를 주고 1초 빙결시킨다.',ai:(e,d)=>d<=4,cast(e){ S.circle(e,4,e.atk*.8,'빙결 파동',{knock:0,v:'nova',el:'ice',post:t=>{ if(!t.dead){ t._frz=now+1; t._frzCd=now+5; add(t,'stun',1,0,{by:e}); say(t,'빙결','#8fdcff'); } }}); }});
 syKit('sy_oath','수호의 맹세',{name:'수호의 맹세',cd:22,r:99,txt:'나와 둘레 5칸 아군에게 6초간 최대 체력의 15% 보호막.',ai:e=>e.hp<e.max*.75,cast(e){ for(const a of twMates(e)) if(dist(a,e)<=5.5) shield(a,Math.round(a.max*.15),6); proc(e,'수호의 맹세','6초'); }});
-syKit('sy_roar','용의 포효',{name:'용의 포효',cd:24,r:5,txt:'둘레 4칸의 적을 3초간 쇠약 · 둔화시키고, 나는 4초간 받는 피해 25% 감소.',ai:(e,d)=>d<=4,cast(e){ for(const f of foes(e)) if(dist(e,f)<=4.5){ add(f,'weak',3,1,{by:e}); add(f,'slow',3,.3,{by:e}); } e._dr=Math.max(e._dr||0,now+4); fx.push({k:'circle',x:e.x,y:e.y,r:4,t0:now,team:e.team,lab:'용의 포효',src:e,v:'shout'}); proc(e,'용의 포효','4초'); }});
+syKit('sy_roar','진룡의 포효',{name:'진룡의 포효',cd:24,r:5,txt:'둘레 4칸의 적을 3초간 쇠약 · 둔화시키고, 나는 4초간 받는 피해 25% 감소.',ai:(e,d)=>d<=4,cast(e){ for(const f of foes(e)) if(dist(e,f)<=4.5){ add(f,'weak',3,1,{by:e}); add(f,'slow',3,.3,{by:e}); } e._dr=Math.max(e._dr||0,now+4); fx.push({k:'circle',x:e.x,y:e.y,r:4,t0:now,team:e.team,lab:'진룡의 포효',src:e,v:'shout'}); proc(e,'진룡의 포효','4초'); }});
 syKit('sy_iai','발도',{name:'발도',cd:10,r:6,txt:'앞 6칸을 베어 기본 공격의 250% 피해를 주고 4칸 나아간다.',cast(e){ S.line(e,6,e.atk*2.5,'발도',{knock:0,v:'cut'}); S.leap(e,e.aim,4,26,null,true); }});
 syKit('sy_hand','심연의 손',{name:'심연의 손',cd:20,r:6,txt:'둘레 6칸의 적을 끌어당겨 기본 공격의 100% 피해를 주고 4초간 회복을 막는다.',ai:(e,d)=>d<=6,cast(e){ for(const f of foes(e)){ const d=dist(e,f); if(d>6.5) continue; knock(f,e,-Math.max(0,Math.min(3,d-1.2))); damage(e,f,e.atk,'심연의 손',{amp:true}); if(!f.dead) add(f,'noheal',4,0,{by:e}); } fx.push({k:'circle',x:e.x,y:e.y,r:6,t0:now,team:e.team,lab:'심연의 손',src:e,v:'nova',el:'shadow'}); }});
-Object.assign(SYSK,{화염:['sy_fstorm',2],서리:['sy_frost',2],기사단:['sy_oath',2],용족:['sy_roar',2],극동:['sy_iai',2],심연:['sy_hand',2]});
-for(const [k,t] of [['화염','스킬 「화염 폭풍」'],['서리','스킬 「빙결 파동」'],['기사단','스킬 「수호의 맹세」'],['용족','스킬 「용의 포효」'],['극동','스킬 「발도」'],['심연','스킬 「심연의 손」']]) SY[k].tx[1]+=' · '+t;
+Object.assign(SYSK,{화염:['sy_fstorm',2],서리:['sy_frost',2],기사도:['sy_oath',2],진룡:['sy_roar',2],극동:['sy_iai',2],심연:['sy_hand',2]});
+for(const [k,t] of [['화염','스킬 「화염 폭풍」'],['서리','스킬 「빙결 파동」'],['기사도','스킬 「수호의 맹세」'],['진룡','스킬 「진룡의 포효」'],['극동','스킬 「발도」'],['심연','스킬 「심연의 손」']]) SY[k].tx[1]+=' · '+t;
 
 /* ── 판 시작: 최대 체력 배율 · 쌍둥이 별 · 새 세트 ── */
 on('begin',()=>{ if(!twOn()) return;
@@ -88,7 +88,7 @@ function syDexWin(focus){ const nm=k=>{ const c=CH[k]; return c?c.name.split(', 
   let h=head('TOWER','시너지 도감','시너지 30개 · 누르면 그 시너지를 가진 캐릭터가 보인다');
   for(const g of ['소속','힘','성향']){ h+='<p class="sy-g">'+g+'</p>'; for(const k of SYN_NAMES.filter(x=>SY[x].group===g)){ const open=focus===k,ch=Object.keys(TWSYN).filter(c=>CH[c]&&TWSYN[c].includes(k)).sort((a,b)=>own(b)-own(a));
       h+='<details class="sy-d bcard"'+(open?' open':'')+' style="border-left-color:var(--gold)"><summary style="color:var(--ink);font-weight:700;font-size:15px">'+esc(k)+' <small class="tw-lv">'+SY[k].tiers.join(' · ')+'점 · '+items(k)+(SYSK[k]?' · 스킬':'')+'</small></summary>'
-        +SY[k].tiers.map((v,i)=>'<span class="sy-t on">'+v+'점: '+esc(SY[k].tx[i])+'</span>').join('')+'<p class="note">캐릭터 '+ch.length+'명: '+ch.map(c=>own(c)?'<b style="color:var(--ink)">'+esc(nm(c))+'</b>':esc(nm(c))).join(' · ')+'</p></details>'; } }
+        +(SY[k].lore?'<span class="sy-t">#'+esc(SY[k].lore)+'</span>':'')+SY[k].tiers.map((v,i)=>'<span class="sy-t on">'+v+'점: '+esc(SY[k].tx[i])+'</span>').join('')+'<p class="note">캐릭터 '+ch.length+'명: '+ch.map(c=>own(c)?'<b style="color:var(--ink)">'+esc(nm(c))+'</b>':esc(nm(c))).join(' · ')+'</p></details>'; } }
   syWin.open(h+'<p class="note">굵은 이름은 지금 가진 캐릭터다. 권능 · 장비 수는 그 시너지가 붙은 것의 개수다.</p>'); }
 const DEXB='<button class="ghost" id="sy-dex" type="button">시너지 도감</button>';
 document.addEventListener('click',e=>{ if(e.target.closest('#sy-dex')) syDexWin(); });
