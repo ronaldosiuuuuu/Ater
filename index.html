@@ -449,30 +449,30 @@ body.xs .sk[data-s^="x"]{border-color:color-mix(in srgb,var(--kc) 38%,var(--line
     <div class="row"><button type="button" id="n-leave">방 나가기</button></div>
   </div>
   <p class="note" id="n-stat"></p>
-  <p class="note" id="n-web" hidden style="border-left-color:var(--foe)">지금은 파일로 바로 연 상태다. 서로 다른 기기끼리 하려면 이 폴더를 인터넷 주소(https)에 올리고, 모두 그 주소로 들어와야 한다. 올리는 법은 폴더의 '배포.md'에 있다.</p>
+  <p class="note" id="n-web" hidden style="border-left-color:var(--foe)">지금은 파일로 바로 연 상태다. 서로 다른 기기끼리 하려면 이 폴더를 인터넷 주소(https)에 올리고, 모두 그 주소로 들어와야 한다.</p>
   <details class="opt"><summary>연결이 안 될 때</summary>
     <p class="note" style="white-space:pre-line">· 모두 같은 주소, 같은 판(버전)이어야 한다. 판이 다르면 들어갈 때 알려 준다. 새로고침하면 맞춰진다.
 · 방장은 화면을 켜 둔 채 이 앱을 앞에 두어야 한다. 화면이 꺼지거나 다른 앱으로 넘어가면 싸움이 멈춘다.
 · 같은 와이파이에서는 거의 언제나 된다. 통신사 데이터끼리, 또는 회사·학교 망에서 서로 직접 닿지 못하면 사이트에 마련된 중계 서버를 저절로 거친다. 따로 적을 것은 없다. 그래도 안 되면 한 사람이 휴대폰 핫스팟을 켜고 나머지가 거기에 붙는다.
 · 끊기면 두 번까지 저절로 다시 잇고, 싸우던 중이었다면 제 캐릭터를 돌려받는다(그동안은 컴퓨터가 대신 움직인다).</p>
   </details>
-  <p class="note">방장이 방식(1대1 · 3대3 · 5대5 · 점령전 · 대돌격) · 맵 · 컴퓨터 실력을 정하고 '싸우기'를 누르면 모두 함께 시작한다. 각자 고르는 화면에서 자기 캐릭터를 고르면 된다(재림도 된다). 사람이 모자란 자리는 컴퓨터가 채운다. 연습은 혼자서만 된다. 인터넷이 있어야 연결된다.</p>
+  <p class="note">방장이 방식(1대1 · 2대2 · 3대3 · 5대5 · 점령전 · 대돌격 · 레이드 · 태그매치) · 맵 · 컴퓨터 실력을 정하고 '싸우기'를 누르면 모두 함께 시작한다. 각자 고르는 화면에서 자기 캐릭터를 고르면 된다(재림도 된다). 사람이 모자란 자리는 컴퓨터가 채운다. 연습은 혼자서만 된다. 인터넷이 있어야 연결된다.</p>
  </section>
  <section data-page="abyss" hidden><div id="abyss"><header class="brand" style="padding-top:28px"><small>ABYSS</small><h1>떨어지는 나락</h1><p>준비 중</p><div class="rule"><i></i></div></header><p class="sub" style="text-align:center">아직 열리지 않았다.</p><p class="note">이곳에는 새로운 모험(RPG)이 들어올 예정이다. 열리는 날은 패치 내역으로 알린다.</p></div></section>
  <section data-page="bag" hidden><div id="bag"></div></section>
  <section data-page="rec" hidden><div id="rec"></div></section>
  <section data-page="opts" hidden>
   <h2>화면과 조작</h2><div class="optbox"></div>
-  <details class="opt"><summary>설정 · 소리와 서버 기준값</summary>
+  <details class="opt"><summary>설정 · 소리와 기본 수치</summary>
     <button class="ghost" id="bgmb" type="button" style="height:40px;margin-top:8px">음악 끄기</button>
-    <h2>서버 기준값</h2>
+    <h2>기본 수치 (이동 · 공격)</h2>
     <div class="set">
       <label for="s-speed">이동 속도</label><output id="o-speed"></output><input id="s-speed" type="range" min="3" max="8" step="0.1" value="5.6" style="grid-column:1 / -1">
       <label for="s-atk">기본 공격 간격</label><output id="o-atk"></output><input id="s-atk" type="range" min="0.25" max="1.5" step="0.025" value="0.5" style="grid-column:1 / -1">
       <label for="s-reach">기본 공격 사거리</label><output id="o-reach"></output><input id="s-reach" type="range" min="2" max="5" step="0.25" value="3" style="grid-column:1 / -1">
       <label for="s-kb">근접 스킬 기본 넉백</label><output id="o-kb"></output><input id="s-kb" type="range" min="0" max="1.5" step="0.1" value="0.5" style="grid-column:1 / -1">
     </div>
-    <p class="note">처음 값: 달리기 5.6칸/초(마인크래프트 그대로), 기본 공격 간격 0.5초, 손이 닿는 거리 3칸(부채꼴 좌우 37.5도), 근접·범위 스킬의 기본 넉백 0.5칸(카드에 밀치기가 따로 적힌 스킬은 적힌 대로, 투사체는 넉백 없음). 0으로 내리면 기본 넉백이 꺼진다.</p>
+    <p class="note">처음 값: 달리기 5.6칸/초, 기본 공격 간격 0.5초, 손이 닿는 거리 3칸(부채꼴 좌우 37.5도), 근접·범위 스킬의 기본 넉백 0.5칸(카드에 밀치기가 따로 적힌 스킬은 적힌 대로, 투사체는 넉백 없음). 0으로 내리면 기본 넉백이 꺼진다.</p>
   </details>
   <button class="ghost" id="instb" type="button" hidden>홈 화면에 앱으로 깔기</button>
   <button class="ghost" id="buildb" type="button">조합 캐릭터 만들기 (스킬 · 권능 · 특전)</button>
@@ -521,7 +521,7 @@ body.xs .sk[data-s^="x"]{border-color:color-mix(in srgb,var(--kc) 38%,var(--line
   <textarea id="f-text" spellcheck="false" placeholder="[ 칭호, 이름 ]&#10;@서사 @전사&#10;&#10;일반 스킬 '이름' (8s)&#10;- 검을 휘둘러 12 피해를 준다.&#10;#부채꼴 범위 피해_4칸"></textarea>
   <div class="row"><button type="button" id="f-ex">예시 넣기</button><button type="button" id="f-parse">해석하기</button><button type="button" id="f-add" disabled>시험장에 넣기</button></div>
   <div id="f-out"></div>
-  <details class="opt"><summary>코드로 보기 (chars.js에 붙일 수 있는 꼴)</summary><button class="ghost" id="f-copy" type="button" style="height:40px">복사</button><pre id="f-code"></pre></details>
+  <details class="opt"><summary>코드로 보기 (만드는 사람용)</summary><button class="ghost" id="f-copy" type="button" style="height:40px">복사</button><pre id="f-code"></pre></details>
   <h2>만들어 둔 초안</h2><div id="f-list"></div>
   <div class="dock"><button class="go" id="f-close" type="button">닫기</button></div>
 </div></div>
@@ -547,7 +547,7 @@ body.xs .sk[data-s^="x"]{border-color:color-mix(in srgb,var(--kc) 38%,var(--line
 <div class="overlay" id="tower" hidden style="z-index:6"><div class="wrap" id="tw-body"></div></div>
 <div class="overlay" id="res" hidden><div class="wrap">
   <header class="brand" style="padding-top:10px"><small id="r-small">AETHER</small><h1 id="r-title" style="font-size:38px"></h1><p id="r-sub"></p><div class="rule"><i></i></div></header>
-  <h2>딜량</h2><div id="r-chart"></div>
+  <h2>준 피해</h2><div id="r-chart"></div>
   <h2 id="r-me-h"></h2><table id="r-me"></table>
   <h2 id="r-foe-h"></h2><table id="r-foe"></table>
   <div id="r-loot"></div>
@@ -622,6 +622,7 @@ body.xs .sk[data-s^="x"]{border-color:color-mix(in srgb,var(--kc) 38%,var(--line
 <script src="game/v2.2.3.js"></script>
 <script src="game/v2.3.js"></script>
 <script src="game/v2.4.js"></script>
+<script src="game/v2.5.js"></script>
 <script src="story2.js"></script>
 <script src="start.js"></script>
 </body>

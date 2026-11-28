@@ -64,7 +64,7 @@ wolfen:{name:'가열찬 투지, 울펜하임',cls:'암살자',grade:'서사',ran
    n1:{name:'폭진',cd:14,r:8,ai:(e,d)=>d>2.5&&d<=9,cast(e){ add(e,'slow',4,.25,{self:true}); after(4,()=>{ if(!e.dead) S.leap(e,moveDir(e),8,24,()=>S.circle(e,2,25,'폭진',{stun:.5,v:'blast',el:'fire'})); }); }},
    n2:{name:'추맹',cd:16,r:3,cast(e){ add(e,'vuln',4,.1,{self:true}); after(4,()=>{ if(e.dead) return; hop(e,3); S.circle(e,3,30,'추맹',{air:5,knock:0,v:'punch',pre:t=>{ if(has(t,'stun')) add(t,'silence',1,0,{by:e}); }}); }); }},
    aw:{name:'버닝 차지',cd:30,r:8,cast(e){ add(e,'glow',6,0,{self:true}); after(6,()=>{ if(e.dead) return; S.line(e,8,t=>aired(t)?45:30,'버닝 차지',{v:'beam',el:'fire'}); S.leap(e,{x:-e.aim.x,y:-e.aim.y},3,20,null,true); }); }}
-  },note:"궁극 스킬 카드가 없다. 폭진과 추맹은 4초(둔화·받피증이 걸린 시간), 버닝 차지는 6초(발광 시간)를 기다린 뒤에 나간다. 기다리는 동안 움직이고 다른 행동을 할 수 있고, 나갈 때의 방향은 그 순간 바라보는 쪽이다. 과열이 끝나면 스킬 대기시간이 8초에서 다시 흐른다."},
+  },note:"궁극기 카드가 없다. 폭진과 추맹은 4초(둔화·받는 피해 증가가 걸린 시간), 버닝 차지는 6초(발광 시간)를 기다린 뒤에 나간다. 기다리는 동안 움직이고 다른 행동을 할 수 있고, 나갈 때의 방향은 그 순간 바라보는 쪽이다. 과열이 끝나면 스킬 대기시간이 8초에서 다시 흐른다."},
 teor:{name:'움직이는 땅, 테오르',cls:'지원가',grade:'서사',range:7,
   init:e=>{e.r={gd:0,gT:0,taken:0}}, hud:e=>'격동 '+e.r.gd+'/2 · 받은 피해 '+Math.floor(e.r.taken)+'/350',
   onHurt(e,src,amt){ if(src===e) return; e.r.taken+=amt; if(e.r.gT<=now){ e.r.gT=now+16; shield(e,24,8); e.r.gd=Math.min(2,e.r.gd+1); proc(e,'격동','보호막 24'); } },
@@ -93,7 +93,7 @@ albion:{name:'풍뢰의 진룡, 알비온',cls:'암살자',grade:'전설',range:
    aw:{name:'백룡 강림',kind:'초월',cd:60,r:7,can:e=>!(e.r.up>now),cast(e){ e.r.up=now+3; e.r.org={x:e.x,y:e.y}; e.vz=G*1.5; e.launched=false; const id=++e.r.uid; after(3,()=>{ if(!e.dead&&e.r.uid===id&&e.r.up>0) CH.albion.land(e); }); }},
    ult:{name:'풍뇌이검룡',cd:0,r:8,can:e=>e.r.yl>=12&&e.r.up>now,need:'역린 12 + 백룡 강림 직후',cast(e){ e.r.up=0; e.z=0; e.vz=0; e.r.pr=now+7; e.r.ph=0; add(e,'resist',7,.2); rm(e,'slow'); }},
    crouch:{name:'뇌명 충전',cd:.3,can:e=>e.r.yl>=4&&e.r.nm<2,need:'역린 4',cast(e){ e.r.yl-=4; e.r.nm++; }}
-  },note:"진룡은 세 번에 나눠 '역린 x 3'을 준다. 백룡 강림은 3초 동안 높이 떠 있다가 날아오른 자리로 떨어진다(떠 있는 동안 궁극 스킬로만 끊을 수 있다). 풍뇌룡의 '기동력 변동 무효'는 둔화를 받지 않는 것으로 처리했다."},
+  },note:"진룡은 세 번에 나눠 '역린 x 3'을 준다. 백룡 강림은 3초 동안 높이 떠 있다가 날아오른 자리로 떨어진다(떠 있는 동안 궁극기로만 끊을 수 있다). 풍뇌룡의 '기동력 변동 무효'는 둔화를 받지 않는 것으로 처리했다."},
 kivi:{name:'전쟁의 효시, 키비',cls:'암살자',grade:'전설',range:1.4,
   init:e=>{e.r={cr:0,nx:new Map(),cn:new Map(),wire:null,wT:0,gan:0,sa:0}}, hud:e=>'절단 '+Math.max(0,...e.r.cn.values())+'/7'+(e.r.wire&&e.r.wire.until>now?' · 와이어':'')+(e.r.gan>now?' · 간계':''),
   altBasic:e=>crouching(e),
@@ -150,7 +150,7 @@ amon:{name:'언령사, 아몬',cls:'마법사',grade:'히든',range:6,
    aw:{name:'신의 언어',cd:30,r:8,can:e=>!e.r.rec&&e.r.sv.length>=2,need:'언어 둘 · 기록 중엔 새티',cast(e){ e.r.god=now+7; }},
    ult:{name:'잊혀진 문장',cd:0,r:99,can:e=>!e.r.rec&&e.r.n>=6,need:'발현 6회 · 기록 중엔 이든',cast(e){ e.r.cap=6; }},
    crouch:{name:'호너',kind:'언어',cd:.3,can:()=>false,need:'기록 중에만',ai:()=>false,cast(){}}
-  },note:"기록을 누르면 움직이지 못하고, 이때 누르는 단추가 낱말이 된다: 기본기=아노, 발현 칸=메라, 웅크리기=호너, 점프=티시, 신의 언어 칸=새티, 궁극 칸=이든(카드의 좌클릭·우클릭·쉬프트·점프·스왑·드랍 자리). 기록을 다시 누르거나 칸이 다 차면 저장된다. 잊혀진 문장 뒤 여섯 낱말을 저장하면 앞에서부터 둘씩 묶어 세 번 발현한다. 혼돈의 빛이 적에게 주는 피해는 카드에 수치가 없어 15로 잡았다. 웅크리기 칸은 기록 중에만 쓰인다."},
+  },note:"기록을 누르면 움직이지 못하고, 이때 누르는 단추가 낱말이 된다: 기본기=아노, 발현 칸=메라, 웅크리기=호너, 점프=티시, 신의 언어 칸=새티, 궁극 칸=이든(카드의 좌클릭·우클릭·시프트·점프·손 바꾸기·버리기 자리). 기록을 다시 누르거나 칸이 다 차면 저장된다. 잊혀진 문장 뒤 여섯 낱말을 저장하면 앞에서부터 둘씩 묶어 세 번 발현한다. 혼돈의 빛이 적에게 주는 피해는 카드에 수치가 없어 15로 잡았다. 웅크리기 칸은 기록 중에만 쓰인다."},
 alonso:{name:'풍차의 기사, 알론소',cls:'수호자',grade:'히든',range:2.6,
   init:e=>{e.r={horse:0,ideal:false,kT:-1,lost:0,star:false,rng:0}}, hud:e=>(e.r.star?'별 헤는 기사 · ':e.r.lost>now?'상실 · ':e.r.ideal?'이상 · ':'')+(e.r.horse>0?'말 '+Math.ceil(e.r.horse):'말 없음'),
   on:e=>e.r.horse>0&&!(e.r.lost>now),

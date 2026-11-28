@@ -23,7 +23,7 @@ function resetAsk(){ const old=$('resetv'); if(old) old.remove(); let nm=''; try
    +'<p class="note" id="reset-hint"></p>'
    +'<div class="dock"><button class="go" id="reset-go" type="button" disabled style="background:var(--foe);color:#fff;border-color:var(--foe)">모두 지우기</button><button class="go shut" id="reset-no" type="button">그만둔다</button></div></div>';
   document.body.appendChild(v);
-  $('reset-who').textContent=nm?'확인: 내 닉네임 「'+nm+'」을 똑같이 적는다':'확인: 「모두 지우기」를 똑같이 적는다';
+  $('reset-who').textContent=nm?'확인: 내 닉네임 「'+nm+'」 그대로 적는다':'확인: 「모두 지우기」 그대로 적는다';
   const inp=$('reset-name'),go=$('reset-go'),hint=$('reset-hint');
   inp.addEventListener('input',()=>{ const ok=inp.value.trim()===want; go.disabled=!ok; hint.textContent=inp.value&&!ok?'아직 맞지 않는다':''; });
   $('reset-no').addEventListener('click',()=>v.remove());

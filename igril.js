@@ -32,7 +32,7 @@ CH.igril={name:'염세의 진룡, 이그릴',cls:'전사',grade:'전설',range:2
      after(10,()=>{ if(e.dead) return; e.r.ywang=now+6; add(e,'haste',6,.2,{self:true}); proc(e,'염왕','6초'); }); }},
    x1:{name:'역린',kind:'패시브',cd:.3,can:e=>e.r.yl>=1&&!e.r.nx,need:'역린 1',cast(e){ e.r.yl--; e.r.nx=true; say(e,'참격 준비','#ff7a4a'); }},
    crouch:{name:'진룡 돌진',kind:'패시브',cd:.3,can:e=>e.r.yl>=1,need:'역린 1',cast(e){ e.r.yl--; S.leap(e,e.aim,5,32,null,true); }}
-  },note:"역린은 최대 5개다. 「역린」 단추(5번 칸, PC는 우클릭도)로 다음 기본 공격을 타오르는 참격으로 바꾼다. 염상은 이그릴 쪽에서 매 초 2 피해와 짧은 밀어내기로 센다. 열도 일합은 4번에 나눠 합 30 + 역린당 10이고, 8칸 안의 적에게 떨어진다(없으면 앞 4칸). 위검 자세(0.5초) 중에는 받는 피해가 80% 줄고, 처음 맞을 때 한 번 반격한다."};
+  },note:"역린은 최대 5개다. 「역린」 단추(5번 칸, PC는 우클릭도)로 다음 기본 공격을 타오르는 참격으로 바꾼다. 염상은 이그릴 쪽에서 매초 2 피해와 짧은 밀어내기로 센다. 열도 일합은 네 번에 나눠 합 30 + 역린당 10이고, 8칸 안의 적에게 떨어진다(없으면 4칸 앞). 위검 자세(0.5초) 중에는 받는 피해가 80% 줄고, 처음 맞을 때 한 번 반격한다."};
 { const c=CH.igril,b=CLASSES[c.cls]; c.hp=b.hp; c.atk=b.atk; c.key='igril'; }
 Object.assign(LOOK,{ igril:{el:'fire',w:'saber',hair:'#7a1a14',acc:['horns','cape'],cape:'#a8261c',bl:'#ff9a5a'} });
 Object.assign(RES,{ igril:{u:e=>e.r.ultOk?1:Math.min(.9,e.r.yl/5*.5+(e.r.burn&&[...e.r.burn.values()].some(u=>u>now)?.4:0))} });

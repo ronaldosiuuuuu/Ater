@@ -29,7 +29,7 @@ max:{name:'위대한 하나, 맥스',cls:'신화',grade:'신화',range:2.6,
         after(1,()=>{ if(!e.dead) S.circle(e,4,0,'절망의 검',{zfree:true,v:'nova',el:'shadow',post:t=>{ say(t,'절망','#c9c2ff'); add(t,'despair',10,0,{by:e,end:()=>{ if(!t.dead) damage(e,t,(t.max-t.hp)*.25,'절망',FIX); }}); }},q); }); }}); }},
    x3:{name:'운명의 실',kind:'신화',cd:120,r:10,can:e=>!!tgt(e,10),need:'10칸 안의 적',cast(e){ const t=tgt(e,10); e.r.fate=t; e.r.ft=now+30; add(e,'noheal',30,0,{self:true}); add(t,'noheal',30,0,{by:e}); add(t,'fate',30,0,{by:e}); say(t,'운명','#f0b458'); }},
    x4:{name:'시간 조작',kind:'신화',cd:180,r:99,cast(e){ ents.forEach(o=>{ if(o!==e&&!o.dead) add(o,'stun',3,0,{by:e}); }); for(const k in e.cd) if(k!=='x4') e.cd[k]=0; }}
-  },note:"기본 공격 단추가 검격이다(0.5초마다 원형 · 두 번 베기를 번갈아 낸다). 흘려내기는 웅크리기 칸이다. 신살자 중에는 주는 피해의 절반이 고정 피해(저항·보호막·무적·피해 감소 무시)로 들어간다. 운명으로 엮이면 둘 다 30초 동안 회복할 수 없고 서로 주는 피해가 50% 는다."},
+  },note:"기본 공격 단추가 검격이다(0.5초마다 원형 · 두 번 베기를 번갈아 낸다). 흘려내기는 웅크리기 단추다. 신살자 중에는 주는 피해의 절반이 고정 피해(저항·보호막·무적·피해 감소 무시)로 들어간다. 운명으로 엮이면 둘 다 30초 동안 회복할 수 없고 서로 주는 피해가 50% 는다."},
 girl:{name:'혼돈, 소녀',cls:'신화',grade:'신화',range:6,unknowable:true,
   init:e=>{e.r={acc:0,world:0}}, hud:e=>(has(e,'nullpass')?'불가해 무력화 · ':'불가해 · ')+(e.r.world>now?'혼돈 세계':'무질서'),
   modTake(e,src,amt,label,o){ if(src===e) return amt; if(!has(e,'nullpass')) amt*=.5; return e.r.world>now?amt*.5:amt; },
@@ -92,7 +92,7 @@ CH.max_r={name:'아르트랑, 맥스',cls:'신화',grade:'신화',range:2.6,re:t
    x2:{name:'고결한 자',kind:'신화',cd:90,r:6,cast(e){ const sp=e.hp-1; e.hp=1; S.focus(e,1); after(1,()=>{ if(!e.dead) S.circle(e,6,sp/3,'고결한 자',{silence:3,v:'burst',el:'blood'}); }); }},
    x3:{name:'무량 세계',kind:'신화',cd:180,r:14,cast(e){ S.focus(e,5); add(e,'invuln',5); after(5,()=>{ if(e.dead) return; const hit=S.circle(e,18,0,'무량 세계',{stun:3,v:'shout',zfree:true}); for(let i=0;i<5;i++) after(.3+i*.2,()=>hit.forEach(t=>{ if(!e.dead&&!t.dead){ fx.push({k:'circle',x:t.x,y:t.y,r:1.2,t0:now,team:e.team,lab:'무량 세계',src:e,v:'blade',el:'holy'}); damage(e,t,e.r.tr*4,'무량 세계 (고정 피해)',FIX); } })); after(1.6,()=>{ if(!e.dead) S.line(e,10,e.r.tr*e.r.dealt,'무량 세계 (일격)',{zfree:true,v:'beam',el:'holy'}); }); }); }},
    x4:{name:'구원하는 자',kind:'기원',cd:99999,r:99,can:e=>!e.r.off&&e.r.jip===0&&e.r.tr>=5,need:'집념 0 + 초월 5',cast(e){ e.r.tr-=5; e.r.off=true; e.hp=e.max; for(const k in e.cd) if(k!=='x4') e.cd[k]=0; /* 범위는 맵 전체 */ const dmg=e.r.taken; fx.push({k:'circle',x:e.x,y:e.y,r:Math.hypot(W,H),t0:now,dur:.6,team:e.team,lab:'구원하는 자',src:e,v:'nova',el:'holy'}); foes(e).forEach(t=>{ fx.push({k:'circle',x:t.x,y:t.y,r:1.6,t0:now,team:e.team,lab:'구원하는 자',src:e,v:'blade',el:'holy'}); damage(e,t,dmg,'구원하는 자 (고정 피해)',FIX); }); }}
-  },note:"@전설 @재림 카드다(체력 600, 공격력 20). 매초 체력 6을 잃고, 체력이 0이 되면 집념(처음 5)을 하나 써서 3초 뒤 '최대 체력 - 초월 x 100'으로 되살아난다. 죽음을 거역하는 3초와 되살아난 직후 1초 동안에는 처형(붕괴·망아·금살 귀천무 등)과 고정 피해로도 쓰러지지 않고 집념도 더 쓰지 않는다. 위상의 그릇은 네 힘 중 하나가 무작위로 온다. 구원하는 자는 맵 전체의 적에게 든다."};
+  },note:"전설 · 재림 카드다(체력 600, 공격력 20). 매초 체력 6을 잃고, 체력이 0이 되면 집념(처음 5)을 하나 써서 3초 뒤 '최대 체력 - 초월 x 100'으로 되살아난다. 죽음을 거역하는 3초와 되살아난 직후 1초 동안에는 처형(붕괴·망아·금살 귀천무 등)과 고정 피해로도 쓰러지지 않고 집념도 더 쓰지 않는다. 위상의 그릇은 네 힘 중 하나가 무작위로 온다. 구원하는 자는 맵 전체의 적에게 든다."};
 /* 소녀의 재림. 2023-03-12 카드(@전설 @재림, 체력 600 · 공격력 20). 이름 없는 기원은 시험장에서 '바탕'이라 부른다. */
 CH.girl_r={name:'궁창의 혼재, 아에르',cls:'신화',grade:'신화',range:7,re:true,base:'girl',unknowable:true,
   init:e=>{e.r={acc:0,world:0}}, hud:e=>'불가변성 · '+(e.r.world>now?'바탕':'형이상학'),
@@ -109,7 +109,7 @@ CH.girl_r={name:'궁창의 혼재, 아에르',cls:'신화',grade:'신화',range:
    x1:{name:'바탕',kind:'기원',cd:3600,r:99,cast(e){ const id=e.r.wid=(e.r.wid||0)+1; if(e.r.wz) e.r.wz.until=now; /* 다시 펼치면 앞의 바탕은 접는다 */ e.r.world=now+600; chaosUntil=e.r.world; chaosName='바탕';
         const z=zone(e,{x:W/2,y:H/2,r:99,dur:600,hid:true,onCast:(zz,who,slot)=>{ const k=who.c.skills[slot]; if(who===e||!k||(k.kind||KIND[slot])!=='기원'||e.r.world<=now) return; e.r.world-=60; chaosUntil=e.r.world; zz.until=e.r.world; proc(e,'바탕','지속시간 -10%'); }}); e.r.wz=z;
         for(let i=1;i<=600;i++) after(i,()=>{ if(e.r.wid!==id) return; if(e.dead){ if(chaosName==='바탕') chaosUntil=0; return; } if(e.r.world<=now) return; ents.forEach(o=>{ if(o.dead) return; add(o,'nojump',1.1,0,{by:e,self:o===e}); damage(e,o,5,'망아',{amp:true}); if(!o.dead&&o.hp<=o.max*.1) damage(e,o,o.hp+1,'망아 (사망)',FIX); }); }); }}
-  },note:"@전설 @재림 카드다(체력 600, 공격력 20). 불가변성은 자기가 일으킨 망아 피해에도 든다(매초 3, 바탕에서는 1). 청정의 투사체 사거리(11칸), 추상의 지정 거리(9칸)와 '잠시 후'(0.5초), 관념의 끌고 미는 거리(2칸 끌고 0.25초 뒤 3칸 밀기)는 카드에 없어 정했다. 이름 없는 기원은 '바탕'이라 불렀다: 600초 동안 아에르를 포함한 모두가 망아(점프 불가, 매초 5 피해, 체력 10% 이하면 사망)에 들고, 다른 사람이 기원 스킬을 쓸 때마다 60초 줄어든다. 형이상학은 바탕에서도 대기시간 초기화는 한다."};
+  },note:"전설 · 재림 카드다(체력 600, 공격력 20). 불가변성은 자기가 일으킨 망아 피해에도 든다(매초 3, 바탕에서는 1). 청정의 투사체 사거리(11칸), 추상의 지정 거리(9칸)와 '잠시 후'(0.5초), 관념의 끌고 미는 거리(2칸 끌고 0.25초 뒤 3칸 밀기)는 카드에 없어 정했다. 이름 없는 기원은 '바탕'이라 불렀다: 600초 동안 아에르를 포함한 모두가 망아(점프 불가, 매초 5 피해, 체력 10% 이하면 사망)에 들고, 다른 사람이 기원 스킬을 쓸 때마다 60초 줄어든다. 형이상학은 바탕에서도 대기시간 초기화는 한다."};
 for(const k of ['max','girl','arthur','arthur_r','max_r','girl_r']){ const c=CH[k]; c.key=k; c.hp=550; c.atk=18; }
 CH.max.atk=0; CH.girl_r.hp=600; CH.girl_r.atk=20; CH.max_r.hp=600; CH.max_r.atk=20; CH.arthur_r.hp=600; CH.arthur_r.atk=20;
 Object.assign(LOOK,{ max:{el:'blood',w:'saber',hair:'#1a1a22',acc:['cape','scarf'],cape:'#14141f',scarf:'#d8324a',bl:'#e8eef8'}, girl:{el:'shadow',w:'spirit',hair:'#f3f0ff',acc:['veil','robe'],hood:'#14141f'},

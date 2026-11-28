@@ -34,7 +34,7 @@ venil:{name:'차가운 열정, 베닐',cls:'마법사',grade:'전설',range:6,
    n2:{name:'기화',cd:12,r:10,cast(e){ S.proj(e,e.aim,{speed:20,range:12,dmg:30,label:'기화',big:true,o:{stun:.5,post:t=>{ rm(t,'vapor'); add(t,'vapor',8,0,{by:e}); }}}); }},
    aw:{name:'영구 동토',cd:30,r:5,cast(e){ S.focus(e,1); after(1,()=>{ if(e.dead) return; if(S.circle(e,5,40,'영구 동토',{slow:[.45,2],v:'burst'}).length){ e.cd.n1=0; e.cd.n2=0; e.r.awHit=true; } }); }},
    ult:{name:'냉기의 화신',cd:0,r:8,can:e=>e.r.n>=1&&e.r.awHit,need:'환생 1회 + 영구 동토 적중',cast(e){ e.r.awHit=false; const p0={x:e.x,y:e.y}; S.leap(e,e.aim,7,26,()=>{ S.seg(e,p0,{x:e.x,y:e.y},4,30,'냉기의 화신',{slow:[.99,3],v:'beam'}); after(.15,()=>{ if(!e.dead) S.circle(e,5,50,'냉기의 화신 (서리)',{stun:1,v:'burst'}); }); },true); }}
-  },note:"'기화가 명중한 적'은 맞은 뒤 8초 동안으로 잡았다(카드에 시간이 없음). 환생 중에는 움직이지 못한다."},
+  },note:"'기화가 명중한 적'은 맞은 뒤 8초 동안으로 잡았다(카드에 시간이 없다). 환생 중에는 움직이지 못한다."},
 pastern:{name:'시사계의 허물, 파스테른',cls:'마법사',grade:'전설',range:3.2,
   init:e=>{e.r={pcd:0,rs:0,echo:false}}, hud:e=>'평행 '+(e.r.pcd>0?e.r.pcd.toFixed(0)+'s':'준비')+' · 초기화 '+e.r.rs+'/9',
   tick(e,dt){ if(e.r.pcd>0) e.r.pcd-=dt; },

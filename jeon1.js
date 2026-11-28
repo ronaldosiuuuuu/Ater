@@ -90,7 +90,7 @@ helga:{name:'부족의 대전사, 헬가',cls:'수호자',grade:'전설',range:2
    n2:{name:'맹위',cd:14,ai:(e,d)=>d>2&&d<=7,cast(e){ const E=CH.helga.take(e); S.leap(e,moveDir(e),4,22,()=>{ for(let i=0;i<(E?3:2);i++) after(i*.15,()=>{ if(!e.dead) S.circle(e,E?4:3,9,E?'맹위 (분노)':'맹위',{v:'spin',post:t=>{ if(E){ rm(t,'vuln'); add(t,'vuln',3,[.1,.15,.2][i],{by:e}); } }}); }); },true); }},
    aw:{name:'적색 분노',cd:30,r:5,cast(e){ e.r.rg=100; for(let i=1;i<=5;i++) after(i,()=>heal(e,6)); add(e,'haste',5,.2); S.circle(e,5,0,'적색 분노',{v:'shout',post:t=>add(t,'weak',3,1,{by:e})}); }},
    ult:{name:'분노의 일격',cd:0,r:6,can:e=>e.r.rg>=100,need:'분노 100',cast(e){ e.r.rg=0; S.focus(e,.5); after(.5,()=>{ if(e.dead) return; const t=tgt(e,7); hop(e,6); if(t) S.leap(e,norm(t.x-e.x,t.y-e.y),Math.max(0,dist(e,t)-.8),14,null,true); after(airtime(6),()=>{ if(!e.dead) S.circle(e,1.5,60,'분노의 일격',{zfree:true,v:'quake',pre:t2=>{ if(has(t2,'weak')) add(t2,'stun',2,0,{by:e}); },post:t2=>add(t2,'weak',5,1,{by:e})}); }); }); }}
-  },note:'적색 분노의 기동력 증가는 5초로 잡았다(카드에 없음). 분노의 일격은 7칸 안의 적 위로 뛰어올라 내리찍는다(범위 1.5칸).'},
+  },note:'적색 분노의 기동력 증가는 5초로 잡았다(카드에 없다). 분노의 일격은 7칸 안의 적 위로 뛰어올라 내리찍는다(범위 1.5칸).'},
 blossom:{name:'시대의 용사, 블로섬',cls:'수호자',grade:'전설',range:2.6,
   init:e=>{e.r={hy:0,zn:null,aw:false,mu:0,acd:0}}, hud:e=>(CH.blossom.hy(e)?'향화 · ':'')+(CH.blossom.gd(e)?'화원 · ':'')+(e.r.mu>now?'무화':'앵화'),
   gd:e=>{ const z=e.r.zn; return !!z&&z.until>now&&Math.hypot(e.x-z.x,e.y-z.y)<=z.r; },
