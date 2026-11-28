@@ -300,7 +300,7 @@ merilda:{name:'설원의 사냥꾼, 메릴다',cls:'척후병',grade:'고화',ra
    n2:{name:'선회',cd:16,ai:(e,d)=>d<4,cast(e){ S.leap(e,moveDir(e),8,26); }},
    aw:{name:'사냥 시간',cd:45,r:14,cast(e){ const t=tgt(e,99); for(let i=-1;i<=1;i++){ const a=Math.atan2(e.aim.y,e.aim.x)+i*.9; S.proj(e,{x:Math.cos(a),y:Math.sin(a)},{speed:4.5,range:60,life:5,home:t,dmg:20,label:'사냥개',big:true,o:{root:1,post:x=>{ rm(x,'spot'); add(x,'spot',12,0,{by:e}); }}}); } }},
    ult:{name:'새하얀 밤',cd:0,r:8,can:e=>e.r.hits>=16,need:'포착 적중 16회',cast(e){ S.focus(e,1); after(1,()=>{ if(e.dead) return; e.r.night=now+8; zone(e,{x:e.x,y:e.y,r:8,dur:8,every:.25,label:'설원',tick:(z,inn)=>inn.forEach(t=>add(t,'slow',.35,has(t,'spot')?.4:.2))}); }); }}
-  },note:'탐색은 14칸 안의 가장 가까운 적을 잡는다. 시험장 조정(2026-11): 선회의 도약을 11칸에서 8칸으로 줄였고, 사냥개는 초당 4.5칸(전의 절반)으로 5초 동안 쫓다가 사라진다.'},
+  },note:'탐색은 14칸 안의 가장 가까운 적을 잡는다. 시험장 조정: 선회의 도약을 11칸에서 8칸으로 줄였고, 사냥개는 초당 4.5칸(전의 절반)으로 5초 동안 쫓다가 사라진다.'},
 mimosa:{name:'황천의 제해, 미모사',cls:'척후병',grade:'고화',range:9,
   init:e=>{e.r={u:0,awN:0,awT:0,gu:0,gt:0}}, hud:e=>'우천 '+e.r.u+'/18'+(e.r.awT>now?' · 창해 '+e.r.awN:''),
   onSkillHit(e,t){ if(dist(e,t)>=6){ e.r.u++; proc(e,'우천','+4 · 밀침'); if(e.r.gt>now) e.r.gu++; damage(e,t,4,'우천'); knock(t,e,1); if(e.r.u%3===0) add(t,'slow',1,.44); } },
@@ -333,7 +333,7 @@ tommy:{name:'서부의 반항아, 토미',cls:'척후병',grade:'고화',range:8
    n2:{name:'트리플',cd:12,r:13,can:e=>e.r.am>=1,need:'탄환 1',cast(e){ e.r.am--; for(let i=0;i<3;i++) after(i*.1,()=>{ if(!e.dead) S.proj(e,e.aim,{dmg:6,label:'트리플',o:{knock:.4}}); }); }},
    aw:{name:'불렛 타임',cd:30,r:8,cast(e){ e.r.am=Math.min(6,e.r.am+3); add(e,'haste',3,.2); fx.push({k:'circle',x:e.x,y:e.y,r:5,t0:now,team:e.team}); foes(e).forEach(t=>{ if(dist(e,t)<=5+R) add(t,'slow',3,.2); }); }},
    ult:{name:'스피드스터',cd:0,r:12,can:e=>e.r.hits>=54&&e.r.am>=1,need:'적중 54회 + 탄환',cast(e){ S.focus(e,3); after(3,()=>{ const n=e.r.am; e.r.am=0; for(let i=0;i<n;i++) after(i*.08,()=>{ if(e.dead) return; S.arc(e,12,14,'스피드스터',{half:45,zfree:true}); }); }); }}
-  },note:'탄환 0발로 시작한다(카드에 시작 수가 없음). 트리플은 탄환 하나로 세 발이 6씩(합 18).'},
+  },note:'탄환 0발로 시작한다(카드에 시작 수가 없다). 트리플은 탄환 하나로 세 발이 6씩(합 18).'},
 shale:{name:'꿈꾸는 소녀, 샬레',cls:'척후병',grade:'고화',range:8,
   init:e=>{e.r={last:null,prac:null,re:0,any:null,bok:null}}, hud:e=>(e.r.bok?'복기: '+CH.shale.skills[e.r.bok].name:e.r.prac?'연습: '+CH.shale.skills[e.r.prac].name:'연습 없음')+' · 재시전 '+e.r.re+'/20',
   onCast(e,s){ if(s==='n1'||s==='n2') e.r.last=s; if(s==='n1'||s==='n2'||s==='aw') e.r.any=s; },
@@ -357,7 +357,7 @@ nertina:{name:'아카데미 수석, 네르티나',cls:'척후병',grade:'서사'
    ult:{name:'가벼운 걸음',cd:0,r:99,can:e=>e.r.ar===0,need:'화살 0',cast(e){ add(e,'haste',9,.1); e.r.steps=5; e.r.stepT=now+9; after(9,()=>{ if(!e.dead) e.r.ar=Math.min(10,e.r.ar+5); }); }},
    crouch:{name:'웅크리기',cd:0.3,can:e=>(e.r.acro>now&&e.r.ar>0)||(e.r.stepT>now&&e.r.steps>0),need:'곡예·순보 중',ai:(e,d)=>e.r.acro>now?d<=14:d<=4,cast(e){
         if(e.r.acro>now&&e.r.ar>0){ e.r.ar--; S.proj(e,e.aim,{dmg:15,label:'곡예사'}); e.x-=e.aim.x; e.y-=e.aim.y; clamp(e); } else { e.r.steps--; S.leap(e,moveDir(e),3); } }}
-  },note:'화살 0개로 시작한다(카드에 시작 수가 없음). 곡예·순보는 웅크리기 단추.'}
+  },note:'화살 0개로 시작한다(카드에 시작 수가 없다). 곡예·순보는 웅크리기 단추.'}
 };
 for(const k in CH){ const c=CH[k],b=CLASSES[c.cls]; c.hp=b.hp; c.atk=b.atk; c.key=k; }
 
@@ -389,4 +389,4 @@ const STATES={
  nertina:e=>[e.r.acro>now&&['곡예',until(e.r.acro)],e.r.stepT>now&&['순보 '+e.r.steps,until(e.r.stepT)]],
  kur:e=>[e.r.kill&&['낭고 풍랑 준비']], milio:e=>[], tommy:e=>[]
 };
-const BUFFS={haste:'기동력↑',resist:'저항↑',slow:'둔화',weak:'쇠약',vuln:'받피증',dealdown:'주피감',invuln:'무적'};
+const BUFFS={haste:'기동력↑',resist:'저항↑',slow:'둔화',weak:'쇠약',vuln:'받는 피해↑',dealdown:'주는 피해↓',invuln:'무적'};

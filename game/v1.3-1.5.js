@@ -94,7 +94,7 @@ on('begin',()=>{ if(NET.client||!isTag()){ TG=null; tagUi(); return; } TG={bench
 { const kl0=kill; kill=function(src,t){ if(!isTag()||!TG) return kl0(src,t);
     if(src.team===t.team){ const k=ents.find(o=>o.team!==t.team&&!o.dead)||ents.find(o=>o.team!==t.team); if(k) src=k; }
     fire('kill',src,t); if(src.c.onKill&&!src.dead) src.c.onKill(src,t); score[src.team]++; TG.kills[src.team]++;
-    const left=TG.bench[t.team].filter(o=>!o.dead); msg(short(src)+'(이)가 '+short(t)+'(을)를 쓰러뜨렸다 · '+(t.team?'상대':'우리')+' 남은 캐릭터 '+left.length,src.team,true);
+    const left=TG.bench[t.team].filter(o=>!o.dead); msg(short(src)+josa(short(src),'이/가')+' '+short(t)+josa(short(t),'을/를')+' 쓰러뜨렸다 · '+(t.team?'상대':'우리')+' 남은 캐릭터 '+left.length,src.team,true);
     if(!left.length){ finish(src); return; }
     after(TAG.next,()=>{ if(over||!TG) return; const cur=ents.find(o=>o.team===t.team&&o.tagOn); if(cur&&!cur.dead) return; const nx=tagNext(t.team); TG.pick[t.team]=null; if(nx) tagSwap(t.team,nx,true); }); }; }
 on('hit',(s,t,amt)=>{ if(!TG||!(amt>0)||s===t) return; TG.last[s.team]=now; TG.last[t.team]=now; });
@@ -113,7 +113,7 @@ function tagUi(){ /* 뒤의 판에서 통째로 바꿨다. 이 몸통은 쓰지 
   document.addEventListener('keydown',e=>{ if(!TG||!running||over||paused) return; const a=document.activeElement; if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')) return; const i=e.code==='KeyQ'?0:e.code==='KeyE'?1:-1; if(i<0) return; const o=TG.bench[0][i]; if(!o||o.dead) return; const w=tagWhy(0); if(w){ toast('지금은 교대할 수 없다 · '+w,1400); return; } tagSwap(0,o); }); }
 /* 고르는 화면: 태그매치는 3대3 고정, 함께 하기에서는 못 한다 */
 { let prevN=null,lastT=false; window.tagPrevReset=()=>{ prevN=null; }; const mn0=modeNote; modeNote=function(){ const tg=mode===7&&!practice; if(!KEEP){ if(tg){ if(!lastT) prevN=teamN; teamN=3; } else if(lastT&&prevN!=null){ teamN=prevN; prevN=null; } lastT=tg; } else if(tg) teamN=3; mn0(); $('size').style.display=mode===7&&!practice?'none':'';
-    if(mode===7&&!practice){ $('size').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.n===3)); $('modenote').textContent='캐릭터 셋을 고른다(내 캐릭터 + 우리 팀 칸 둘). 경기장에는 한 명씩 나서고, 싸우는 중에도 대기 중인 캐릭터와 교대할 수 있다(재사용 대기시간 '+TAG.cd+'초, PC는 Q · E). 들어온 캐릭터는 1초 동안 피해를 받지 않고 스킬도 쓸 수 없다. 대기하는 캐릭터는 체력과 궁극기 조건을 그대로 지닌다. 셋이 모두 쓰러진 편이 진다. 보상은 쓰러뜨린 캐릭터 하나에 코인 '+TAG.pay+' × 컴퓨터 실력 배율(쉬움 '+DIFFPAY[0]+' · 보통 '+DIFFPAY[1]+' · 어려움 '+DIFFPAY[2]+')'+'. 우리 팀 칸은 가진 캐릭터만 고를 수 있고, 비워 두면 가진 캐릭터 가운데 무작위. 친구와 함께: 편마다 사람이 한 명이면 그 사람이 셋을 다 몰고, 여럿이면 한 명씩 나눠 맡는다(남는 칸은 그 편의 첫 사람).'; } };
+    if(mode===7&&!practice){ $('size').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.n===3)); $('modenote').textContent='캐릭터 셋을 고른다(내 캐릭터 + 우리 팀 칸 둘). 경기장에는 한 명씩 나서고, 싸우는 중에도 대기 중인 캐릭터와 교대할 수 있다(재사용 대기시간 '+TAG.cd+'초, PC는 Q · E). 들어온 캐릭터는 1초 동안 피해를 받지 않고 스킬도 쓸 수 없다. 대기하는 캐릭터는 체력과 궁극기 조건을 그대로 지닌다. 셋이 모두 쓰러진 편이 진다. 보상은 쓰러뜨린 캐릭터 하나에 코인 '+TAG.pay+' × 컴퓨터 실력 배율(쉬움 '+DIFFPAY[0]+' · 보통 '+DIFFPAY[1]+' · 어려움 '+DIFFPAY[2]+')'+'. 우리 팀 칸은 가진 캐릭터만 고를 수 있고, 비워 두면 가진 캐릭터 가운데 무작위로 정해진다. 친구와 함께 할 때는 편마다 사람이 한 명이면 그 사람이 셋을 다 몰고, 여럿이면 한 명씩 나눠 맡는다(남는 칸은 그 편의 첫 사람이 맡는다).'; } };
   
   modeNote(); }
 /* 보상: 쓰러뜨린 캐릭터 수만큼 */
@@ -125,7 +125,7 @@ function netQuit(){ try{ if(NET.host&&NET.live){ snap(); NET.live=false; sendAll
     if(NET.client&&NET.tx){ NET.tx.send({t:'in',mv:[0,0],hb:false,aim:0}); NET.tx.send({t:'pz',on:false}); NET.tx.send({t:'quit'}); NET.playing=false; } }catch(x){} }
 { onMsg('host',{pre(pid,d){ const p=NET.players.find(x=>x.pid===pid); if(p) p.seen=performance.now();
     if(d&&NET.host&&d.t==='in'){ const e=ents.find(o=>o.net&&o.net.pid===pid); if(e) e.net.tt=performance.now(); }
-    if(d&&NET.host&&d.t==='quit'){ const e=ents.find(o=>o.net&&o.net.pid===pid); if(p&&NET.live){ if(e){ e.net=null; e.left=p.tok||('~'+pid); e.pname=null; if(e.tagOwner) e.tagOwner='ai'; } if(typeof tagRelease==='function') tagRelease(pid,p.tok||('~'+pid)); toast((p.name||'손님')+' 그만뒀다 · 컴퓨터가 대신 움직인다',2600); } return true; }
+    if(d&&NET.host&&d.t==='quit'){ const e=ents.find(o=>o.net&&o.net.pid===pid); if(p&&NET.live){ if(e){ e.net=null; e.left=p.tok||('~'+pid); e.pname=null; if(e.tagOwner) e.tagOwner='ai'; } if(typeof tagRelease==='function') tagRelease(pid,p.tok||('~'+pid)); toast((p.name||'손님')+' 님이 그만뒀다 · 컴퓨터가 대신 움직인다',2600); } return true; }
     /* 같은 자리 표(토큰)로 다시 들어왔는데 예전 연결이 아직 안 닫혔으면(2초 넘게 소식 없음) 예전 것을 먼저 내보내 자리를 넘긴다. 이름만 같아서는 안 된다 */
     if(d&&NET.host&&d.t==='hello'&&NET.live&&!p&&typeof d.tok==='string'&&d.tok&&!(NET.ban&&NET.ban.has(d.tok))){ const old=NET.players.find(x=>!x.host&&x.pid!==pid&&x.tok===d.tok&&performance.now()-(x.seen||0)>2000); if(old) hostGone(old.pid); }
   }});
@@ -200,7 +200,7 @@ function onRespawn(n,t){ const b=t.base0; if(!b) return; n.base0=b; n.c=b.c; n.m
   const kl1=kill; kill=function(src,t){ if(!(mode===7&&!practice)||!live()) return kl1(src,t); if(off(t)){ t.dead=true; return; }
     if(src.team===t.team){ const k=ents.find(o=>o.team!==t.team&&!o.dead)||ents.find(o=>o.team!==t.team); if(k) src=k; }
     const left=TG.bench[t.team].filter(o=>!o.dead&&o!==t); if(left.length) return kl1(src,t);
-    fire('kill',src,t); if(src.c.onKill&&!src.dead) src.c.onKill(src,t); score[src.team]++; TG.kills[src.team]++; msg(short(src)+'(이)가 '+short(t)+'(을)를 쓰러뜨렸다 · '+(t.team?'상대':'우리')+' 남은 캐릭터 0',src.team,true); finish(src); };
+    fire('kill',src,t); if(src.c.onKill&&!src.dead) src.c.onKill(src,t); score[src.team]++; TG.kills[src.team]++; msg(short(src)+josa(short(src),'이/가')+' '+short(t)+josa(short(t),'을/를')+' 쓰러뜨렸다 · '+(t.team?'상대':'우리')+' 남은 캐릭터 0',src.team,true); finish(src); };
   /* 12. 내 캐릭터가 쓰러진 1초 사이에 고르면 '다음에 나설 캐릭터'로만 정한다(교대 대기시간을 쓰지 않는다) */
   const pick=i=>{ if(!live()||!running||over||paused) return; const o=TG.bench[0][i]; if(!o||o.dead) return; const cur=ents.find(x=>x.team===0&&x.tagOn); if(cur&&cur.dead){ TG.pick0=o; toast('다음에 나설 캐릭터 · '+short(o),1400); tagUi(); return; } const w=tagWhy(0); if(w){ toast('지금은 교대할 수 없다 · '+w,1400); return; } tagSwap(0,o); };
   document.addEventListener('click',e=>{ const b=e.target.closest('#tagbar [data-tg]'); if(!b) return; e.stopImmediatePropagation(); pick(+b.dataset.tg); },true);

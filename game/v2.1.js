@@ -75,7 +75,7 @@ function coAct(pid,d){ const p=NET.players.find(x=>x.pid===pid); if(!p||p.host||
 onMsg('host',{pre(pid,d){ if(!d||d.t!=='twc') return; try{ coAct(pid,d); }catch(x){ console.error('함께 등반 손님 고르기',x); } return true; }});
 
 /* ── 방장: 손님이 아직 고르는 중이면 기다린다(기다리지 않고 올라갈 수도 있다) ── */
-{ const tg=towerGo; towerGo=function(force){ if(typeof TW!=='undefined'&&TW&&!TW.on&&TW.next&&coOn()&&force!==true){ const L=coPending(); if(L.length){ toast(L.join(' · ')+' 아직 보상을 고르는 중이다',2600); return; } } return tg.call(this); }; }
+{ const tg=towerGo; towerGo=function(force){ if(typeof TW!=='undefined'&&TW&&!TW.on&&TW.next&&coOn()&&force!==true){ const L=coPending(); if(L.length){ toast('아직 보상을 고르는 중: '+L.join(' · '),2600); return; } } return tg.call(this); }; }
 function coForce(){ if(!coOn()) return; for(const p of coGuests()) coWith(coSeatP(p),coKeyP(p),()=>{ let g=0; while(TW.rew&&g++<4){ gain(TW.rew[0]); TW.rewN--; TW.rew=TW.rewN>0?rollRewards(TW.rewPw):null; } }); twStore(); coTellAll(); towerGo(true); }
 
 /* ── 저장해 둔 함께 등반 주머니 다듬기 ── */
@@ -107,10 +107,10 @@ const coFake=()=>{ const d=NET.twMe; return {key:d.key,floor:d.floor,pw:d.pw,gea
 /* 손님 기기에서 내 주머니를 TW 자리에 놓고 그린다(저장은 하지 않는다) */
 function coAsMe(fn){ if(!NET.client||!NET.twMe) return; const k=TW; TW=coFake(); try{ return fn(); } finally{ TW=k; } }
 function coDelta(it){ const id=it.t==='gear'?'@'+it.id:it.id,ids=twIds().slice(),n=twCount(); if(it.t==='gear'){ const old=TW.gear[GEAR[it.id].slot]; if(old){ const j=ids.indexOf('@'+old); if(j>=0) ids.splice(j,1); } } ids.push(id); const n2=synCount(ids,TW.key,twFree()),parts=[];
-  for(const k of SYN_NAMES){ const a=n[k]|0,c=n2[k]|0; if(a===c) continue; const t1=syTier(k,a),t2=syTier(k,c); parts.push(k+' '+a+'→'+c+(t2>t1?' ★'+t2+'단계':t2<t1?' (단계 내려감)':'')); } return parts; }
+  for(const k of SYN_NAMES){ const a=n[k]|0,c=n2[k]|0; if(a===c) continue; const t1=syTier(k,a),t2=syTier(k,c); parts.push(k+' '+a+'→'+c+(t2>t1?' ↑'+t2+'단계':t2<t1?' ↓단계 내려감':'')); } return parts; }
 function coMine(){ const old=$('co-mine'); if(old) old.remove(); if(!NET.client||!NET.twMe||running) return; const d=NET.twMe,body=$('tw-body'); if(!body||!body.querySelector('header.brand')) return;
   coAsMe(()=>{ const n=twCount(),tiers=synTiers(n,twIds()),cands=twSkCands(TW.key,twIds(),tiers),needFree=CH[TW.key].grade==='고화'&&d.floor===1,ex=[];
-    const cardX=(attr,it,pre)=>{ const parts=it.t==='boon'?[]:coDelta(it),id=it.t==='gear'?'@'+it.id:it.id,k=it.t!=='boon'&&POWERS[id]&&POWERS[id].kit; return card(attr+(parts.some(x=>x.includes('★'))?' data-star="1"':''),(pre||'')+rwTitle(it),rwBody(it)+(parts.length?'\n시너지: '+esc(parts.join(' · ')):''),it.sold?'var(--line)':rwCol(it))+(k&&CARDTEXT[k]?'<button type="button" class="ghost" data-syct="'+esc(k)+'" style="width:100%;margin:-4px 0 10px;font-size:13px">「'+esc(CH[k].kname||'')+'」 스킬 설명</button>':''); };
+    const cardX=(attr,it,pre)=>{ const parts=it.t==='boon'?[]:coDelta(it),id=it.t==='gear'?'@'+it.id:it.id,k=it.t!=='boon'&&POWERS[id]&&POWERS[id].kit; return card(attr+(parts.some(x=>x.includes('↑'))?' data-star="1"':''),(pre||'')+rwTitle(it),rwBody(it)+(parts.length?'\n시너지: '+esc(parts.join(' · ')):''),it.sold?'var(--line)':rwCol(it))+(k&&CARDTEXT[k]?'<button type="button" class="ghost" data-syct="'+esc(k)+'" style="width:100%;margin:-4px 0 10px;font-size:13px">「'+esc(CH[k].kname||'')+'」 스킬 설명</button>':''); };
     if(hasK(UNIQ,TW.key)) ex.push('고유 시너지 「'+UNIQ[TW.key][0]+'」: '+UNIQ[TW.key][1]); const sn=twSetN(); for(const s in sn) ex.push(TWSET[s].name+' '+sn[s]+'/3'); if(d.pot.length) ex.push('물약: '+d.pot.map(q=>POT[q.id].name+' '+q.n+'/'+q.max).join(' · '));
     let h='<div id="co-mine"><h2>내 것</h2><p class="sub">'+esc(CH[TW.key].name)+' · 체력 '+d.hp+' / '+d.max+' · 기본 공격 '+(CH[TW.key].atk+twAtk())+' · 증표 '+d.gold+'</p>'+twOwned(twIds())+syRow(n)
       +'<div class="sy-btns">'+(needFree?'<button class="ghost" id="sy-free" type="button">자유 표식'+(twFree()?': '+esc(TW.free):' 고르기')+'</button>':'')+(cands.length?'<button class="ghost" id="sy-sk" type="button">스킬 고르기 ('+Math.min(cands.length,twKitFree(TW.key))+'/'+cands.length+')</button>':'')+'</div>'

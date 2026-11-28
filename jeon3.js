@@ -61,7 +61,7 @@ ganaan:{name:'소모라의 왕, 가나안',cls:'척후병',grade:'전설',range:
    n2:{name:'암광',cd:8,ai:(e,d)=>d<=8,cast(e){ e.r.sin-=20; e.r.dark=true; CH.ganaan.chk(e); }},
    aw:{name:'죄악의 왕',cd:45,ai:(e,d)=>d<=9,can:e=>e.r.sin===0,need:'죄악 0',cast(e){ e.r.king=now+12; }},
    ult:{name:'인세의 지옥',cd:0,r:5,can:e=>e.r.sin>=95,need:'죄악 95 이상',cast(e){ S.focus(e,2); after(2,()=>{ if(e.dead) return; e.r.sin=0; S.circle(e,5,30,'인세의 지옥',{v:'burst',post:t=>{ add(t,'slow',3,.66,{by:e}); add(t,'dealdown',3,.66,{by:e}); }}); for(const k in e.cd) if(k!=='ult') e.cd[k]=0; heal(e,30); }); }}
-  },note:'기본기 단추가 총이다(0.5초). 시험장 조정 2026-11: 카드의 지정형 8칸을, 바라보는 쪽으로 좌우 6도 · 6.5칸의 아주 좁은 부채꼴로 바꿨다. 그 안에서 가장 가까운 적 하나가 맞고, 빗나가도 죄악 5는 쌓인다. 웅크리기 단추를 누른 뒤 1.2초 안에 쏘면 자신을 쏴 체력 9와 죄악 5를 잃는다.'},
+  },note:'기본기 단추가 총이다(0.5초). 시험장 조정: 카드의 지정형 8칸을, 바라보는 쪽으로 좌우 6도 · 6.5칸의 아주 좁은 부채꼴로 바꿨다. 그 안에서 가장 가까운 적 하나가 맞고, 빗나가도 죄악 5는 쌓인다. 웅크리기 단추를 누른 뒤 1.2초 안에 쏘면 자신을 쏴 체력 9와 죄악 5를 잃는다.'},
 reitia:{name:'아득한 소망, 레이티아',cls:'지원가',grade:'전설',range:6,
   init:e=>{e.r={pcd:0,g:0,ryu:0,sky:0,skz:0,sacc:0}}, hud:e=>'중력 제어 '+e.r.g+'/21'+(e.r.ryu>now?' · 류운':'')+(e.r.sky>now?' · 극천':''),
   nak(e,t,d){ rm(t,'nakun'); add(t,'nakun',d,0,{by:e}); add(t,'slow',d,.2,{by:e}); e.r.g++; },

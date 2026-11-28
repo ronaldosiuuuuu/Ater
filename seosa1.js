@@ -62,7 +62,7 @@ euclein:{name:'파도검, 유클라인',cls:'전사',grade:'서사',range:2.4,
    ult:{name:'파도가 부서지는 곳',cd:0,r:7,can:e=>e.r.h>=40,need:'격랑에게 피격 40회',cast(e){ S.focus(e,3); add(e,'resist',3,.5); for(let i=1;i<=6;i++) after(i*.5,()=>{ if(!e.dead) S.circle(e,7,10,'파도가 부서지는 곳',{v:'vortex',pull:1}); }); }}
   },note:'1대1이라 10칸 안의 상대가 늘 격랑이다. 10칸 밖에서 맞으면 받는 피해가 20% 준다.'},
 aktion:{name:'부족의 울타리, 악티온',cls:'수호자',grade:'서사',range:2.3,
-  init:e=>{e.r={jt:-9,cc:0,us:0,half:false}}, hud:e=>(e.chg?'차징 · ':'')+'CC 적중 '+e.r.cc+'/24',
+  init:e=>{e.r={jt:-9,cc:0,us:0,half:false}}, hud:e=>(e.chg?'차징 · ':'')+'CC기 적중 '+e.r.cc+'/24',
   tick(e){ chgTick(e); if(e.r.us){ if(now>=e.r.us) e.r.us=0; else if(!e.sh.length){ e.r.us=0; e.r.half=true; proc(e,'울타리의 뜻','다음 피해 절반'); } } },
   modTake(e,src,amt){ if(src===e) return amt; if(e.r.half){ e.r.half=false; amt*=.5; } if(!inFight(e)){ proc(e,'대처','피해 75% 감소'); add(e,'resist',1,.2); return amt*.25; } return amt; },
   skills:{

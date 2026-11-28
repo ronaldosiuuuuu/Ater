@@ -41,7 +41,7 @@ const moving=e=>Math.hypot(e.mv.x,e.mv.y)>.1;
 /* 스킬이 붙는 새 권능 둘 */
 { const K=(key,pid,name,lv,syn,sk)=>{ sk.kit=key; sk.kind='권능'; Object.defineProperty(CH,key,{value:{key,kit:true,kname:name,name:'권능, '+name,cls:'권능',grade:'권능',hp:500,atk:20,range:2.6,hud:()=>'',init(){},skills:{n1:sk}},enumerable:false,configurable:true}); if(typeof LOOK!=='undefined'&&!LOOK[key]) LOOK[key]={el:'steel',w:'sword',hair:'#9aa3b5',acc:[]};
     CARDTEXT[key]="권능 '"+name+"' ("+sk.cd+"s)\n"+sk.txt; POWERS['n:'+pid]={name,lv,tier:String(lv),src:'2.0',syn,kit:key,text:'활성 권능 · 스킬: '+name+'\n'+sk.txt}; };
-  K('pk2_cry','전장의 함성','전장의 함성',6,['맹공','선봉'],{name:'전장의 함성',cd:20,r:6,txt:'6초간 나와 둘레 6칸 아군의 주는 피해 15% 증가.',ai:(e,d)=>d<=6,cast(e){ for(const a of twMates(e)) if(dist(a,e)<=6.5) a._cry=now+6; fx.push({k:'circle',x:e.x,y:e.y,r:6,t0:now,team:e.team,lab:'전장의 함성',src:e,v:'shout'}); proc(e,'전장의 함성','6초'); }});
+  K('pk2_cry','전장의 함성','전장의 함성',6,['맹공','선봉'],{name:'전장의 함성',cd:20,r:6,txt:'6초간 나와 둘레 6칸 아군이 주는 피해 15% 증가.',ai:(e,d)=>d<=6,cast(e){ for(const a of twMates(e)) if(dist(a,e)<=6.5) a._cry=now+6; fx.push({k:'circle',x:e.x,y:e.y,r:6,t0:now,team:e.team,lab:'전장의 함성',src:e,v:'shout'}); proc(e,'전장의 함성','6초'); }});
   K('pk2_rewind','역류','역류',8,['연마'],{name:'역류',cd:45,r:99,txt:'다른 모든 스킬의 재사용 대기시간을 초기화한다.',ai:e=>Object.keys(e.cd).filter(k=>k!=='b'&&e.cd[k]>3).length>=2,cast(e){ const mine=Object.keys(e.c.skills).find(s=>e.c.skills[s]&&e.c.skills[s].name==='역류'); for(const k in e.cd) if(k!==mine&&k!=='b') e.cd[k]=0; proc(e,'역류','재사용 초기화'); }}); }
 /* 시너지 문장 30개 */
 for(const k of SYN_NAMES) POWERS['sg:'+k]=Object.assign(modHooks({deal:2}),{name:k+'의 문장',lv:4,tier:'4',src:'2.0',syn:[k],text:'「'+k+'」 시너지 1점.\n주는 모든 피해 2% 증가.'});
@@ -49,7 +49,7 @@ for(const k of SYN_NAMES) POWERS['sg:'+k]=Object.assign(modHooks({deal:2}),{name
 function prismFix(n,ids){ if(!ids||!ids.includes('n:프리즘')) return; let best=null; for(const k of SYN_NAMES) if(n[k]&&(!best||n[k]>n[best])) best=k; if(best) n[best]++; }
 
 /* ── 장비: 소속 인장 · 세트 ── */
-const TWSET={폭풍:{name:'폭풍 기사',t2:'이동속도 +8%',t3:'6초마다 다음 기본 공격이 번개가 되어 둘레 3칸에 기본 공격의 100% 피해'},고목:{name:'고목의 수호',t2:'받는 회복 +15%',t3:'체력이 처음 30% 아래로 떨어지면 5초간 매 초 최대 체력의 4% 회복'}};
+const TWSET={폭풍:{name:'폭풍 기사',t2:'이동속도 8% 증가',t3:'6초마다 다음 기본 공격이 번개가 되어 둘레 3칸에 기본 공격의 100% 피해'},고목:{name:'고목의 수호',t2:'받는 회복 효과 15% 증가',t3:'체력이 처음 30% 아래로 떨어지면 5초간 매초 최대 체력의 4% 회복'}};
 { const G=(slot,g,name,mods,syn,extra,set)=>{ const id='g'+Object.keys(GEAR).length; GEAR[id]={id,slot,grade:GGR[g],gi:g,name,mods,src:'2.0',note:extra||undefined,set}; POWERS['@'+id]=Object.assign(modHooks(mods),{name,gear:true,lv:0,tier:GGR[g],syn}); return id; };
   for(const [nm,sy,m] of [['제국의 훈장','제국',{hp:30}],['소모라의 금화','소모라',{hp:10}],['판테온의 파편','판테온',{take:2}],['마탑의 패','마탑',{skill:3}],['하겔의 뼈 목걸이','하겔',{hp:40}],['용의 비늘','진룡',{brave:4}],['극동의 매듭','극동',{basicP:3}],['기사도 문장','기사도',{barrier:20}],['명계의 등불','명계',{killheal:5}],['조개껍질 부적','바다',{speed:3}]])
     G('t',2,nm,m,[sy],'「'+sy+'」 시너지 1점'+(sy==='소모라'?' · 얻을 때 증표 +5':''));
@@ -62,7 +62,7 @@ const twSetN=()=>{ const n={}; if(typeof TW!=='undefined'&&TW&&TW.gear) for(cons
 
 /* ── 물약 ── [번호, 이름, 등급(0 공설~), 횟수, 글] */
 const POT={};
-for(const [id,name,g,n,text] of [['heal','회복 물약',0,2,'체력 20% 회복'],['rage','분노의 물약',1,1,'6초간 주는 피해 15% 증가'],['iron','철피 물약',1,1,'5초간 받는 피해 20% 감소'],['wind','바람 물약',1,2,'5초간 이동속도 25% 증가'],['pure','정화수',2,1,'상태이상을 모두 풀고 1.5초간 걸리지 않는다'],['fire','화염병',2,2,'앞 4칸 자리의 둘레 3칸에 기본 공격의 150% 피해 + 2초 화상'],['heal2','큰 회복 물약',3,1,'체력 40% 회복'],['time','시간 물약',4,1,'모든 스킬의 남은 재사용 대기시간 절반'],['feather','부활의 깃털',4,1,'쓰러지면 저절로 체력 30%로 일어난다(단추로 쓰지 않는다)']])
+for(const [id,name,g,n,text] of [['heal','회복 물약',0,2,'최대 체력의 20% 회복'],['rage','분노의 물약',1,1,'6초간 주는 피해 15% 증가'],['iron','철피 물약',1,1,'5초간 받는 피해 20% 감소'],['wind','바람 물약',1,2,'5초간 이동속도 25% 증가'],['pure','정화수',2,1,'상태이상을 모두 풀고 1.5초간 걸리지 않는다'],['fire','화염병',2,2,'앞 4칸 자리의 둘레 3칸에 기본 공격의 150% 피해 + 2초 화상'],['heal2','큰 회복 물약',3,1,'최대 체력의 40% 회복'],['time','시간 물약',4,1,'모든 스킬의 남은 재사용 대기시간이 절반이 된다'],['feather','부활의 깃털',4,1,'쓰러지면 저절로 체력 30%로 일어난다(단추로 쓰지 않는다)']])
   { POT['pot:'+id]={id:'pot:'+id,name,g,n,text}; BOONS['pot:'+id]={name:'물약 · '+name,text:text+'.\n등반 한 판에 '+n+'번. 쉼터에서 1번씩 되찾는다. 주머니(두 칸)가 가득이면 둘째 칸과 바뀐다.',price:15+g*8,pot:true}; }
 const twPots=()=>(typeof TW!=='undefined'&&TW&&Array.isArray(TW.pot)?TW.pot:[]);
 function potFix(){ if(typeof TW==='undefined'||!TW) return; TW.pot=(Array.isArray(TW.pot)?TW.pot:[]).filter(p=>p&&typeof p==='object'&&hasK(POT,p.id)).slice(0,2).map(p=>({id:p.id,max:Math.max(1,Math.min(9,p.max|0)),n:Math.max(0,Math.min(9,p.n|0))})); for(const p of TW.pot) p.n=Math.min(p.n,p.max);
@@ -86,7 +86,7 @@ function potUse(i,u){ if(NET.client){ if(NET.twFight&&running&&NET.tx&&!u) NET.t
 const potEl=(()=>{ const b=document.createElement('button'); b.type='button'; b.id='potb'; b.hidden=true; b.style.cssText='position:fixed;left:max(10px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top,0px) + 96px);z-index:6;font:600 12px var(--body);line-height:1.35;color:var(--ink);background:rgba(10,14,32,.82);border:1px solid var(--gold);border-radius:12px;padding:7px 10px;text-align:left;white-space:pre-line;touch-action:manipulation'; document.body.appendChild(b);
   let t=0,long=false; const down=e=>{ long=false; clearTimeout(t); t=setTimeout(()=>{ long=true; potUse(1); },450); },up=e=>{ clearTimeout(t); if(!long) potUse(0); e.preventDefault(); };
   b.addEventListener('pointerdown',down); b.addEventListener('pointerup',up); b.addEventListener('pointerleave',()=>clearTimeout(t)); b.addEventListener('contextmenu',e=>e.preventDefault()); return b; })();
-function potBtn(){ const L=NET.client?((NET.twMe&&NET.twMe.pot)||[]):twPots(),show=(NET.client?!!NET.twFight&&running:twLive())&&!over&&L.length>0; potEl.hidden=!show; if(!show) return; const pc=document.body.classList.contains('pc'); potEl.textContent=L.map((p,i)=>(pc?'FG'[i]+' ':i?'길게 ':'')+POT[p.id].name+' ×'+p.n).join('\n'); }
+function potBtn(){ const L=NET.client?((NET.twMe&&NET.twMe.pot)||[]):twPots(),show=(NET.client?!!NET.twFight&&running:twLive())&&!over&&L.length>0; potEl.hidden=!show; if(!show) return; const pc=document.body.classList.contains('pc'); potEl.textContent=L.map((p,i)=>(pc?'FG'[i]+' ':i?'(길게) ':'')+POT[p.id].name+' ×'+p.n).join('\n'); }
 on('begin',()=>{ potFix(); potBtn(); }); on('end',()=>{ potEl.hidden=true; });
 addEventListener('keydown',e=>{ if(e.repeat||!running||(e.code!=='KeyF'&&e.code!=='KeyG')) return; const a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; potUse(e.code==='KeyF'?0:1); });
 { let acc=0; on('step',dt=>{ acc+=dt; if(acc>=.5){ acc=0; if(!potEl.hidden||twLive()||(NET.client&&NET.twFight&&running)) potBtn(); } }); }
@@ -94,11 +94,11 @@ addEventListener('keydown',e=>{ if(e.repeat||!running||(e.code!=='KeyF'&&e.code!
 /* ── 고유 시너지(신화 · 히든) ── 그 캐릭터로 등반하면 늘 켜진다 */
 const UNIQ={
  max:['위대한 하나','적을 쓰러뜨리면 3초간 재사용 대기시간이 20% 빨리 돌고 기본 공격 피해 10% 증가'],
- max_r:['잃어 가는 자','매 초 둘레 3칸의 적에게 기본 공격의 15% 피해'],
+ max_r:['잃어 가는 자','매초 둘레 3칸의 적에게 기본 공격의 15% 피해'],
  girl:['불가해','10초마다 가까운 적 하나에게 무작위 상태이상 1초(둔화 · 실명 · 쇠약 · 기절)'],
  girl_r:['궁창','15초마다 재사용 대기시간이 가장 많이 남은 스킬 하나를 바로 쓸 수 있다'],
  arthur:['성검 개방','스킬을 쓰면 3초간 받는 피해 15% 감소'],
- arthur_r:['여명','체력이 처음 30% 아래로 떨어지면 체력 20% 회복 + 4초간 주는 피해 25% 증가'],
+ arthur_r:['여명','체력이 처음 30% 아래로 떨어지면 최대 체력의 20% 회복 + 4초간 주는 피해 25% 증가'],
  amon:['언령','스킬 피해 15% 증가'],
  alonso:['풍차 돌격','이동속도 15% 증가 · 받는 피해 10% 감소'],
  rasa:['천근','주는 피해 12% 증가'],
@@ -122,13 +122,13 @@ on('begin',()=>{ if(!twOn()) return;
     n.tick=(x,dt)=>{ if(c0.tick) c0.tick(x,dt); if(x.dead) return; st.bolt+=dt; st.still=moving(x)?0:st.still+dt;
       if(U==='max'&&x._uq>now) for(const s in x.cd) if(s!=='b'&&x.cd[s]>0) x.cd[s]=Math.max(0,x.cd[s]-dt*.2);
       if(U==='arthur_r'&&!st.dawn&&x.hp<=x.max*.3){ st.dawn=true; heal(x,x.max*.2); x._uq=now+4; proc(x,'여명','4초'); }
-      if((setN['고목']|0)>=3&&!st.wood&&x.hp<=x.max*.3){ st.wood=now+5; proc(x,'고목의 수호','5초'); }
+      if((setN['고목']|0)>=3&&!st.wood&&x.hp<=x.max*.3){ st.wood=now+5; proc(x,TWSET['고목'].name,'5초'); }
       st.sec+=dt; if(st.sec<1) return; st.sec-=1; st.t++;
       if(st.wood>now) heal(x,x.max*.04,true);
-      if(U==='max_r') for(const f of foes(x)) if(dist(x,f)<=3.5) damage(x,f,x.atk*.15,'잃어 가는 자',{amp:true});
+      if(U==='max_r') for(const f of foes(x)) if(dist(x,f)<=3.5) damage(x,f,x.atk*.15,UNIQ.max_r[0],{amp:true});
       if(U==='girl'&&st.t%10===0){ const f=foes(x)[0]; if(f&&dist(x,f)<=9){ const k=rnd(['slow','blind','weak','stun']); add(f,k,1,k==='slow'?.3:0,{by:x}); proc(x,'불가해',SNAME[k]||k); } }
       if(U==='girl_r'&&st.t%15===0){ let best=null; for(const s in x.cd) if(s!=='b'&&s!=='crouch'&&x.c.skills[s]&&x.cd[s]>0&&(!best||x.cd[s]>x.cd[best])) best=s; if(best){ x.cd[best]=0; proc(x,'궁창',x.c.skills[best].name); } } };
-    { const h0=c0.hud; n.hud=x=>{ let s=''; try{ s=h0?h0(x):''; }catch(z){} const L=s?[s]:[]; if(x._potD>now) L.push('분노'); if(x._cry>now) L.push('함성'); return L.join(' · '); }; }
+    { const h0=c0.hud; n.hud=x=>{ let s=''; try{ s=h0?h0(x):''; }catch(z){} const L=s?[s]:[]; if(x._potD>now) L.push(POT['pot:rage'].name); if(x._cry>now) L.push('함성'); return L.join(' · '); }; }
     e.c=n; });
   /* 다시 서는 몸(보스 층 데스카운트)도 시너지 · 세트 · 고유 시너지가 얹힌 몸으로 */
   for(const e of twMen()) if(e.base0) e.base0=Object.assign({},e.base0,{c:e.c,max:e.max,atk:e.atk}); });

@@ -46,7 +46,7 @@ function frGot(d,from){ if(!d||typeof d!=='object'||d.t!=='inv') return; const c
   const f=FRD.list.find(x=>x.c===c),who=cleanName(d.name)||(f&&f.n)||'친구';
   if(running||NET.code===room) return toast(who+' 님이 함께 하자고 한다 · 방 '+room,3200);
   const old=document.getElementById('invv'); if(old) old.remove(); const v=document.createElement('div'); v.className='overlay'; v.id='invv'; v.style.zIndex=48;
-  v.innerHTML='<div class="wrap">'+head('INVITE','함께 하자','')+'<p class="note" style="font-size:15px"><b>'+esc(who)+'</b> 님이 방 <b>'+esc(room)+'</b>으로 부른다.</p><div class="dock"><button class="go" id="inv-ok" type="button">들어가기</button><button class="ghost" id="inv-no" type="button">나중에</button></div></div>';
+  v.innerHTML='<div class="wrap">'+head('INVITE','함께 하자','')+'<p class="note" style="font-size:15px"><b>'+esc(who)+'</b> 님이 방 <b>'+esc(room)+'</b>에서 부른다.</p><div class="dock"><button class="go" id="inv-ok" type="button">들어가기</button><button class="ghost" id="inv-no" type="button">나중에</button></div></div>';
   document.body.appendChild(v); sfx('win');
   v.querySelector('#inv-no').onclick=()=>v.remove();
   v.querySelector('#inv-ok').onclick=()=>{ v.remove(); if(NET.host||NET.client){ try{ netLeave(); }catch(x){} } goPage('net'); $('n-join-code').value=room; setTimeout(()=>$('n-join').click(),150); }; }
@@ -54,7 +54,7 @@ function frGot(d,from){ if(!d||typeof d!=='object'||d.t!=='inv') return; const c
 function friendInvite(c){ if(!(NET.host||NET.client)||!NET.code) return toast('먼저 방을 만들거나 방에 들어간다',2200); if(!frIs(c)) return;
   const f=FRD.list.find(x=>x.c===c),msg={t:'inv',room:NET.code,fc:FRD.id,name:NET.name()};
   if(NET.bc){ const ch=new BroadcastChannel(FRID(c)); ch.postMessage(msg); setTimeout(()=>ch.close(),500); toast((f?f.n:'친구')+' 님에게 초대를 보냈다',2000); return; }
-  if(!FR.peer||FR.peer.destroyed) return toast('초대를 보내려면 중계 서버가 있어야 한다 · 초대 링크를 대신 보낸다',3200);
+  if(!FR.peer||FR.peer.destroyed) return toast('지금은 바로 초대할 수 없다 · 초대 링크를 대신 보낸다',3200);
   const conn=FR.peer.connect(FRID(c),{reliable:true,serialization:'json'}); let done=false;
   const t=setTimeout(()=>{ if(!done){ done=true; try{ conn.close(); }catch(x){} toast((f?f.n:'친구')+' 님은 지금 게임을 켜 두지 않은 것 같다 · 초대 링크를 보낸다',3200); } },9000);
   conn.on('open',()=>{ conn.send(msg); done=true; clearTimeout(t); toast((f?f.n:'친구')+' 님에게 초대를 보냈다',2000); setTimeout(()=>{ try{ conn.close(); }catch(x){} },1500); });
@@ -80,7 +80,7 @@ function frDraw(){ const sec=document.querySelector('section[data-page="net"]');
   /* 감싸지 않고 다시 그린다: 처음에 한 번, 그리고 함께 탭이 보일 때 방 상태나 목록이 바뀌면 */
   let sig=''; frDraw(); setInterval(()=>{ try{ const sec=document.querySelector('section[data-page="net"]'); if(!sec||sec.hidden) return; const k=(!!((NET.host||NET.client)&&NET.code))+':'+FRD.list.length+':'+FRD.recent.map(x=>x.c).join(''); if(k!==sig){ sig=k; frDraw(); } }catch(x){} },700); }
 /* 설정: 친구 초대 받기 */
-SETTINGS.push({k:'frOn',name:'친구 초대 받기',opts:[[1,'켬'],[0,'끔']],note:'켜 두면 게임을 연 동안 친구의 초대를 기다린다(중계 서버로만 오간다). 끄면 초대가 오지 않는다.',apply:()=>{ if(OPT.frOn) frStart(); else frStop(); }});
+SETTINGS.push({k:'frOn',name:'친구 초대 받기',opts:[[1,'켬'],[0,'끔']],note:'켜 두면 게임을 연 동안 친구의 초대를 기다린다. 끄면 초대가 오지 않는다.',apply:()=>{ if(OPT.frOn) frStart(); else frStop(); }});
 if(OPT.frOn===undefined) OPT.frOn=1;
 try{ const d=SAVE1; if(d&&d.OPT&&(d.OPT.frOn===0||d.OPT.frOn===1)) OPT.frOn=d.OPT.frOn; }catch(x){}
 try{ drawOpts(); }catch(x){}
@@ -93,5 +93,5 @@ setTimeout(frStart,1500);
   setInterval(()=>{ try{ const sel=$('sel'),dock=document.querySelector('#sel .main>.dock'); if(!sel||sel.hidden||!dock||running) return; const s=typeof randShort==='function'?randShort():null,k=s?s.tm+':'+s.need+':'+s.have:'';
       let el=$('shortv'); if(k===sig&&(!!el===!!s)) return; sig=k; if(!s){ if(el) el.remove(); return; }
       if(!el){ el=document.createElement('div'); el.id='shortv'; dock.parentNode.insertBefore(el,dock); }
-      el.innerHTML='<b>지금 설정으로는 시작할 수 없다</b> · '+(s.tm?'상대':'우리')+' 편 빈 칸 '+s.need+'개를 무작위로 채울 가진 캐릭터가 '+s.have+'명뿐이다.<br>칸을 직접 고르거나, 인원을 줄이거나, 뽑기로 캐릭터를 더 얻는다.<div class="row"><button type="button" id="short-bag">가방 · 뽑기</button><button type="button" id="short-1">1대1로</button></div>'; }catch(x){} },700);
+      el.innerHTML='<b>지금 설정으로는 시작할 수 없다</b> · '+(s.tm?'상대':'우리')+' 편 빈칸 '+s.need+'개를 무작위로 채울 가진 캐릭터가 '+s.have+'명뿐이다.<br>칸을 직접 고르거나, 인원을 줄이거나, 뽑기로 캐릭터를 더 얻는다.<div class="row"><button type="button" id="short-bag">가방 · 뽑기</button><button type="button" id="short-1">1대1로</button></div>'; }catch(x){} },700);
   document.addEventListener('click',e=>{ const t=e.target; if(!t||!t.id) return; if(t.id==='short-bag') goPage('bag'); else if(t.id==='short-1'){ setMode(1); teamN=1; try{ $('size').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.n===1)); modeNote(); drawSel(); drawSum(); }catch(x){} save(); } }); }

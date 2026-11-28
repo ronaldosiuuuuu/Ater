@@ -140,7 +140,7 @@ function bgmStop(){ if(!bgm) return; const b=bgm; bgm=null; clearInterval(b.time
 function buzz(ms){ if(!OPT.vib||benching) return; try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(x){} }
 function burst(x,y,n,col,spd){ if(parts.length>(noGlow()?140:420)) return; if(noGlow()) n=Math.ceil(n/2); for(let i=0;i<n;i++){ const a=Math.random()*6.283,v=(spd||4)*(.3+Math.random()); parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t0:now,life:.35+Math.random()*.3,col}); } }
 /* ───── 상태·피해 ───── */
-const SNAME={stun:'기절',silence:'침묵',slow:'둔화',root:'속박',grab:'붙잡힘',gap:'빈틈',focus:'정신집중',nojump:'점프 불가',stealth:'은신',blind:'실명',glow:'발광',spot:'포착',sick:'병세',scorch:'멸화',freeze:'빙결',weak:'쇠약',vuln:'받피증',dealdown:'주피감',invuln:'강림',face:'대면',pmark:'표적',disarm:'무장 해제',spirit:'정령',rebel:'불령',hades:'명부',wound:'상처',noheal:'치유불가',pyre:'화형',nonormal:'일반 스킬 제한',ember:'화흔',paradox:'역설'};
+const SNAME={stun:'기절',silence:'침묵',slow:'둔화',root:'속박',grab:'붙잡힘',gap:'빈틈',focus:'정신집중',nojump:'점프 불가',stealth:'은신',blind:'실명',glow:'발광',spot:'포착',sick:'병세',scorch:'멸화',freeze:'빙결',weak:'쇠약',vuln:'받는 피해↑',dealdown:'주는 피해↓',invuln:'강림',face:'대면',pmark:'표적',disarm:'무장 해제',spirit:'정령',rebel:'불령',hades:'명부',wound:'상처',noheal:'치유불가',pyre:'화형',nonormal:'일반 스킬 제한',ember:'화흔',paradox:'역설'};
 const QUIET=new Set(['haste','resist','gap','face','surge','awe','flank','nullify','chains','healcut','dizzy','jumpup','goal','ember','nonormal','nakun','venom','vapor','whirl','yg','attach']);
 const has=(e,k)=>e.st.find(s=>s.k===k);
 const STATREF=new Set(['haste','slow','resist','vuln','dealdown','weak']);
@@ -197,7 +197,7 @@ function msg(seg,team,big){ msgs.push({seg:typeof seg==='string'?[[seg,big?'#f6e
 function kill(src,t){ /* 제 손으로 쓰러진 경우(맥스의 맹약과 저주 등) 처치는 상대 몫이다 */ if(!practice&&src.team===t.team){ const k=ents.find(o=>o.team!==t.team&&!o.dead)||ents.find(o=>o.team!==t.team); if(k) src=k; }
   fire('kill',src,t); if(practice){ msg(short(t)+' 쓰러짐 · 다시 선다',t.team,true); if(src.c.onKill&&!src.dead) src.c.onKill(src,t);
     after(1.2,()=>{ const q=home(t.team,3),n=mk(t.key,t.team,q.x,q.y); n.dealt=t.dealt; n.id=t.id; n.net=t.net; n.pname=t.pname; n.left=t.left; if(typeof onRespawn==='function') onRespawn(n,t); if(t.team) sand(n); const i=ents.indexOf(t); ents[i]=n; if(t===me) me=n; else foe=n; sfx('respawn'); }); return; }
-  score[src.team]++; msg(short(src)+'(이)가 '+short(t)+'(을)를 처치했습니다',src.team,true);
+  score[src.team]++; msg(short(src)+josa(short(src),'이/가')+' '+short(t)+josa(short(t),'을/를')+' 쓰러뜨렸다',src.team,true);
   if(src.c.onKill&&!src.dead) src.c.onKill(src,t);
   if((TN()>1||ents.length>2&&!RAID())&&(mode===1||mode===5)){ const left=ents.filter(o=>o.team===t.team&&!o.dead).length; if(!left){ finish(src); return; } msg((t.team?'상대 팀':'우리 팀')+' 남은 인원 '+left,t.team); return; }
   if(RAID()){ if(t.c.mon){ finish(src); return; } if(t.summoned) return; /* 데스카운트: 레이드 난이도마다 정해진 수(소란 1 · 집결 2 · 결속 2 · 군주 3 · 위신 3)를 편 전체가 나눠 쓴다. 다 쓰면 그대로 쓰러져 있고, 모두 쓰러지면 진다 */ const rv=typeof raidDC==='number'?raidDC:2; if(rv<=0){ msg(short(t)+' 쓰러짐 · 데스카운트가 없다',t.team,true); if(!ents.some(o=>o.team===t.team&&!o.summoned&&(!o.dead||o.revWait))){ const bz=ents.find(o=>o.c.mon&&!o.dead); if(bz){ msg('모두 쓰러졌다',1,true); finish(bz); } } return; } t.revWait=true; raidDC=rv-1; msg(short(t)+' 10초 뒤 부활 · 남은 데스카운트 '+(rv-1),t.team,true); after(10,()=>{ if(over) return; const q=spawnAt(t.team,t.slot||0),n=mk(t.key,t.team,q.x,q.y); n.slot=t.slot||0; n.dealt=t.dealt; n.ultUsed=t.ultUsed; n.id=t.id; n.net=t.net; n.pname=t.pname; n.left=t.left; if(typeof onRespawn==='function') onRespawn(n,t); const i=ents.indexOf(t); ents[i]=n; if(t===me) me=n; msg(short(n)+' 부활',n.team); sfx('respawn'); burst(n.x,n.y,18,'rgb('+TC[n.team]+')',5); }); return; }
@@ -257,7 +257,7 @@ const S={
 /* ───── 판 ───── */
 const CALLS=`· 스킬 수치(피해, 대기시간, 칸, 초, %)는 카드 원문 그대로 옮겼다. 캐릭터마다 다르게 처리한 것은 스킬 보기 화면 맨 아래에 있다.
 · 직업 체력·기본 공격(2023-03-17 직업 채널): 전사 500/20, 수호자 600/16, 마법사 400/14, 암살자 400/24, 지원가 500/16, 척후병 450/18.
-· 스타 시커 / 궁극 스킬은 한 판에 한 번만 쓸 수 있다(5판 3선승에서도 통틀어 한 번).
+· 궁극기(스타 시커)는 한 판에 한 번만 쓸 수 있다(5판 3선승에서도 통틀어 한 번).
 · 5판 3선승: 쓰러지면 3초 뒤 처음 자리에서 체력이 가득 찬 채 부활한다. 쓰러진 쪽의 스택·대기시간은 처음으로 돌아가고, 처치한 쪽은 그대로 이어 간다. 먼저 3번 처치하면 이긴다.
 · 1칸 = 블록 하나. 기본 경기장(시험장) 26×38칸(가로 화면에서는 38×26칸). 중력 32칸/초², 점프 1.25칸. 에어본은 적힌 칸 수만큼 띄우고, 떠 있는 동안 이동만 30%로 준다.
 · 근접·범위 공격은 높이 차 2칸 안, 투사체는 1.2칸 안에서만 맞는다. 도약은 0.6칸쯤 뜨고 돌진은 뜨지 않는다.
@@ -271,9 +271,9 @@ const CALLS=`· 스킬 수치(피해, 대기시간, 칸, 초, %)는 카드 원�
 · 컴퓨터는 보통·어려움에서 캐릭터마다 다른 순서로 스킬을 쓴다(쉬움은 사거리만 본다).
 · 멸화에 걸리면 화면 위아래가 타오르고, 병세에 걸리면 화면이 울렁인다.
 · 재림: 캐릭터를 고른 뒤 '재림 켜기'를 누르면 그 캐릭터의 재림 카드로 싸운다(재림 카드가 있는 캐릭터만). 재림 카드에는 궁극기가 없다.
-· 다인전(3대3·5대5): 우리 팀·상대 팀 칸을 눌러 팀원을 직접 고를 수 있고, 안 고른 칸은 무작위다. 아군도 컴퓨터가 움직인다. 모두 가장 가까운 적을 노리고, 위쪽 체력 줄의 상대도 가장 가까운 적으로 바뀐다. 아군에게 주는 효과(지원가의 회복·보호막·버프, 기사 서임 등)는 주변 아군에게 든다.
-· 신화급은 스킬이 많아 5~8번 칸이 더 생긴다(컴퓨터에서는 5·6·7·8 키). 신화 스킬은 궁극기와 달리 재사용 대기시간이 있어 여러 번 쓸 수 있다. 고정 피해는 저항·보호막·무적·피해 감소를 모두 무시한다.
-· 컴퓨터 조작: WASD 이동, 1·2 일반 스킬, 3 각성(초월), 4 궁극기, Shift 웅크리기, Space 점프, 마우스 좌클릭 기본기(누르고 있으면 계속 친다), Esc 멈춤. 마우스를 움직이면 그때부터 마우스가 가리키는 쪽으로 조준한다. 상대가 선 자리에 떨어지는 스킬은 조준과 상관없다.
+· 다인전(2대2·3대3·5대5): 우리 팀·상대 팀 칸을 눌러 팀원을 직접 고를 수 있고, 안 고른 칸은 무작위다. 아군도 컴퓨터가 움직인다. 모두 가장 가까운 적을 노리고, 위쪽 체력 줄의 상대도 가장 가까운 적으로 바뀐다. 아군에게 주는 효과(지원가의 회복·보호막·버프, 기사 서임 등)는 주변 아군에게 든다.
+· 신화급은 스킬이 많아 5~8번 칸이 더 생긴다(PC에서는 5·6·7·8 키). 신화 스킬은 궁극기와 달리 재사용 대기시간이 있어 여러 번 쓸 수 있다. 고정 피해는 저항·보호막·무적·피해 감소를 모두 무시한다.
+· PC 조작: WASD 이동, 1·2 일반 스킬, 3 각성(초월), 4 궁극기, Shift 웅크리기, Space 점프, 마우스 좌클릭 기본기(누르고 있으면 계속 친다), Esc 멈춤. 마우스를 움직이면 그때부터 마우스가 가리키는 쪽으로 조준한다. 상대가 선 자리에 떨어지는 스킬은 조준과 상관없다.
 · 조준: 스킬 단추를 누른 채 밀면 방향 화살표가 뜨고, 손을 떼면 그쪽으로 쓴다. 밀지 않고 떼면 상대 쪽으로 쓴다. 기본기 단추도 누른 채 밀면 그쪽으로 휘두른다. 상대가 선 자리에 떨어지는 스킬(서리검·매직 볼트 등)은 조준과 상관없다.
 · 기동력·저항 같은 수치 효과: 같은 효과가 다시 걸리면 겹쳐 쌓이지 않고 시간만 새로 된다(예: '피격시마다 1초간 기동력 20% 증가'는 여러 번 맞아도 20%). 서로 다른 효과끼리는 더해진다. 둔화는 가장 센 것 하나만 든다.
 · 침묵: 스킬과 궁극기를 못 쓴다. 기본 공격은 할 수 있다.
@@ -284,23 +284,23 @@ const CALLS=`· 스킬 수치(피해, 대기시간, 칸, 초, %)는 카드 원�
 · 여러 발 투사체의 피해는 적힌 숫자를 발 수로 나눴다(합이 카드 숫자).
 · 쇠약 = 기본 공격 -4, 스킬 -2. 은신 = 상대 조준이 따라오지 않음. 실명 = 화면이 어두워짐(컴퓨터는 자주 헛손질). 발광·멸화 = 표시만.
 · 지원가의 아군 대상 효과는 1대1이라 대부분 빈다.
-· 고화 26명, 서사 35명, 전설 29명, 히든 5명, 신화 3명과 재림 카드 35장이 들어 있다.
+· 고화 33명, 서사 51명, 전설 39명, 신화 6명, 히든 5명과 재림 카드가 들어 있다.
 · 웅크리고 있어야 하는 캐릭터(듀크·키비·라사 등)는 웅크리기 단추를 누르고 있으면 된다(PC는 Shift를 누르고 있기).
 · 가로 화면: 휴대폰을 눕히면(또는 '싸우기'를 누르면 전체 화면·가로로 바뀌는 기기에서는 저절로) 경기장이 38×26칸으로 눕고, 내가 왼쪽·상대가 오른쪽에서 시작한다. 체력 줄은 위 양쪽, 스틱은 왼쪽 아래, 단추는 오른쪽 아래에 얹힌다. 세로로 들고 시작하면 26×38칸 세로 경기장이다. 설정에서 방향을 자동·가로 고정·세로 고정으로 바꿀 수 있다. PC도 창이 넓으면 경기장이 눕는다.
-· 맵 다섯: 시험장(기본) · 결투장(좁음) · 대평원(넓음) · 기둥 숲 · 폭풍의 눈. 기둥은 걸음과 투사체를 막고(범위 스킬은 못 막음, 3칸 넘게 뜨면 넘어감), 폭풍은 20초 뒤부터 안전한 원이 줄어 밖에서는 1초마다 체력 -8(1 아래로는 안 내려감)이다. 맵 효과는 카드에 없는 것이라, 수치를 잴 때는 시험장을 쓴다.
+· 맵 13개: 시험장(기본) · 결투장(좁음) · 대평원(넓음) · 기둥 숲 · 폭풍의 눈 · 무너진 유적 · 오아시스 · 바람골 · 가시 정원 · 차원문 회랑 · 대투기장 · 수렁 늪지 · 협곡. 기둥은 걸음과 투사체를 막고(범위 스킬은 못 막음, 3칸 넘게 뜨면 넘어감), 폭풍은 20초 뒤부터 안전한 원이 줄어 밖에서는 1초마다 체력 -8(1 아래로는 안 내려감)이다. 맵 효과는 카드에 없는 것이라, 수치를 잴 때는 시험장을 쓴다.
 · 은신: 컴퓨터는 은신한 상대를 대개 놓치지만, 보통·어려움에서는 반 초마다 가끔(25%·45%) 있을 법한 자리를 어림해 친다.
-· 레이드: 우리 편(1·3·5명)이 보스 몬스터 하나와 싸운다. 보스는 2025-08 대마투연무의 마석 골렘 · 초 거대 마석 골렘 · 여덟 머리의 뱀이고 스킬 수치는 카드 그대로다. 체력은 '시험장 맞춤'(인원수에 맞춰 줄인 값)과 '카드 그대로' 가운데 고른다. 5분 안에 못 잡으면 지고, 쓰러지면 10초 뒤 부활하지만 데스카운트를 하나 쓴다. 데스카운트는 편 전체가 나눠 쓰고, 레이드 난이도마다 다르다(소란 1 · 집결 2 · 결속 2 · 군주 3 · 위신 3). 다 쓴 뒤 모두 쓰러지면 진다. 보스는 밀려나거나 뜨지 않고 상태이상은 절반만 가며, 체력 비례 피해는 체력 500 기준으로 환산해 받는다(카드에 없어 정한 것). 이기면 카드의 처치 보상·물욕 보상을 확률대로 굴려 보여 준다.
+· 레이드: 우리 편(1·2·3·5명)이 보스 몬스터 하나와 싸운다. 보스는 2025-08 대마투연무의 마석 골렘 · 초 거대 마석 골렘 · 여덟 머리의 뱀이고 스킬 수치는 카드 그대로다. 체력은 '시험장 맞춤'(인원수에 맞춰 줄인 값)과 '카드 그대로' 가운데 고른다. 5분 안에 못 잡으면 지고, 쓰러지면 10초 뒤 부활하지만 데스카운트를 하나 쓴다. 데스카운트는 편 전체가 나눠 쓰고, 레이드 난이도마다 다르다(소란 1 · 집결 2 · 결속 2 · 군주 3 · 위신 3). 다 쓴 뒤 모두 쓰러지면 진다. 보스는 밀려나거나 뜨지 않고 상태이상은 절반만 가며, 체력 비례 피해는 체력 500 기준으로 환산해 받는다(카드에 없어 정한 것). 이기면 카드의 처치 보상·물욕 보상을 확률대로 굴려 보여 준다.
 · 대돌격(2023-06-14 규칙): 용사 넷과 마왕 하나. 마왕은 체력 5배 · 재사용 대기시간 절반 · 체력 비례 피해 절반. 용사는 마왕 처치, 마왕은 용사 전멸이 승리 조건이고 부활은 없다. 내가 용사일지 마왕일지 고른다. 신화 캐릭터는 마왕이 될 수 없어, 마왕 자리에 신화가 오면 역할이 바뀐다. 체력 비례 피해 절반은 스킬 피해 식에 든 비례분에만 든다(과열·붕괴처럼 따로 들어가는 비례 피해에는 아직 안 든다).
 · 점령전: 맵 가운데 지점에 한 팀만 서 있으면 1초에 1점, 40점 먼저. 쓰러져도 3초 뒤 부활한다. 1대1·다인전 모두 된다.
-· 딜량 그래프: 결과 화면에 그 판에 나온 모두의 준 피해가 막대로 뜬다(막대 안의 옅은 띠는 패시브로 준 몫). 스킬 표의 줄에도 막대가 깔린다.
+· 피해 그래프: 결과 화면에 그 판에 나온 모두의 준 피해가 막대로 뜬다(막대 안의 옅은 띠는 패시브로 준 몫). 스킬 표의 줄에도 막대가 깔린다.
 · 무작위 등급: '무작위에 나올 등급'에서 켜 둔 등급만 무작위(내 캐릭터 · 상대 · 다인전 빈 칸)에 나온다.
-· 화면 짜임: 고르는 화면은 대전 · 캐릭터 · 함께 · 설정 네 쪽이다(세로는 아래 탭, 가로는 왼쪽 탭). 나·상대 칸과 싸우기 단추는 늘 보인다. 캐릭터 쪽에서는 이름으로 찾을 수 있고, 고른 캐릭터가 '최근' 줄에 남는다. 뒤로 가기는 열린 것부터 닫고 싸우는 중에는 멈춘다. 설정에서 조작 단추 크기와 왼손 배치를 바꾼다.
+· 화면 짜임: 고르는 화면은 대전 · 캐릭터 · 함께 · 나락 · 가방 · 기록 · 설정 일곱 쪽이다(세로는 아래 탭, 가로는 왼쪽 탭). 나·상대 칸과 싸우기 단추는 늘 보인다. 캐릭터 쪽에서는 이름으로 찾을 수 있고, 고른 캐릭터가 '최근' 줄에 남는다. 뒤로 가기는 열린 것부터 닫고 싸우는 중에는 멈춘다. 설정에서 조작 단추 크기와 왼손 배치를 바꾼다.
 · 친구와 함께: 고르는 화면의 '함께' 쪽에서 방을 만들거나 방 코드로 들어간다. 싸움은 방장 기기에서 돌아가고 들어온 사람은 화면을 받아 그리므로, 들어온 쪽은 조작이 조금 늦게 먹을 수 있다. 방장이 화면을 끄거나 멈추면 모두 멈춘다.
-· 세계관: 스킬 보기 화면 아래에 그 인물의 세계관 글(노션 정리본에서 옮김)과 함께 나오는 인물이 붙는다.
+· 세계관: 스킬 보기 화면 아래에 그 인물의 세계관 글과 함께 나오는 인물이 붙는다.
 · 길잡이: 스킬 보기 화면 맨 위에 '처음 잡는다면' 요약이 붙고, 연습에서는 단추를 하나씩 눌러 보는 할 일 목록이 뜬다(설정에서 끌 수 있다).
 · 조합 캐릭터 만들기: 설정 쪽에서 스킬 네 칸(직접 만들기 또는 기존 캐릭터의 스킬 가져오기), 권능 3칸, 특전 2칸으로 캐릭터를 만든다. 권능·특전은 2026년 카드 가운데 시험장에서 통하는 것(금강지체, 패왕의 그릇, 영혼의 그릇, (僞)영웅의 기상, 연격성, 한계 해방 등)을 카드 수치 그대로 넣었다. 가져온 스킬은 원래 캐릭터의 패시브가 따라오지 않아 조건을 못 채울 수 있으니 '조건 무시'를 켤 수 있다. 이 기기에만 남고, 친구와 함께에서는 쓸 수 없다.
 · 카드로 캐릭터 만들기: 설정 쪽에서 카드 원문을 붙여 넣으면 스킬 초안이 만들어져 시험장에 들어간다. 초안은 이 기기에만 남고, 친구와 함께에서는 쓸 수 없다.
-· 대전표: 고르는 화면 아래 '컴퓨터끼리 대전표'에서 컴퓨터끼리 모두 붙여 캐릭터별 승률과 상대별 전적을 본다.
+· 대전표: 설정 쪽의 '대전표'에서 컴퓨터끼리 모두 붙여 캐릭터별 승률과 상대별 전적을 본다.
 · 이동 스틱은 화면 왼쪽 아무 데나 누르면 그 자리에 생긴다(설정에서 제자리로 바꿀 수 있다).
 · 설정 · 화면과 타격감: 그림 품질(자동은 버벅이면 해상도를 낮춤), 스킬 윤곽선, 화면 흔들림, 타격 멈칫, 피격 테두리, 피해 숫자, 진동을 켜고 끌 수 있다. 싸우는 중에는 ≡ 메뉴에서도 바꾼다.`;
 function mk(key,team,x,y){ const c=CH[key]; const e={id:++UID,key,c,team,x,y,rad:c.rad||0,aim:LAND?{x:team?-1:1,y:0}:{x:0,y:team?1:-1},mv:{x:0,y:0},hp:c.hp,max:c.hp,atk:c.atk,st:[],sh:[],cd:{b:0,n1:0,n2:0,aw:0,ult:0,crouch:0,x1:0,x2:0,x3:0,x4:0},busy:0,chant:0,free:0,lastFight:-99,dash:null,ultUsed:false,z:0,vz:0,launched:false,dealt:{},dead:false,ai:{t:0,side:1,sideT:0}}; c.init(e); return e; }
@@ -326,8 +326,8 @@ function uiBegin(){
   document.querySelectorAll('.ponly').forEach(x=>x.hidden=!practice);
   $('hb-me').querySelector('.nm').textContent=me.c.name; $('hb-foe').querySelector('.nm').textContent=foe.c.name;
   document.querySelectorAll('.sk').forEach(b=>{ const s=b.dataset.s; b.className='sk';
-    if(s==='b'){ b.innerHTML='기본기<small>ATK '+(+me.atk||0)+'</small><span class="cd"></span>'; return; } if(s==='jump'){ b.innerHTML='점프<small>1.25칸</small><span class="cd"></span>'; return; }
-    const k=me.c.skills[s]; b.style.visibility=k?'visible':'hidden'; if(k) b.innerHTML=esc(k.name)+'<small class="kind">'+esc(k.kind||KIND[s])+(k.cd>=1?' '+k.cd+'s':'')+'</small><small class="need">'+esc(k.need||'')+'</small><span class="cd"></span>'; });
+    if(s==='b'){ b.innerHTML='기본기<small>공격 '+(+me.atk||0)+'</small><span class="cd"></span>'; return; } if(s==='jump'){ b.innerHTML='점프<small>1.25칸</small><span class="cd"></span>'; return; }
+    const k=me.c.skills[s]; b.style.visibility=k?'visible':'hidden'; if(k) b.innerHTML=esc(k.name)+'<small class="kind">'+esc(k.kind||KIND[s])+(k.cd>=1?' '+k.cd+'초':'')+'</small><small class="need">'+esc(k.need||'')+'</small><span class="cd"></span>'; });
 }
 function sand(e){ e.max=e.hp=sandInf?1e9:sandHp; e.sand=true; }
 function finish(winner){ if(over) return; over={winner,t:now}; if(benching) return; fire('end',winner); setTimeout(showResult,900); }
@@ -338,7 +338,7 @@ function chart(){ const L=ents.filter(e=>e&&e.dealt).map(e=>{ let sum=0,pas=0; f
 function tbl(e){ const rows=Object.entries(e.dealt).sort((a,b)=>b[1]-a[1]); const sum=rows.reduce((s,r)=>s+r[1],0),mx=Math.max(1,...rows.map(r=>r[1]));
   return '<tr><th>스킬</th><th>준 피해</th></tr>'+rows.map(r=>'<tr><td style="background:linear-gradient(90deg,rgba('+TC[e.team]+',.16) '+(100*r[1]/mx).toFixed(1)+'%,transparent 0)">'+esc(r[0])+(passiveOf(e,r[0])?' <span style="color:#7df0d2;font-size:11px">패시브</span>':'')+'</td><td>'+Math.round(r[1])+'</td></tr>').join('')+'<tr><td><b>합계</b> · 초당 '+(sum/Math.max(1,over.t)).toFixed(1)+'</td><td><b>'+Math.round(sum)+'</b></td></tr>'; }
 function showResult(){ if(!over) return; running=false; wakeOff(); $('menu').style.display='none'; const win=!!over.winner&&over.winner.team===0;
-  $('r-small').textContent=over.winner?(win?'VICTORY':'DEFEAT'):(practice?'PRACTICE':'AETHER'); $('r-title').textContent=over.winner?(win?'승리':'패배'):(practice?'연습 끝':'그만둠'); $('r-sub').textContent=(mode===4?'점령 '+cap[0]+' : '+cap[1]+' · ':'')+(mode>1?'처치 '+score[0]+' : '+score[1]+' · ':'')+over.t.toFixed(1)+'초 · 남은 체력 나 '+Math.ceil(me.hp)+' / 상대 '+Math.ceil(foe.hp);
+  $('r-small').textContent=over.winner?(win?'VICTORY':'DEFEAT'):(practice?'PRACTICE':'AETHER'); $('r-title').textContent=over.winner?(win?'승리':'패배'):(practice?'연습 끝':'중단'); $('r-sub').textContent=(mode===4?'점령 '+cap[0]+' : '+cap[1]+' · ':'')+(mode>1?'처치 '+score[0]+' : '+score[1]+' · ':'')+over.t.toFixed(1)+'초 · 남은 체력 나 '+Math.ceil(me.hp)+' / 상대 '+Math.ceil(foe.hp);
   if(over.winner) sfx(win?'win':'lose'); $('r-me-h').textContent='나 · '+me.c.name; $('r-foe-h').textContent='상대 · '+foe.c.name; $('r-loot').innerHTML=RAID()&&typeof lootHtml==='function'?lootHtml(win):''; $('r-chart').innerHTML=chart(); $('r-me').innerHTML=tbl(me); $('r-foe').innerHTML=tbl(foe); $('res').hidden=false; $('res').scrollTop=0; }
 
 /* ───── 행동 ───── */
@@ -355,8 +355,8 @@ function cast(e,slot){ if(NET.client){ if(e===me) NET.cast(slot); return true; }
   { const kd0=k.kind||KIND[slot]; for(const s2 of e.st.slice()){ if(!s2.onCast) continue; const r=s2.onCast(e,slot,kd0); if(r==='deny'){ say(e,'제한','#d7a6ff'); return false; } if(r===true){ e.cd[slot]=k.cd||0.5; if(slot==='ult'&&!free) e.ultUsed=true; return true; } } }
   for(const gate of CASTGATE){ if(gate(e,slot,k)){ e.cd[slot]=k.cd||0.5; return true; } }
   e.cd[slot]=k.cd||0.5; const kd=k.kind||KIND[slot];
-  if(slot==='ult'){ msg([['★ '+short(e)+' >> ','#e3c377'],['('+kd+') : ','#e3c377'],[k.name,'#fff6d6'],[' (X)','#97a1cf']],e.team,true); if(e===me){ banner={who:e.c.name,skill:k.name,team:e.team,t0:performance.now(),e}; slowUntil=performance.now()+650; shake=.4; } else mini={who:short(e),skill:k.name,team:e.team,t0:performance.now()}; sfx('ult'); buzz([40,60,90]); burst(e.x,e.y,40,'#e3c377',8); }
-  else if(k.cd>=1){ /* 다인전에서는 남의 스킬을 왼쪽 기록 대신 그 캐릭터 밑에 작게 띄운다 */ if(OPT.log==='all'||(OPT.log==='auto'&&(TN()<=1||e===me))) msg([[short(e)+'  ','rgb('+TC[e.team]+')'],[kd+' ',typeof kcol==='function'?kcol(k,slot):'#97a1cf'],[k.name,'#ffffff'],['  '+k.cd+'s','#8088ad']],e.team); else e.tag={n:k.name,t0:now}; castSnd(e,slot); }
+  if(slot==='ult'){ msg([['★ '+short(e)+' >> ','#e3c377'],['('+kd+') : ','#e3c377'],[k.name,'#fff6d6']],e.team,true); if(e===me){ banner={who:e.c.name,skill:k.name,team:e.team,t0:performance.now(),e}; slowUntil=performance.now()+650; shake=.4; } else mini={who:short(e),skill:k.name,team:e.team,t0:performance.now()}; sfx('ult'); buzz([40,60,90]); burst(e.x,e.y,40,'#e3c377',8); }
+  else if(k.cd>=1){ /* 다인전에서는 남의 스킬을 왼쪽 기록 대신 그 캐릭터 밑에 작게 띄운다 */ if(OPT.log==='all'||(OPT.log==='auto'&&(TN()<=1||e===me))) msg([[short(e)+'  ','rgb('+TC[e.team]+')'],[kd+' ',typeof kcol==='function'?kcol(k,slot):'#97a1cf'],[k.name,'#ffffff'],['  '+k.cd+'초','#8088ad']],e.team); else e.tag={n:k.name,t0:now}; castSnd(e,slot); }
   else say(e,k.name,e.team?'#ffb9c1':'#b6f1ff');
   e.castFx={t0:now,ult:slot==='ult'}; k.cast(e); if(e.c.onCast) e.c.onCast(e,slot); if(slot!=='crouch') for(const z of zones.slice()) if(z.onCast&&z.until>now&&Math.hypot(e.x-z.x,e.y-z.y)<=z.r) z.onCast(z,e,slot); fire('cast',e,slot,k); return true; }
 
@@ -472,15 +472,15 @@ function draw(){ g.setTransform(dpr*cell,0,0,dpr*cell,0,0); g.fillStyle='#060917
   for(const f of feats) if(f.t==='storm') FEAT.storm.draw(f);
   fire('draw:world');
   g.setTransform(dpr*cell,0,0,dpr*cell,0,0);
-  { let y=Math.max(.75+TOPC,typeof HUDY==='number'?HUDY:0); g.textAlign='left'; const live=msgs.filter(m=>now-m.t0<3),fit=typeof HUDLIM==='number'&&HUDLIM>0?Math.max(1,Math.floor((HUDLIM-y)/.76)+1):99; /* 기록 줄은 화면에 들어갈 만큼만(최신 것부터) */ for(const m of live.slice(-fit)){ const a=(now-m.t0)/3; if(a>=1) continue; g.globalAlpha=Math.min(1,(1-a)*4); g.font=(m.big?'800 .5':'600 .43')+'px "Gothic A1",sans-serif';
-      const w=m.seg.reduce((s2,x)=>s2+g.measureText(x[0]).width,0); g.fillStyle=m.big?'rgba(40,30,6,.82)':'rgba(6,9,23,.72)'; g.fillRect(.25,y-.48,w+.5,.66); g.fillStyle=m.big?'#e3c377':'rgb('+TC[m.team]+')'; g.fillRect(.25,y-.48,.08,.66);
+  { let y=Math.max(.75+TOPC,typeof HUDY==='number'?HUDY:0); g.textAlign='left'; const live=msgs.filter(m=>now-m.t0<3),fit=typeof HUDLIM==='number'&&HUDLIM>0?Math.max(1,Math.floor((HUDLIM-y)/.76)+1):99; /* 기록 줄은 화면에 들어갈 만큼만(최신 것부터) */ for(const m of live.slice(-fit)){ const a=(now-m.t0)/3; if(a>=1) continue; g.globalAlpha=Math.min(1,(1-a)*4); let fs=m.big?.46:.4; const fnt=()=>{ g.font=(m.big?'800 ':'600 ')+fs.toFixed(3)+'px "Gothic A1",sans-serif'; return m.seg.reduce((s2,x)=>s2+g.measureText(x[0]).width,0); };
+      /* 기록 줄이 길면 글자를 줄여 화면(연타 숫자가 떠 있으면 그 왼쪽) 안에 넣는다 */ const lim=VW-1-((combo.n>=2&&now-combo.t<2&&y<(practice?4.6:2.6)+TOPC)?5.4:0); let w=fnt(); if(w>lim){ fs=Math.max(.27,fs*lim/w); w=fnt(); } g.fillStyle=m.big?'rgba(40,30,6,.82)':'rgba(6,9,23,.72)'; g.fillRect(.25,y-.48,w+.5,.66); g.fillStyle=m.big?'#e3c377':'rgb('+TC[m.team]+')'; g.fillRect(.25,y-.48,.08,.66);
       let x=.5; for(const sg of m.seg){ g.fillStyle=sg[1]; g.fillText(sg[0],x,y); x+=g.measureText(sg[0]).width; } y+=.76; } g.globalAlpha=1;
     msgs=msgs.filter(m=>now-m.t0<3);
-    { procs=procs.filter(q=>now-q.t0<1.8); let y=VH-((mode>1||TN()>1)?1.6:.7)-(procs.length-1)*.74; g.textAlign='center'; for(const q of procs){ const a=(now-q.t0)/1.8; g.globalAlpha=Math.min(1,(1-a)*3.5,a*12+.2); g.font='700 .44px "Gothic A1",sans-serif';
+    { procs=procs.filter(q=>now-q.t0<1.8); let y=VH-((mode>1||TN()>1)?1.6:.7)-(typeof PROCLIFT==='number'?PROCLIFT:0)-(procs.length-1)*.74; g.textAlign='center'; for(const q of procs){ const a=(now-q.t0)/1.8; g.globalAlpha=Math.min(1,(1-a)*3.5,a*12+.2); g.font='700 .44px "Gothic A1",sans-serif';
         const t1='패시브 ',t2=q.who+' · '+q.name,t3=q.txt?'  '+q.txt:'',w1=g.measureText(t1).width,w2=g.measureText(t2).width,w3=g.measureText(t3).width,w=w1+w2+w3,x0=BCX-w/2;
         g.fillStyle='rgba(6,9,23,.8)'; g.fillRect(x0-.3,y-.47,w+.6,.64); g.strokeStyle='rgba('+TC[q.team]+',.8)'; g.lineWidth=1.5/cell; g.strokeRect(x0-.3,y-.47,w+.6,.64);
         g.textAlign='left'; g.fillStyle='#e3c377'; g.fillText(t1,x0,y); g.fillStyle='rgb('+TC[q.team]+')'; g.fillText(t2,x0+w1,y); g.fillStyle='#c9cfee'; g.fillText(t3,x0+w1+w2,y); y+=.74; } g.globalAlpha=1; }
-    if(TN()>1){ g.textAlign='center'; g.font='700 .44px "Gothic A1",sans-serif'; g.fillStyle='#eef1ff'; g.fillText(mode===6?'레이드 · '+Math.max(0,Math.ceil(RAIDT-now))+'초':mode===1?'섬멸':mode===5?'대돌격':mode===4?cap[0]+' : '+cap[1]:mode===7&&typeof TG!=='undefined'&&TG?(3-TG.kills[1])+' : '+(3-TG.kills[0]):score[0]+' : '+score[1],BCX,VH-.62); if(mode>1&&mode!==6&&mode!==5){ g.font='600 .28px "Gothic A1",sans-serif'; g.fillStyle='#97a1cf'; g.fillText(mode===4?'점령 '+CAPGOAL+'점 먼저':mode===7?'남은 캐릭터':GOAL()+'킬 먼저',BCX,VH-.22); }
+    if(TN()>1){ g.textAlign='center'; g.font='700 .44px "Gothic A1",sans-serif'; g.fillStyle='#eef1ff'; g.fillText(mode===6?'레이드 · '+Math.max(0,Math.ceil(RAIDT-now))+'초':mode===1?'섬멸':mode===5?'대돌격':mode===4?cap[0]+' : '+cap[1]:mode===7&&typeof TG!=='undefined'&&TG?(3-TG.kills[1])+' : '+(3-TG.kills[0]):score[0]+' : '+score[1],BCX,VH-.62); if(mode>1&&mode!==6&&mode!==5){ g.font='600 .28px "Gothic A1",sans-serif'; g.fillStyle='#97a1cf'; g.fillText(mode===4?'점령 '+CAPGOAL+'점 먼저':mode===7?'남은 캐릭터':GOAL()+'번 처치 먼저',BCX,VH-.22); }
       for(let t=0;t<2;t++){ const L=ents.filter(o=>o.team===t).sort((a,b)=>(a.slot||0)-(b.slot||0)),w=Math.min(TOPC?.8:.95,(BHW-1.35)/L.length-.1); L.forEach((o,i)=>{ const x=t?BCX+1.15+i*(w+.1):BCX-1.15-(i+1)*(w+.1)+.1,y2=VH-.72; g.fillStyle='#2a3566'; g.fillRect(x,y2,w,.16); if(!o.dead){ g.fillStyle='rgb('+TC[t]+')'; g.fillRect(x,y2,w*Math.max(0,o.hp/o.max),.16); } g.fillStyle=o.dead?'#5a6390':(o===me?'#fff6d6':o.c.col); g.font='600 .26px "Gothic A1",sans-serif'; g.textAlign='left'; g.fillText(short(o).slice(0,3),x,y2+.48); }); } g.textAlign='center'; }
     else if(mode===4){ g.textAlign='center'; g.font='700 .5px "Gothic A1",sans-serif'; g.fillStyle='rgb('+TC[0]+')'; g.fillText(cap[0],BCX-.9,VH-.5); g.fillStyle='rgb('+TC[1]+')'; g.fillText(cap[1],BCX+.9,VH-.5); g.font='600 .3px "Gothic A1",sans-serif'; g.fillStyle='#97a1cf'; g.fillText('점령 '+CAPGOAL,BCX,VH-.52); }
     else if(mode>1){ g.textAlign='center'; for(let t=0;t<2;t++) for(let i=0;i<mode;i++){ const x=BCX+(t?1:-1)*(.55+i*.5),yy=VH-.55; g.beginPath(); g.arc(x,yy,.16,0,7); g.fillStyle=i<score[t]?'rgb('+TC[t]+')':'#2a3566'; g.fill(); } g.font='600 .38px "Gothic A1",sans-serif'; g.fillStyle='#97a1cf'; g.fillText('대',BCX,VH-.42); }
@@ -573,7 +573,7 @@ function drawSel(){
     $('roster').innerHTML=N>1?['al','fo'].filter(gk=>RAID()?gk==='al':!(mode===5&&!practice)||gk===(raidBoss()?'fo':'al')).map(gk=>'<div class="rrow'+(gk==='fo'?' foe':'')+'"><em>'+(gk==='al'?'우리 팀':'상대 팀')+'</em>'+Array.from({length:N-1},(_,i)=>{ const k=sel[gk][i],ok=k&&CH[k]; return '<button type="button" class="chip'+(slot===gk+i?' on':'')+(ok?'':' rnd')+'" data-r="'+gk+i+'">'+(ok?CH[k].name.split(', ')[1]:'무작위')+'</button>'; }).join('')+'</div>').join('')+'<button type="button" class="ghost" id="rclr" style="height:36px;margin-top:8px"'+(xs(slot)?'':' disabled')+'>고른 칸을 무작위로 되돌리기</button>':''; }
   $('hint').textContent=slot==='me'?'아래에서 내 캐릭터를 고른다':slot==='foe'?'아래에서 상대를 고른다':'아래에서 이 칸의 팀원을 고른다 (안 고르면 무작위)';
   const hid=c=>typeof locked==='function'&&locked(c.key),gok=c=>!c.re&&!hid(c)&&(gf==='전체'||c.grade===gf); $('tabs').innerHTML=ORDER.map(c=>'<button type="button" role="tab" data-c="'+c+'" aria-selected="'+(tab===c)+'">'+c+'<small>'+Object.values(CH).filter(x=>x.cls===c&&gok(x)).length+'</small></button>').join('');
-  const b=CLASSES[tab]; $('clsline').textContent='@'+tab+' · HP '+b.hp+' / ATK '+b.atk;
+  const b=CLASSES[tab]; $('clsline').textContent='@'+tab+' · 체력 '+b.hp+' / 공격 '+b.atk;
   const qq=($('q').value||'').trim(); $('tabs').style.display=$('gf').style.display=qq?'none':''; $('clsline').textContent=qq?"'"+qq+"' 찾은 결과 (직업·등급 가리지 않음)":$('clsline').textContent; drawRecent();
   $('list').innerHTML=Object.values(CH).filter(c=>qq?!c.re&&!hid(c)&&c.name.includes(qq):c.cls===tab&&gok(c)).sort((a,b)=>GORD[a.grade]-GORD[b.grade]).map(c=>{ const [ttl,nm]=c.name.split(', '),m=sel.me===c.key,f=sel.foe===c.key;
     return '<div class="ch'+(m?' me':'')+(f?' foe':'')+'" style="--g:'+GCOL[c.grade]+'"><button class="pick" type="button" data-k="'+c.key+'"><div class="ttl">'+ttl+'<span class="gr">'+c.grade+(CH[c.key+'_r']?' · 재림 있음':'')+'</span>'+(m?'<span class="tagme">나</span>':'')+(f?'<span class="tagfoe">상대</span>':'')+'</div><div class="nm"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+c.col+';margin-right:7px"></i>'+nm+'</div><div class="rt">'+rate(c.key)+(typeof mastery==='function'?mastery(c.key):'')+'</div></button><button class="info" type="button" data-i="'+c.key+'">스킬</button></div>'; }).join('')+(typeof lockNote==='function'?lockNote(tab,qq):''); }
@@ -590,8 +590,8 @@ $('roster').onclick=e=>{ const c=e.target.closest('.chip'); if(c){ slot=c.datase
 $('reb').onclick=()=>{ if(xs(slot)||!CH[sel[slot]+'_r']) return; sel[slot+'R']=!sel[slot+'R']; drawSel(); save(); };
 $('rebi').onclick=()=>{ if(!xs(slot)&&CH[sel[slot]+'_r']) info(sel[slot]+'_r'); };
 $('calls').textContent=CALLS;
-function modeNote(){ const T=practice?1:teamN; $('raid').hidden=!(mode===5&&!practice); $('monrow').hidden=!RAID(); if(RAID()&&typeof drawMon==='function') drawMon(); $('size').style.visibility=mode===5&&!practice?'hidden':'visible'; $('mode').querySelector('[data-m="1"]').textContent=T>1?'섬멸전':'단판'; $('mode').querySelector('[data-m="3"]').textContent=T>1?(3*T)+'킬 선취':'5판 3선승'; $('size').style.opacity=practice?.4:1;
-  $('modenote').textContent=RAID()?'우리 편 '+T+'명이 보스 몬스터 하나와 싸운다. '+Math.round(RAIDT/60)+'분 안에 쓰러뜨리면 이기고, 시간이 다 되면 진다. 쓰러지면 10초 뒤 부활하지만 데스카운트를 하나 쓴다. 데스카운트는 편 전체가 나눠 쓰고, 레이드 난이도마다 다르다(소란 1 · 집결 2 · 결속 2 · 군주 3 · 위신 3). 다 쓴 뒤 모두 쓰러지면 진다. 보스의 큰 스킬은 쓰기 전에 범위가 먼저 보이니 그 사이에 벗어난다. 보스는 밀려나거나 뜨지 않고, 기절·침묵·둔화 같은 상태이상은 절반만 간다.':mode===5&&!practice?'다섯이 싸운다: 용사 넷과 마왕 하나. 마왕은 체력이 5배이고 재사용 대기시간이 절반이며, 체력 비례 피해를 절반만 받는다. 용사는 마왕을 쓰러뜨리면, 마왕은 용사를 모두 쓰러뜨리면 이긴다. 부활은 없다. '+(raidBoss()?'상대 칸이 용사 하나, 상대 팀 칸 셋이 나머지 용사다.':'상대 칸이 마왕, 우리 팀 칸 셋이 동료 용사다.')+' 안 고른 칸은 컴퓨터가 무작위로 채운다. 신화 캐릭터는 마왕이 될 수 없다.':mode===4&&!practice?'맵 가운데에 점령 지점이 생긴다. 한 팀만 올라서 있으면 1초에 1점, '+CAPGOAL+'점을 먼저 모으면 이긴다. 쓰러져도 3초 뒤 부활한다.'+(T>1?' 팀원 칸을 눌러 직접 고를 수 있다.':''):practice?'상대 칸의 캐릭터가 샌드백이 된다(1대1). 쓰러지면 바로 다시 선다. 끝내려면 싸우는 중 ≡ 단추.':T>1?(mode===1?'부활 없음. 상대 팀 '+T+'명을 모두 쓰러뜨리면 이긴다. 쓰러지면 남은 아군을 따라 관전한다.':'쓰러져도 3초 뒤 부활. 팀 합계 '+(3*T)+'킬을 먼저 내면 이긴다.')+' 팀원 칸을 눌러 직접 고를 수 있고, 안 고른 칸은 무작위로 채운다.':(mode===1?'먼저 쓰러뜨리면 이긴다.':'쓰러져도 3초 뒤 부활. 3킬을 먼저 내면 이긴다.'); if($('hint')) drawSel(); }
+function modeNote(){ const T=practice?1:teamN; $('raid').hidden=!(mode===5&&!practice); $('monrow').hidden=!RAID(); if(RAID()&&typeof drawMon==='function') drawMon(); $('size').style.visibility=mode===5&&!practice?'hidden':'visible'; $('mode').querySelector('[data-m="1"]').textContent=T>1?'섬멸전':'단판'; $('mode').querySelector('[data-m="3"]').textContent=T>1?(3*T)+'처치 선취':'5판 3선승'; $('size').style.opacity=practice?.4:1;
+  $('modenote').textContent=RAID()?'우리 편 '+T+'명이 보스 몬스터 하나와 싸운다. '+Math.round(RAIDT/60)+'분 안에 쓰러뜨리면 이기고, 시간이 다 되면 진다. 쓰러지면 10초 뒤 부활하지만 데스카운트를 하나 쓴다. 데스카운트는 편 전체가 나눠 쓰고, 레이드 난이도마다 다르다(소란 1 · 집결 2 · 결속 2 · 군주 3 · 위신 3). 다 쓴 뒤 모두 쓰러지면 진다. 보스의 큰 스킬은 쓰기 전에 범위가 먼저 보이니 그 사이에 벗어난다. 보스는 밀려나거나 뜨지 않고, 기절·침묵·둔화 같은 상태이상은 절반만 간다.':mode===5&&!practice?'다섯이 싸운다: 용사 넷과 마왕 하나. 마왕은 체력이 5배이고 재사용 대기시간이 절반이며, 체력 비례 피해를 절반만 받는다. 용사는 마왕을 쓰러뜨리면, 마왕은 용사를 모두 쓰러뜨리면 이긴다. 부활은 없다. '+(raidBoss()?'상대 칸이 용사 하나, 상대 팀 칸 셋이 나머지 용사다.':'상대 칸이 마왕, 우리 팀 칸 셋이 동료 용사다.')+' 안 고른 칸은 컴퓨터가 무작위로 채운다. 신화 캐릭터는 마왕이 될 수 없다.':mode===4&&!practice?'맵 가운데에 점령 지점이 생긴다. 한 팀만 올라서 있으면 1초에 1점, '+CAPGOAL+'점을 먼저 모으면 이긴다. 쓰러져도 3초 뒤 부활한다.'+(T>1?' 팀원 칸을 눌러 직접 고를 수 있다.':''):practice?'상대 칸의 캐릭터가 샌드백이 된다(1대1). 쓰러지면 바로 다시 선다. 끝내려면 싸우는 중 ≡ 단추.':T>1?(mode===1?'부활 없음. 상대 팀 '+T+'명을 모두 쓰러뜨리면 이긴다. 쓰러지면 남은 아군을 따라 관전한다.':'쓰러져도 3초 뒤 부활. 팀 합계 '+(3*T)+'번 먼저 처치하면 이긴다.')+' 팀원 칸을 눌러 직접 고를 수 있고, 안 고른 칸은 무작위로 채운다.':(mode===1?'먼저 쓰러뜨리면 이긴다.':'쓰러져도 3초 뒤 부활. 3번 먼저 처치하면 이긴다.'); if($('hint')) drawSel(); }
 $('size').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; teamN=+b.dataset.n; $('size').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); modeNote(); save(); };
 $('gf').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; gf=b.dataset.g; $('gf').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); drawSel(); save(); };
 function setMode(m){ practice=m===0; mode=m||1; modeNote(); $('mode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.m===m)); $('popt').hidden=!practice; $('start').textContent=practice?'연습 시작':'싸우기'; save(); }
@@ -637,9 +637,9 @@ $('p-zero').onclick=()=>{ dlog=[]; total=0; best=0; me.dealt={}; resume(); };
 $('p-mute').onclick=()=>{ muted=!muted; $('p-mute').textContent=muted?'소리 켜기':'소리 끄기'; };
 /* 그만두기는 두 번 눌러야 한다 */
 { let armed=0; $('p-quit').onclick=()=>{ const t=performance.now(); if(t-armed>2600){ armed=t; $('p-quit').textContent='한 번 더 누르면 그만둔다'; setTimeout(()=>{ $('p-quit').textContent='그만두기'; },2600); return; } armed=0; $('p-quit').textContent='그만두기'; $('pause').hidden=true; paused=false; over={winner:null,t:now}; if(typeof netQuit==='function') netQuit(); showResult(); }; }
-function info(key){ const c=CH[key],[ttl,nm]=c.name.split(', '); $('i-ttl').textContent=ttl; $('i-title').textContent=nm; $('i-sub').textContent=c.grade+' · '+c.cls+' · HP '+c.hp+' / ATK '+c.atk+' (직업 기준값)';
+function info(key){ const c=CH[key],[ttl,nm]=c.name.split(', '); $('i-ttl').textContent=ttl; $('i-title').textContent=nm; $('i-sub').textContent=c.grade+' · '+c.cls+' · 체력 '+c.hp+' / 공격 '+c.atk+' (직업 기준값)';
   if(typeof fmtCard==='function') $('i-text').innerHTML=fmtCard(CARDTEXT[key]); else $('i-text').innerHTML=(CARDTEXT[key]||'').split('\n').map(l=>/^\s*#/.test(l)?'<span style="color:var(--muted)">'+esc(l)+'</span>':/^\s*@/.test(l)?'<span style="color:var(--g-seosa)">'+esc(l)+'</span>':esc(l).replace(/'[^']*'/g,m=>'<span style="color:var(--ok)">'+m+'</span>')).join('\n');
-  $('i-map').innerHTML='<tr><th>단추</th><th>스킬</th></tr>'+['n1','n2','aw','ult','crouch','x1','x2','x3','x4'].filter(s=>c.skills[s]).map(s=>'<tr><td>'+(c.skills[s].kind||KIND[s]||'신화')+(s==='n1'?' ①':s==='n2'?' ②':s[0]==='x'?' '+(+s[1]+4)+'번 칸':'')+'</td><td>'+c.skills[s].name+(c.skills[s].need?' · '+c.skills[s].need:'')+'</td></tr>').join('')+(c.altBasic?'<tr><td>기본기</td><td>카드의 기본 공격 변화</td></tr>':'');
+  $('i-map').innerHTML='<tr><th>단추</th><th>스킬</th></tr>'+['n1','n2','aw','ult','crouch','x1','x2','x3','x4'].filter(s=>c.skills[s]).map(s=>'<tr><td>'+String(c.skills[s].kind||KIND[s]||'신화').replace('Active-Awaken','각성').replace('Active','일반').replace('Ultimate','궁극')+(s==='n1'?' ①':s==='n2'?' ②':s[0]==='x'?' '+(+s[1]+4)+'번 칸':'')+'</td><td>'+c.skills[s].name+(c.skills[s].need?' · '+c.skills[s].need:'')+'</td></tr>').join('')+(c.altBasic?'<tr><td>기본기</td><td>카드의 기본 공격 변화</td></tr>':'');
   $('i-note').textContent=c.note||'없음. 카드 그대로다.'; $('i-lore').innerHTML=loreHtml(key); if(typeof guideHtml==='function') $('i-guide').innerHTML=guideHtml(key); $('info').hidden=false; $('info').scrollTop=0; }
 /* 세계관 연결: 정리본에서 뽑은 대목(lore.js)과, 카드·세계관 글에 서로 이름이 나오는 인물들 */
 const nameRe=n=>new RegExp('(^|[^가-힣])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^가-힣]|(은|는|이|가|을|를|의|와|과|도|에게|에|로)([^가-힣]|$))');
@@ -648,7 +648,7 @@ function related(key){ const bk=CH[key].re?CH[key].base:key,my=CH[bk].name.split
 function loreHtml(key){ const bk=CH[key].re?CH[key].base:key,L=LORE[bk],R=related(key); let h='';
   if(L){ h+='<h2>세계관</h2>'; if(L.me) h+='<p class="note">'+esc(L.me)+'</p>'; h+=L.st.map(x=>'<p class="note">'+esc(x)+'</p>').join('')+L.rel.map(x=>'<p class="note"><b style="color:var(--gold)">'+esc(x[0])+'</b> — '+esc(x[1])+'</p>').join(''); }
   if(R.length) h+='<h2>함께 나오는 인물</h2><div class="row" id="i-rel">'+R.map(k=>'<button type="button" data-i="'+k+'" style="flex:0 1 auto;min-width:0;padding:0 12px;height:38px"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+CH[k].col+';margin-right:6px"></i>'+CH[k].name.split(', ')[1]+'</button>').join('')+'</div>';
-  return h?h+'<p class="sub" style="margin-top:8px">세계관 글은 노션 \'맥스 세계관 정리본 (정사)\'에서 옮겼다.</p>':''; }
+  return h||''; }
 $('i-lore').onclick=e=>{ const b=e.target.closest('button[data-i]'); if(b) info(b.dataset.i); };
 $('i-close').onclick=()=>{ $('info').hidden=true; };
 $('p-me').onclick=()=>info(me.key); $('p-foe').onclick=()=>info(foe.key);
@@ -672,7 +672,7 @@ function goPage(p){ if(!document.querySelector('section[data-page="'+p+'"]')) re
 $('nav').onclick=e=>{ const b=e.target.closest('button'); if(b) goPage(b.dataset.p); };
 let toastT=0; function toast(t,ms){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('on'),ms||2200); }
 function uiApply(){ document.documentElement.style.setProperty('--ui',OPT.ui); document.body.classList.toggle('lefty',!!OPT.lefty); if(running){ fit(); draw(); } }
-function drawSum(){ const el=$('sumline'); if(!el) return; const T=practice?1:teamN,a=practice?'연습':mode===6?'레이드 '+T+'명 · '+(CH[OPT.mon]?CH[OPT.mon].name.split(', ')[1]:''):mode===5?'대돌격 · '+(raidBoss()?'내가 마왕':'내가 용사'):mode===7?'3대3 태그매치':(T+'대'+T)+' '+(mode===4?'점령전':mode===3?(T>1?3*T+'킬 선취':'5판 3선승'):(T>1?'섬멸전':'단판')); el.textContent=a+' · '+(OPT.map==='random'?'맵 무작위':(MAPS[OPT.map]||MAPS.basic).name)+(practice?'':' · 컴퓨터 '+['쉬움','보통','어려움'][diff]); }
+function drawSum(){ const el=$('sumline'); if(!el) return; const T=practice?1:teamN,a=practice?'연습':mode===6?'레이드 '+T+'명 · '+(CH[OPT.mon]?CH[OPT.mon].name.split(', ')[1]:''):mode===5?'대돌격 · '+(raidBoss()?'내가 마왕':'내가 용사'):mode===7?'3대3 태그매치':(T+'대'+T)+' '+(mode===4?'점령전':mode===3?(T>1?3*T+'처치 선취':'5판 3선승'):(T>1?'섬멸전':'단판')); el.textContent=a+' · '+(OPT.map==='random'?'맵 무작위':(MAPS[OPT.map]||MAPS.basic).name)+(practice?'':' · 컴퓨터 '+['쉬움','보통','어려움'][diff]); }
 /* 뒤로 가기(안드로이드의 뒤로 단추·몸짓): 열린 것부터 하나씩 닫고, 싸우는 중이면 멈춘다. 대전 쪽에서 한 번 더 누르면 앱이 닫힌다 */
 function backStep(){ if(!$('tower').hidden&&!running){ $('tower').hidden=true; return true; } if(!$('build').hidden){ $('build').hidden=true; return true; } if(!$('welcome').hidden){ $('w-close').click(); return true; } if(!$('forge').hidden){ $('forge').hidden=true; return true; } if(!$('info').hidden){ $('info').hidden=true; return true; } if(!$('bench').hidden){ $('b-close').click(); return true; } if(!$('pause').hidden){ $('p-resume').click(); return true; } if(running&&!over){ $('menu').click(); return true; } if(!$('res').hidden){ $('back').click(); return true; } if(page!=='play'){ goPage('play'); return true; } return false; }
 try{ history.replaceState({aether:0},''); history.pushState({aether:1},''); addEventListener('popstate',()=>{ if(backStep()){ try{ history.pushState({aether:1},''); }catch(x){} } else toast('한 번 더 누르면 닫힌다'); }); }catch(x){}

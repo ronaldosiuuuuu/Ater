@@ -19,26 +19,26 @@ const SYDEF=[
  ['마탑','소속',[2,4,6,8],['스킬 피해 +8%','스킬 피해 +16%','스킬 피해 +26% · 스킬 3번째마다 마력 구체(기본 공격의 150%)','스킬 피해 +40% · 마력 구체가 2번째마다']],
  ['하겔','소속',[2,3],['최대 체력 +60','전투 시작 8초간 이동속도 +15% · 주는 피해 +10%']],
  ['진룡','소속',[2,3,4],['내 체력 50% 이하일 때 주는 피해 +10%','체력이 처음 50% 아래로 떨어지면 「용의 각성」 8초: 받는 피해 -25%','각성 중 기본 공격이 앞 3칸에 숨결(기본 공격의 50%)']],
- ['극동','소속',[2,4],['기본 공격이 10% 확률로 1.5배','기본 공격이 20% 확률로 2배 · 치명타마다 스킬 재사용 0.3초 감소']],
+ ['극동','소속',[2,4],['기본 공격이 10% 확률로 1.5배','기본 공격이 20% 확률로 2배 · 치명타마다 스킬 재사용 대기시간 0.3초 감소']],
  ['기사도','소속',[2,4,6,8],['받는 보호막 +20%','10초마다 보호막(최대 체력 6%)','보호막이 있는 동안 주는 피해 +15%','보호막을 얻을 때마다 둘레 3칸에 그 보호막만큼 피해']],
- ['명계','소속',[2,4],['12초마다, 그리고 적을 쓰러뜨릴 때 망령이 4초간 나타나 가까운 적을 친다(초당 기본 공격의 40%)','8초마다 · 망령 8초 · 초당 80% · 동시에 둘']],
+ ['명계','소속',[2,4],['12초마다, 그리고 적을 쓰러뜨릴 때 망령이 4초간 나타나 가까운 적을 친다(초당 기본 공격의 40%)','망령이 8초마다 나타나 8초간 머문다 · 초당 기본 공격의 80% · 둘까지']],
  ['바다','소속',[2,4],['기본 공격 3번째마다 물결(적을 2칸 밀침)','물결에 기본 공격의 100% 피해 + 2초 둔화']],
  ['서리','힘',[2,4,6,8],['타격마다 냉기 1(최대 5 · 하나당 이동속도 -6%)','냉기 5면 1초 빙결','빙결된 적에게 주는 피해 +30%','빙결된 적이 쓰러지면 둘레 4칸 적에게 냉기 5']],
  ['화염','힘',[2,4,6,8],['타격마다 화상 3초(초당 기본 공격의 20%)','화상 초당 40%','화상 초당 60% · 화상 입은 적이 쓰러지면 3칸 폭발(기본 공격의 100%)','화상 초당 100% · 폭발이 화상을 다시 건다']],
- ['뇌전','힘',[2,4],['기본 공격 5번째마다 번개가 셋에게 튄다(기본 공격의 80%)','3번째마다 + 스킬 「섬전의 벼락」: 앞 5칸 자리 3칸에 기본 공격의 200% (재사용 12초)']],
+ ['뇌전','힘',[2,4],['기본 공격 5번째마다 번개가 셋에게 튄다(기본 공격의 80%)','3번째마다 + 스킬 「섬전의 벼락」: 앞 5칸 자리의 둘레 3칸에 기본 공격의 200% 피해 (재사용 대기시간 12초)']],
  ['질풍','힘',[2,4,6,8],['이동속도 +6%','이동속도 +12%','이동속도 +18% · 움직이는 동안 받는 피해 -10%','이동속도 +25% · 움직이는 동안 받는 피해 -20%']],
- ['성좌','힘',[3,5],['싸움마다 별자리 축복 하나(피해 · 방어 · 회복 · 속도 가운데 +10%)','축복 둘 · 효과 1.5배']],
- ['심연','힘',[2,4],['매 초 최대 체력의 0.3%를 잃는 대신 주는 피해 +12%','매 초 0.6%를 잃고 주는 피해 +25% · 준 피해의 5% 회복']],
- ['세계수','힘',[2,4],['매 초 최대 체력의 0.8% 회복','스킬 「세계수 묘목」: 8초간 둘레 4칸의 나와 아군이 매 초 최대 체력의 3% 회복 (재사용 25초)']],
+ ['성좌','힘',[3,5],['싸움마다 별자리 축복 하나(주는 피해 +10% · 받는 피해 -10% · 매초 최대 체력의 1% 회복 · 이동속도 +10% 가운데)','축복 둘 · 효과 1.5배']],
+ ['심연','힘',[2,4],['매초 최대 체력의 0.3%를 잃는 대신 주는 피해 +12%','매초 0.6%를 잃고 주는 피해 +25% · 준 피해의 5% 회복']],
+ ['세계수','힘',[2,4],['매초 최대 체력의 0.8% 회복','스킬 「세계수 묘목」: 8초간 둘레 4칸의 나와 아군이 매초 최대 체력의 3% 회복 (재사용 25초)']],
  ['강철','힘',[2,4,6,8],['기본 공격 피해 +10%','전투 시작 때 포탑 하나(초당 기본 공격의 15%)','포탑 둘','포탑 셋 · 내 기본 공격을 따라 쏜다']],
  ['혈','힘',[2,4],['준 피해의 4% 회복','준 피해의 9% 회복 · 넘친 회복은 다음 공격에 피해로 더한다(최대 체력의 10%까지)']],
  ['성광','힘',[2,4],['받는 회복 +30% · 받는 상태이상 지속 -20%','10초마다 가장 다친 아군의 상태이상을 풀고 최대 체력의 10% 회복']],
- ['맹공','성향',[2,4,6,8],['주는 피해 +5%','주는 피해 +10%','주는 피해 +18% · 쓰러뜨리면 4초간 「광폭」(이동속도 +20% · 피해 +10%)','주는 피해 +28% · 광폭 8초 · 쓰러뜨리면 모든 재사용 1초 감소']],
+ ['맹공','성향',[2,4,6,8],['주는 피해 +5%','주는 피해 +10%','주는 피해 +18% · 쓰러뜨리면 4초간 「광폭」(이동속도 +20% · 피해 +10%)','주는 피해 +28% · 광폭 8초 · 쓰러뜨리면 모든 재사용 대기시간 1초 감소']],
  ['철벽','성향',[2,4,6,8],['받는 피해 -4%','받는 피해 -8%','받는 피해 -13% · 12초마다 첫 피격 무효','받는 피해 -20% · 8초마다 첫 피격 무효 · 막으면 둘레 3칸에 기본 공격의 100% 반격']],
- ['생명','성향',[2,4],['매 초 최대 체력의 0.5% 회복','매 초 1% 회복 · 체력이 가득 찬 뒤 회복은 보호막으로(최대 체력의 20%까지)']],
- ['연마','성향',[2,4,6,8],['재사용 대기시간 6% 빨리','12% 빨리','20% 빨리 · 스킬을 쓰면 다음 기본 공격 +50%','30% 빨리 · 다음 기본 공격 +100% · 스킬을 쓰면 20% 확률로 그 스킬의 재사용이 절반']],
+ ['생명','성향',[2,4],['매초 최대 체력의 0.5% 회복','매초 1% 회복 · 체력이 가득 찬 뒤 회복은 보호막으로(최대 체력의 20%까지)']],
+ ['연마','성향',[2,4,6,8],['재사용 대기시간이 6% 빨리 돈다','12% 빨리 돈다','20% 빨리 돈다 · 스킬을 쓰면 다음 기본 공격 +50%','30% 빨리 돈다 · 다음 기본 공격 +100% · 스킬을 쓰면 20% 확률로 그 스킬의 재사용 대기시간이 절반']],
  ['연격','성향',[2,4,6,8],['기본 공격 4번째마다 기본 공격의 35% 추가 피해','70% 추가 피해','120% 추가 피해','3번째마다 170% 추가 피해']],
- ['사냥','성향',[2,4],['체력 40% 이하인 적에게 주는 피해 +15%','+32% · 쓰러뜨리면 잃은 체력의 8% 더 회복']],
+ ['사냥','성향',[2,4],['체력 40% 이하인 적에게 주는 피해 +15%','+32% · 쓰러뜨리면 잃은 체력의 8%를 더 회복(기본 회복에 더해)']],
  ['역경','성향',[2,4],['내 체력 35% 이하일 때 받는 피해 -10%','-20% · 싸움마다 한 번 체력 1로 버티고 2초 무적']],
  ['선봉','성향',[2,4],['전투 시작 6초간 주는 피해 +12%','+30% · 처음 맞힌 적을 1초 기절']],
  ['응징','성향',[2,4],['받은 피해의 8%를 되돌린다','18%를 되돌린다 · 되돌린 피해의 30%만큼 회복']],
@@ -85,7 +85,7 @@ const twMates=e=>ents.filter(o=>o.team===e.team&&!o.dead);
 syKit('sy_flag','제국의 깃발',{name:'제국의 깃발',cd:20,r:6,txt:'깃발을 꽂는다. 6초간 둘레 4칸의 나와 아군이 받는 피해 15% 감소.',ai:(e,d)=>d<=6,cast(e){ zone(e,{x:e.x,y:e.y,r:4,dur:6,every:.25,good:true,label:'제국의 깃발',tick:z=>{ for(const a of twMates(e)) if(Math.hypot(a.x-z.x,a.y-z.y)<=z.r+.5){ const s=a.st.find(q=>q.k==='resist'&&q.sy==='flag'); if(s) s.until=now+.5; else add(a,'resist',.5,.15,{self:true,sy:'flag',end:()=>{}}); } }}); proc(e,'제국의 깃발','6초'); }});
 syKit('sy_wall','신벽',{name:'신벽',cd:12,r:6,txt:'3초간 둘레 3칸의 나와 아군이 받는 피해 50% 감소.',ai:(e,d)=>d<=5&&e.hp<e.max*.8,cast(e){ zone(e,{x:e.x,y:e.y,r:3,dur:3,every:.2,good:true,chase:e,speed:99,label:'신벽',tick:z=>{ for(const a of twMates(e)) if(Math.hypot(a.x-z.x,a.y-z.y)<=z.r+.5){ const s=a.st.find(q=>q.k==='resist'&&q.sy==='wall'); if(s) s.until=now+.4; else add(a,'resist',.4,.5,{self:true,sy:'wall',end:()=>{}}); } }}); proc(e,'신벽','3초'); }});
 syKit('sy_bolt','섬전의 벼락',{name:'섬전의 벼락',cd:12,r:8,txt:'앞 5칸 자리의 둘레 3칸에 기본 공격의 200% 피해.',cast(e){ const at={x:e.x+e.aim.x*5,y:e.y+e.aim.y*5}; S.circle(e,3,e.atk*2,'섬전의 벼락',{knock:0,v:'bolt',el:'thunder'},at); }});
-syKit('sy_tree','세계수 묘목',{name:'세계수 묘목',cd:25,r:99,txt:'묘목을 심는다. 8초간 둘레 4칸의 나와 아군이 매 초 최대 체력의 3% 회복.',ai:e=>e.hp<e.max*.7,cast(e){ zone(e,{x:e.x,y:e.y,r:4,dur:8,every:1,good:true,label:'세계수 묘목',tick:z=>{ for(const a of twMates(e)) if(Math.hypot(a.x-z.x,a.y-z.y)<=z.r+.5) heal(a,a.max*.03,true); }}); proc(e,'세계수 묘목','8초'); }});
+syKit('sy_tree','세계수 묘목',{name:'세계수 묘목',cd:25,r:99,txt:'묘목을 심는다. 8초간 둘레 4칸의 나와 아군이 매초 최대 체력의 3% 회복.',ai:e=>e.hp<e.max*.7,cast(e){ zone(e,{x:e.x,y:e.y,r:4,dur:8,every:1,good:true,label:'세계수 묘목',tick:z=>{ for(const a of twMates(e)) if(Math.hypot(a.x-z.x,a.y-z.y)<=z.r+.5) heal(a,a.max*.03,true); }}); proc(e,'세계수 묘목','8초'); }});
 
 /* ── 등반에서 싸우는 사람 · 층 ── */
 const twLive=()=>typeof TW!=='undefined'&&TW&&TW.on&&!NET.client&&running;
@@ -211,7 +211,7 @@ onMsg('client',{post(d){ if(!d||!NET.client) return; if(d.t==='twsk'){ NET.twSk=
 { const rs=reseat; reseat=function(p){ const r=rs.apply(this,arguments); try{ const e=p&&ents.find(o=>o.id===p.eid); if(e&&e._twsk&&twLive()) NET.tx.send(p.pid,{t:'twsk',sk:e._twsk}); }catch(x){} return r; }; }
 
 /* ── 판 시작: 시너지 · 상한 · 스킬 · 상대 손질 ── (core · meta · v1.9.10의 시작 처리 뒤에 돈다) */
-const BLESS=[['deal','피해'],['take','방어'],['regen','회복'],['speed','속도']];
+const BLESS=[['deal','주는 피해'],['take','받는 피해 감소'],['regen','회복'],['speed','이동속도']];
 on('begin',()=>{ if(!twOn()) return; const f=TW.floor,nx=TW.next||{},names=[];
   for(const e of twMen()) twAs(e,()=>{ const ids=twIds(),cnt=synCount(ids,e.key,twFree()),tiers=synTiers(cnt,ids); e._sy=tiers; synLayer(e,ids);
     /* 최대 체력: 비율을 지켜 늘린다(판이 끝날 때 twSettle에서 되돌린다) */
@@ -224,7 +224,7 @@ on('begin',()=>{ if(!twOn()) return; const f=TW.floor,nx=TW.next||{},names=[];
     { const base=(CH[e.key]||{}).skills||{},sk=Object.assign({},e.c.skills); for(const x of ['x1','x2','x3','x4']) if(!base[x]) delete sk[x]; const L=twSkPick(e.key,ids,tiers); for(const [k,sl,to] of L) sk[to]=CH[k].skills[sl]; e.c.skills=sk; e._twsk=L; if(e.net){ try{ NET.tx.send(e.net.pid,{t:'twsk',sk:L}); }catch(x){} } }
     if(e===me) for(const k of SYN_NAMES) if(tiers[k]) names.push(k+' '+tiers[k]); });
   try{ if(typeof uiBegin==='function') uiBegin(); }catch(x){}
-  if(names.length) msg([['시너지 ','#e3c377'],[names.join(' · '),'#fff6d6']],0,true);
+  /* 2.5.0: 시너지는 아래 시너지 줄에 늘 보이므로 기록 줄에는 다시 적지 않는다 */
   /* 상대: 50층부터 상태이상을 짧게 받는다 · 30층부터 정예는 강화 하나 */
   const cc=twBand(TWB.cc,f); if(cc<1) for(const t of ents) if(t.team===1){ const c=t.c,os=c.onStatus; t.c=Object.assign({},c,{onStatus:(x,k,d)=>{ if(os) d=os(x,k,d); return d>0?d*cc:0; }}); if(t.base0) t.base0=Object.assign({},t.base0,{c:t.c}); }
   if(nx.elite&&nx.aff&&foe&&!foe.dead){ const c=foe.c,A=nx.aff;
@@ -240,7 +240,7 @@ const somT=()=>synTiers(twCount(),twIds())['소모라']|0;   /* 지금 TW 자리
     try{ if(live&&TW&&TW.fin==='win'){ if(me&&me._gold){ TW.gold+=me._gold; me._gold=0; } if(somT()>=3) TW.gold+=Math.min(10,Math.floor(TW.gold*.1)); twStore(); } }catch(x){} return r; }; }
 /* 상인: 소모라 2단계는 값이 싸다 · 정예 강화는 길을 고를 때 정해 둔다 */
 { const tp=towerPath; towerPath=function(i){ const r=tp.apply(this,arguments); try{ if(TW&&TW.shop&&!TW.shopCut&&somT()>=2){ TW.shopCut=1; for(const it of TW.shop) it.price=Math.max(1,Math.round(it.price*.85)); twStore(); towerScreen(); } if(TW&&!TW.shop) delete TW.shopCut; }catch(x){} return r; }; }
-const AFFIX={가시:'받은 피해의 10%를 되돌린다',흡혈:'준 피해의 15%를 회복한다',신속:'기동력 +25%',방벽:'10초마다 최대 체력 10% 보호막'};
+const AFFIX={가시:'받은 피해의 10%를 되돌린다',흡혈:'준 피해의 15%를 회복한다',신속:'이동속도 +25%',방벽:'10초마다 최대 체력의 10% 보호막'};
 function twAffix(){ if(!TW) return; const n=TW.next; if(n&&n.elite&&TW.floor>=TWB.affixFrom&&!hasK(AFFIX,n.aff)){ n.aff=rnd(Object.keys(AFFIX)); twStore(); } }
 
 /* ── 저장해 둔 등반을 읽을 때 새 칸 다듬기 ── */
@@ -274,7 +274,7 @@ const syWin=(()=>{ const el=document.createElement('div'); el.className='overlay
 { const bs=backStep; backStep=function(){ if(syWin.on){ syWin.close(); return true; } return bs.apply(this,arguments); }; }
 function syFreeWin(){ const cur=TW.free; syWin.open(head('TOWER','자유 표식','고화 캐릭터는 원하는 시너지에 1점을 더 받는다')+'<p class="note">1층을 넘기 전까지 바꿀 수 있다.</p>'+['소속','힘','성향'].map(g=>'<p class="sy-g">'+g+'</p><div class="sy-pick">'+SYN_NAMES.filter(k=>SY[k].group===g).map(k=>'<button type="button" class="ghost" data-syfree="'+esc(k)+'"'+(k===cur?' style="border-color:var(--gold);color:var(--gold)"':'')+'>'+esc(k)+'</button>').join('')+'</div>').join('')); }
 function sySkWin(){ const tiers=synTiers(twCount(),twIds()),C=twSkCands(TW.key,twIds(),tiers),free=twKitFree(TW.key),on=twSkPick(TW.key,twIds(),tiers).map(x=>CH[x[0]].skills[x[1]].name);
-  syWin.open(head('TOWER','스킬 고르기','빈 단추 '+free+'칸에 올릴 스킬')+(free?'<p class="note">누르면 올리거나 내린다. 숫자는 단추 순서다. 다 차 있으면 먼저 하나를 내린다.</p>':'<p class="note">이 캐릭터는 빈 스킬 칸이 없어 무기 · 권능 · 시너지 스킬이 붙지 않는다.</p>')
+  syWin.open(head('TOWER','스킬 고르기','빈 단추 '+free+'칸에 올릴 스킬')+(free?'<p class="note">누르면 올리거나 내린다. 숫자는 단추 순서다. 다 차 있으면 먼저 하나를 내린다.</p>':'<p class="note">이 캐릭터는 빈 단추가 없어 무기 · 권능 · 시너지 스킬이 붙지 않는다.</p>')
    +C.map(c=>{ const i=on.indexOf(c.name); return card('data-sysk="'+esc(c.name)+'"',(i>=0?'<span class="tw-gb" style="--gc:var(--gold)">'+(i+1)+'</span> ':'')+esc(c.name)+' <small class="tw-lv">'+esc(CH[c.kit].kname||'')+(c.sk.cd?' · '+c.sk.cd+'초':'')+'</small>',esc(c.sk.txt||c.sk.need||(c.sk.kind||'')),i>=0?'var(--gold)':'var(--line)'); }).join('')); }
 document.addEventListener('click',e=>{ if(e.target.closest('#sywin-x')) return syWin.close(); if(NET.client||typeof TW==='undefined'||!TW) { const c=e.target.closest('[data-syct]'); if(c&&CARDTEXT[c.dataset.syct]) syWin.open(head('TOWER','스킬 설명','')+'<p class="sy-ct">'+esc(CARDTEXT[c.dataset.syct])+'</p>'); return; }
   if(e.target.closest('#sy-free')) return syFreeWin(); if(e.target.closest('#sy-sk')) return sySkWin();
@@ -291,8 +291,8 @@ document.addEventListener('click',e=>{ if(e.target.closest('#sywin-x')) return s
       /* 보상 · 상인 칸: 이것을 얻으면 바뀌는 시너지 */
       const L=TW.rew||TW.shop; if(L) body.querySelectorAll('[data-rw],[data-buy]').forEach(b=>{ const it=L[+(b.dataset.rw!=null?b.dataset.rw:b.dataset.buy)]; if(!it||it.t==='boon') return; const id=it.t==='gear'?'@'+it.id:it.id,ids=twIds().slice();
         if(it.t==='gear'){ const old=TW.gear[GEAR[it.id].slot]; if(old){ const j=ids.indexOf('@'+old); if(j>=0) ids.splice(j,1); } } ids.push(id); const n2=synCount(ids,TW.key,twFree()),parts=[];
-        for(const k of SYN_NAMES){ const a=n[k]|0,c=n2[k]|0; if(a===c) continue; const t1=syTier(k,a),t2=syTier(k,c); parts.push(k+' '+a+'→'+c+(t2>t1?' ★'+t2+'단계':t2<t1?' (단계 내려감)':'')); }
-        if(parts.length){ const p=document.createElement('p'); p.className='sy-note'; p.textContent='시너지: '+parts.join(' · '); b.appendChild(p); if(parts.some(x=>x.includes('★'))) b.style.boxShadow='0 0 0 1px var(--gold) inset'; }
+        for(const k of SYN_NAMES){ const a=n[k]|0,c=n2[k]|0; if(a===c) continue; const t1=syTier(k,a),t2=syTier(k,c); parts.push(k+' '+a+'→'+c+(t2>t1?' ↑'+t2+'단계':t2<t1?' ↓단계 내려감':'')); }
+        if(parts.length){ const p=document.createElement('p'); p.className='sy-note'; p.textContent='시너지: '+parts.join(' · '); b.appendChild(p); if(parts.some(x=>x.includes('↑'))) b.style.boxShadow='0 0 0 1px var(--gold) inset'; }
         const k=POWERS[id]&&POWERS[id].kit; if(k&&CARDTEXT[k]){ const q=document.createElement('button'); q.type='button'; q.className='ghost'; q.dataset.syct=k; q.textContent='「'+(CH[k].kname||'')+'」 스킬 설명'; q.style.cssText='width:100%;margin:-4px 0 10px;font-size:13px'; b.insertAdjacentElement('afterend',q); } });
       /* 정예 강화 안내 */
       const nx=TW.next; if(nx&&nx.elite&&nx.aff&&$('tw-go')){ const p=[...body.querySelectorAll('.note')].find(x=>x.textContent.includes('지면 등반이 끝난다')); if(p) p.appendChild(document.createTextNode(' 정예 강화 「'+nx.aff+'」: '+AFFIX[nx.aff]+'.')); }

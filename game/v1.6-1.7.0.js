@@ -32,7 +32,7 @@ function tagAsk(who,id){ if(!TG||over) return ''; let tm=-1,o=null; for(const t 
   /* 끊긴 손님의 대기 캐릭터는 컴퓨터가 맡고, 다시 들어오면 돌려준다 */
   const hg0=hostGone; hostGone=function(pid){ const p=NET.players.find(x=>x.pid===pid&&!x.host); const act=TG?ents.filter(o=>o.net&&o.net.pid===pid):[]; hg0(pid); act.forEach(o=>{ if(o.tagOwner) o.tagOwner='ai'; }); if(p) tagRelease(pid,p.tok||('~'+pid)); };
   const rs0=reseat; reseat=function(p){ let got=0; if(TG) for(const tm of [0,1]) for(const o of TG.bench[tm]) if(o.left&&p.tok&&o.left===p.tok&&!o.net){ o.net={pid:p.pid,mv:{x:0,y:0},held:{},aim:null}; o.pname=p.name; o.left=null; o.tagOwner=p.pid; got=got||o.id; }
-    const had=p.eid; rs0(p); if(TG&&got&&p.eid===had){ p.eid=got; NET.known=new Set(); NET.n=0; NET.mSig=''; const mapKey=Object.keys(MAPS).find(k=>MAPS[k]===MAP)||'basic',o=tagAll(0).concat(tagAll(1)).find(x=>x.id===got); NET.tx.send(p.pid,{t:'start',mode,teamN,map:mapKey,land:LAND,W,H,you:got,team:o?o.team:(p.team===0?0:1),cap:CAPGOAL,diff,mon:''}); toast((p.name||'손님')+' 다시 들어왔다'); } }; }
+    const had=p.eid; rs0(p); if(TG&&got&&p.eid===had){ p.eid=got; NET.known=new Set(); NET.n=0; NET.mSig=''; const mapKey=Object.keys(MAPS).find(k=>MAPS[k]===MAP)||'basic',o=tagAll(0).concat(tagAll(1)).find(x=>x.id===got); NET.tx.send(p.pid,{t:'start',mode,teamN,map:mapKey,land:LAND,W,H,you:got,team:o?o.team:(p.team===0?0:1),cap:CAPGOAL,diff,mon:''}); toast((p.name||'손님')+' 님이 다시 들어왔다'); } }; }
 /* 손님: 받은 교대 상태로 '지금 내가 모는 캐릭터'를 정하고, 아니면 기다린다 */
 { const ap1=apply; apply=function(S){ if(S&&S.tg){ NET.tg=S.tg; const raw=NET.flip?1:0,a=S.tg.a[raw]; NET.you=a&&S.tg.ao[raw]===NET.pid?a:0; } else if(S) NET.tg=null; const prev=me; ap1(S); if(NET.tg&&me&&(!prev||me.id!==prev.id)&&!NET.first) uiBegin(); tagUi(); }; }
 /* 교대 칸(방장 · 손님 · 혼자 모두) */
@@ -131,7 +131,7 @@ function roomDraw(){ let el=document.getElementById('roomb'); const on=inRoom()&
 function roomClick(e){ const b=e.target.closest('.rchip'); if(!b) return; const pid=b.dataset.pid,mine=myP(),p=NET.players.find(q=>(q.pid||'host')===pid); if(!p) return;
   if(p===mine){ slot='me'; goPage('chars'); return; }
   if(NET.host&&!p.host){ p.team=p.team?0:1; p.prevTeam=null; lobbyOut(); toast((p.name||'손님')+' → '+(p.team?'상대 편':'방장 편'),1800); sfx('ui'); return; }
-  toast(NET.host?'방장은 자기 편을 바꿀 수 없다':'캐릭터와 편은 그 사람(편은 방장)이 고른다',1800); }
+  toast(NET.host?'방장은 자기 편을 바꿀 수 없다':'캐릭터는 그 사람이, 편은 방장이 고른다',1800); }
 /* 대전 탭의 '함께 하는 방' 칸 */
 function roomCard(){ const sec=document.querySelector('section[data-page="play"]'); if(!sec) return; let el=document.getElementById('roomc'); const on=inRoom()&&!running;
   if(!el){ el=document.createElement('div'); el.id='roomc'; el.className='bcard'; const tw=$('twcard'); (tw||sec.firstChild).insertAdjacentElement('beforebegin',el);
@@ -151,8 +151,8 @@ function roomCard(){ const sec=document.querySelector('section[data-page="play"]
 { const cs0=window.chatShow; window.chatShow=m=>{ if(!m||!m.text) return; NET.chatLog.push({name:m.name,text:String(m.text).slice(0,80),team:m.team}); if(NET.chatLog.length>30) NET.chatLog.shift(); if(running) cs0(m); else { roomCard(); if(page!=='play'){ toast('💬 '+(m.name||'')+': '+String(m.text).slice(0,40),2400); } sfx('ui'); } }; }
 /* 알림: 대기실 명단이 바뀌면(들어옴 · 나감 · 캐릭터 · 편 · 준비) */
 function roomDiff(){ const cur=new Map(NET.players.map(p=>[p.pid||'host',{name:p.name||'손님',key:p.key,team:p.team,ready:!!p.ready}])),prev=roomDiff.prev,mine=myP(),me0=mine?(mine.pid||'host'):''; roomDiff.prev=cur; const fresh=roomDiff.code!==NET.code; roomDiff.code=NET.code; if(!prev||fresh||!prev.size||running) return; const out=[]; { const a=prev.get(me0),b=cur.get(me0); if(a&&b&&a.team!==b.team) out.push('내 편이 바뀌었다 → '+(b.team===0?'방장 편':'상대 편')); }
-  for(const [id,p] of cur){ if(id===me0) continue; const q=prev.get(id); if(!q){ out.push(p.name+' 들어왔다'); continue; } if(q.key!==p.key) out.push(p.name+' → '+pName(p.key)); if(q.team!==p.team) out.push(p.name+' → '+(mine&&p.team===mine.team?'우리 편':'상대 편')); if(!q.ready&&p.ready&&!NET.host) out.push(p.name+' 준비 완료'); }
-  for(const [id,q] of prev) if(!cur.has(id)&&id!==me0) out.push(q.name+' 나갔다');
+  for(const [id,p] of cur){ if(id===me0) continue; const q=prev.get(id); if(!q){ out.push(p.name+' 님이 들어왔다'); continue; } if(q.key!==p.key) out.push(p.name+' → '+pName(p.key)); if(q.team!==p.team) out.push(p.name+' → '+(mine&&p.team===mine.team?'우리 편':'상대 편')); if(!q.ready&&p.ready&&!NET.host) out.push(p.name+' 준비 완료'); }
+  for(const [id,q] of prev) if(!cur.has(id)&&id!==me0) out.push(q.name+' 님이 나갔다');
   if(out.length){ toast(out.join(' · '),2600); sfx('ui'); } }
 { const dn4=drawNet; drawNet=function(){ dn4(); const on=NET.host||NET.client; if(!on){ roomDiff.prev=null; roomDraw(); return; } roomDiff(); roomDraw();
     /* 큰 단추 · 결과 화면 단추 이름 */ if(!running){ const mine=myP(),[r,n]=readyN(); if(NET.client){ $('start').textContent=mine&&mine.ready?'✔ 준비 완료':'준비하기'; $('netbar').textContent+=mine&&mine.ready?' · 방장이 시작하면 함께 들어간다':' · 준비하기를 눌러 알린다'; $('again').textContent=mine&&mine.ready?'✔ 준비 완료':'한 판 더 · 준비'; } else if(NET.host&&n){ $('again').textContent='다시 · 준비 '+r+'/'+n; } }
