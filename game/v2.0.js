@@ -14,14 +14,14 @@ if(typeof EL!=='undefined'&&!EL.thunder) EL.thunder=['#ffe66b','#ffffff','spark'
 /* ── 시너지 표 ── tiers: 단계 점수, tx: 단계마다 효과 글 */
 const SYDEF=[
  ['제국','소속',[2,4],['최대 체력 +8% · 주는 피해 +6%','스킬 「제국의 깃발」: 6초간 깃발 둘레 4칸의 나와 아군이 받는 피해 -15% (재사용 20초)']],
- ['소모라','소속',[2,3,4],['적을 쓰러뜨릴 때마다 증표 +1','상인 값 -15%','층을 넘을 때마다 가진 증표의 10%만큼 이자(최대 +10)']],
+ ['소모라','소속',[2,3,4],['적을 쓰러뜨릴 때마다 증표 +1 · 가진 증표 20개마다 주는 피해 +2%(최대 +10%)','상인 값 -15%','층을 넘을 때마다 가진 증표의 10%만큼 이자(최대 +10)']],
  ['판테온','소속',[2,4],['받는 피해 -8%','스킬 「신벽」: 3초간 둘레 3칸의 나와 아군이 받는 피해 -50% (재사용 12초)']],
  ['마탑','소속',[2,4,6,8],['스킬 피해 +8%','스킬 피해 +16%','스킬 피해 +26% · 스킬 3번째마다 마력 구체(기본 공격의 150%)','스킬 피해 +40% · 마력 구체가 2번째마다']],
  ['부족','소속',[2,3],['최대 체력 +60','전투 시작 8초간 이동속도 +15% · 주는 피해 +10%']],
  ['용족','소속',[2,3,4],['내 체력 50% 이하일 때 주는 피해 +10%','체력이 처음 50% 아래로 떨어지면 「용의 각성」 8초: 받는 피해 -25%','각성 중 기본 공격이 앞 3칸에 숨결(기본 공격의 50%)']],
  ['극동','소속',[2,4],['기본 공격이 10% 확률로 1.5배','기본 공격이 20% 확률로 2배 · 치명타마다 스킬 재사용 0.3초 감소']],
  ['기사단','소속',[2,4,6,8],['받는 보호막 +20%','10초마다 보호막(최대 체력 6%)','보호막이 있는 동안 주는 피해 +15%','보호막을 얻을 때마다 둘레 3칸에 그 보호막만큼 피해']],
- ['명계','소속',[2,4],['쓰러뜨린 자리에 망령이 4초간 남아 가까운 적을 친다(초당 기본 공격의 40%)','망령 8초 · 초당 80% · 동시에 둘']],
+ ['명계','소속',[2,4],['12초마다, 그리고 적을 쓰러뜨릴 때 망령이 4초간 나타나 가까운 적을 친다(초당 기본 공격의 40%)','8초마다 · 망령 8초 · 초당 80% · 동시에 둘']],
  ['바다','소속',[2,4],['기본 공격 3번째마다 물결(적을 2칸 밀침)','물결에 기본 공격의 100% 피해 + 2초 둔화']],
  ['서리','힘',[2,4,6,8],['타격마다 냉기 1(최대 5 · 하나당 이동속도 -6%)','냉기 5면 1초 빙결','빙결된 적에게 주는 피해 +30%','빙결된 적이 쓰러지면 둘레 4칸 적에게 냉기 5']],
  ['화염','힘',[2,4,6,8],['타격마다 화상 3초(초당 기본 공격의 20%)','화상 초당 40%','화상 초당 60% · 화상 입은 적이 쓰러지면 3칸 폭발(기본 공격의 100%)','화상 초당 100% · 폭발이 화상을 다시 건다']],
@@ -33,16 +33,16 @@ const SYDEF=[
  ['강철','힘',[2,4,6,8],['기본 공격 피해 +10%','전투 시작 때 포탑 하나(초당 기본 공격의 15%)','포탑 둘','포탑 셋 · 내 기본 공격을 따라 쏜다']],
  ['혈','힘',[2,4],['준 피해의 4% 회복','준 피해의 9% 회복 · 넘친 회복은 다음 공격에 피해로 더한다(최대 체력의 10%까지)']],
  ['성광','힘',[2,4],['받는 회복 +30% · 받는 상태이상 지속 -20%','10초마다 가장 다친 아군의 상태이상을 풀고 최대 체력의 10% 회복']],
- ['맹공','성향',[2,4,6,8],['주는 피해 +5%','주는 피해 +10%','주는 피해 +18% · 쓰러뜨리면 4초간 「광폭」(이동속도 +20% · 피해 +10%)','주는 피해 +28% · 광폭 8초']],
- ['철벽','성향',[2,4,6,8],['받는 피해 -4%','받는 피해 -8%','받는 피해 -13% · 12초마다 첫 피격 무효','받는 피해 -20% · 8초마다 첫 피격 무효']],
+ ['맹공','성향',[2,4,6,8],['주는 피해 +5%','주는 피해 +10%','주는 피해 +18% · 쓰러뜨리면 4초간 「광폭」(이동속도 +20% · 피해 +10%)','주는 피해 +28% · 광폭 8초 · 쓰러뜨리면 모든 재사용 1초 감소']],
+ ['철벽','성향',[2,4,6,8],['받는 피해 -4%','받는 피해 -8%','받는 피해 -13% · 12초마다 첫 피격 무효','받는 피해 -20% · 8초마다 첫 피격 무효 · 막으면 둘레 3칸에 기본 공격의 100% 반격']],
  ['생명','성향',[2,4],['매 초 최대 체력의 0.5% 회복','매 초 1% 회복 · 체력이 가득 찬 뒤 회복은 보호막으로(최대 체력의 20%까지)']],
- ['연마','성향',[2,4,6,8],['재사용 대기시간 6% 빨리','12% 빨리','20% 빨리 · 스킬을 쓰면 다음 기본 공격 +50%','30% 빨리 · 다음 기본 공격 +100%']],
+ ['연마','성향',[2,4,6,8],['재사용 대기시간 6% 빨리','12% 빨리','20% 빨리 · 스킬을 쓰면 다음 기본 공격 +50%','30% 빨리 · 다음 기본 공격 +100% · 스킬을 쓰면 20% 확률로 그 스킬의 재사용이 절반']],
  ['연격','성향',[2,4,6,8],['기본 공격 4번째마다 기본 공격의 35% 추가 피해','70% 추가 피해','120% 추가 피해','3번째마다 170% 추가 피해']],
- ['사냥','성향',[2,4],['체력 30% 이하인 적에게 주는 피해 +15%','+32% · 쓰러뜨리면 잃은 체력의 8% 더 회복']],
+ ['사냥','성향',[2,4],['체력 40% 이하인 적에게 주는 피해 +15%','+32% · 쓰러뜨리면 잃은 체력의 8% 더 회복']],
  ['역경','성향',[2,4],['내 체력 35% 이하일 때 받는 피해 -10%','-20% · 싸움마다 한 번 체력 1로 버티고 2초 무적']],
  ['선봉','성향',[2,4],['전투 시작 6초간 주는 피해 +12%','+30% · 처음 맞힌 적을 1초 기절']],
  ['응징','성향',[2,4],['받은 피해의 8%를 되돌린다','18%를 되돌린다 · 되돌린 피해의 30%만큼 회복']],
- ['속박','성향',[2,4],['내가 거는 상태이상 지속 +20% · 상태이상에 걸린 적에게 주는 피해 +8%','지속 +40% · 상태이상에 걸린 적에게 주는 피해 +20%']]
+ ['속박','성향',[2,4],['기본 공격 5번째마다 1초 둔화 · 내가 거는 상태이상 지속 +20% · 상태이상에 걸린 적에게 주는 피해 +8%','5번째 기본 공격이 0.5초 기절도 건다 · 지속 +40% · 상태이상에 걸린 적에게 주는 피해 +20%']]
 ];
 const SY={}; for(const [name,group,tiers,tx] of SYDEF) SY[name]={name,group,tiers,tx};
 const SYN_NAMES=SYDEF.map(x=>x[0]);
@@ -123,9 +123,9 @@ function synLayer(e,ids){ const c0=e.c,n=Object.assign({},c0),base=CH[e.key]||{}
     if(T('제국')) m*=1.06; if(T('마탑')&&!o.basic&&!o.amp) m*=1+V('마탑',[.08,.16,.26,.40]); if(T('부족')>=2&&now<=8) m*=1.1; if(T('용족')&&x.hp<=x.max*.5) m*=1.1;
     if(T('극동')&&o.basic&&!o.amp&&Math.random()<(T('극동')>=2?.2:.1)){ m*=T('극동')>=2?2:1.5; say(x,'치명','#ffd36b'); if(T('극동')>=2) for(const k in x.cd) if(k!=='b'&&x.cd[k]>0) x.cd[k]=Math.max(0,x.cd[k]-.3); }
     if(T('기사단')>=3&&x.sh.some(s=>s.v>0)) m*=1.15; if(T('서리')>=3&&t._frz>now) m*=1.3; if(T('심연')) m*=T('심연')>=2?1.25:1.12; if(T('강철')&&o.basic) m*=1.1;
-    if(T('맹공')) m*=1+V('맹공',[.05,.10,.18,.28]); if(x._fr>now) m*=1.1;
+    if(T('소모라')){ const B=twBagOf(x); m*=1+Math.min(.1,Math.floor(((B&&B.gold)|0)/20)*.02); } if(T('맹공')) m*=1+V('맹공',[.05,.10,.18,.28]); if(x._fr>now) m*=1.1;
     if(T('연마')>=3&&o.basic&&!o.amp&&x._nb){ x._nb=false; m*=T('연마')>=4?2:1.5; }
-    if(T('사냥')&&t.hp<=t.max*.3) m*=T('사냥')>=2?1.32:1.15; if(T('선봉')&&now<=6) m*=T('선봉')>=2?1.3:1.12;
+    if(T('사냥')&&t.hp<=t.max*.4) m*=T('사냥')>=2?1.32:1.15; if(T('선봉')&&now<=6) m*=T('선봉')>=2?1.3:1.12;
     if(T('속박')&&t.st.some(s=>DEBUFFS.includes(s.k))) m*=T('속박')>=2?1.2:1.08; if(x._bl&&x._bl.deal) m*=1+x._bl.deal;
     return a*m; };
   n.modTake=(x,src,a,l,o)=>{ let v=c0.modTake?c0.modTake(x,src,a,l,o):a; if(src===x||!(a>0)) return v;
@@ -138,7 +138,7 @@ function synLayer(e,ids){ const c0=e.c,n=Object.assign({},c0),base=CH[e.key]||{}
     /* 받는 피해 감소는 겹칠수록 덜 는다(2.2.2). 모든 감소(캐릭터 패시브 · 권능 · 장비 · 시너지 · 저항 상태)를 방어 점수로 바꿔 더하고(10% 감소 = 약 10.5점, -ln(남는 비율)×100),
        실제 감소 = 점수 ÷ (점수 + TWB.dr). 점수가 아무리 커도 100%에는 닿지 않는다. 저항 상태는 엔진이 뒤에서 한 번 더 곱하므로 그만큼 미리 되돌려 둔다 */
     { let rs=0; for(const s of x.st){ if(s.k==='resist') rs+=s.v; else if(s.k==='vuln') rs-=s.v; } rs=Math.max(0,Math.min(.9,rs)); const q=Math.min(1,v/a)*(1-rs); if(q<1){ const P=-Math.log(Math.max(q,1e-6))*100,eff=P/(P+TWB.dr); v=a*(1-eff)/(1-rs)*Math.max(1,v/a); } }
-    if(T('철벽')>=3&&!(o&&o.amp)&&x._blk<=now){ x._blk=now+(T('철벽')>=4?8:12); say(x,'막음','#cfd6ff'); return 0; }
+    if(T('철벽')>=3&&!(o&&o.amp)&&x._blk<=now){ x._blk=now+(T('철벽')>=4?8:12); say(x,'막음','#cfd6ff'); if(T('철벽')>=4) after(.01,()=>{ if(!x.dead) for(const f of foes(x)) if(dist(x,f)<=3.5) damage(x,f,x.atk,'철벽 반격',{amp:true}); }); return 0; }
     return v; };
   n.speedMod=x=>(c0.speedMod?c0.speedMod(x):1)*(1+V('질풍',[.06,.12,.18,.25]))*(x._bl&&x._bl.speed?1+x._bl.speed:1);
   n.modHeal=(x,a)=>{ if(c0.modHeal) a=c0.modHeal(x,a); return T('성광')?a*1.3:a; };
@@ -148,8 +148,9 @@ function synLayer(e,ids){ const c0=e.c,n=Object.assign({},c0),base=CH[e.key]||{}
     if(t.dead) return;
     if(T('혈')>=2&&x._ov>0){ const v=x._ov; x._ov=0; damage(x,t,v,'넘친 피',{amp:true}); if(t.dead) return; }
     if(T('서리')){ const c=(t._cold&&t._cold.until>now?t._cold.n:0)+1; t._cold={n:Math.min(5,c),until:now+3}; const s=t.st.find(q=>q.k==='slow'&&q.sy==='cold'); if(s){ s.v=.06*t._cold.n; s.until=now+3; } else add(t,'slow',3,.06*t._cold.n,{by:x,sy:'cold',end:()=>{}});
+      { const q=t.st.find(z=>z.k==='sycold'); if(q){ q.until=now+3; q.v=t._cold.n; } else add(t,'sycold',3,t._cold.n,{self:true,end:()=>{}}); }
       if(T('서리')>=2&&t._cold.n>=5&&!(t._frzCd>now)){ t._cold.n=0; t._frzCd=now+5; t._frz=now+1; add(t,'stun',1,0,{by:x}); say(t,'빙결','#8fdcff'); } }
-    if(T('화염')) t._burn={until:now+3,by:x,k:V('화염',[.2,.4,.6,1]),acc:(t._burn&&t._burn.until>now?t._burn.acc:0)};
+    if(T('화염')){ t._burn={until:now+3,by:x,k:V('화염',[.2,.4,.6,1]),acc:(t._burn&&t._burn.until>now?t._burn.acc:0)}; const q=t.st.find(z=>z.k==='syburn'); if(q) q.until=now+3; else add(t,'syburn',3,0,{self:true,end:()=>{}}); }
     if(T('선봉')>=2&&!x._vs){ x._vs=true; add(t,'stun',1,0,{by:x}); }
     if(T('강철')>=4&&o&&o.basic) for(const z of zones) if(z.syTur===x) turFire(z,t); };
   n.onHurt=(x,src,a,l,o)=>{ if((o&&o.amp)||!src||src===x){ if(c0.onHurt) c0.onHurt(x,src,a,l,o); return; }
@@ -158,17 +159,18 @@ function synLayer(e,ids){ const c0=e.c,n=Object.assign({},c0),base=CH[e.key]||{}
     if(th+rf>0&&!src.dead&&!x.dead){ damage(x,src,th+rf,'되돌림',{fixed:true,amp:true}); if(T('응징')>=2&&rf>0) heal(x,rf*.3,true); } };
   n.onKill=(x,t)=>{ if(c0.onKill) c0.onKill(x,t); if(!t||t.team===x.team) return;
     if(T('소모라')){ x._gold=(x._gold|0)+1; say(x,'증표 +1','#e3c377'); }   /* 이기면 twSettle에서 주머니에 넣는다 */
-    if(T('명계')){ const two=T('명계')>=2,mine=zones.filter(z=>z.syWr===x); if(mine.length>=(two?2:1)) mine[0].until=now; zone(x,{x:t.x,y:t.y,r:1.2,dur:two?8:4,every:.5,label:'망령',syWr:x,tick:z=>{ const f=foes(x)[0]; if(!f) return; const d=norm(f.x-z.x,f.y-z.y),gap=Math.hypot(f.x-z.x,f.y-z.y); if(gap>1.2){ z.x+=d.x*Math.min(gap,3); z.y+=d.y*Math.min(gap,3); } if(Math.hypot(f.x-z.x,f.y-z.y)<=2) damage(x,f,x.atk*(two?.4:.2),'망령',{amp:true}); }}); }
-    if(T('맹공')>=3){ const d=T('맹공')>=4?8:4; x._fr=now+d; add(x,'haste',d,.2,{self:true}); proc(x,'광폭',d+'초'); }
+    if(T('명계')) syWraith(x,t);
+    if(T('맹공')>=3){ const d=T('맹공')>=4?8:4; x._fr=now+d; add(x,'haste',d,.2,{self:true}); proc(x,'광폭',d+'초'); if(T('맹공')>=4) for(const s in x.cd) if(s!=='b'&&x.cd[s]>0) x.cd[s]=Math.max(0,x.cd[s]-1); }
     if(T('사냥')>=2) heal(x,(x.max-x.hp)*.08);
     if(T('화염')>=3&&t._burn){ const again=T('화염')>=4; for(const f of foes(x)) if(Math.hypot(f.x-t.x,f.y-t.y)<=3.5){ damage(x,f,x.atk,'화염 폭발',{amp:true}); if(again&&!f.dead) f._burn={until:now+3,by:x,k:1,acc:0}; } fx.push({k:'circle',x:t.x,y:t.y,r:3,t0:now,team:x.team,lab:'화염 폭발',src:x,v:'nova',el:'fire'}); }
     if(T('서리')>=4&&t._frzCd>now-2) for(const f of foes(x)) if(Math.hypot(f.x-t.x,f.y-t.y)<=4.5){ f._cold={n:5,until:now+3}; add(f,'slow',3,.3,{by:x,sy:'cold',end:()=>{}}); } };
   n.basicBonus=(x,t)=>{ if(c0.basicBonus) c0.basicBonus(x,t); if(!t||t.dead) return; const C=x._cnt;
+    if(T('속박')){ C.bind=(C.bind|0)+1; if(C.bind>=5){ C.bind=0; add(t,'slow',1,.3,{by:x}); if(T('속박')>=2) add(t,'stun',.5,0,{by:x}); } }
     if(T('연격')){ const every=T('연격')>=4?3:4; if(++C.b>=every){ C.b=0; damage(x,t,x.atk*V('연격',[.35,.7,1.2,1.7]),'연격',{amp:true}); if(t.dead) return; } }
     if(T('바다')&&++C.sea>=3){ C.sea=0; knock(t,x,2); if(T('바다')>=2){ damage(x,t,x.atk,'물결',{amp:true}); if(!t.dead) add(t,'slow',2,.3,{by:x}); } say(t,'물결','#8fd0ff'); if(t.dead) return; }
     if(T('뇌전')&&++C.bolt>=(T('뇌전')>=2?3:5)){ C.bolt=0; const L=foes(x).filter(f=>Math.hypot(f.x-t.x,f.y-t.y)<=6).slice(0,3); for(const f of L){ fx.push({k:'seg',x0:x.x,y0:x.y,x1:f.x,y1:f.y,w:.5,t0:now,team:x.team,lab:'번개',src:x,v:'bolt',el:'thunder'}); damage(x,f,x.atk*.8,'번개',{amp:true}); } }
     if(T('용족')>=3&&x._dr>now&&!x._brT){ x._brT=true; try{ S.arc(x,3,x.atk*.5,'용의 숨결',{knock:0,v:'flame',el:'fire'}); }finally{ x._brT=false; } } };
-  n.onCast=(x,s)=>{ if(c0.onCast) c0.onCast(x,s); if(s==='b'||s==='crouch'||s==='jump') return; if(T('연마')>=3) x._nb=true;
+  n.onCast=(x,s)=>{ if(c0.onCast) c0.onCast(x,s); if(s==='b'||s==='crouch'||s==='jump') return; if(T('연마')>=3) x._nb=true; if(T('연마')>=4&&Math.random()<.2) after(.05,()=>{ if(!x.dead&&x.cd[s]>0){ x.cd[s]*=.5; say(x,'연마','#cfd6ff'); } });
     if(T('마탑')>=3&&++x._cnt.cast>=(T('마탑')>=4?2:3)){ x._cnt.cast=0; const f=foes(x)[0]; if(f){ fx.push({k:'seg',x0:x.x,y0:x.y,x1:f.x,y1:f.y,w:.6,t0:now,team:x.team,lab:'마력 구체',src:x,v:'tracer',el:'arcane'}); damage(x,f,x.atk*1.5,'마력 구체',{amp:true}); } } };
   n.onFatal=(x,src)=>{ const b=base.onFatal; if(b&&b(x,src)) return true;
     if(!x._ls&&c0.onFatal&&c0.onFatal(x,src)){ x._ls=true; return true; }   /* 권능 · 장비의 버티기는 싸움마다 한 번 */
@@ -178,6 +180,7 @@ function synLayer(e,ids){ const c0=e.c,n=Object.assign({},c0),base=CH[e.key]||{}
     if(T('용족')>=2&&!x._drU&&x.hp<=x.max*.5){ x._drU=true; x._dr=now+8; proc(x,'용의 각성','8초'); }
     if(x._dream){ for(const k of ['pk_star_hope','pk_star_despair','pk_star_grief']){ const cur=+x.r[k]||0,pv=x._dream[k]||0; if(cur>pv&&cur<100) x.r[k]=Math.min(100,cur+(cur-pv)*.5); x._dream[k]=+x.r[k]||0; } }
     x._sec+=dt; if(x._sec<1) return; x._sec-=1; x._t10++;
+    if(T('명계')&&x._t10%(T('명계')>=2?8:12)===0&&foes(x).length) syWraith(x,x);
     let rg=0; if(T('자연')) rg+=.008; if(T('생명')) rg+=T('생명')>=2?.01:.005; if(x._bl&&x._bl.regen) rg+=x._bl.regen; if(rg>0) heal(x,x.max*rg,true);
     if(T('심연')&&x.hp>1) x.hp=Math.max(1,x.hp-x.max*(T('심연')>=2?.006:.003));
     if(x._t10%10===0){ if(T('기사단')>=2) shield(x,Math.round(x.max*.06),10);
@@ -186,6 +189,9 @@ function synLayer(e,ids){ const c0=e.c,n=Object.assign({},c0),base=CH[e.key]||{}
   n.hud=x=>{ const L=[]; try{ const b=c0.hud?c0.hud(x):''; if(b) L.push(b); }catch(z){} for(const id of ids){ const k=POWERS[id]&&POWERS[id].kit; if(k&&CH[k]&&CH[k].hud){ try{ const s=CH[k].hud(x); if(s) L.push(s); }catch(z){} } }
     if(x._dr>now) L.push('용의 각성'); if(x._fr>now) L.push('광폭'); if(x._ov>0) L.push('넘친 피 '+Math.round(x._ov)); return L.join(' · '); };
   e.c=n; }
+/* 망령(명계): at 자리에 나타나 가까운 적을 쫓아가 친다 */
+function syWraith(x,at){ const two=tOf(x,'명계')>=2,mine=zones.filter(z=>z.syWr===x); if(mine.length>=(two?2:1)) mine[0].until=now; zone(x,{x:at.x,y:at.y,r:1.2,dur:two?8:4,every:.5,label:'망령',syWr:x,tick:z=>{ const f=foes(x)[0]; if(!f) return; const d=norm(f.x-z.x,f.y-z.y),gap=Math.hypot(f.x-z.x,f.y-z.y); if(gap>1.2){ z.x+=d.x*Math.min(gap,3); z.y+=d.y*Math.min(gap,3); } if(Math.hypot(f.x-z.x,f.y-z.y)<=2) damage(x,f,x.atk*(two?.4:.2),'망령',{amp:true}); }}); }
+SNAME.syburn='화상'; SNAME.sycold='냉기';
 /* 포탑(강철): 제자리에서 가까운 적을 쏜다 */
 function turFire(z,t){ const x=z.owner; t=t||foes(x).find(f=>Math.hypot(f.x-z.x,f.y-z.y)<=9); if(!t||t.dead) return; fx.push({k:'seg',x0:z.x,y0:z.y,x1:t.x,y1:t.y,w:.3,t0:now,team:x.team,lab:'포탑',src:x,v:'tracer',el:'steel'}); damage(x,t,x.atk*.15,'포탑',{amp:true}); }
 /* 화상은 판 전체에서 한 번에 센다 */
