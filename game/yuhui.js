@@ -283,7 +283,7 @@ YH.rnd=function(G){ let t=(G.rs=(G.rs+0x6D2B79F5)|0); t=Math.imul(t^(t>>>15),t|1
   function fire(G,e){ const o=e.o,p=G.P[o],q=G.P[1-o],c=C[e.id]; G.tookPrev=G.took; G.took=[0,0]; G.cur=e; e.hid=e.hid||p.st.dark>0?1:0; e.eff='';
     const ev={k:'c',w:o,id:e.id,sky:e.sky?1:0,h:snap(G)}; if(e.hid) ev.mo=o; G.log.push(ev);
     if(e.di>=0&&!e.sky){ const d=p.deck[e.di]; d.used=1; if(!e.hid) d.seen=1; if(p.seal){ p.seal=0; d.cd*=2; say(G,o,'봉인 · 재사용 대기시간 2배'); } }
-    if(p.skyMark&&!e.sky&&e.id!=='north'){ p.skyMark=0; mkSky(G,e); }
+    if(p.skyMark&&!e.sky){ p.skyMark=0; mkSky(G,e); }
     if(q.pred){ const t=q.pred; q.pred=''; G.cur=null; predRes(G,1-o,c.t.includes(t),'inf'); G.cur=e; }
     for(const i of [o,1-o]) if(G.P[i].st.cross>0&&!G.over){ G.cur=null; say(G,i,'구원의 십자가'); heal(G,i,1); G.cur=e; }
     if(p.st.chun&&!G.over) lose(G,o,c.t.includes('A')?1:2,'천살');
