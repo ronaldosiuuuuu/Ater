@@ -59,7 +59,7 @@ on('begin',()=>{ if(!twOn()) return;
     if(k!==1){ const m=Math.max(1,Math.round(e.max*k)),r=m/e.max; e._hpK=(e._hpK||1)*r; e.hp=Math.max(1,e.hp*r); e.max=m; }
     if(ids.includes('n:쌍둥이 별')){ e._bl=e._bl||{}; const left=BLESS.filter(b=>!e._bl[b[0]]),p=left.length?rnd(left):null; if(p){ e._bl[p[0]]=p[0]==='regen'?.01:.1; if(e===me) msg([[POWERS['n:쌍둥이 별'].name+' ','#e3c377'],[p[1],'#fff6d6']],0,true); } }
     const ab=setN['심연']|0,st=setN['별']|0; if(ab>=2||st>=2){ const c0=e.c,n=Object.assign({},c0),S={sec:0,t:0};
-      if(ab>=2) n.modDeal=(x,t,a,l,o)=>{ if(c0.modDeal) a=c0.modDeal(x,t,a,l,o); return a>0&&x!==t?a*1.06:a; };
+      if(ab>=2) n.modDeal=(x,t,a,l,o)=>twDealAdd(x,c0.modDeal,[x,t,a,l,o],a>0&&x!==t?.06:0);
       if(ab>=3) n.onDeal=(x,t,a,l,o)=>{ if(c0.onDeal) c0.onDeal(x,t,a,l,o); if(!(o&&o.amp)&&a>0&&S.ab>now) heal(x,a*.2,true); };
       n.tick=(x,dt)=>{ if(c0.tick) c0.tick(x,dt); if(x.dead) return; if(st>=2) for(const s in x.cd) if(s!=='b'&&x.cd[s]>0) x.cd[s]=Math.max(0,x.cd[s]-dt*.06);
         if(ab>=3&&!S.abU&&x.hp<=x.max*.3){ S.abU=true; S.ab=now+4; proc(x,TWSET['심연'].name,'4초'); }
