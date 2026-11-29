@@ -37,7 +37,8 @@ document.addEventListener('click',e=>{ const t=e.target&&e.target.closest?e.targ
     if(p&&!p.host&&coOn()&&d&&d.a==='done'){ if(TW.on) return; const B=coBag(coSeatP(p)); if(TW.shop&&B.shop&&!B.sd){ B.sd=1; twStore(); const left=coGuests().filter(q=>{ const b=coBag(coSeatP(q)); return b.shop&&!b.sd; }).length; sfx('ui'); toast((p.name||'손님')+' 님이 상인을 다 봤다'+(left?'':' · 모두 다 봤다'),2400); later(); if(!$('tower').hidden&&!running) towerScreen(); } else coTell(p); return; }
     const r=ca.apply(this,arguments); try{ if(p&&!p.host&&coOn()&&!TW.on&&['rw','rr','buy','lv','free'].includes(d&&d.a)) later(); }catch(x){} return r; }; }
 /* 상인이 새로 열리면 「다 봤다」를 지운다 */
-{ const tp=towerPath; towerPath=function(i){ const r=tp.apply(this,arguments); try{ if(coOn()&&TW.co) for(const k of Object.keys(TW.co)) if(TW.co[k].shop) TW.co[k].sd=0; if(coOn()){ coTellAll(); if(!$('tower').hidden&&!running&&!TW.on) towerScreen(); } }catch(x){} return r; }; }   /* 손님 상인이 만들어진 뒤에 방장 화면을 한 번 더 그린다 */
+{ const tp=towerPath; towerPath=function(i){ try{ if(coOn()&&TW.co) for(const k of Object.keys(TW.co)) TW.co[k].sd=0; }catch(x){}   /* 2.8.1: 손님에게 알리기 전에 먼저 지운다(지난 상인의 「다 봤다」가 새 상인에서 거짓 알림으로 뜨지 않게) */
+    const r=tp.apply(this,arguments); try{ if(coOn()&&TW.co) for(const k of Object.keys(TW.co)) if(TW.co[k].shop) TW.co[k].sd=0; if(coOn()){ coTellAll(); if(!$('tower').hidden&&!running&&!TW.on) towerScreen(); } }catch(x){} return r; }; }   /* 손님 상인이 만들어진 뒤에 방장 화면을 한 번 더 그린다 */
 /* 방장 화면: 옛 글 줄을 빼고, 상인 「떠난다」 단추에 남은 사람 수 */
 { const ts=towerScreen; towerScreen=function(lost){ const r=ts.apply(this,arguments); try{ if(lost||typeof TW==='undefined'||!TW||!coOn()) return r; const body=$('tw-body');
       body.querySelectorAll('#co-host p.note').forEach(p=>{ if(/^함께하는 사람/.test(p.textContent.trim())) p.remove(); });
