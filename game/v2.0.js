@@ -114,12 +114,15 @@ const pctRes=f=>f<TWB.pct.from?0:Math.min(TWB.pct.max,TWB.pct.base+TWB.pct.per10
   for(const p of keep) add[p]=a0[p]; Object.defineProperty(add,'lock',{get(){ return a0.lock; },set(v){ a0.lock=v; }}); }
 
 /* ── 한 사람에게 거는 겹 ── c0: 권능 · 장비까지 얹힌 몸 */
+/* 2.7.3: 바깥 겹(물약 · 함성 · 고유 시너지 · 세트)의 주는 피해 증가도 합에 넣는다. 바깥 겹은 증가분 b를 x._addX에 얹고 안쪽을 부른다.
+   안쪽의 synLayer가 그 값을 합에 넣었으면(x._addUsed) 그대로 돌려주고, synLayer가 없는 겹이면 예전처럼 곱한다 */
+function twDealAdd(x,inner,args,b){ if(!b) return inner?inner.apply(null,args):args[2]; x._addX=(x._addX||0)+b; x._addUsed=false; let r; try{ r=inner?inner.apply(null,args):args[2]; } finally{ x._addX-=b; } return x._addUsed||!(r>0)?r:r*(1+b); }
 function synLayer(e,ids){ const c0=e.c,n=Object.assign({},c0),base=CH[e.key]||{},cap=TWB.cap;
   /* 권능 · 장비 수치에서 겹침 상한에 쓸 합계 */
   let dg=1,tk=1,lk=0; for(const id of ids){ const m=POWERS[id]&&POWERS[id].mods; if(!m) continue; if(m.dodge) dg*=1-m.dodge/100; if(m.take) tk*=1-m.take/100; if(m.leech) lk+=m.leech; }
   e._dg=1-dg; e._tk=1-tk; e._lk=lk>cap.leech?cap.leech/lk:1; e._cnt={b:0,sea:0,bolt:0,cast:0}; e._sec=0; e._t10=0; e._blk=0; e._ov=0;
   const T=k=>tOf(e,k),V=(k,a)=>a[T(k)-1]||0;
-  n.modDeal=(x,t,a,l,o)=>{ const a0=a,on0=x._addOn,d0=x._addD; x._addOn=true; x._addD=0; let add=0; try{ if(c0.modDeal) a=c0.modDeal(x,t,a,l,o); add=x._addD||0; } finally{ x._addOn=on0; x._addD=d0; } if(!(a>0)||x===t) return a; o=o||{}; let s=add;   /* 2.7.1: 주는 피해 증가는 모두 더해서 한 번만 곱한다(합적용). 권능 · 장비의 몫은 game/v2.7.js가 x._addD에 모아 준다 */
+  n.modDeal=(x,t,a,l,o)=>{ const a0=a,on0=x._addOn,d0=x._addD,ax=x._addX||0; x._addUsed=true; x._addOn=true; x._addD=0; let add=0; try{ if(c0.modDeal) a=c0.modDeal(x,t,a,l,o); add=x._addD||0; } finally{ x._addOn=on0; x._addD=d0; } if(!(a>0)||x===t) return a; o=o||{}; let s=add+ax;   /* 2.7.1: 주는 피해 증가는 모두 더해서 한 번만 곱한다(합적용). 권능 · 장비의 몫은 game/v2.7.js가 x._addD에 모아 준다 */
     if(T('제국')) s+=(1.06)-1; if(T('마탑')&&!o.basic&&!o.amp) s+=(1+V('마탑',[.08,.16,.26,.40]))-1; if(T('하겔')>=2&&now<=8) s+=(1.1)-1; if(T('진룡')&&x.hp<=x.max*.5) s+=(1.1)-1;
     if(T('극동')&&o.basic&&!o.amp&&Math.random()<(T('극동')>=2?.2:.1)){ s+=(T('극동')>=2?2:1.5)-1; say(x,'치명','#ffd36b'); if(T('극동')>=2) for(const k in x.cd) if(k!=='b'&&x.cd[k]>0) x.cd[k]=Math.max(0,x.cd[k]-.3); }
     if(T('기사도')>=3&&x.sh.some(s=>s.v>0)) s+=(1.15)-1; if(T('서리')>=3&&t._frz>now) s+=(1.3)-1; if(T('심연')) s+=(T('심연')>=2?1.25:1.12)-1; if(T('강철')&&o.basic) s+=(1.1)-1;

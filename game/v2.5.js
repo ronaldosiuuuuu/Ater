@@ -24,7 +24,7 @@ function tw25Tidy(box){ if(!box) return;
   /* 가진 권능 · 장비 목록은 접어서 고를 것 아래로 */
   if(!box.querySelector('details.tw25-own')){ const own=[...box.querySelectorAll('p.note')].filter(p=>/^(권능|장비):/.test(p.textContent.trim()));
     if(own.length&&(inv||box.id==='co-mine')){ const d=document.createElement('details'); d.className='tw25-own'; const s=document.createElement('summary'); s.textContent='가진 권능 · 장비 한눈에 보기'; d.appendChild(s);
-      const cards=box.querySelectorAll('.bcard'),dock=box.querySelector('.dock'); if(cards.length) cards[cards.length-1].after(d); else if(dock) dock.before(d); else box.appendChild(d); for(const p of own) d.appendChild(p); } }
+      const cards=box.querySelectorAll('.bcard'),dock=box.querySelector('.dock'); if(cards.length){ let at=cards[cards.length-1]; if(at.nextElementSibling&&at.nextElementSibling.matches('[data-syct]')) at=at.nextElementSibling; at.after(d); } else if(dock) dock.before(d); else box.appendChild(d); for(const p of own) d.appendChild(p); } }
   /* 층 화면: 컴퓨터 실력 · 상대 강화 수치를 딱지로 */
   if(!box.querySelector('.tw25-chips')){ for(const p of box.querySelectorAll('p.note')){ if(p.closest('details')) continue; const m=/컴퓨터 실력 (쉬움|보통|어려움)((?: · [^·.]+? \+[\d.]+%)*)\.\s*/.exec(p.textContent); if(!m||p.children.length) continue;
       const chips=document.createElement('div'); chips.className='tw25-chips'; const add=(a,b,c)=>{ const sp=document.createElement('span'); if(c) sp.className=c; sp.append(a+' '); const bb=document.createElement('b'); bb.textContent=b; sp.appendChild(bb); chips.appendChild(sp); };

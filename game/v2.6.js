@@ -13,14 +13,18 @@ const PRES={map:{},now:0,got:0,sent:0,on:null,busy:false,err:0};
   let bk={}; try{ const o=JSON.parse(localStorage.getItem('aetherPresK')||'null'); if(o&&typeof o==='object'&&!Array.isArray(o)) bk=o; }catch(x){}
   if(!k&&typeof bk[FRD.id]==='string'&&/^[A-Za-z0-9_-]{16,64}$/.test(bk[FRD.id])) k=bk[FRD.id];
   if(!k){ const r=new Uint8Array(24); try{ crypto.getRandomValues(r); }catch(x){ for(let i=0;i<24;i++) r[i]=Math.random()*256; } k=[...r].map(b=>'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'[b&63]).join(''); }
-  try{ const o={}; o[FRD.id]=k; localStorage.setItem('aetherPresK',JSON.stringify(o)); }catch(x){}
+  try{ const o={}; o[FRD.id]=k; if(bk._live) o._live=1; localStorage.setItem('aetherPresK',JSON.stringify(o)); }catch(x){}
   FRD.k=k; const fl=frLoad; frLoad=function(){ const d=fl(); let kk=k; try{ const s=JSON.parse(localStorage.getItem('aetherFriends')||'null'); if(s&&typeof s.k==='string'&&/^[A-Za-z0-9_-]{16,64}$/.test(s.k)) kk=s.k; }catch(x){} d.k=kk; return d; }; frSave(); }
 const presOn=()=>OPT.pres!==0&&/^https:$/.test(location.protocol)&&location.hostname==='ronaldosiuuuuu.github.io'&&!navigator.webdriver;
+/* 서버에 내 기록이 남아 있을 수 있는지 이 기기에 적어 둔다(설정을 껐는데 지우기가 실패했으면 다음에 다시 지운다) */
+function presMark(v){ try{ const o=JSON.parse(localStorage.getItem('aetherPresK')||'{}')||{}; if(v) o._live=1; else delete o._live; localStorage.setItem('aetherPresK',JSON.stringify(o)); }catch(x){} }
+const presLive=()=>{ try{ return !!(JSON.parse(localStorage.getItem('aetherPresK')||'{}')||{})._live; }catch(x){ return false; } };
 /* on: 1 켰다 · 0 껐다 · -1 기록 지우기 · undefined 읽기만. q: 친구 상태도 받아 온다 */
 function presSend(on,q,last){ if(on!==-1&&(!presOn()||!FRD.list.length)) return Promise.resolve(null); if(!FRD.k) return Promise.resolve(null);
-  const body=JSON.stringify({t:'pres',me:FRD.id,k:FRD.k,fr:FRD.list.map(x=>x.c),on,q:q?1:0});
+  const body=JSON.stringify({t:'pres',me:FRD.id,k:FRD.k,fr:FRD.list.map(x=>x.c),on,q:q?1:0,ts:Date.now()});   /* ts: 켰다 · 껐다가 뒤바뀌어 닿아도 나중 것이 이긴다 */
+  if(on===1||on===0) presMark(1);
   if(on===1||on===0){ PRES.sent=Date.now(); PRES.on=on; } if(q){ PRES.tried=Date.now(); PRES.busy=true; }
-  return fetch(STAT_URL,{method:'POST',body,headers:{'Content-Type':'application/json'},keepalive:!!last,credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(d=>{ if(d&&q&&d.list&&typeof d.list==='object'){ const m={}; for(const c of Object.keys(d.list)){ const o=d.list[c]; if(frOk(c)&&o) m[c]={at:+o.at||0,on:o.on?1:0}; } PRES.map=m; PRES.now=+d.now||Date.now(); PRES.got=Date.now(); PRES.err=0; presPaint(); } return d; }).then(d=>{ if(q){ PRES.busy=false; if(!d) PRES.err++; } return d; },()=>{ if(q) PRES.busy=false; PRES.err++; return null; }); }
+  return fetch(STAT_URL,{method:'POST',body,headers:{'Content-Type':'application/json'},keepalive:!!last,credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(d=>{ if(d&&on===-1) presMark(0); if(d&&q&&d.list&&typeof d.list==='object'){ const m={}; for(const c of Object.keys(d.list)){ const o=d.list[c]; if(frOk(c)&&o) m[c]={at:+o.at||0,on:o.on?1:0}; } PRES.map=m; PRES.now=+d.now||Date.now(); PRES.got=Date.now(); PRES.err=0; presPaint(); } return d; }).then(d=>{ if(q){ PRES.busy=false; if(!d) PRES.err++; } return d; },()=>{ if(q) PRES.busy=false; PRES.err++; return null; }); }
 /* 켠 지 12분 안이고 껐다는 표시가 없으면 접속 중으로 본다(10분마다 다시 알리므로) */
 const presAgo=ms=>{ const m=Math.floor(ms/60000); if(m<1) return '방금 전'; if(m<60) return m+'분 전'; const h=Math.floor(m/60); if(h<24) return h+'시간 전'; const d=Math.floor(h/24); return d<30?d+'일 전':'오래전'; };
 function presText(c){ const o=PRES.map[c]; if(!PRES.got) return ['','확인하는 중']; if(!o||!o.at) return ['','접속 기록 없음']; const age=Math.max(0,(PRES.now+(Date.now()-PRES.got))-o.at); if(o.on&&age<12*60000) return ['on','접속 중']; return ['','마지막 접속 '+presAgo(age)]; }
@@ -39,6 +43,7 @@ function presBeat(){ if(!presOn()||!FRD.list.length) return; const vis=document.
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') presBeat(); else setTimeout(presBeat,1500); });
 addEventListener('pagehide',()=>{ if(presOn()&&FRD.list.length&&PRES.on!==0) presSend(0,false,true); });
 setTimeout(presBeat,4000); setInterval(presBeat,20000);
+setTimeout(()=>{ try{ if(OPT.pres===0&&presLive()&&/^https:$/.test(location.protocol)&&location.hostname==='ronaldosiuuuuu.github.io'&&!navigator.webdriver) presSend(-1); }catch(x){} },6000);
 /* 친구를 더하거나 지우면 목록이 바뀌었으니 곧 다시 알린다 */
 { let n=FRD.list.length; setInterval(()=>{ if(FRD.list.length!==n){ const had=n; n=FRD.list.length; if(!presOn()) return; if(!n&&had) presSend(-1); else { PRES.on=null; PRES.got=0; presBeat(); } } },1500); }
 SETTINGS.push({k:'pres',name:'접속 상태 보이기',opts:[[1,'켬'],[0,'끔']],note:'켜 두면 서로 친구로 등록한 사람에게 내가 게임을 켜 두었는지와 마지막 접속 시간이 보이고, 나도 친구의 것을 본다. 끄면 아무것도 보내지 않고 남아 있던 기록도 지운다.',apply:()=>{ if(OPT.pres===0){ PRES.map={}; PRES.got=0; PRES.on=null; if(/^https:$/.test(location.protocol)&&location.hostname==='ronaldosiuuuuu.github.io'&&!navigator.webdriver) presSend(-1); } else { PRES.on=null; presBeat(); } try{ presPaint(); }catch(x){} }});

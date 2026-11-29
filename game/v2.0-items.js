@@ -109,8 +109,8 @@ const UNIQ={
 on('begin',()=>{ if(!twOn()) return;
   for(const e of twMen()) twAs(e,()=>{ const ids=twIds(),setN=twSetN(),c0=e.c,n=Object.assign({},c0),U=hasK(UNIQ,e.key)?e.key:null,st={sec:0,t:0,still:0,bolt:0};
     if(U&&e===me) msg([['고유 시너지 ','#e3c377'],[UNIQ[U][0],'#fff6d6']],0,true);
-    n.modDeal=(x,t,a,l,o)=>{ if(c0.modDeal) a=c0.modDeal(x,t,a,l,o); if(!(a>0)||x===t) return a; o=o||{}; let m=1; if(x._potD>now) m*=1.15; if(x._cry>now) m*=1.15;
-      if(U==='max'&&x._uq>now&&o.basic) m*=1.1; if(U==='arthur_r'&&x._uq>now) m*=1.25; if(U==='amon'&&!o.basic&&!o.amp) m*=1.15; if(U==='rasa') m*=1.12; if(U==='nagato'&&x._uqN&&!o.amp){ x._uqN=false; m*=1.3; } return a*m; };
+    n.modDeal=(x,t,a,l,o)=>{ let b=0; if(a>0&&x!==t){ const q=o||{}; if(x._potD>now) b+=.15; if(x._cry>now) b+=.15;   /* 2.7.3: 곱하지 않고 합에 넣는다(twDealAdd) */
+      if(U==='max'&&x._uq>now&&q.basic) b+=.1; if(U==='arthur_r'&&x._uq>now) b+=.25; if(U==='amon'&&!q.basic&&!q.amp) b+=.15; if(U==='rasa') b+=.12; if(U==='nagato'&&x._uqN&&!q.amp){ x._uqN=false; b+=.3; } } return twDealAdd(x,c0.modDeal,[x,t,a,l,o],b); };
     n.modTake=(x,src,a,l,o)=>{ let v=c0.modTake?c0.modTake(x,src,a,l,o):a; if(src===x||!(v>0)) return v; if(U==='arthur'&&x._uq>now) v*=.85; if(U==='alonso') v*=.9; if(U==='cheongal'&&st.still>=2) v*=.8; return v; };
     n.speedMod=x=>(c0.speedMod?c0.speedMod(x):1)*((setN['폭풍']|0)>=2?1.08:1)*(U==='alonso'?1.15:1);
     n.modHeal=(x,a)=>{ if(c0.modHeal) a=c0.modHeal(x,a); return (setN['고목']|0)>=2?a*1.15:a; };
