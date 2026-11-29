@@ -20,13 +20,16 @@ function plFix(B,legacy){ const src=B.pl&&typeof B.pl==='object'&&!Array.isArray
 /* ── 권능의 수치에 레벨 배율을 건다. e._pl(싸움을 시작할 때 적어 둔 레벨)이 없으면 1배 ── */
 let PWK=1;
 const pwKOf=(e,id)=>{ const L=e&&e._pl&&e._pl[id]; return L?plK(L):1; };
-for(const id of Object.keys(POWERS)){ const P=POWERS[id]; if(!plHas(id)) continue;
-  for(const h of ['modDeal','modTake']) if(typeof P[h]==='function'){ const f=P[h]; P[h]=function(e,x,amt){ const r=f.apply(this,arguments),k=pwKOf(e,id); return k===1||typeof r!=='number'||typeof amt!=='number'?r:amt+(r-amt)*k; }; }
+for(const id of Object.keys(POWERS)){ const P=POWERS[id]; if(!P||P.active) continue;
+  /* 2.7.1 합적용: 등반에서(e._addOn) 권능 · 장비가 올리는 주는 피해는 곱하지 않고 증가분만 e._addD에 모은다. 모은 값은 game/v2.0.js의 synLayer가 한 번에 곱한다 */
+  if(typeof P.modDeal==='function'){ const f=P.modDeal; P.modDeal=function(e,x,amt){ const r=f.apply(this,arguments); if(typeof r!=='number'||typeof amt!=='number') return r; const k=pwKOf(e,id); if(e&&e._addOn&&amt>0){ e._addD+=(r-amt)/amt*k; return amt; } return k===1?r:amt+(r-amt)*k; }; }
+  if(!plHas(id)) continue;
+  if(typeof P.modTake==='function'){ const f=P.modTake; P.modTake=function(e,x,amt){ const r=f.apply(this,arguments),k=pwKOf(e,id); return k===1||typeof r!=='number'||typeof amt!=='number'?r:amt+(r-amt)*k; }; }
   if(typeof P.modHeal==='function'){ const f=P.modHeal; P.modHeal=function(e,amt){ const r=f.apply(this,arguments),k=pwKOf(e,id); return k===1||typeof r!=='number'?r:amt+(r-amt)*k; }; }
   if(typeof P.speed==='function'){ const f=P.speed; P.speed=function(e){ const r=f.apply(this,arguments),k=pwKOf(e,id); return k===1||typeof r!=='number'?r:1+(r-1)*k; }; }
   if(typeof P.onStatus==='function'){ const f=P.onStatus; P.onStatus=function(e,s,t){ const r=f.apply(this,arguments),k=pwKOf(e,id); return k===1||typeof r!=='number'||!(r>0)?r:Math.max(0,t+(r-t)*k); }; }
   /* 권능이 스스로 넣는 피해 · 회복 · 보호막: 이 안에서 바로 부른 damage · heal · shield 한 번에 배율이 든다 */
-  for(const h of ['tick','onDeal','onHurt','onKill','basic','onCast']) if(typeof P[h]==='function'){ const f=P[h]; P[h]=function(e){ const k=pwKOf(e,id); if(k===1) return f.apply(this,arguments); const was=PWK; PWK=k; try{ return f.apply(this,arguments); } finally{ PWK=was; } }; } }
+  for(const h of ['tick','onDeal','onHurt','onKill','basic','onCast','onFatal']) if(typeof P[h]==='function'){ const f=P[h]; P[h]=function(e){ const k=pwKOf(e,id); if(k===1) return f.apply(this,arguments); const was=PWK; PWK=k; try{ return f.apply(this,arguments); } finally{ PWK=was; } }; } }
 { const d0=damage; damage=function(src,t,amt,label,o){ if(PWK===1) return d0.apply(this,arguments); const k=PWK; PWK=1; try{ return d0.call(this,src,t,typeof amt==='number'?amt*k:amt,label,o); } finally{ PWK=k; } }; }
 { const h0=heal; heal=function(e,amt,quiet){ if(PWK===1) return h0.apply(this,arguments); const k=PWK; PWK=1; try{ return h0.call(this,e,typeof amt==='number'?amt*k:amt,quiet); } finally{ PWK=k; } }; }
 { const s0=shield; shield=function(e,v,t){ if(PWK===1) return s0.apply(this,arguments); const k=PWK; PWK=1; try{ return s0.call(this,e,typeof v==='number'?Math.max(1,Math.round(v*k)):v,t); } finally{ PWK=k; } }; }
@@ -67,8 +70,8 @@ const plTag=(L,cls)=>'<span class="pl-tag'+(cls?' '+cls:'')+'">Lv.'+L+'</span>';
 /* 보상 · 상인 칸에 레벨 줄을 붙인다. box 안의 [attr="i"] 칸과 list[i]를 짝짓는다 */
 function plDeco(box,list,attr){ if(!box||!list) return; const full=TW.pw.length>=plCap(TW.floor);
   list.forEach((it,i)=>{ if(!it||it.t!=='pw'||!plHas(it.id)) return; const b=box.querySelector('['+attr+'="'+i+'"]'); if(!b||b.querySelector('.pl-line')) return; const p=document.createElement('p'); p.className='pl-line';
-    if(TW.pw.includes(it.id)){ const a=plOf(it.id),c=Math.min(PLMAX,a+2); p.textContent='가진 권능 · Lv.'+a+' → Lv.'+c+' (효과 '+plPct(a)+' → '+plPct(c)+')'; }
-    else p.textContent='새 권능 · Lv.1 (효과 '+plPct(1)+')'+(full?' · 칸이 꽉 차 하나를 버려야 한다':''); b.appendChild(p); }); }
+    if(TW.pw.includes(it.id)){ const a=plOf(it.id),c=Math.min(PLMAX,a+2); p.textContent='가진 권능 · 집으면 레벨이 오른다 (효과 '+plPct(a)+' → '+plPct(c)+')'; }
+    else p.textContent='새 권능 (효과 '+plPct(1)+')'+(full?' · 칸이 꽉 차 하나를 버려야 한다':''); b.appendChild(p); }); }
 function plHead(box,at){ if(!box||box.querySelector('.pl-slots')) return; const n=TW.pw.length,c=plCap(TW.floor),s=document.createElement('span'); s.className='pl-slots'+(n>=c?' full':''); s.textContent='권능 '+n+' / '+c+'칸'; const a=at||box.querySelector('p.sub'); if(a) a.after(s); }
 /* 가진 권능의 레벨 한 줄(접어 둔 목록 안) */
 function plOwnLine(box){ const d=box&&box.querySelector('details.tw25-own'); if(!d||d.querySelector('.pl-own')) return; const L=TW.pw.filter(plHas); if(!L.length) return; const p=document.createElement('p'); p.className='note pl-own'; p.textContent='권능 레벨: '+L.map(id=>POWERS[id].name+' Lv.'+plOf(id)).join(' · '); d.appendChild(p); }
