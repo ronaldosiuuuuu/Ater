@@ -69,7 +69,7 @@ function frDraw(){ const sec=document.querySelector('section[data-page="net"]');
    +'<div class="row"><input type="text" id="fr-in" maxlength="11" placeholder="친구 코드 (XXXXX-XXXXX)" autocomplete="off" autocapitalize="characters"><button type="button" id="fr-add">더하기</button></div>'
    +(FRD.list.length?FRD.list.map(x=>row(x,B('data-inv="'+x.c+'"','초대',!inRm)+B('data-del="'+x.c+'"','지우기'))).join(''):'<p class="note">아직 친구가 없다. 같은 방에 있었던 사람은 아래 「최근 함께한 사람」에 남는다.</p>')
    +(rec.length?'<h2>최근 함께한 사람</h2>'+rec.map(x=>row(x,B('data-fadd="'+x.c+'"','친구로'))).join(''):'')
-   +'<p class="note">친구가 게임을 켜 두고 있으면 「초대」로 지금 방에 바로 부른다. 친구로 등록한 사람의 초대만 받는다. 설정의 「친구 초대 받기」로 끌 수 있다.</p>'; }
+   +'<p class="note">서로 친구로 등록하면 접속 중인지와 마지막 접속 시간이 보인다. 친구가 게임을 켜 두고 있으면 「초대」로 지금 방에 바로 부른다. 친구로 등록한 사람의 초대만 받는다. 설정의 「친구 초대 받기」로 끌 수 있다.</p>'; }
 { const st=document.createElement('style'); st.textContent='#frbox .pl{flex-wrap:wrap;gap:6px}#frbox .frb{height:32px;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:12.5px;flex:0 0 auto}#frbox .frb:first-of-type{margin-left:auto}#frbox .frb:disabled{opacity:.45}#frbox #fr-copy{flex:0 0 auto;padding:0 16px}#frbox .frc{white-space:nowrap;letter-spacing:.08em}'; document.head.appendChild(st);
   document.addEventListener('click',e=>{ const t=e.target; if(!t||!t.closest) return; const box=t.closest('#frbox'); if(!box) return;
     if(t.id==='fr-copy'){ const v=frShow(FRD.id); (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('친구 코드를 복사했다 · '+v,2000),()=>toast('친구 코드 '+v,3000)); return; }
