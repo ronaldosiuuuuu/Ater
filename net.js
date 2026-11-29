@@ -25,7 +25,7 @@ function uniqName(n,p){ const used=new Set(NET.players.filter(x=>x!==p).map(x=>x
 const loadPeer=()=>new Promise((ok,no)=>{ if(window.Peer) return ok(); const s=document.createElement('script'); s.src='peerjs.min.js'; s.onload=()=>window.Peer?ok():no(new Error('PeerJS')); s.onerror=()=>no(new Error('연결 도구를 불러오지 못했다')); document.head.appendChild(s); });
 const ROOM=c=>'aether-room-'+c;
 /* 서로 같은 판이어야 화면이 맞는다. 파일을 고쳐 내보낼 때 sw.js의 V와 함께 올린다 */
-const APPV=2810;
+const APPV=2820;
 /* 길 찾기(STUN)는 여러 곳에 묻는다. 직접 길이 안 뚫리면 relay.json에 적힌 곳에서 중계 서버(TURN) 접속 정보를 받아 거친다. relay.json이 없으면 직접 연결만 쓴다 */
 let relayP=null;
 const relayGet=()=>relayP||(relayP=fetch('relay.json',{cache:'no-cache',credentials:'same-origin'}).then(q=>q.ok?q.json():null).then(r=>(r&&typeof r.url==='string'&&/^https:\/\/[A-Za-z0-9.-]+(\/[^\s]*)?$/.test(r.url)&&r.url.length<300)?{url:r.url}:null).catch(()=>null).then(r=>{ if(!r) relayP=null; return r; }));
@@ -226,7 +226,8 @@ function netLeave(quiet){ if(NET.tx){ if(!quiet){ try{ if(NET.host) sendAll({t:'
   /* 입력창을 열면 지난 채팅 열 줄이 다시 보인다 */
   const showHist=on=>{ log.querySelectorAll('.keep').forEach(x=>x.remove()); if(on){ log.querySelectorAll('.cl').forEach(x=>x.remove()); hist.forEach(m=>log.appendChild(line(m,true))); if(!hist.length){ const h=document.createElement('div'); h.className='cl keep'; h.style.color='var(--muted)'; h.textContent='아직 채팅이 없다'; log.appendChild(h); } } };
   window.chatShow=m=>{ if(!m||!m.text) return; hist.push(m); if(hist.length>10) hist.shift(); if(!inp.hidden){ showHist(true); return; } const mine=NET.players.find(p=>NET.host?p.host:p.pid===NET.pid),same=mine?m.team===mine.team:m.team===0,el=document.createElement('div'); el.className='cl'; const b=document.createElement('b'); b.textContent=String(m.name||'').slice(0,13); b.style.color='rgb('+TC[same?0:1]+')'; el.appendChild(b); el.appendChild(document.createTextNode(String(m.text).slice(0,80))); log.appendChild(el); while(log.children.length>6) log.firstChild.remove(); setTimeout(()=>el.classList.add('old'),7000); setTimeout(()=>el.remove(),7500); };
-  const close=()=>{ inp.value=''; inp.hidden=true; inp.blur(); showHist(false); },send=()=>{ const t=cleanText(inp.value,80); close(); if(!t||!NET.tx) return; if(NET.host){ const m={t:'chat',name:NET.name(),team:0,text:t.slice(0,80),pid:'host'}; sendAll(m); chatShow(m); } else NET.tx.send({t:'chat',text:t.slice(0,80)}); };
+  const close=()=>{ inp.value=''; inp.hidden=true; inp.blur(); showHist(false); },send=()=>{ const t=cleanText(inp.value,80); close(); if(!t||!NET.tx) return; if(NET.host){ const m={t:'chat',name:NET.name(),team:0,text:t.slice(0,80),pid:'host'}; sendAll(m); chatShow(m); } else if(typeof chatSend==='function') chatSend(t);   /* 2.8.2: 손님은 줄 세워 보내는 길(game/v2.7.4.js)로 보낸다 — 연달아 쳐도 버려지지 않게 */
+    else NET.tx.send({t:'chat',text:t.slice(0,80)}); };
   addEventListener('keydown',e=>{ if(document.activeElement===inp){ e.stopImmediatePropagation(); if(e.key==='Enter'){ e.preventDefault(); send(); } else if(e.key==='Escape'){ e.preventDefault(); close(); } return; }
     if(e.code!=='KeyT'||e.ctrlKey||e.metaKey||e.altKey||!matchMedia('(pointer:fine)').matches) return; const a=document.activeElement; if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT')) return; if(!(NET.host||NET.client)){ if(running) toast('채팅은 친구와 함께 할 때 쓴다'); return; } e.preventDefault(); e.stopPropagation(); inp.hidden=false; showHist(true); inp.focus(); },true);
   addEventListener('keyup',e=>{ if(document.activeElement===inp) e.stopPropagation(); },true); inp.addEventListener('blur',()=>{ if(!inp.hidden) close(); }); }
