@@ -8,7 +8,7 @@
      aetherPresK는 그 값을 이 기기에만 겹쳐 두는 칸이라 SAVEKEYS에 넣지 않는다(가져오기로 덮이면 안 된다). */
 const PRES={map:{},now:0,got:0,sent:0,on:null,busy:false,err:0};
 /* 기기 확인값: frLoad가 모르는 칸을 버리므로 여기서 따로 읽고, frSave가 함께 적게 한다 */
-{ let k=''; try{ const d=JSON.parse(localStorage.getItem('aetherFriends')||'null'); if(d&&typeof d.k==='string'&&/^[A-Za-z0-9_-]{16,64}$/.test(d.k)) k=d.k; }catch(x){}
+{ let k=typeof FRD.k==='string'&&/^[A-Za-z0-9_-]{16,64}$/.test(FRD.k)?FRD.k:'';
   /* 예전 저장을 가져오면 k가 빠진다. 이 기기에만 두는 곁 칸(aetherPresK · 내보내지 않는다)에서 같은 코드의 값을 되찾는다 */
   let bk={}; try{ const o=JSON.parse(localStorage.getItem('aetherPresK')||'null'); if(o&&typeof o==='object'&&!Array.isArray(o)) bk=o; }catch(x){}
   if(!k&&typeof bk[FRD.id]==='string'&&/^[A-Za-z0-9_-]{16,64}$/.test(bk[FRD.id])) k=bk[FRD.id];
@@ -19,21 +19,23 @@ const presOn=()=>OPT.pres!==0&&/^https:$/.test(location.protocol)&&location.host
 /* on: 1 켰다 · 0 껐다 · -1 기록 지우기 · undefined 읽기만. q: 친구 상태도 받아 온다 */
 function presSend(on,q,last){ if(on!==-1&&(!presOn()||!FRD.list.length)) return Promise.resolve(null); if(!FRD.k) return Promise.resolve(null);
   const body=JSON.stringify({t:'pres',me:FRD.id,k:FRD.k,fr:FRD.list.map(x=>x.c),on,q:q?1:0});
-  if(on===1||on===0){ PRES.sent=Date.now(); PRES.on=on; }
-  return fetch(STAT_URL,{method:'POST',body,headers:{'Content-Type':'application/json'},keepalive:!!last,credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(d=>{ if(d&&q&&d.list&&typeof d.list==='object'){ const m={}; for(const c of Object.keys(d.list)){ const o=d.list[c]; if(frOk(c)&&o) m[c]={at:+o.at||0,on:o.on?1:0}; } PRES.map=m; PRES.now=+d.now||Date.now(); PRES.got=Date.now(); PRES.err=0; presPaint(); } return d; }).catch(()=>{ PRES.err++; return null; }); }
+  if(on===1||on===0){ PRES.sent=Date.now(); PRES.on=on; } if(q){ PRES.tried=Date.now(); PRES.busy=true; }
+  return fetch(STAT_URL,{method:'POST',body,headers:{'Content-Type':'application/json'},keepalive:!!last,credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.ok?r.json():null).then(d=>{ if(d&&q&&d.list&&typeof d.list==='object'){ const m={}; for(const c of Object.keys(d.list)){ const o=d.list[c]; if(frOk(c)&&o) m[c]={at:+o.at||0,on:o.on?1:0}; } PRES.map=m; PRES.now=+d.now||Date.now(); PRES.got=Date.now(); PRES.err=0; presPaint(); } return d; }).then(d=>{ if(q){ PRES.busy=false; if(!d) PRES.err++; } return d; },()=>{ if(q) PRES.busy=false; PRES.err++; return null; }); }
 /* 켠 지 12분 안이고 껐다는 표시가 없으면 접속 중으로 본다(10분마다 다시 알리므로) */
 const presAgo=ms=>{ const m=Math.floor(ms/60000); if(m<1) return '방금 전'; if(m<60) return m+'분 전'; const h=Math.floor(m/60); if(h<24) return h+'시간 전'; const d=Math.floor(h/24); return d<30?d+'일 전':'오래전'; };
 function presText(c){ const o=PRES.map[c]; if(!PRES.got) return ['','확인하는 중']; if(!o||!o.at) return ['','접속 기록 없음']; const age=Math.max(0,(PRES.now+(Date.now()-PRES.got))-o.at); if(o.on&&age<12*60000) return ['on','접속 중']; return ['','마지막 접속 '+presAgo(age)]; }
 /* 친구 줄에 상태를 붙인다(글은 정해진 낱말과 숫자뿐이라 textContent로 넣는다) */
 function presPaint(){ const box=$('frbox'); if(!box) return; for(const b of box.querySelectorAll('[data-inv]')){ const row=b.closest('.pl'),c=b.dataset.inv; if(!row) continue; let s=row.querySelector('.prs'); if(!presOn()){ if(s) s.remove(); continue; }
-    if(!s){ s=document.createElement('span'); s.className='prs'; const code=row.querySelector('span'); (code||row.firstChild).after(s); } const t=presText(c); s.className='prs'+(t[0]?' '+t[0]:''); s.textContent=t[1]; } }
+    if(!s){ s=document.createElement('span'); s.className='prs'; const code=row.querySelector('span'); (code||row.firstChild).after(s); } const t=presText(c); s.className='prs'+(t[0]?' '+t[0]:''); s.textContent=t[1]; }
+  /* 2.7.2: 접속 중인 친구를 위로(나머지 차례는 그대로) */
+  try{ const rows=[...box.querySelectorAll('.pl')].filter(r=>r.querySelector('[data-inv]')); if(rows.length>1&&presOn()){ const on=r=>r.querySelector('.prs.on')?0:1,sorted=rows.slice().sort((x,y)=>on(x)-on(y)); if(sorted.some((r,i)=>r!==rows[i])){ const par=rows[0].parentNode,ref=rows[rows.length-1].nextSibling; for(const r of sorted) par.insertBefore(r,ref); } } }catch(x){} }
 { const st=document.createElement('style'); st.textContent='#frbox .prs{flex:1 0 100%;order:9;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:-2px}#frbox .prs::before{content:"";width:8px;height:8px;border-radius:50%;background:#5b648f;flex:0 0 auto}#frbox .prs.on{color:#8ff0b0}#frbox .prs.on::before{background:#4be38a;box-shadow:0 0 8px #4be38a}'; document.head.appendChild(st); }
 { const fd=frDraw; frDraw=function(){ const r=fd.apply(this,arguments); try{ presPaint(); }catch(x){} return r; }; }
 /* 알리기: 처음 · 10분마다 · 화면이 다시 보일 때 켰다고, 가려지거나 닫히면 껐다고 */
 function presBeat(){ if(!presOn()||!FRD.list.length) return; const vis=document.visibilityState!=='hidden',tab=!!document.querySelector('section[data-page="net"]:not([hidden])')&&!running;
   if(!vis){ if(PRES.on!==0) presSend(0,false,true); return; }
-  const due=PRES.on!==1||Date.now()-PRES.sent>=10*60000,want=tab&&Date.now()-PRES.got>=2*60000;
-  if(due) presSend(1,tab); else if(want) presSend(undefined,true); }
+  const due=PRES.on!==1||Date.now()-PRES.sent>=10*60000,want=tab&&!PRES.busy&&Date.now()-Math.max(PRES.got,PRES.tried||0)>=(PRES.got&&!PRES.err?2:Math.min(8,1+PRES.err))*60000*(PRES.tried?1:0);
+  if(due) presSend(1,tab&&!PRES.busy); else if(want) presSend(undefined,true); }
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') presBeat(); else setTimeout(presBeat,1500); });
 addEventListener('pagehide',()=>{ if(presOn()&&FRD.list.length&&PRES.on!==0) presSend(0,false,true); });
 setTimeout(presBeat,4000); setInterval(presBeat,20000);

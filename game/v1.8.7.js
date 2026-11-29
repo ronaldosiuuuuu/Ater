@@ -12,7 +12,8 @@ const FR={peer:null,bc:null,last:{},on:false};
 function frLoad(){ let d=null; try{ d=JSON.parse(localStorage.getItem('aetherFriends')||'null'); }catch(x){} d=d&&typeof d==='object'&&!Array.isArray(d)?d:{};
   const L=v=>(Array.isArray(v)?v:[]).filter(x=>x&&frOk(x.c)).map(x=>({c:x.c,n:cleanName(x.n)||'친구',at:+x.at||0}));
   if(!frOk(d.id)){ const r=new Uint8Array(10); try{ crypto.getRandomValues(r); }catch(x){ for(let i=0;i<10;i++) r[i]=Math.random()*256; } d.id=[...r].map(b=>FRA[b&31]).join(''); }
-  return {id:d.id,list:L(d.list).slice(0,50),recent:L(d.recent).slice(0,12)}; }
+  const o={id:d.id,list:L(d.list).slice(0,50),recent:L(d.recent).slice(0,12)}; if(typeof d.k==='string'&&/^[A-Za-z0-9_-]{16,64}$/.test(d.k)) o.k=d.k;   /* 2.7.2: 접속 상태의 기기 확인값(game/v2.6.js)을 잃지 않게 함께 읽는다 */
+  return o; }
 let FRD=frLoad(); function frSave(){ try{ localStorage.setItem('aetherFriends',JSON.stringify(FRD)); }catch(x){} }
 frSave(); if(typeof SAVEKEYS!=='undefined'&&!SAVEKEYS.includes('aetherFriends')) SAVEKEYS.push('aetherFriends');
 function myFriendCode(){ return FRD.id; }

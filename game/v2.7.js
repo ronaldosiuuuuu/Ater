@@ -8,7 +8,9 @@
    · 저장: TW.pl = {권능 id: 레벨}. 함께 등반에서는 사람마다 주머니(BAGK)에 든다. 손님에게는 twme에 pl · cap으로 보내고(game/v1.8.4.js의 fix가 거른다),
      손님은 twc에 drop(버릴 권능) · a:'lv'(보상 포기 · 레벨 올리기)를 보낸다(아래 coAct 감싸기가 살핀다).
    등반 밖(자유 대전 · 대전표)에서는 배율이 늘 1이라 동작이 그대로다. */
-const PLMAX=5, plHas=id=>typeof id==='string'&&id[0]!=='@'&&id.slice(0,3)!=='sg:'&&hasK(POWERS,id)&&!POWERS[id].gear;
+/* PLFLAT = 레벨이 없는 권능(2.7.2): 수치가 레벨에 따라 달라지지 않는 것(한 번만 듣는 효과 · 확률 · 재사용 대기시간 · 스킬이 붙는 권능 등). game/v2.7.1.js가 설명 글을 보고 채운다. 늘 제 성능 그대로 듣고, 다시 나오지 않는다 */
+const PLFLAT=new Set();
+const PLMAX=5, plHas=id=>typeof id==='string'&&id[0]!=='@'&&id.slice(0,3)!=='sg:'&&hasK(POWERS,id)&&!POWERS[id].gear&&!PLFLAT.has(id);
 const plK=L=>TWB.plK[Math.max(1,Math.min(PLMAX,L|0))-1];
 const plMap=()=>{ if(!TW.pl||typeof TW.pl!=='object'||Array.isArray(TW.pl)) TW.pl={}; return TW.pl; };
 const plOf=id=>{ const L=plMap()[id]|0; return L>=1?Math.min(PLMAX,L):1; };
@@ -24,7 +26,8 @@ for(const id of Object.keys(POWERS)){ const P=POWERS[id]; if(!P||P.active) conti
   /* 2.7.1 합적용: 등반에서(e._addOn) 권능 · 장비가 올리는 주는 피해는 곱하지 않고 증가분만 e._addD에 모은다. 모은 값은 game/v2.0.js의 synLayer가 한 번에 곱한다 */
   if(typeof P.modDeal==='function'){ const f=P.modDeal; P.modDeal=function(e,x,amt){ const r=f.apply(this,arguments); if(typeof r!=='number'||typeof amt!=='number') return r; const k=pwKOf(e,id); if(e&&e._addOn&&amt>0){ e._addD+=(r-amt)/amt*k; return amt; } return k===1?r:amt+(r-amt)*k; }; }
   if(!plHas(id)) continue;
-  if(typeof P.modTake==='function'){ const f=P.modTake; P.modTake=function(e,x,amt){ const r=f.apply(this,arguments),k=pwKOf(e,id); return k===1||typeof r!=='number'||typeof amt!=='number'?r:amt+(r-amt)*k; }; }
+  if(typeof P.modTake==='function'){ const f=P.modTake; P.modTake=function(e,x,amt){ const k=pwKOf(e,id); if(k===1) return f.apply(this,arguments); const was=PWK; let r; PWK=k; try{ r=f.apply(this,arguments); } finally{ PWK=was; }
+      /* 피한 것(0 이하)은 레벨과 상관없이 그대로 피한다. 줄이는 몫에만 레벨이 든다 */ return typeof r!=='number'||typeof amt!=='number'||!(r>0)?r:amt+(r-amt)*k; }; }
   if(typeof P.modHeal==='function'){ const f=P.modHeal; P.modHeal=function(e,amt){ const r=f.apply(this,arguments),k=pwKOf(e,id); return k===1||typeof r!=='number'?r:amt+(r-amt)*k; }; }
   if(typeof P.speed==='function'){ const f=P.speed; P.speed=function(e){ const r=f.apply(this,arguments),k=pwKOf(e,id); return k===1||typeof r!=='number'?r:1+(r-1)*k; }; }
   if(typeof P.onStatus==='function'){ const f=P.onStatus; P.onStatus=function(e,s,t){ const r=f.apply(this,arguments),k=pwKOf(e,id); return k===1||typeof r!=='number'||!(r>0)?r:Math.max(0,t+(r-t)*k); }; }
@@ -40,7 +43,7 @@ let PLDROP=null;
 function plBump(id,n){ const m=plMap(); m[id]=Math.min(PLMAX,plOf(id)+n); }
 { const g0=gain; gain=function(r){ if(!r||r.t!=='pw'||typeof TW==='undefined'||!TW) return g0.apply(this,arguments); const drop=PLDROP; PLDROP=null; plMap();
     if(TW.pw.includes(r.id)){ if(plHas(r.id)) plBump(r.id,2); TW.picks.push(POWERS[r.id].name+' Lv.'+plOf(r.id)); return; }
-    if(TW.pw.length>=plCap(TW.floor)){ if(typeof drop==='string'&&TW.pw.includes(drop)&&drop!==r.id){ TW.pw=TW.pw.filter(x=>x!==drop); delete TW.pl[drop]; if(TW.grow) delete TW.grow[drop]; }
+    if(TW.pw.length>=plCap(TW.floor)){ if(typeof drop==='string'&&TW.pw.includes(drop)&&drop!==r.id){ TW.pw=TW.pw.filter(x=>x!==drop); delete TW.pl[drop]; try{ if(TW.hp!=null) TW.hp=Math.max(1,Math.min(TW.hp,twMax())); }catch(x){} }   /* 자란 값(TW.grow)은 남긴다: 다시 얻어도 한도를 넘겨 자라지 않게 */
       else { const L=plUp(); if(L.length){ const id=L[Math.floor(Math.random()*L.length)]; plBump(id,1); TW.picks.push(POWERS[id].name+' Lv.'+plOf(id)); } return; } }
     const out=g0.apply(this,arguments); if(plHas(r.id)) TW.pl[r.id]=1; return out; }; }
 /* 보상을 포기하고 권능 하나의 레벨을 올린다(혼자 · 방장) */
@@ -59,7 +62,9 @@ BAGK.push('pl');
 { const cm=coAsMe; coAsMe=function(fn){ return cm.call(this,()=>{ TW.pl=Object.assign({},(NET.twMe&&NET.twMe.pl)||{}); return fn(); }); }; }
 /* 손님이 보낸 것: drop = 버릴 권능(내 주머니에 있어야 한다) · a:'lv' = 보상 포기, s = 올릴 권능 */
 { const ca=coAct; coAct=function(pid,d){ const p=NET.players.find(x=>x.pid===pid); if(!p||p.host||!coOn()) return;
-    if(d.a==='lv'){ if(TW.on||typeof d.s!=='string'||!hasK(POWERS,d.s)) return; let ok=false; coWith(coSeatP(p),coKeyP(p),()=>{ ok=twForgo(d.s); }); if(ok){ twStore(); coTell(p); if(!$('tower').hidden&&!running) towerScreen(); } return; }
+    if(d.a==='lv'){ if(TW.on||typeof d.s!=='string'||!hasK(POWERS,d.s)) return; let ok=false; coWith(coSeatP(p),coKeyP(p),()=>{ ok=twForgo(d.s); }); if(ok) twStore(); coTell(p); if(ok&&!$('tower').hidden&&!running) towerScreen(); return; }   /* 못 올렸어도 답을 보내 손님 단추를 푼다 */
+    /* 칸이 꽉 찬 채 버릴 것 없이 새 권능을 사려 하면 값을 치르기 전에 돌려보낸다 */
+    if(d.a==='buy'&&!TW.on){ let bad=false; coWith(coSeatP(p),coKeyP(p),()=>{ const it=TW.shop&&TW.shop[Math.max(0,Math.min(40,d.i|0))]; if(it&&it.t==='pw'&&!it.sold&&!TW.pw.includes(it.id)&&TW.pw.length>=plCap(TW.floor)&&!(typeof d.drop==='string'&&TW.pw.includes(d.drop))) bad=true; }); if(bad){ coTell(p); return; } }
     PLDROP=(d.a==='rw'||d.a==='buy')&&typeof d.drop==='string'&&hasK(POWERS,d.drop)?d.drop:null; try{ return ca.apply(this,arguments); } finally{ PLDROP=null; } }; }
 
 /* ════════ 화면 ════════ */
@@ -69,12 +74,15 @@ const plPct=L=>Math.round(plK(L)*100)+'%';
 const plTag=(L,cls)=>'<span class="pl-tag'+(cls?' '+cls:'')+'">Lv.'+L+'</span>';
 /* 보상 · 상인 칸에 레벨 줄을 붙인다. box 안의 [attr="i"] 칸과 list[i]를 짝짓는다 */
 function plDeco(box,list,attr){ if(!box||!list) return; const full=TW.pw.length>=plCap(TW.floor);
-  list.forEach((it,i)=>{ if(!it||it.t!=='pw'||!plHas(it.id)) return; const b=box.querySelector('['+attr+'="'+i+'"]'); if(!b||b.querySelector('.pl-line')) return; const p=document.createElement('p'); p.className='pl-line';
+  list.forEach((it,i)=>{ if(!it||it.t!=='pw') return; const b=box.querySelector('['+attr+'="'+i+'"]'); if(!b||b.querySelector('.pl-line')) return; const p=document.createElement('p'); p.className='pl-line';
+    if(!plHas(it.id)){ if(TW.pw.includes(it.id)) return; p.textContent=(it.id.slice(0,3)==='sg:'?'시너지 문장':'레벨이 없는 권능 · 얻으면 바로 제 성능')+(full?' · 칸이 꽉 차 하나를 버려야 한다':''); b.appendChild(p); return; }
     if(TW.pw.includes(it.id)){ const a=plOf(it.id),c=Math.min(PLMAX,a+2); p.textContent='가진 권능 · 집으면 레벨이 오른다 (효과 '+plPct(a)+' → '+plPct(c)+')'; }
     else p.textContent='새 권능 (효과 '+plPct(1)+')'+(full?' · 칸이 꽉 차 하나를 버려야 한다':''); b.appendChild(p); }); }
 function plHead(box,at){ if(!box||box.querySelector('.pl-slots')) return; const n=TW.pw.length,c=plCap(TW.floor),s=document.createElement('span'); s.className='pl-slots'+(n>=c?' full':''); s.textContent='권능 '+n+' / '+c+'칸'; const a=at||box.querySelector('p.sub'); if(a) a.after(s); }
 /* 가진 권능의 레벨 한 줄(접어 둔 목록 안) */
-function plOwnLine(box){ const d=box&&box.querySelector('details.tw25-own'); if(!d||d.querySelector('.pl-own')) return; const L=TW.pw.filter(plHas); if(!L.length) return; const p=document.createElement('p'); p.className='note pl-own'; p.textContent='권능 레벨: '+L.map(id=>POWERS[id].name+' Lv.'+plOf(id)).join(' · '); d.appendChild(p); }
+function plOwnLine(box){ const d=box&&box.querySelector('details.tw25-own'); if(!d||d.dataset.pl) return; d.dataset.pl='1'; const sm=d.querySelector('summary'); if(sm) sm.textContent='가진 권능 '+TW.pw.length+'개 · 장비 한눈에 보기';
+  const p=[...d.querySelectorAll('p.note')].find(x=>/^권능:/.test(x.textContent.trim())); if(!p||!TW.pw.length) return;   /* 권능 줄을 레벨과 함께 다시 적는다(이름은 게임 자료 · esc) */
+  p.innerHTML='권능: '+TW.pw.filter(id=>POWERS[id]).map(id=>gBadge(pGrade(POWERS[id].lv))+' '+esc(POWERS[id].name)+(plHas(id)?' <b class="pl-num">Lv.'+plOf(id)+'</b>':'')).join(' · '); }
 const PLBTN=(id)=>'<button class="ghost" id="'+id+'" type="button" style="width:100%;margin:6px 0 8px">보상을 포기하고 권능 레벨 올리기 (Lv.+1)</button>';
 { const ts=towerScreen; towerScreen=function(lost){ const r=ts.apply(this,arguments); try{ if(lost||typeof TW==='undefined'||!TW) return r; const body=$('tw-body'); plMap(); plHead(body); plDeco(body,TW.rew,'data-rw'); plDeco(body,TW.shop,'data-buy'); plOwnLine(body);
       if(TW.rew&&!$('tw-lv')&&plUp().length){ const cards=body.querySelectorAll('[data-rw]'); if(cards.length) cards[cards.length-1].insertAdjacentHTML('afterend',PLBTN('tw-lv')); } }catch(x){ console.error('등반 화면 2.7',x); } return r; }; }
@@ -84,7 +92,7 @@ const PLBTN=(id)=>'<button class="ghost" id="'+id+'" type="button" style="width:
 /* 고르는 창: mode 'drop'(버릴 권능) · 'lv'(레벨 올릴 권능). 권능 이름 · 글은 게임 자료라 esc로 넣는다 */
 let PLW=null;
 function plWin(mode,ctx){ const ids=mode==='drop'?TW.pw.slice():plUp(); if(!ids.length) return; PLW=Object.assign({mode},ctx||{});
-  const row=id=>{ const P=POWERS[id],lv=plHas(id)?plOf(id):0; return '<button type="button" class="bcard pl-pick" data-plpick="'+esc(id)+'" style="color:var(--ink);font:inherit;border-left-color:'+(mode==='drop'?'var(--foe)':'var(--gold)')+'"><b>'+esc(P.name)+'</b>'+(lv?plTag(lv,lv>=PLMAX?'max':''):'<span class="pl-tag new">문장</span>')+(mode==='lv'?' <small style="color:var(--muted)">→ Lv.'+(lv+1)+' (효과 '+plPct(lv)+' → '+plPct(lv+1)+')</small>':'')+'<p class="note">'+esc(String(P.text||'').split('\n').filter(l=>l[0]!=='#').join(' ').slice(0,90))+'</p></button>'; };
+  const row=id=>{ const P=POWERS[id],lv=plHas(id)?plOf(id):0; return '<button type="button" class="bcard pl-pick" data-plpick="'+esc(id)+'" style="color:var(--ink);font:inherit;border-left-color:'+(mode==='drop'?'var(--foe)':'var(--gold)')+'"><b>'+esc(P.name)+'</b>'+(lv?plTag(lv,lv>=PLMAX?'max':''):'<span class="pl-tag new">'+(id.slice(0,3)==='sg:'?'문장':'레벨 없음')+'</span>')+(mode==='lv'?' <small style="color:var(--muted)">→ Lv.'+(lv+1)+' (효과 '+plPct(lv)+' → '+plPct(lv+1)+')</small>':'')+'<p class="note">'+esc(String(P.text||'').split('\n').filter(l=>l[0]!=='#').join(' ').slice(0,90))+'</p></button>'; };
   syWin.open(head('TOWER',mode==='drop'?'버릴 권능 고르기':'레벨을 올릴 권능',mode==='drop'?'권능 칸이 꽉 찼다 · 하나를 버리고 새 권능을 얻는다':'보상을 포기하고 하나를 Lv.+1')+(mode==='drop'&&ctx&&ctx.id?'<p class="note">새로 얻는 권능: '+esc(POWERS[ctx.id].name)+' (Lv.1) · 버린 권능은 되찾지 못한다. 닫으면 고르지 않은 것으로 돌아간다.</p>':'')+ids.map(row).join('')); }
 document.addEventListener('click',e=>{ const t=e.target&&e.target.closest?e.target.closest('[data-rw],[data-buy],[data-crw],[data-cbuy],#tw-lv,#co-lv,[data-plpick]'):null; if(!t||t.disabled) return; const D=t.dataset,stop=()=>{ e.stopPropagation(); e.stopImmediatePropagation(); e.preventDefault(); };
   try{ const guest=!!(NET.client&&NET.twMe&&NET.tx);

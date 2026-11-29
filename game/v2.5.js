@@ -13,7 +13,7 @@
   document.head.appendChild(st); }
 
 /* 문단 하나를 문장마다 한 줄인 목록으로 바꾼다(글은 그대로, textContent로만 옮긴다) */
-function tw25List(p,title,strip){ let t=p.textContent.trim(); if(strip&&t.indexOf(strip)===0) t=t.slice(strip.length); const L=t.split(/(?<=[다\)%])\.\s+/).map(s=>s.replace(/\.$/,'').trim()).filter(Boolean); if(L.length<2) return;
+function tw25List(p,title,strip){ let t=p.textContent.trim(); if(strip&&t.indexOf(strip)===0) t=t.slice(strip.length); const L=t.replace(/([다\)%])\.\s+/g,'$1\u0001').split('\u0001').map(s=>s.replace(/\.$/,'').trim()).filter(Boolean); if(L.length<2) return;
   const h=document.createElement('h3'); h.className='tw25-h'; h.textContent=title; const ul=document.createElement('ul'); ul.className='tw25-ul'; for(const s of L){ const li=document.createElement('li'); li.textContent=s; ul.appendChild(li); } p.replaceWith(h,ul); }
 
 /* 보상 · 상인 · 길 · 층 화면(방장 · 혼자)과 손님 화면(box)에서 같이 쓴다 */
