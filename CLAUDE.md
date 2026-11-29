@@ -17,7 +17,7 @@
 - 등반 숫자(실력 구간 · 상대 등급 · 능력치 보정 · 보상 코인 · 등급 확률 · 회복 · 증표 · 상인 값)는 `game/core.js`의 등반 수치표 `TWB` 한 곳에 있다. 등반 밸런스는 이 표만 고친다(권능 칸 `pwSlots` · 권능 레벨 배율 `plK` · 주는 피해 계산식 `dealSoft` · 받는 피해 감소 상한 `drMax`도 여기 있다). 꼬리표(`TAGRULE` · `TAGX`)는 `game/v1.9.10.js`, 시너지(표 `SYDEF` · 캐릭터 배정 `TWSYN` · 장비 소속 `GSY` · 효과 `synLayer`)는 `game/v2.0.js`
 - `sw.js`: 서비스 워커(오프라인 · 새 판 받기)
 - `tools/smoke.py`: 자동 점검(대전표 지문 · 저장 파일), `tools/mp_check.py`: 함께 하기 점검, `tools/yuhui_check.js`: 유희 카드 효과 점검(`node tools/yuhui_check.js`) — 모두 GitHub에 올릴 때마다 돈다
-- `tools/layers.py`: 겹 지도(`docs/겹지도.md`), `tools/perf.py`: 성능 기록(`docs/성능.md`), `tools/balance.py`: 밸런스 보고(`docs/밸런스.md`)
+- `tools/layers.py`: 겹 지도(`docs/겹지도.md`), `tools/perf.py`: 성능 기록(`docs/성능.md`), `tools/balance.py`: 밸런스 보고(`docs/밸런스.md`). `--json docs/밸런스.json`으로 짝마다 승패까지 남긴 것이 캐릭터 손보기의 기준선이고, 손본 뒤 `--base docs/밸런스.json`으로 돌리면 달라진 캐릭터가 보고에 함께 적힌다(기준선 파일은 손보기 한 묶음이 끝났을 때만 새로 쓴다)
 
 ## 새 판을 낼 때
 
