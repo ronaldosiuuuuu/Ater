@@ -22,3 +22,5 @@ jobs:
         run: python tools/smoke.py --chars 40 --n 1
       - name: 점검 2
         run: python tools/mp_check.py
+      - name: 점검 3
+        run: node tools/yuhui_check.js
