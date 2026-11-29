@@ -210,8 +210,9 @@ function twSkPick(key,ids,tiers){ const free=['x1','x2','x3','x4'].filter(x=>!((
   const ord=C.filter(c=>want.includes(c.name)).sort((a,b)=>want.indexOf(a.name)-want.indexOf(b.name)).concat(C.filter(c=>!want.includes(c.name)&&!off.includes(c.name)));
   for(const c of ord){ const f=free.shift(); if(!f) break; out.push([c.kit,c.sl,f]); } return out; }
 /* 손님: 방장이 알려 준 대로 단추를 채운다 */
-{ const kf=kitFill; kitFill=function(skills,ids){ if(NET.client&&running&&Array.isArray(NET.twSk)){ for(const [k,sl,to] of NET.twSk){ const sk=CH[k]&&CH[k].skills&&CH[k].skills[sl]; if(sk&&!skills[to]) skills[to]=sk; } return; } return kf.apply(this,arguments); }; }
-onMsg('client',{post(d){ if(!d||!NET.client) return; if(d.t==='twsk'){ NET.twSk=d.sk; NET.kitC=null; } else if(d.t==='tw') NET.twSk=null; }});
+{ const kf=kitFill; kitFill=function(skills,ids){ /* 2.7.8: 손님은 함께 등반 싸움에서 방장이 정해 보낸 내 배치(twsk)만 쓴다. 아직 못 받았으면 비워 둔다(예전에는 방장의 무기 · 권능 목록으로 채워서 방장 스킬이 손님 단추에 떴다) */
+    if(NET.client&&(NET.twFight||Array.isArray(NET.twSk))){ if(Array.isArray(NET.twSk)) for(const [k,sl,to] of NET.twSk){ const sk=CH[k]&&CH[k].skills&&CH[k].skills[sl]; if(sk&&!skills[to]) skills[to]=sk; } return; } return kf.apply(this,arguments); }; }
+onMsg('client',{post(d){ if(!d||!NET.client) return; if(d.t==='twsk'){ NET.twSk=d.sk; NET.kitC=null; } else if(d.t==='tw'&&!running){ NET.twSk=null; NET.kitC=null; } else if(d.t==='start'){ NET.kitC=null; } }});
 { const rs=reseat; reseat=function(p){ const r=rs.apply(this,arguments); try{ const e=p&&ents.find(o=>o.id===p.eid); if(e&&e._twsk&&twLive()) NET.tx.send(p.pid,{t:'twsk',sk:e._twsk}); }catch(x){} return r; }; }
 
 /* ── 판 시작: 시너지 · 상한 · 스킬 · 상대 손질 ── (core · meta · v1.9.10의 시작 처리 뒤에 돈다) */
