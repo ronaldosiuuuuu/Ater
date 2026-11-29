@@ -119,7 +119,7 @@ function synLayer(e,ids){ const c0=e.c,n=Object.assign({},c0),base=CH[e.key]||{}
   let dg=1,tk=1,lk=0; for(const id of ids){ const m=POWERS[id]&&POWERS[id].mods; if(!m) continue; if(m.dodge) dg*=1-m.dodge/100; if(m.take) tk*=1-m.take/100; if(m.leech) lk+=m.leech; }
   e._dg=1-dg; e._tk=1-tk; e._lk=lk>cap.leech?cap.leech/lk:1; e._cnt={b:0,sea:0,bolt:0,cast:0}; e._sec=0; e._t10=0; e._blk=0; e._ov=0;
   const T=k=>tOf(e,k),V=(k,a)=>a[T(k)-1]||0;
-  n.modDeal=(x,t,a,l,o)=>{ if(c0.modDeal) a=c0.modDeal(x,t,a,l,o); if(!(a>0)||x===t) return a; o=o||{}; let m=1;
+  n.modDeal=(x,t,a,l,o)=>{ const a0=a; if(c0.modDeal) a=c0.modDeal(x,t,a,l,o); if(!(a>0)||x===t) return a; o=o||{}; let m=1;
     if(T('제국')) m*=1.06; if(T('마탑')&&!o.basic&&!o.amp) m*=1+V('마탑',[.08,.16,.26,.40]); if(T('하겔')>=2&&now<=8) m*=1.1; if(T('진룡')&&x.hp<=x.max*.5) m*=1.1;
     if(T('극동')&&o.basic&&!o.amp&&Math.random()<(T('극동')>=2?.2:.1)){ m*=T('극동')>=2?2:1.5; say(x,'치명','#ffd36b'); if(T('극동')>=2) for(const k in x.cd) if(k!=='b'&&x.cd[k]>0) x.cd[k]=Math.max(0,x.cd[k]-.3); }
     if(T('기사도')>=3&&x.sh.some(s=>s.v>0)) m*=1.15; if(T('서리')>=3&&t._frz>now) m*=1.3; if(T('심연')) m*=T('심연')>=2?1.25:1.12; if(T('강철')&&o.basic) m*=1.1;
@@ -127,7 +127,8 @@ function synLayer(e,ids){ const c0=e.c,n=Object.assign({},c0),base=CH[e.key]||{}
     if(T('연마')>=3&&o.basic&&!o.amp&&x._nb){ x._nb=false; m*=T('연마')>=4?2:1.5; }
     if(T('사냥')&&t.hp<=t.max*.4) m*=T('사냥')>=2?1.32:1.15; if(T('선봉')&&now<=6) m*=T('선봉')>=2?1.3:1.12;
     if(T('속박')&&t.st.some(s=>DEBUFFS.includes(s.k))) m*=T('속박')>=2?1.2:1.08; if(x._bl&&x._bl.deal) m*=1+x._bl.deal;
-    return a*m; };
+    /* 2.7: 주는 피해 배율(캐릭터 패시브 · 권능 · 장비 · 시너지를 모두 곱한 값)이 TWB.dealSoft[0]배를 넘으면 넘는 몫은 제곱근(dealSoft[1])으로 줄어든다 */
+    { const v=a*m,S=TWB.dealSoft,r=a0>0?v/a0:1; return r>S[0]?a0*S[0]*Math.pow(r/S[0],S[1]):v; } };
   n.modTake=(x,src,a,l,o)=>{ let v=c0.modTake?c0.modTake(x,src,a,l,o):a; if(src===x||!(a>0)) return v;
     /* 회피 상한: 권능 · 장비의 회피가 상한을 넘으면 넘는 만큼은 맞은 것으로 친다 */
     if(!(v>0)&&x._dg>cap.dodge&&Math.random()>cap.dodge/x._dg) v=a*(1-x._tk);
@@ -137,7 +138,7 @@ function synLayer(e,ids){ const c0=e.c,n=Object.assign({},c0),base=CH[e.key]||{}
     v*=m;
     /* 받는 피해 감소는 겹칠수록 덜 는다(2.2.2). 모든 감소(캐릭터 패시브 · 권능 · 장비 · 시너지 · 저항 상태)를 방어 점수로 바꿔 더하고(10% 감소 = 약 10.5점, -ln(남는 비율)×100),
        실제 감소 = 점수 ÷ (점수 + TWB.dr). 점수가 아무리 커도 100%에는 닿지 않는다. 저항 상태는 엔진이 뒤에서 한 번 더 곱하므로 그만큼 미리 되돌려 둔다 */
-    { let rs=0; for(const s of x.st){ if(s.k==='resist') rs+=s.v; else if(s.k==='vuln') rs-=s.v; } rs=Math.max(0,Math.min(.9,rs)); const q=Math.min(1,v/a)*(1-rs); if(q<1){ const P=-Math.log(Math.max(q,1e-6))*100,eff=P/(P+TWB.dr); v=a*(1-eff)/(1-rs)*Math.max(1,v/a); } }
+    { let rs=0; for(const s of x.st){ if(s.k==='resist') rs+=s.v; else if(s.k==='vuln') rs-=s.v; } rs=Math.max(0,Math.min(.9,rs)); const q=Math.min(1,v/a)*(1-rs); if(q<1){ const P=-Math.log(Math.max(q,1e-6))*100,eff=Math.min(TWB.drMax,P/(P+TWB.dr)); v=a*(1-eff)/(1-rs)*Math.max(1,v/a); } }
     if(T('철벽')>=3&&!(o&&o.amp)&&x._blk<=now){ x._blk=now+(T('철벽')>=4?8:12); say(x,'막음','#cfd6ff'); if(T('철벽')>=4) after(.01,()=>{ if(!x.dead) for(const f of foes(x)) if(dist(x,f)<=3.5) damage(x,f,x.atk,'철벽 반격',{amp:true}); }); return 0; }
     return v; };
   n.speedMod=x=>(c0.speedMod?c0.speedMod(x):1)*(1+V('질풍',[.06,.12,.18,.25]))*(x._bl&&x._bl.speed?1+x._bl.speed:1);
