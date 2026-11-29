@@ -17,7 +17,7 @@ const yhTags=t=>t.split('').map(x=>'#'+YH.TAG[x]).join(' ');
 const yhSer=g=>(YH.SER.find(x=>x[0]===g)||['',''])[1];
 
 { const st=document.createElement('style');
-  st.textContent='#nav{grid-template-columns:repeat(8,1fr)}#nav button{font-size:11px}body.pc #nav button{font-size:13px}'
+  st.textContent='#nav{grid-template-columns:repeat(8,1fr)}#nav button{font-size:11px}body.pc #nav button{font-size:13px}body.land #nav button{min-height:0;padding:1px 0}@media (max-height:440px){body.land #nav button i{font-size:15px}body.land #nav button{font-size:10px;gap:0}}'
    +'#sel[data-pg="yuhui"] .vs,#sel[data-pg="yuhui"] .main>.dock{display:none}#sel[data-pg="yuhui"] .pages{padding-top:14px}'
    +'.yh-chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.yh-chip{font-size:12px;line-height:1.6;padding:1px 8px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);white-space:nowrap}.yh-chip b{color:var(--gold);font-weight:700}.yh-chip.w{border-color:var(--gold)}'
    +'.yh-tabs{display:flex;gap:6px;margin:6px 0}.yh-tabs button{flex:1 1 0;min-height:36px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:13px}.yh-tabs button[aria-pressed="true"]{border-color:var(--aether);box-shadow:inset 0 0 0 1px var(--aether)}'
@@ -111,7 +111,7 @@ function yhDraw(){ const S=YS,el=$('yh'); if(!S||!el||!S.v) return; const v=S.v,
   else low='<div class="yh-wait">기다리는 중…</div>';
   const keepI=el.querySelector('.yh-info'),ki=keepI?keepI.scrollTop:0;
   el.innerHTML='<div class="yh-in"><div class="yh-top"><b>'+(anim&&!v.over&&v.turn>1?v.turn-1:v.turn)+'턴</b><span>'+(S.mode==='ai'?'컴퓨터 · '+['쉬움','보통','어려움'][S.lv]:'친구 결투')+(S.mode!=='ai'&&v.ok[1]&&pick&&!sel.sent?' · 상대는 골랐다':'')+'</span><button type="button" id="yh-fast" aria-pressed="'+!!YHD.fast+'">'+(YHD.fast?'빠르게 ✓':'빠르게')+'</button><button type="button" id="yh-rule2">규칙</button>'+(typeof chatSheet==='function'&&S.mode!=='ai'?'<button type="button" id="yh-chat">채팅</button>':'')+'<button type="button" id="yh-quit">'+(over?'닫기':'그만두기')+'</button></div>'
-   +yhPanel(v.op,'op',h[2],h[3],false)+'<div class="yh-board">'+board+'</div><div class="yh-log" id="yh-log">'+log+'</div>'+yhPanel(v.me,'me',h[0],h[1],true)+'<div class="yh-low">'+low+'</div></div>';
+   +yhPanel(anim&&S.prev?S.prev.op:v.op,'op',h[2],h[3],false)+'<div class="yh-board">'+board+'</div><div class="yh-log" id="yh-log">'+log+'</div>'+yhPanel(anim&&S.prev?S.prev.me:v.me,'me',h[0],h[1],true)+'<div class="yh-low">'+low+'</div></div>';
   const lg=$('yh-log'); if(lg) lg.scrollTop=lg.scrollHeight; const ni=el.querySelector('.yh-info'); if(ni) ni.scrollTop=ki; }
 function yhStep(){ const S=YS; if(!S||!S.v) return; clearTimeout(S.timer); if(S.shown>=S.v.log.length){ yhDraw(); if(S.v.over&&!S.paid){ S.paid=1; yhResult(S.v.over.r); yhDraw(); } return; }
   const e=S.v.log[S.shown++]; yhDraw(); if(e.k==='c'||e.k==='w') try{ sfx(e.w?'hit':'cast'); }catch(x){}
@@ -127,7 +127,7 @@ function yhShow(v,meta){ let el=$('yh'); if(!el){ el=document.createElement('div
   if(!old||old.turn!==v.turn||(old.over&&!v.over)||!S.sel||S.sel.c.length!==v.n){ S.sel=yhNewSel(v); S.info=null; }
   if(old&&old.over&&!v.over){ S.paid=0; S.gain=0; }
   if(!v.ok[0]&&S.sel.sent) S.sel.sent=false; if(v.ok[0]) S.sel.sent=true;
-  if(fresh){ S.shown=old&&!(old.over&&!v.over)?0:Math.max(0,v.log.length-1); yhStep(); } else { if(S.shown>v.log.length) S.shown=v.log.length; yhDraw(); } }
+  if(fresh){ const cont=old&&!(old.over&&!v.over); S.prev=cont?old:null; S.shown=cont?0:Math.max(0,v.log.length-1); if(!old&&v.over) S.paid=1;   /* 이미 끝난 판에 다시 들어왔으면 전적을 또 세지 않는다 */ yhStep(); } else { if(S.shown>v.log.length) S.shown=v.log.length; yhDraw(); } }
 function yhClose(){ const S=YS; YS=null; if(S) clearTimeout(S.timer); const el=$('yh'); if(el) el.hidden=true; try{ yhHome(); }catch(x){} }
 
 /* ───────── 컴퓨터와 결투 ───────── */
@@ -140,7 +140,9 @@ function yhAiPick(pk){ const S=YS,G=S.G,e=YH.submit(G,0,pk); if(e) return toast(
 const YHN={duels:new Map(),asks:new Map(),n:1,want:'',auto:null,TURN:90,AWAY:60};
 const yhPid=()=>NET.host?'host':NET.pid;
 const yhPl=pid=>NET.players.find(p=>pid==='host'?p.host:p.pid===pid&&!p.host);
-const yhDuelOf=pid=>{ for(const D of YHN.duels.values()) if(D.pids.includes(pid)) return D; return null; };
+const yhDuelOf=pid=>{ for(const D of YHN.duels.values()) if(D.pids.includes(pid)&&!D.G.over) return D; return null; };
+/* 끝난 채 남아 있는 결투(결과 화면)는 새 결투를 시작할 때 치운다 */
+function yhHostSweep(pid){ for(const D of [...YHN.duels.values()]) if(D.G.over&&D.pids.includes(pid)){ YHN.duels.delete(D.id); const o=D.pids[1-D.pids.indexOf(pid)]; yhTo(o,{a:'end',id:D.id,why:'상대가 다른 결투를 시작했다'}); } }
 function yhTo(pid,m){ m.t='yh'; if(pid==='host') yhGot(m); else if(NET.tx) try{ NET.tx.send(pid,m); }catch(x){} }
 function yhPush(D){ D.pids.forEach((pid,i)=>{ const v=YH.view(D.G,i); v.tl=D.G.ph==='pick'&&!D.G.over?Math.max(1,Math.ceil((D.dl-performance.now())/1000)):0; v.re=[D.re[i]?1:0,D.re[1-i]?1:0]; yhTo(pid,{a:'st',id:D.id,vw:v}); }); }
 function yhHostAsk(from,to,deck){ const a=yhPl(from),b=yhPl(to); if(!NET.host||!a||!b||from===to) return; const no=why=>yhTo(from,{a:'no',why});
@@ -148,8 +150,8 @@ function yhHostAsk(from,to,deck){ const a=yhPl(from),b=yhPl(to); if(!NET.host||!
   if(running) return no('방장이 싸우는 중이라 지금은 결투를 열 수 없다'); if(yhDuelOf(from)) return no('이미 결투 중이다'); if(yhDuelOf(to)) return no(b.name+' 님은 지금 다른 결투 중이다'); if(!YH.okDeck(deck)) return no('덱이 올바르지 않다');
   for(const [k,x] of YHN.asks) if(x.from===from||performance.now()-x.t>60000) YHN.asks.delete(k);
   const id='d'+(YHN.n++); YHN.asks.set(id,{from,to,deck,t:performance.now()}); yhTo(to,{a:'ask',id,name:a.name||'손님'}); yhTo(from,{a:'no',why:b.name+' 님에게 결투를 신청했다',soft:1}); }
-function yhHostAns(pid,id,ok,deck){ const x=YHN.asks.get(id); if(!x||x.to!==pid) return; YHN.asks.delete(id); const a=yhPl(x.from),b=yhPl(pid); if(!a||!b) return;
-  if(!ok) return yhTo(x.from,{a:'no',why:b.name+' 님이 결투를 받지 않았다'}); if(!YH.okDeck(deck)) return yhTo(x.from,{a:'no',why:'상대의 덱이 올바르지 않다'}); if(yhDuelOf(x.from)||yhDuelOf(pid)||running) return;
+function yhHostAns(pid,id,ok,deck){ const x=YHN.asks.get(id); if(!x||x.to!==pid){ if(ok) yhTo(pid,{a:'no',why:'신청이 이미 사라졌다'}); return; } YHN.asks.delete(id); const a=yhPl(x.from),b=yhPl(pid); if(!a||!b) return;
+  if(!ok) return yhTo(x.from,{a:'no',why:b.name+' 님이 결투를 받지 않았다'}); if(!YH.okDeck(deck)) return yhTo(x.from,{a:'no',why:'상대의 덱이 올바르지 않다'}); if(yhDuelOf(x.from)||yhDuelOf(pid)||running) return yhTo(pid,{a:'no',why:'지금은 결투를 시작할 수 없다'}); yhHostSweep(x.from); yhHostSweep(pid);
   const D={id,pids:[x.from,pid],toks:[a.tok||'',b.tok||''],decks:[x.deck,deck],names:[a.name||'손님',b.name||'손님'],G:null,dl:0,re:[0,0],away:[0,0],first:0}; YHN.duels.set(id,D); yhHostNew(D); }
 function yhHostNew(D){ D.G=YH.newGame(D.decks[0],D.decks[1],{n0:D.names[0],n1:D.names[1],first:D.first}); D.re=[0,0]; D.dl=performance.now()+YHN.TURN*1000; yhPush(D); }
 function yhHostPick(pid,id,turn,pk){ const D=YHN.duels.get(id); if(!D) return; const i=D.pids.indexOf(pid); if(i<0||D.G.over||D.G.turn!==turn) return; if(D.G.sub[i]) return yhPushOne2(D,i);   /* 같은 것이 두 번 오면(다시 보낸 것) 지금 상태만 다시 알려 준다 */ const e=YH.submit(D.G,i,pk); if(e){ yhTo(pid,{a:'no',why:e}); return yhPush(D); }
@@ -162,7 +164,9 @@ function yhHostRe(pid,id,deck){ const D=YHN.duels.get(id); if(!D) return yhTo(pi
 function yhHostEndAll(why){ for(const D of [...YHN.duels.values()]){ for(const pid of D.pids) yhTo(pid,{a:'end',id:D.id,why}); } YHN.duels.clear(); YHN.asks.clear(); }
 /* 1초마다: 시간이 다 된 턴은 컴퓨터가 대신 고르고, 오래 자리를 비운 사람은 진 것으로 한다. 방장이 싸움을 시작하면 결투를 접는다 */
 setInterval(()=>{ if(!NET.host){ if(YHN.duels.size){ YHN.duels.clear(); YHN.asks.clear(); } return; } if(!YHN.duels.size) return; if(running) return yhHostEndAll('방장이 싸움을 시작해 결투가 끝났다'); const t=performance.now();
-  for(const D of [...YHN.duels.values()]){ D.pids.forEach((pid,i)=>{ if(yhPl(pid)){ D.away[i]=0; return; }
+  for(const D of [...YHN.duels.values()]){ D.pids.forEach((pid,i)=>{
+      /* 끊긴 줄 모르고 옛 자리가 남아 있어도, 같은 자리 표로 새로 들어온 사람이 있으면 그쪽으로 결투를 넘긴다 */ if(D.toks[i]){ const same=NET.players.filter(q=>!q.host&&q.tok===D.toks[i]),last=same[same.length-1]; if(last&&last.pid!==pid){ D.pids[i]=last.pid; D.away[i]=0; yhPushOne2(D,i); return; } }
+      if(yhPl(pid)){ D.away[i]=0; return; }
       /* 끊겼다 다시 들어온 사람: 자리 표가 같으면 결투를 돌려준다 */ const p=D.toks[i]&&NET.players.find(q=>!q.host&&q.tok===D.toks[i]); if(p){ D.pids[i]=p.pid; D.away[i]=0; yhPush(D); return; }
       if(!D.away[i]) D.away[i]=t; else if(t-D.away[i]>YHN.AWAY*1000&&YHN.duels.has(D.id)){ if(D.G.over){ YHN.duels.delete(D.id); yhTo(D.pids[1-i],{a:'end',id:D.id,why:'상대가 방에서 나갔다'}); } else { D.G.over={w:1-i,why:'상대의 연결이 끊겼다'}; D.G.ph='end'; D.G.log=[]; yhPush(D); YHN.duels.delete(D.id); } } });
     if(!YHN.duels.has(D.id)||D.G.over||D.G.ph!=='pick'||t<D.dl) continue;
@@ -189,7 +193,7 @@ function yhFix(d){ const num=(v,a,b)=>{ v=+v; return Number.isFinite(v)?Math.min
   const P=p=>{ p=p&&typeof p==='object'?p:{}; const s=p.st&&typeof p.st==='object'?p.st:{},st={}; for(const k of ['burn','bleed','pois','guard','dark','void','voidAfter','ward','fight','storm','chun','cross']) st[k]=num(s[k],0,999);
     return {name:cleanName(p.name),hp:num(p.hp,-999,999),max:num(p.max,1,999),sh:num(p.sh,0,9999),st,eq:Array.isArray(p.eq)&&YH.EQ.includes(p.eq[0])?[p.eq[0],num(p.eq[1],0,99)]:null,sum:arr(p.sum,6).filter(x=>x&&YH.has(YH.SUM,x.k)).map(x=>({u:num(x.u,1,1e6),k:x.k,hp:num(x.hp,0,99),max:num(x.max,1,99),dot:num(x.dot,0,99)})),hero:num(p.hero,0,999),ci:num(p.ci,0,999),cv:num(p.cv,0,999),sky:num(p.sky,0,999),slots:num(p.slots,2,3),pred:['A','D','S','X'].includes(p.pred)?p.pred:'',seal:p.seal?1:0,
       deck:arr(p.deck,8).filter(x=>x&&cid(x.id)).map(x=>({id:x.id,cd:num(x.cd,0,99)})),wp:arr(p.wp,2).filter(x=>x&&YH.has(YH.W,x.id)).map(x=>({id:x.id,used:x.used?1:0})),wn:num(p.wn,0,2)}; };
-  const H=h=>{ h=arr(h,4); return [num(h[0],-999,999),num(h[1],0,9999),num(h[2],-999,999),num(h[3],0,9999)]; },sq=L=>arr(L,16).filter(x=>x&&typeof x==='object').map(x=>({w:x.w?1:0,id:cid(x.id),sky:x.sky?1:0}));
+  const H=h=>{ h=arr(h,4); return [num(h[0],-999,999),num(h[1],0,9999),num(h[2],-999,999),num(h[3],0,9999)]; },sq=L=>arr(L,24).filter(x=>x&&typeof x==='object').map(x=>({w:x.w?1:0,id:cid(x.id),sky:x.sky?1:0}));
   const me=P(v.me),op=P(v.op); if(me.deck.length!==8){ d.a=''; return; }
   d.vw={v:1,turn:num(v.turn,1,99),ph:['pick','show','end'].includes(v.ph)?v.ph:'pick',me,op,lay:arr(v.lay,6).map(x=>x?1:0),skyQ:sq(v.skyQ),n:num(v.n,0,3),av:arr(v.av,8).map(x=>num(x,0,7)),use:num(v.use,0,3),ok:[arr(v.ok,2)[0]?1:0,arr(v.ok,2)[1]?1:0],peek:num(v.peek,0,2),arr:v.arr?1:0,wu:arr(v.wu,2).map(x=>x?1:0),show:sq(v.show),
     log:arr(v.log,600).filter(e=>e&&typeof e==='object'&&['n','t','c','w','re'].includes(e.k)).map(e=>{ const o={k:e.k,w:e.w===0?0:e.w===1?1:-1,h:H(e.h)}; if(e.k==='re') o.seq=sq(e.seq); else if(e.k==='c'||e.k==='w'){ o.id=anyid(e.id); o.sky=e.sky?1:0; } else o.s=cleanText(e.s,120); return o; }),
@@ -217,7 +221,7 @@ function yhCall(c){ const go=()=>{ if(typeof friendInvite!=='function') return; 
 function yhAuto(room){ YHN.auto={room,until:performance.now()+90000}; setTimeout(()=>{ try{ goPage('yuhui'); }catch(x){} },600); }
 onMsg('client',{post(d){ if(d&&d.t==='lobby'&&page==='yuhui'&&!$('sel').hidden) yhHome(); }});
 { const lo=lobbyOut; lobbyOut=function(){ lo.apply(this,arguments); try{ if(NET.host&&YHN.want){ const p=NET.players.find(x=>!x.host&&x.fc===YHN.want); if(p&&!yhDuelOf('host')&&!yhDuelOf(p.pid)){ YHN.want=''; yhHostAsk('host',p.pid,yhDeck()); } } if(page==='yuhui'&&!$('sel').hidden) yhHome(); }catch(x){ console.error('유희',x); } }; }
-{ const nl=netLeave; netLeave=function(q){ try{ if(NET.host) yhHostEndAll('방장이 방을 닫았다'); if(YS&&YS.mode!=='ai'){ const end=YS.v&&YS.v.over; yhClose(); if(!end) toast('방에서 나와 결투가 끝났다',2400); } const a=$('yh-ask'); if(a) a.remove(); YHN.want=''; YHN.auto=null; }catch(x){} const r=nl.apply(this,arguments); try{ if(page==='yuhui') yhHome(); }catch(x){} return r; }; }
+{ const nl=netLeave; netLeave=function(q){ try{ if(NET.host) yhHostEndAll('방장이 방을 닫았다'); if(YS&&YS.mode!=='ai'){ const end=YS.v&&YS.v.over; yhClose(); if(!end) toast(q&&NET.client?'연결이 끊겨 결투 화면을 닫았다 · 다시 이어지면 돌아온다':'방에서 나와 결투가 끝났다',2600); } const a=$('yh-ask'); if(a) a.remove(); YHN.want=''; YHN.auto=null; }catch(x){} const r=nl.apply(this,arguments); try{ if(page==='yuhui') yhHome(); }catch(x){} return r; }; }
 { const gp=goPage; goPage=function(p){ const r=gp.apply(this,arguments); if(p==='yuhui') try{ yhHome(); }catch(x){ console.error('유희',x); } return r; }; }
 
 /* ───────── 누르기 ───────── */
