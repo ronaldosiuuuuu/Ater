@@ -13,6 +13,11 @@ YH.SOON=['빙결','색감','묘지기','깊은 꿈','규격외'];
 YH.AIL={burn:'화상',bleed:'출혈',pois:'맹독'};
 YH.SUM={angel:['천사',4],ser:['치천사',2],dom:['신역',8]};
 YH.EQ=['검','창','방패','활'];
+/* 상태 풀이(딱지를 누르면 보인다) */
+YH.STD={burn:'화상 · 매 턴 시작할 때 체력을 2 잃는다. 숫자는 남은 턴.',bleed:'출혈 · 매 턴 시작할 때 남은 턴 수만큼 체력을 잃는다.',pois:'맹독 · 끝나는 순간 지속된 턴 x 2 만큼 체력을 잃는다. 숫자는 남은 턴.',guard:'수비 · 매 턴 시작할 때 보호막을 2 얻는다.',dark:'암막 · 내 카드와 그 효과가 상대에게 보이지 않는다.',void:'공허의 업화 · 양쪽의 지원형 카드가 막히고, 건 사람은 피해를 주는 대신 그만큼 보호막을 얻는다.',voidAfter:'업화의 여운 · 상대가 화상으로 잃는 체력이 1 늘어난다.',ward:'빛의 가호 · 화상 · 출혈 · 맹독으로 체력을 잃지 않는다.',fight:'투쟁 · 주는 피해가 1 늘어난다.',storm:'폭풍 · 피해를 줄 때 50% 확률로 1 더 준다.',cross:'구원의 십자가 · 카드가 쓰일 때마다 체력을 1 회복한다.',chun:'천살 · 공격형 카드를 쓰면 체력 1을 잃고 피해 2를 더 준다. 다른 카드를 쓰면 체력 2를 잃는다. 끝나지 않는다.',eq:'장비 · 무신 카드의 효과가 장비에 따라 달라진다. 숫자는 남은 턴.',hero:'영웅 포인트 · 맥스 카드가 쓴다. 모험의 시작으로 모은다.',pred:'예측 성공 횟수 · 앞은 무한셈, 뒤는 역산.',sky:'이번 결투에서 창공 상태로 만든 카드 수 · 10이 되면 대기 순환이 발동한다.',seal:'봉인 · 다음에 쓰는 카드의 재사용 대기시간이 2배가 된다.',sum:'소환물 · 상대는 공격형 카드로 본체 대신 소환물을 겨눌 수 있다.',sh:'보호막 · 피해를 대신 받는다. 화상 같은 체력 소모는 막지 못한다.'};
+/* 지금 내면 조건이 맞는지 미리 보기(차례 중에 달라질 수 있는 것은 넣지 않는다). me · op는 YH.view의 me · op */
+YH.COND={fblast:(m,o)=>o.st.burn>0,erupt:(m,o)=>o.st.burn>=3,hemo:(m,o)=>o.st.bleed>=3,surge:(m,o)=>o.st.pois>0,inject:(m,o)=>o.st.pois===1,pburst:(m,o)=>o.st.pois>=3,crush:(m,o)=>o.sh>0,sacri:m=>m.sum.some(s=>s.k==='angel'),gmax:m=>m.mx===4,merc:m=>m.hero>=1,fate:m=>m.hero>=1,trial:m=>m.hero>=5,mwar:m=>!!m.eq,mart:m=>!m.eq,mbox:m=>!m.eq,proof:m=>m.ci>0||m.cv>0,cycle:m=>m.sky>=10};
+YH.condOk=function(id,m,o){ const c=YH.C[id]; if(!c) return true; if(c.t.includes('S')&&id!=='void'&&(m.st.void>0||o.st.void>0)) return false; const f=YH.COND[id]; return f?!!f(m,o):true; };
 /* 카드: 이름 · 레벨 · 종류 · 계열 · 글 */
 YH.C={
  basic:['일반 공격',0,'AC','pub','조건 : 낼 수 있는 카드가 없을 때 빈 칸에 저절로 들어갑니다.\n효과 : 적에게 2 만큼의 피해를 입힙니다.\n┗ 대신, 체력을 1 만큼 소모합니다.'],
@@ -314,7 +319,7 @@ YH.rnd=function(G){ let t=(G.rs=(G.rs+0x6D2B79F5)|0); t=Math.imul(t^(t>>>15),t|1
     for(const i of [0,1]){ const p=G.P[i],w=p.wp.find(x=>x.id==='wfoot'&&!x.used); if(w&&p.hp===15&&!G.over){ w.used=1; w.seen=1; const L=p.deck.filter(c=>c.cd>0).sort((a,b)=>b.cd-a.cd||C[b.id].lv-C[a.id].lv).slice(0,2); for(const c of L) c.cd=0; say(G,i,'피투성이 발 · '+(L.length?L.map(c=>C[c.id].n).join(', ')+'의 재사용 대기시간 초기화':'초기화할 카드가 없다')); } } }
 
   /* ───────── 보는 쪽에 맞춘 화면 상태(상대의 숨은 것은 뺀다) ───────── */
-  YH.view=function(G,i){ const rel=w=>w<0?-1:w===i?0:1,P=(p,mine)=>({name:p.name,hp:p.hp,max:p.max,sh:p.sh,st:Object.assign({},p.st),eq:p.eq?[p.eq.k,p.eq.t]:null,sum:p.sum.map(s=>({u:s.u,k:s.k,hp:s.hp,max:s.max,dot:s.dot})),hero:p.hero,ci:p.cnt.inf,cv:p.cnt.inv,sky:p.sky.made,slots:p.slots,pred:mine?p.pred:'',seal:p.seal,
+  YH.view=function(G,i){ const rel=w=>w<0?-1:w===i?0:1,P=(p,mine)=>({name:p.name,hp:p.hp,max:p.max,sh:p.sh,st:Object.assign({},p.st),eq:p.eq?[p.eq.k,p.eq.t]:null,sum:p.sum.map(s=>({u:s.u,k:s.k,hp:s.hp,max:s.max,dot:s.dot})),hero:p.hero,ci:p.cnt.inf,cv:p.cnt.inv,sky:p.sky.made,slots:p.slots,pred:mine?p.pred:'',seal:p.seal,mx:mine?['adv','merc','fate','trial'].filter(k=>p.fired[k]).length:0,
         deck:mine?p.deck.map(c=>({id:c.id,cd:c.cd})):p.deck.filter(c=>c.seen).map(c=>({id:c.id,cd:c.cd})),wp:mine?p.wp.map(w=>({id:w.id,used:w.used})):p.wp.filter(w=>w.seen).map(w=>({id:w.id,used:w.used})),wn:p.wp.length});
     const mask=e=>e.mo!==undefined&&e.mo!==i,L=YH.legal(G,i),me=G.P[i];
     const log=G.log.map(e=>{ if(e.k==='re') return {k:'re',seq:e.seq.map(x=>({w:rel(x.w),id:x.hid&&x.w!==i?'':x.id,sky:x.sky})),h:rh(e.h)}; const o={k:e.k,w:rel(e.w===undefined?-1:e.w),h:rh(e.h)}; if(e.k==='c'||e.k==='w'){ o.id=mask(e)?'':e.id; o.sky=e.sky?1:0; } else o.s=mask(e)?'':e.s; return o; }).filter(e=>e.k!=='t'||e.s);
