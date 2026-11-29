@@ -2,14 +2,13 @@
 /* ════════════════ 2.7.6 화면 높이 다시 맞추기 ════════════════
    일부 휴대폰(세로로 긴 접는 폰 등)에서 전체 화면으로 바뀐 뒤에도 게임 화면이 예전 높이(주소창 · 상태 줄이 있던 때)에 머물러
    조작 단추 아래가 비고 경기장이 그만큼 덜 보였다(함께 하기 손님 화면에서 알려졌다).
-   · 높이를 100dvh(지금 보이는 화면 높이)로도 잡는다.
    · 화면 크기가 바뀌거나 전체 화면이 바뀔 때, 그리고 싸우는 동안 가끔, 게임 화면 높이와 실제 화면 높이를 견줘 어긋나면 실제 높이로 맞추고 경기장을 다시 잰다. */
-{ const st=document.createElement('style'); st.textContent='@supports (height:100dvh){html,body{height:100dvh}}'; document.head.appendChild(st); }
+/* (2.7.7: 100dvh로 잡던 것은 뺐다. 원래대로 100%를 쓰고, 어긋날 때만 아래에서 맞춘다) */
 function vhFix(){ try{ const app=$('app'),root=document.documentElement; if(!app) return; const vv=window.visualViewport,full=!!document.fullscreenElement;
-    let want=Math.max(window.innerHeight||0,vv?Math.round(vv.height*(vv.scale||1)):0);
-    /* 전체 화면이면 화면 전체가 보이는 높이다(가로 폭이 화면과 같을 때만 믿는다) */ if(full&&window.screen&&Math.abs(screen.width-window.innerWidth)<=2&&screen.height>want&&screen.height-want<420) want=screen.height;
+    /* 2.7.7: 브라우저가 알려 주는 보이는 높이만 믿는다. 기기 화면 전체 높이(screen.height)는 쓰지 않는다(설치한 앱에서는 카메라 구멍 자리가 빠져 그만큼 길게 잡혀 아래가 잘렸다) */
+    const ih=window.innerHeight||0,vh=vv?Math.round(vv.height*(vv.scale||1)):0,want=ih>0?(vh>ih+12?vh:ih):vh;
     const typing=document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName),have=app.getBoundingClientRect().height,set=root.style.height;
-    if(want>0&&!typing&&Math.abs(have-want)>12&&(full||running)){ root.style.height=want+'px'; document.body.style.height=want+'px'; }
+    if(want>0&&!typing&&Math.abs(have-want)>12&&(full||running)&&window.innerWidth<=540){   /* 휴대폰 세로 폭에서만(게임 화면이 폭 520까지만 쓰는 꼴) */ root.style.height=want+'px'; document.body.style.height=want+'px'; }
     else if(set&&!full&&!running){ root.style.height=''; document.body.style.height=''; }
     else if(set&&Math.abs(parseFloat(set)-want)>12&&!typing){ root.style.height=want+'px'; document.body.style.height=want+'px'; }
     /* 경기장 그림이 놓인 자리와 크기가 다르면 다시 잰다 */ if(running){ const s=$('stage'),c=$('cv'); if(s&&c&&(Math.abs(c.clientHeight-s.clientHeight)>2||Math.abs(c.clientWidth-s.clientWidth)>2)){ fit(); try{ draw(); }catch(x){} } } }catch(x){} }
