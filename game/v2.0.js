@@ -119,16 +119,16 @@ function synLayer(e,ids){ const c0=e.c,n=Object.assign({},c0),base=CH[e.key]||{}
   let dg=1,tk=1,lk=0; for(const id of ids){ const m=POWERS[id]&&POWERS[id].mods; if(!m) continue; if(m.dodge) dg*=1-m.dodge/100; if(m.take) tk*=1-m.take/100; if(m.leech) lk+=m.leech; }
   e._dg=1-dg; e._tk=1-tk; e._lk=lk>cap.leech?cap.leech/lk:1; e._cnt={b:0,sea:0,bolt:0,cast:0}; e._sec=0; e._t10=0; e._blk=0; e._ov=0;
   const T=k=>tOf(e,k),V=(k,a)=>a[T(k)-1]||0;
-  n.modDeal=(x,t,a,l,o)=>{ const a0=a; if(c0.modDeal) a=c0.modDeal(x,t,a,l,o); if(!(a>0)||x===t) return a; o=o||{}; let m=1;
-    if(T('제국')) m*=1.06; if(T('마탑')&&!o.basic&&!o.amp) m*=1+V('마탑',[.08,.16,.26,.40]); if(T('하겔')>=2&&now<=8) m*=1.1; if(T('진룡')&&x.hp<=x.max*.5) m*=1.1;
-    if(T('극동')&&o.basic&&!o.amp&&Math.random()<(T('극동')>=2?.2:.1)){ m*=T('극동')>=2?2:1.5; say(x,'치명','#ffd36b'); if(T('극동')>=2) for(const k in x.cd) if(k!=='b'&&x.cd[k]>0) x.cd[k]=Math.max(0,x.cd[k]-.3); }
-    if(T('기사도')>=3&&x.sh.some(s=>s.v>0)) m*=1.15; if(T('서리')>=3&&t._frz>now) m*=1.3; if(T('심연')) m*=T('심연')>=2?1.25:1.12; if(T('강철')&&o.basic) m*=1.1;
-    if(T('소모라')){ const B=twBagOf(x); m*=1+Math.min(.1,Math.floor(((B&&B.gold)|0)/20)*.02); } if(T('맹공')) m*=1+V('맹공',[.05,.10,.18,.28]); if(x._fr>now) m*=1.1;
-    if(T('연마')>=3&&o.basic&&!o.amp&&x._nb){ x._nb=false; m*=T('연마')>=4?2:1.5; }
-    if(T('사냥')&&t.hp<=t.max*.4) m*=T('사냥')>=2?1.32:1.15; if(T('선봉')&&now<=6) m*=T('선봉')>=2?1.3:1.12;
-    if(T('속박')&&t.st.some(s=>DEBUFFS.includes(s.k))) m*=T('속박')>=2?1.2:1.08; if(x._bl&&x._bl.deal) m*=1+x._bl.deal;
-    /* 2.7: 주는 피해 배율(캐릭터 패시브 · 권능 · 장비 · 시너지를 모두 곱한 값)이 TWB.dealSoft[0]배를 넘으면 넘는 몫은 제곱근(dealSoft[1])으로 줄어든다 */
-    { const v=a*m,S=TWB.dealSoft,r=a0>0?v/a0:1; return r>S[0]?a0*S[0]*Math.pow(r/S[0],S[1]):v; } };
+  n.modDeal=(x,t,a,l,o)=>{ const a0=a,on0=x._addOn,d0=x._addD; x._addOn=true; x._addD=0; let add=0; try{ if(c0.modDeal) a=c0.modDeal(x,t,a,l,o); add=x._addD||0; } finally{ x._addOn=on0; x._addD=d0; } if(!(a>0)||x===t) return a; o=o||{}; let s=add;   /* 2.7.1: 주는 피해 증가는 모두 더해서 한 번만 곱한다(합적용). 권능 · 장비의 몫은 game/v2.7.js가 x._addD에 모아 준다 */
+    if(T('제국')) s+=(1.06)-1; if(T('마탑')&&!o.basic&&!o.amp) s+=(1+V('마탑',[.08,.16,.26,.40]))-1; if(T('하겔')>=2&&now<=8) s+=(1.1)-1; if(T('진룡')&&x.hp<=x.max*.5) s+=(1.1)-1;
+    if(T('극동')&&o.basic&&!o.amp&&Math.random()<(T('극동')>=2?.2:.1)){ s+=(T('극동')>=2?2:1.5)-1; say(x,'치명','#ffd36b'); if(T('극동')>=2) for(const k in x.cd) if(k!=='b'&&x.cd[k]>0) x.cd[k]=Math.max(0,x.cd[k]-.3); }
+    if(T('기사도')>=3&&x.sh.some(s=>s.v>0)) s+=(1.15)-1; if(T('서리')>=3&&t._frz>now) s+=(1.3)-1; if(T('심연')) s+=(T('심연')>=2?1.25:1.12)-1; if(T('강철')&&o.basic) s+=(1.1)-1;
+    if(T('소모라')){ const B=twBagOf(x); s+=(1+Math.min(.1,Math.floor(((B&&B.gold)|0)/20)*.02))-1; } if(T('맹공')) s+=(1+V('맹공',[.05,.10,.18,.28]))-1; if(x._fr>now) s+=(1.1)-1;
+    if(T('연마')>=3&&o.basic&&!o.amp&&x._nb){ x._nb=false; s+=(T('연마')>=4?2:1.5)-1; }
+    if(T('사냥')&&t.hp<=t.max*.4) s+=(T('사냥')>=2?1.32:1.15)-1; if(T('선봉')&&now<=6) s+=(T('선봉')>=2?1.3:1.12)-1;
+    if(T('속박')&&t.st.some(s=>DEBUFFS.includes(s.k))) s+=(T('속박')>=2?1.2:1.08)-1; if(x._bl&&x._bl.deal) s+=(1+x._bl.deal)-1;
+    /* 2.7: 주는 피해 배율(캐릭터 패시브 × (1 + 권능 · 장비 · 시너지 증가의 합))이 TWB.dealSoft[0]배를 넘으면 넘는 몫은 제곱근(dealSoft[1])으로 줄어든다 */
+    { const v=a*Math.max(0,1+s),S=TWB.dealSoft,r=a0>0?v/a0:1; return r>S[0]?a0*S[0]*Math.pow(r/S[0],S[1]):v; } };
   n.modTake=(x,src,a,l,o)=>{ let v=c0.modTake?c0.modTake(x,src,a,l,o):a; if(src===x||!(a>0)) return v;
     /* 회피 상한: 권능 · 장비의 회피가 상한을 넘으면 넘는 만큼은 맞은 것으로 친다 */
     if(!(v>0)&&x._dg>cap.dodge&&Math.random()>cap.dodge/x._dg) v=a*(1-x._tk);
