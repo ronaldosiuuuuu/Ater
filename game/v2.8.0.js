@@ -28,7 +28,7 @@ const qolName=k=>hasK(CH,k)?CH[k].name.split(', ')[1]||CH[k].name:'';
 /* ── 1) 즐겨찾기 ── */
 { const ds=drawSel; drawSel=function(){ const r=ds.apply(this,arguments); try{ const list=$('list'); if(!list) return r; const rows=[...list.querySelectorAll('.ch')]; let first=rows[0];
       for(const row of rows){ const pk=row.querySelector('.pick'),k=pk&&pk.dataset.k; if(!k||row.querySelector('.favb')) continue; const on=QOL.fav.includes(k),b=document.createElement('button'); b.type='button'; b.className='favb'+(on?' on':''); b.dataset.fav=k; b.textContent=on?'★':'☆'; b.setAttribute('aria-label',on?'즐겨찾기에서 빼기':'즐겨찾기에 넣기'); row.insertBefore(b,row.querySelector('.info')); }
-      /* 즐겨찾기를 위로(나머지 차례는 그대로) */ const fav=rows.filter(x=>x.querySelector('.favb.on')); if(fav.length&&first){ for(const x of fav) list.insertBefore(x,first); } }catch(x){ console.error('즐겨찾기',x); } return r; }; }
+      /* 즐겨찾기를 위로(나머지 차례는 그대로) */ const fav=rows.filter(x=>x.querySelector('.favb.on')),at=rows.find(x=>!x.querySelector('.favb.on'))||null; if(fav.length&&at){ for(const x of fav) list.insertBefore(x,at); }   /* 즐겨찾기 아닌 첫 줄 앞에 차례대로 */ }catch(x){ console.error('즐겨찾기',x); } return r; }; }
 document.addEventListener('click',e=>{ const b=e.target&&e.target.closest?e.target.closest('.favb'):null; if(!b) return; e.stopPropagation(); const k=b.dataset.fav; if(!hasK(CH,k)) return; const i=QOL.fav.indexOf(k); if(i>=0) QOL.fav.splice(i,1); else { QOL.fav.unshift(k); QOL.fav=QOL.fav.slice(0,QOLMAX.fav); } qolSave(); sfx('ui'); drawSel(); },true);
 
 /* ── 2) 임무: 모두 받기 · 남은 시간 ── */
@@ -39,7 +39,12 @@ document.addEventListener('click',e=>{ const b=e.target&&e.target.closest?e.targ
 
 /* ── 3) 최근 전적 · 4) 결과 화면 덧줄 ── */
 const ST28={tk:0,hl:0,cb:0,on:false};
-function histAdd(win,dur){ try{ const how=typeof TW!=='undefined'&&TW&&TW.on?'등반 '+TW.floor+'층':(NET.host||NET.client?'함께 · ':'')+String(($('sumline')||{}).textContent||'').split(' · ')[0]; const fo=ents.filter(e=>e.team!==me.team&&!e.summoned&&!(e.c&&e.c.mob));
+/* 방식 칸: 등반은 싸운 층(이긴 판은 이미 다음 층으로 넘어가 있으니 하나 뺀다) · 손님은 방장이 알려 준 방식 · 이야기와 오늘의 도전은 그 이름 */
+function histHow(){ if(NET.client){ if(NET.twFight) return '함께 등반'+(+NET.twFloor>0?' '+(NET.twFloor|0)+'층':''); const s=String((NET.hs&&NET.hs.sum)||'').split(' · ')[0]; return '함께'+(s?' · '+s:''); }
+  if(typeof TW!=='undefined'&&TW&&TW.on) return (coopN()>1?'함께 ':'')+'등반 '+Math.max(1,TW.floor-(TW.fin==='win'?1:0))+'층';
+  if(typeof SPM!=='undefined'&&SPM&&SPM.kind) return SPM.kind==='story'?'이야기':SPM.kind==='daily'?'오늘의 도전':'도전';
+  return (NET.host?'함께 · ':'')+String(($('sumline')||{}).textContent||'').split(' · ')[0]; }
+function histAdd(win,dur){ try{ const how=histHow(); const fo=ents.filter(e=>e.team!==me.team&&!e.summoned&&!(e.c&&e.c.mob));
     QOL.hist.unshift({t:Date.now(),w:win?1:0,me:baseKey(me.key),foe:(foe&&foe.c?(foe.c.name.split(', ')[1]||foe.c.name):'')+(fo.length>1?' 외 '+(fo.length-1):''),how:how.slice(0,40),d:Math.round(dur||0)}); QOL.hist=QOL.hist.slice(0,QOLMAX.hist); qolSave(); }catch(x){ console.error('전적 적기',x); } }
 on('begin',()=>{ ST28.tk=0; ST28.hl=0; ST28.cb=0; ST28.on=!NET.client; });
 on('end',w=>{ if(practice||!w||NET.client||!me) return; histAdd(w.team===me.team,over?over.t:0); });
@@ -55,7 +60,7 @@ setInterval(()=>{ try{ if(running&&ST28.on&&combo.n>ST28.cb) ST28.cb=combo.n; }c
 
 /* ── 5) 스킬 준비 알림 ── */
 let RDY28=0;
-{ const prev={}; setInterval(()=>{ try{ if(!running||!me||me.dead||OPT.rdy===0){ for(const k in prev) delete prev[k]; return; } for(const b of document.querySelectorAll('.sk')){ const s=b.dataset.s; if(!s||s==='jump'||s==='b') continue; const v=+(me.cd&&me.cd[s])||0; if(v>0.25){ prev[s]=1; continue; } /* 0.25초 넘게 돌던 것이 다 돌았을 때만 */ const was=prev[s]||0; if(v<=0) prev[s]=0; if(was&&v<=0&&b.style.visibility!=='hidden'&&b.animate){ /* 단추의 class는 화면을 그릴 때마다 다시 적히므로 class 대신 움직임(animate)으로 반짝인다 */ b.animate([{boxShadow:'0 0 0 0 rgba(143,233,255,.95), inset 0 0 22px rgba(143,233,255,.85)',transform:'scale(1.06)'},{boxShadow:'0 0 0 14px rgba(143,233,255,0), inset 0 0 0 rgba(143,233,255,0)',transform:'scale(1)'}],{duration:560,easing:'ease-out'}); RDY28++; } } }catch(x){} },120); }
+{ const prev={}; let who=null; setInterval(()=>{ try{ if(!running||!me||me.dead||OPT.rdy===0||me!==who){ for(const k in prev) delete prev[k]; who=running?me:null; return; } for(const b of document.querySelectorAll('.sk')){ const s=b.dataset.s; if(!s||s==='jump'||s==='b') continue; const v=+(me.cd&&me.cd[s])||0; if(v>0.25){ prev[s]=1; continue; } /* 0.25초 넘게 돌던 것이 다 돌았을 때만 */ const was=prev[s]||0; if(v<=0) prev[s]=0; if(was&&v<=0&&b.style.visibility!=='hidden'&&b.animate){ /* 단추의 class는 화면을 그릴 때마다 다시 적히므로 class 대신 움직임(animate)으로 반짝인다 */ b.animate([{boxShadow:'0 0 0 0 rgba(143,233,255,.95), inset 0 0 22px rgba(143,233,255,.85)',transform:'scale(1.06)'},{boxShadow:'0 0 0 14px rgba(143,233,255,0), inset 0 0 0 rgba(143,233,255,0)',transform:'scale(1)'}],{duration:560,easing:'ease-out'}); RDY28++; } } }catch(x){} },120); }
 SETTINGS.push({k:'rdy',name:'스킬 준비 알림',opts:[[1,'켬'],[0,'끔']],note:'재사용 대기시간이 끝난 스킬 단추가 한 번 반짝인다.',apply:()=>{}});
 
 /* ── 6) 핑(손님) ── */
@@ -85,7 +90,7 @@ try{ cbApply(); drawOpts(); }catch(x){}
 
 /* ── 9) 탭의 알림 점: 받을 임무 보상이 있으면 「대전」 탭에 점 ── */
 { const st=document.createElement('style'); st.textContent='#nav button{position:relative}#nav button .dot28{position:absolute;top:6px;left:calc(50% + 9px);width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}body.land #nav button .dot28{top:8px;left:auto;right:10px}'; document.head.appendChild(st);
-  setInterval(()=>{ try{ const b=document.querySelector('#nav button[data-p="play"]'); if(!b||running) return; let n=0; try{ const M=PF.ms||{}; n=(M.dl||[]).concat(M.wl||[]).filter(m=>m&&m.p>=m.n&&!m.c).length; }catch(x){} const d=b.querySelector('.dot28'); if(n&&!d){ const i=document.createElement('i'); i.className='dot28'; i.setAttribute('aria-label','받을 임무 보상이 있다'); b.appendChild(i); } else if(!n&&d) d.remove(); }catch(x){} },1500); }
+  setInterval(()=>{ try{ const b=document.querySelector('#nav button[data-p="play"]'); if(!b||running) return; let n=0; try{ const M=msRoll(); n=(M.dl||[]).concat(M.wl||[]).filter(m=>m&&m.p>=m.n&&!m.c).length; }catch(x){} const d=b.querySelector('.dot28'); if(n&&!d){ const i=document.createElement('i'); i.className='dot28'; i.setAttribute('aria-label','받을 임무 보상이 있다'); b.appendChild(i); } else if(!n&&d) d.remove(); }catch(x){} },1500); }
 
 /* ── 10) 설정을 처음 값으로 ── */
 const OPT28={view:'auto',ori:'auto',full:1,ui:1,lefty:0,fst:1,els:1,cap:60,q:'auto',tele:1,imp:1,guide:1,log:'auto',shake:1,stop:1,edge:1,nums:1,vib:1,fps:0,frOn:1,stat:1,uiz:'m',pres:1,rdy:1,ping:1,vol:1,cb:0};
@@ -95,3 +100,20 @@ const OPT28={view:'auto',ori:'auto',full:1,ui:1,lefty:0,fst:1,els:1,cap:60,q:'au
 
 /* ── 기록 모두 지우기: 최근 전적 · 지난 등반도 지운다(즐겨찾기는 남긴다) ── */
 { const ra=resetAll; resetAll=function(){ try{ QOL.hist=[]; QOL.tw=[]; qolSave(); }catch(x){} return ra.apply(this,arguments); }; }
+
+/* 손님 화면에도 「보스까지」(2.8.1) */
+{ const cm=coMine; coMine=function(){ const r=cm.apply(this,arguments); try{ const box=$('co-mine'),d=NET.twMe; if(!box||!d||box.querySelector('.boss28')) return r; const at=box.querySelector('.pl-slots'); if(!at) return r; const f=d.floor|0,nf=Math.ceil(f/5)*5,left=nf-f,host=document.createElement('div'); host.className='tw25-chips'; host.style.margin='4px 0'; const sp=document.createElement('span'); sp.className='boss28'; sp.append((nf%15===0?'마왕':'보스')+(left?'까지 ':'')); const b=document.createElement('b'); b.textContent=left?left+'층':' 층'; sp.appendChild(b); host.appendChild(sp); at.after(host); }catch(x){ console.error('손님 화면 보스까지',x); } return r; }; }
+
+/* ════════ 2.8.1 함께 등반 버그 손질 ════════ */
+/* 방장이 싸움 중 그만둘 때: 손님에게 끝을 알리기(netQuit) 전에 진 것으로 정해 둔다. 예전에는 손님에게 「승자 없음」이 먼저 가서 손님 화면이 꼬이고 끝 글도 틀렸다 */
+let QUIT281=false;
+{ const nq=netQuit; netQuit=function(){ try{ if(typeof TW!=='undefined'&&TW&&TW.on&&NET.host&&over&&!over.winner){ const f=ents.find(e=>e.team===1&&!e.dead)||ents.find(e=>e.team===1)||foe; if(f){ over.winner=f; over.quit=true; QUIT281=true; } } }catch(x){} return nq.apply(this,arguments); }; }
+{ const cs=coopSend; coopSend=function(end){ if(end&&QUIT281){ QUIT281=false; return cs.call(this,'방장이 그만둬 등반이 끝났다'); } if(!end) QUIT281=false; return cs.apply(this,arguments); }; }
+/* 손님: 결과 창이 뜨는 때와 방장의 다음 화면이 오는 때가 뒤바뀌어도 내 보상 칸이 보이게 */
+{ const sr=showResult; showResult=function(){ const r=sr.apply(this,arguments); try{ if(NET.client&&!running&&!$('tower').hidden){ $('res').hidden=true; if(NET.twMe) coMine(); } }catch(x)   /* 등반 창이 덮고 있으면 그 밑의 결과 창은 닫아 둔다 */{ console.error('손님 결과 뒤 화면',x); } return r; }; }
+/* 고르는 동안(싸움 아님) 손님이 끊겼다 다시 들어오면 등반 화면과 제 주머니를 다시 보낸다 · 손님이 나가면 방장 화면을 다시 그린다 */
+onMsg('host',{post(pid,d){ try{ if(!d||d.t!=='hello'||!NET.host) return; setTimeout(()=>{ try{ if(coOn()&&!TW.on&&!running){ if(!$('tower').hidden) towerScreen(); else { coopSend(); coTellAll(); } } }catch(x){} },400); }catch(x){} }});
+{ let n=NET.players.length; setInterval(()=>{ try{ const m=NET.players.length; if(m===n) return; n=m; if(NET.host&&typeof TW!=='undefined'&&TW&&!TW.on&&!running&&!$('tower').hidden&&m>=1) towerScreen(); }catch(x){} },1000); }
+/* 방을 나가면 알림 기억과 「함께 등반 싸움」 표시를 지운다(남아 있으면 새 방의 첫 알림이 어긋나고, 손님 기기에서 조합 캐릭터의 스킬 단추가 빠질 수 있었다) */
+{ const nl=netLeave; netLeave=function(q){ NET.coWas=null; NET.coShopWas=null; NET.twFight=false; return nl.apply(this,arguments); }; }
+onMsg('client',{post(d){ if(d&&NET.client&&d.t==='tw'&&d.end) NET.twFight=false; }});
