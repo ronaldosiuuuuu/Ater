@@ -45,15 +45,16 @@ function frStop(){ FR.on=false; try{ if(FR.peer) FR.peer.destroy(); }catch(x){} 
 function frGot(d,from){ if(!d||typeof d!=='object'||d.t!=='inv') return; const c=String(d.fc||''),room=String(d.room||'');
   if(!frOk(c)||c!==from||!frIs(c)||!/^[A-Z0-9]{4,6}$/.test(room)) return; const t=performance.now(); if(FR.last[c]!==undefined&&t-FR.last[c]<10000) return; FR.last[c]=t;
   const f=FRD.list.find(x=>x.c===c),who=cleanName(d.name)||(f&&f.n)||'친구';
-  if(running||NET.code===room) return toast(who+' 님이 함께 하자고 한다 · 방 '+room,3200);
+  const yh=d.yh===1&&typeof yhAuto==='function';
+  if(running||NET.code===room) return toast(who+' 님이 '+(yh?'유희 결투를 신청했다':'함께 하자고 한다')+' · 방 '+room,3200);
   const old=document.getElementById('invv'); if(old) old.remove(); const v=document.createElement('div'); v.className='overlay'; v.id='invv'; v.style.zIndex=48;
-  v.innerHTML='<div class="wrap">'+head('INVITE','함께 하자','')+'<p class="note" style="font-size:15px"><b>'+esc(who)+'</b> 님이 방 <b>'+esc(room)+'</b>에서 부른다.</p><div class="dock"><button class="go" id="inv-ok" type="button">들어가기</button><button class="ghost" id="inv-no" type="button">나중에</button></div></div>';
+  v.innerHTML='<div class="wrap">'+head('INVITE','함께 하자','')+'<p class="note" style="font-size:15px"><b>'+esc(who)+'</b> 님이 방 <b>'+esc(room)+'</b>에서 '+(yh?'유희 결투를 신청했다. 들어가면 지금 고른 덱으로 바로 결투가 시작된다.':'부른다.')+'</p><div class="dock"><button class="go" id="inv-ok" type="button">들어가기</button><button class="ghost" id="inv-no" type="button">나중에</button></div></div>';
   document.body.appendChild(v); sfx('win');
   v.querySelector('#inv-no').onclick=()=>v.remove();
-  v.querySelector('#inv-ok').onclick=()=>{ v.remove(); if(NET.host||NET.client){ try{ netLeave(); }catch(x){} } goPage('net'); $('n-join-code').value=room; setTimeout(()=>$('n-join').click(),150); }; }
+  v.querySelector('#inv-ok').onclick=()=>{ v.remove(); if(NET.host||NET.client){ try{ netLeave(); }catch(x){} } if(yh) yhAuto(room); goPage('net'); $('n-join-code').value=room; setTimeout(()=>$('n-join').click(),150); }; }
 /* 친구에게 지금 있는 방으로 초대를 보낸다 */
-function friendInvite(c){ if(!(NET.host||NET.client)||!NET.code) return toast('먼저 방을 만들거나 방에 들어간다',2200); if(!frIs(c)) return;
-  const f=FRD.list.find(x=>x.c===c),msg={t:'inv',room:NET.code,fc:FRD.id,name:NET.name()};
+function friendInvite(c,yh){ if(!(NET.host||NET.client)||!NET.code) return toast('먼저 방을 만들거나 방에 들어간다',2200); if(!frIs(c)) return;
+  const f=FRD.list.find(x=>x.c===c),msg={t:'inv',room:NET.code,fc:FRD.id,name:NET.name()}; if(yh) msg.yh=1;
   if(NET.bc){ const ch=new BroadcastChannel(FRID(c)); ch.postMessage(msg); setTimeout(()=>ch.close(),500); toast((f?f.n:'친구')+' 님에게 초대를 보냈다',2000); return; }
   if(!FR.peer||FR.peer.destroyed) return toast('지금은 바로 초대할 수 없다 · 초대 링크를 대신 보낸다',3200);
   const conn=FR.peer.connect(FRID(c),{reliable:true,serialization:'json'}); let done=false;
