@@ -33,8 +33,9 @@ const yhSer=g=>(YH.SER.find(x=>x[0]===g)||['',''])[1];
    +'.yh-hand{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.yh-hc{position:relative;border:1px solid var(--line);border-top:3px solid var(--c,var(--line));border-radius:8px;background:var(--panel);padding:4px 3px;min-height:50px;text-align:center;color:var(--ink)}.yh-hc b{display:block;font-size:12px;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}.yh-hc small{display:block;font-size:10.5px;color:var(--gold)}.yh-hc.cd{opacity:.45}.yh-hc.cd::after{content:attr(data-cd);position:absolute;right:3px;top:1px;font-size:11px;color:var(--foe);font-weight:700}.yh-hc.on{border-color:var(--aether);box-shadow:inset 0 0 0 1px var(--aether);background:var(--deep)}.yh-hc.on::before{content:attr(data-n);position:absolute;left:3px;top:1px;font-size:11px;color:var(--aether);font-weight:700}.yh-hc.wp{border-top-color:var(--gold)}.yh-hc.wp.off{opacity:.45}'
    +'.yh-act{display:flex;gap:6px}.yh-act .go{min-height:46px;height:46px;font-size:16px;letter-spacing:.15em;flex:1}.yh-act .ghost{margin:0;min-height:46px;flex:1}.yh-act .go:disabled{filter:grayscale(1);opacity:.5}.yh-wait{text-align:center;color:var(--muted);font-size:13px;padding:12px 0}'
    +'.yh-low{display:flex;flex-direction:column;gap:6px}@media (max-height:700px){.yh-info{max-height:15vh}.yh-hc{min-height:44px}}'
-   +'body.land #yh .yh-in{max-width:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto minmax(0,1fr);column-gap:10px;row-gap:5px;overflow:hidden;padding:4px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left))}body.land #yh .yh-top{grid-column:1 / -1;grid-row:1}body.land #yh .yh-pan.op{grid-column:1;grid-row:2}body.land #yh .yh-board{grid-column:1;grid-row:3}body.land #yh .yh-log{grid-column:1;grid-row:4;min-height:0}body.land #yh .yh-pan.me{grid-column:2;grid-row:2}body.land #yh .yh-low{grid-column:2;grid-row:3 / 5;min-height:0;overflow-y:auto}body.land #yh .yh-info{max-height:none;flex:none}body.land #yh .yh-low .yh-hand{order:-1}body.land #yh .yh-act{position:sticky;bottom:0;background:var(--night)}body.land #yh .yh-hc{min-height:40px}body.land #yh .yh-slot{min-height:44px}'
-   +'#yh-sheet{z-index:44}#yh-ask{z-index:46}';
+   +'body.land #yh .yh-in{max-width:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto minmax(0,1fr);column-gap:10px;row-gap:5px;overflow:hidden;padding:4px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left))}body.land #yh .yh-top{grid-column:1 / -1;grid-row:1}body.land #yh .yh-pan.op{grid-column:1;grid-row:3}body.land #yh .yh-board{grid-column:1;grid-row:4}body.land #yh .yh-log{grid-column:1;grid-row:5;min-height:0}body.land #yh .yh-pan.me{grid-column:2;grid-row:3}body.land #yh .yh-low{grid-column:2;grid-row:4 / 6;min-height:0;overflow-y:auto}body.land #yh .yh-info{max-height:none;flex:none}body.land #yh .yh-low .yh-hand{order:-1}body.land #yh .yh-act{position:sticky;bottom:0;background:var(--night)}body.land #yh .yh-hc{min-height:40px}body.land #yh .yh-slot{min-height:44px}'
+   +'#yh-sheet{z-index:44}#yh-ask{z-index:46}#chatv{z-index:45!important}'
+   +'.yh-chat{display:flex;gap:6px;align-items:center;width:100%;min-height:30px;border:1px solid var(--line);border-radius:8px;background:var(--deep);padding:3px 8px;font-size:12.5px;color:var(--ink);text-align:left;flex:none}.yh-chat b{color:var(--aether);flex:none}.yh-chat span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yh-chat em{font-style:normal;color:var(--muted)}.yh-chat i{font-style:normal;flex:none;min-width:18px;text-align:center;border-radius:9px;background:var(--foe);color:#1b0408;font-weight:700;font-size:11px;padding:0 5px}body.land #yh .yh-chat{grid-column:1 / -1;grid-row:2}';
   document.head.appendChild(st); }
 
 /* ───────── 탭 화면 ───────── */
@@ -110,7 +111,8 @@ function yhDraw(){ const S=YS,el=$('yh'); if(!S||!el||!S.v) return; const v=S.v,
       :'<div class="yh-act"><button class="go" type="button" id="yh-ok"'+(n===v.use?'':' disabled')+'>'+(n===v.use?'확정':'카드 '+(v.use-n)+'장 더')+(tl?' · '+tl+'초':'')+'</button></div>'); }
   else low='<div class="yh-wait">기다리는 중…</div>';
   const keepI=el.querySelector('.yh-info'),ki=keepI?keepI.scrollTop:0;
-  el.innerHTML='<div class="yh-in"><div class="yh-top"><b>'+(anim&&!v.over&&v.turn>1?v.turn-1:v.turn)+'턴</b><span>'+(S.mode==='ai'?'컴퓨터 · '+['쉬움','보통','어려움'][S.lv]:'친구 결투')+(S.mode!=='ai'&&v.ok[1]&&pick&&!sel.sent?' · 상대는 골랐다':'')+'</span><button type="button" id="yh-fast" aria-pressed="'+!!YHD.fast+'">'+(YHD.fast?'빠르게 ✓':'빠르게')+'</button><button type="button" id="yh-rule2">규칙</button>'+(typeof chatSheet==='function'&&S.mode!=='ai'?'<button type="button" id="yh-chat">채팅</button>':'')+'<button type="button" id="yh-quit">'+(over?'닫기':'그만두기')+'</button></div>'
+  el.innerHTML='<div class="yh-in"><div class="yh-top"><b>'+(anim&&!v.over&&v.turn>1?v.turn-1:v.turn)+'턴</b><span>'+(S.mode==='ai'?'컴퓨터 · '+['쉬움','보통','어려움'][S.lv]:'친구 결투')+(S.mode!=='ai'&&v.ok[1]&&pick&&!sel.sent?' · 상대는 골랐다':'')+'</span><button type="button" id="yh-fast" aria-pressed="'+!!YHD.fast+'">'+(YHD.fast?'빠르게 ✓':'빠르게')+'</button><button type="button" id="yh-rule2">규칙</button>'+'<button type="button" id="yh-quit">'+(over?'닫기':'그만두기')+'</button></div>'
+   +(S.mode!=='ai'&&typeof chatSheet==='function'?'<button type="button" class="yh-chat" id="yh-chat"><b>채팅</b><span>'+(YHC.last?esc(YHC.last.name)+': '+esc(YHC.last.text):'<em>눌러서 말을 건다</em>')+'</span>'+(YHC.unread?'<i>'+YHC.unread+'</i>':'')+'</button>':'')
    +yhPanel(anim&&S.prev?S.prev.op:v.op,'op',h[2],h[3],false)+'<div class="yh-board">'+board+'</div><div class="yh-log" id="yh-log">'+log+'</div>'+yhPanel(anim&&S.prev?S.prev.me:v.me,'me',h[0],h[1],true)+'<div class="yh-low">'+low+'</div></div>';
   const lg=$('yh-log'); if(lg) lg.scrollTop=lg.scrollHeight; const ni=el.querySelector('.yh-info'); if(ni) ni.scrollTop=ki; }
 function yhStep(){ const S=YS; if(!S||!S.v) return; clearTimeout(S.timer); if(S.shown>=S.v.log.length){ yhDraw(); if(S.v.over&&!S.paid){ S.paid=1; yhResult(S.v.over.r); yhDraw(); } return; }
@@ -121,12 +123,12 @@ function yhResult(r){ const S=YS,ai=S.mode==='ai',k=(ai?'a':'f')+(r==='win'?'w':
   yhSave(); try{ sfx(r==='win'?'win':'lose'); }catch(x){} }
 /* 새 화면 상태를 받는다(컴퓨터 상대 · 방장 · 손님이 모두 이 길로 온다) */
 function yhShow(v,meta){ let el=$('yh'); if(!el){ el=document.createElement('div'); el.className='overlay'; el.id='yh'; document.body.appendChild(el); }
-  if(!YS||YS.id!==meta.id){ if(YS) clearTimeout(YS.timer); YS={mode:meta.mode,id:meta.id,lv:meta.lv||0,v:null,sel:null,shown:0,timer:0,info:null,G:meta.G||null,paid:0,gain:0,dl:0}; }
+  if(!YS||YS.id!==meta.id){ if(YS) clearTimeout(YS.timer); YHC.last=null; YHC.unread=0; YS={mode:meta.mode,id:meta.id,lv:meta.lv||0,v:null,sel:null,shown:0,timer:0,info:null,G:meta.G||null,paid:0,gain:0,dl:0}; }
   const S=YS,old=S.v; S.v=v; el.hidden=false; if(meta.G) S.G=meta.G; S.dl=v.tl?performance.now()+v.tl*1000:0;
   const fresh=!old||old.turn!==v.turn||(!!v.over&&!old.over)||(old.over&&!v.over);
   if(!old||old.turn!==v.turn||(old.over&&!v.over)||!S.sel||S.sel.c.length!==v.n){ S.sel=yhNewSel(v); S.info=null; }
   if(old&&old.over&&!v.over){ S.paid=0; S.gain=0; }
-  if(!v.ok[0]&&S.sel.sent) S.sel.sent=false; if(v.ok[0]) S.sel.sent=true;
+  /* 방금 보낸 카드가 아직 가는 중이면(3초 안) 「확정」으로 되돌리지 않는다 */ if(!v.ok[0]&&S.sel.sent&&!(S.mode==='guest'&&S.last&&S.last.turn===v.turn&&performance.now()-S.last.at<3000)) S.sel.sent=false; if(v.ok[0]) S.sel.sent=true;
   if(fresh){ const cont=old&&!(old.over&&!v.over); S.prev=cont?old:null; S.shown=cont?0:Math.max(0,v.log.length-1); if(!old&&v.over) S.paid=1;   /* 이미 끝난 판에 다시 들어왔으면 전적을 또 세지 않는다 */ yhStep(); } else { if(S.shown>v.log.length) S.shown=v.log.length; yhDraw(); } }
 function yhClose(){ const S=YS; YS=null; if(S) clearTimeout(S.timer); const el=$('yh'); if(el) el.hidden=true; try{ yhHome(); }catch(x){} }
 
@@ -240,7 +242,7 @@ document.addEventListener('click',e=>{ const t=e.target; if(!t||!t.closest) retu
     return; }
   /* 결투 화면 */
   if(!b.closest('#yh')||!YS||!YS.v) return; const S=YS,v=S.v,sel=S.sel;
-  if(b.id==='yh-fast'){ YHD.fast=YHD.fast?0:1; yhSave(); return yhDraw(); } if(b.id==='yh-rule2') return yhRule(); if(b.id==='yh-chat'){ try{ chatSheet(true); }catch(x){} return; }
+  if(b.id==='yh-fast'){ YHD.fast=YHD.fast?0:1; yhSave(); return yhDraw(); } if(b.id==='yh-rule2') return yhRule(); if(b.id==='yh-chat'){ YHC.unread=0; try{ NET.unread=0; chatSheet(true); }catch(x){} return yhDraw(); }
   if(b.id==='yh-skip'){ clearTimeout(S.timer); S.shown=v.log.length; return yhStep(); }
   if(b.id==='yh-quit'||b.id==='yh-out'){ if(v.over||b.id==='yh-out'){ if(S.mode!=='ai') yhSend({a:'quit',id:S.id}); return yhClose(); } const t0=performance.now(); if(!(S.qt&&t0-S.qt<2600)){ S.qt=t0; return toast('한 번 더 누르면 결투를 그만둔다 · 패배가 된다',2400); }
     if(S.mode==='ai'){ S.G.over={w:1,why:'결투를 그만두었다'}; S.G.ph='end'; S.G.log=[]; return yhAiPush(S.G,S.lv,S.id); } yhSend({a:'quit',id:S.id}); YHD.rec.fl++; yhSave(); return yhClose(); }
@@ -260,6 +262,12 @@ document.addEventListener('click',e=>{ const t=e.target; if(!t||!t.closest) retu
 setInterval(()=>{ const S=YS;
   /* 낸 카드를 방장이 받았다는 답이 2.5초 안에 없으면 다시 보낸다(다섯 번까지) */ if(S&&S.mode==='guest'&&S.v&&S.sel&&S.sel.sent&&!S.v.ok[0]&&!S.v.over&&S.last&&S.last.turn===S.v.turn&&S.last.n<5&&performance.now()-S.last.at>2500){ S.last.n++; S.last.at=performance.now(); yhSend({a:'pick',id:S.id,turn:S.v.turn,pk:S.last.pk}); }
   if(S&&S.mode!=='ai'&&S.v&&S.dl&&S.v.ph==='pick'&&!S.v.over&&S.shown>=S.v.log.length&&!$('yh').hidden){ const el=$('yh-ok')||document.querySelector('#yh .yh-wait'); if(el){ const tl=Math.max(0,Math.ceil((S.dl-performance.now())/1000)); el.textContent=el.textContent.replace(/\d+초/,tl+'초'); } } },1000);
+/* 결투 중 채팅: 방 채팅을 그대로 쓴다. 결투 화면 위에 마지막 말과 안 읽은 수를 보인다 */
+const YHC={last:null,unread:0};
+{ const cs=window.chatShow; window.chatShow=m=>{ const r=cs(m); try{ if(m&&m.text&&YS&&YS.mode!=='ai'&&$('yh')&&!$('yh').hidden){ YHC.last={name:cleanName(m.name)||'손님',text:cleanText(m.text,80)}; const mine=m.pid===(NET.host?'host':NET.pid); if(!mine&&!document.getElementById('chatv')) YHC.unread++; yhDraw();
+      /* 결투 화면에 채팅 줄이 있으니 아래 알림은 띄우지 않는다(확정 단추를 가린다) */ const t=$('toast'); if(t&&t.textContent.indexOf('💬')===0) t.classList.remove('on'); } }catch(x){} return r; }; }
+/* 뒤로 가기: 도감 · 덱 창은 닫고, 결투 중에는 화면을 지킨다(끝난 판은 닫는다) */
+if(typeof backStep==='function'){ const bs=backStep; backStep=function(){ const sh=$('yh-sheet'); if(sh&&!sh.hidden){ sh.hidden=true; sh.dataset.mode=''; YHE=null; return true; } const el=$('yh'); if(YS&&el&&!el.hidden&&!document.getElementById('chatv')){ if(YS.v&&YS.v.over){ if(YS.mode!=='ai') yhSend({a:'quit',id:YS.id}); yhClose(); } else toast('결투 중이다 · 나가려면 위의 「그만두기」를 누른다',2200); return true; } return bs.apply(this,arguments); }; }
 /* 기록 지우기: 유희 전적도 지운다(덱은 남긴다) */
 { const ra=resetAll; resetAll=function(){ try{ YHD.rec={aw:0,al:0,ad:0,fw:0,fl:0,fd:0}; YHD.day=''; yhSave(); }catch(x){} return ra.apply(this,arguments); }; }
 /* 싸움이 시작되면 열려 있던 결투 화면은 접는다(컴퓨터와 하던 판은 그대로 끝난다) */
