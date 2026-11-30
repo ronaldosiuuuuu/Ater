@@ -53,8 +53,10 @@ on('begin',()=>{ JWS.clear(); if(!twOn()) return; const nx=TW.next||{},big=!!(nx
 function jwTrig(b,X){ const T=JW.N.t; switch(b.tr){ case 'win': return true; case 'nohit': return X.r0-X.minR<=T.nohit; case 'big': return X.r0-X.minR>=T.big; case 'low': return X.minR<=T.low; case 'fast': return X.time<=T.fast; case 'slow': return X.time>=T.slow;
     case 'boss': return X.boss; case 'elite': return X.elite; case 'curse': return X.curse; case 'horde': return X.horde; case 'skill': return X.cast>=T.skill; case 'basic': return X.basic>=T.basic[0]&&X.cast<=T.basic[1]; case 'jump': return X.jump>=T.jump; case 'move': return X.dist>=T.move;
     case 'combo': return X.combo>=T.combo; case 'gold': return X.gold>=T.gold; case 'lv': return X.lv>=T.lv; case 'streak': return X.w>0&&X.w%T.streak===0; case 'rest': return !!X.ev.rest; case 'path': return !!X.ev.path; case 'dup': return !!X.ev.dup; case 'chat': return !!X.ev.chat; } return false; }
+/* 도감은 이 기기 사람의 것만 적는다. 방장이 손님 몫을 다룰 때는 끈다(손님은 받은 표시로 제 도감을 적는다) */
+let jwMine=true;
 function jwPickW(L){ let s=0; for(const x of L) s+=x[1]; let r=Math.random()*s; for(const x of L){ r-=x[1]; if(r<=0) return x[0]; } return L.length?L[L.length-1][0]:null; }
-function jwGive(J,id){ const b=JW.BY[id],was=J.g[id]|0; if(was>=JW.N.tierMax) return false; const fx=JW.GT[b.g][2]; if(fx.pay&&typeof TW!=='undefined'&&TW) TW.gold=Math.max(0,(TW.gold|0)-fx.pay[was]); J.g[id]=was+1; JWR.got[id]=(JWR.got[id]|0)+1; jwSave(); return true; }
+function jwGive(J,id){ const b=JW.BY[id],was=J.g[id]|0; if(was>=JW.N.tierMax) return false; const fx=JW.GT[b.g][2]; if(fx.pay&&typeof TW!=='undefined'&&TW) TW.gold=Math.max(0,(TW.gold|0)-fx.pay[was]); J.g[id]=was+1; if(jwMine){ JWR.got[id]=(JWR.got[id]|0)+1; jwSave(); } return true; }
 function jwAfter(e,win){ const J=jwOf(),S=jwStat(e),nx=JWF.nx,N=JW.N,dollKey=baseKey(e.key); J.last=[];
   const X={r0:S.r0,minR:S.minR,time:over?over.t:999,boss:nx.boss,elite:nx.elite,curse:nx.curse,horde:nx.horde,cast:S.cast,basic:S.basic,jump:S.jump,dist:S.dist,combo:e===me&&typeof ST28!=='undefined'?ST28.cb:0,gold:TW.gold|0,lv:Object.values(TW.pl||{}).reduce((a,b)=>a+(b|0),0),w:J.w+(win?1:0),ev:J.ev};
   /* 시련 결과 */
@@ -65,7 +67,7 @@ function jwAfter(e,win){ const J=jwOf(),S=jwStat(e),nx=JWF.nx,N=JW.N,dollKey=bas
   /* 주시: 조건에 맞는 존재 가운데 무게를 두어 뽑는다(후원자 · 아는 얼굴 · 내 인형의 원본이 더 잘 나온다) */
   const spF=new Set(J.sp.map(id=>JW.BY[id].f)),C=[]; for(const b of JW.B){ const doll=b.k&&b.k===dollKey; if(!doll&&!jwTrig(b,X)) continue; let w=1; if(J.sp.includes(b.id)) w*=N.w.sponsor; else if(J.fv[b.id]) w*=N.w.known+J.fv[b.id]; if(doll) w*=N.w.doll; if(spF.has(b.f)) w*=N.w.kin; C.push([b,w,doll]); }
   const picked=[]; for(let i=0;i<N.lines.length;i++){ if(!C.length||Math.random()>=N.lines[i]) break; const b=jwPickW(C.filter(x=>!picked.includes(x[0])).map(x=>[x[0],x[1]])); if(!b) break; picked.push(b); }
-  for(const b of picked){ const doll=b.k&&b.k===dollKey; J.fv[b.id]=Math.min(99,(J.fv[b.id]|0)+(doll?N.doll:1)); JWR.seen[b.id]=(JWR.seen[b.id]|0)+1;
+  for(const b of picked){ const doll=b.k&&b.k===dollKey; J.fv[b.id]=Math.min(99,(J.fv[b.id]|0)+(doll?N.doll:1)); if(jwMine) JWR.seen[b.id]=(JWR.seen[b.id]|0)+1;
     J.last.push(jwLine(b,JW.TRT[b.bad?'bad':doll?'doll':b.tr])); if(b.q.length&&Math.random()<N.quote) J.last.push('“'+b.q[Math.floor(Math.random()*b.q.length)]+'”');
     if(b.bad){ if(!J.hex&&Math.random()<N.badHex) J.hex=b.f; continue; }
     /* 시련: 성좌 · 영웅 · 전설이 가끔 건다 */ if(!J.tr&&(b.f==='성좌'||b.f==='영웅'||b.f==='전설')&&Math.random()<N.trial){ J.tr={by:b.id,k:Math.random()<.5?'fast':'safe'}; J.last.push("'"+b.t+josa(b.t,'이/가')+" 당신에게 위업 재현의 시련을 부과합니다.'"); }
@@ -77,7 +79,7 @@ function jwAfter(e,win){ const J=jwOf(),S=jwStat(e),nx=JWF.nx,N=JW.N,dollKey=bas
     const rest=JW.B.filter(b=>can(b)&&!opt.includes(b.id)); while(opt.length<3&&rest.length){ const fs=new Set(opt.map(id=>JW.BY[id].f)); let P=rest.filter(b=>!fs.has(b.f)); if(!P.length) P=rest; const b=P[Math.floor(Math.random()*P.length)]; rest.splice(rest.indexOf(b),1); opt.push(b.id); }
     if(opt.length){ J.call=opt; J.last.push("'지켜보던 존재들이 당신을 부릅니다.'"); } }
   J.ev={}; jwSave(); }
-on('end',w=>{ try{ if(practice||!w||!twOn()) return; const win=w.team===0; for(const e of twMen()) twAs(e,()=>jwAfter(e,win)); }catch(x){ console.error('주시',x); } });
+on('end',w=>{ try{ if(practice||!w||!twOn()) return; const win=w.team===0; for(const e of twMen()) twAs(e,()=>{ jwMine=e===me; try{ jwAfter(e,win); }finally{ jwMine=true; } }); }catch(x){ jwMine=true; console.error('주시',x); } });
 /* 고르기: k = inv(초대 받기 · i가 1이면 받는다) · call(부름 · i번째, -1은 건너뛴다). 지금 든 주머니(TW)에 적용한다 */
 function jwChoose(k,i){ const J=jwOf(),N=JW.N; if(k==='inv'){ const id=J.inv; if(!id) return false; J.inv=''; if(i===1&&J.sp.length<N.sponsors){ const b=JW.BY[id]; J.sp.push(id); jwGive(J,id); J.last.push("'"+b.t+"의 초대를 받아들였습니다.'");
       const op=JW.OPP[b.f]; if(op){ for(const x of Object.keys(J.fv)) if(JW.BY[x].f===op) J.fv[x]=Math.floor(J.fv[x]/2); J.hex=op; J.last.push("'"+op+"의 존재들이 당신을 못마땅하게 여깁니다.'"); } } return true; }
@@ -97,7 +99,12 @@ BAGK.push('jw');
 function jwPub(J){ return {fv:Object.assign({},J.fv),sp:J.sp.slice(),g:Object.assign({},J.g),last:J.last.slice(),inv:J.inv,call:J.call?J.call.slice():null,tr:J.tr?{by:J.tr.by,k:J.tr.k}:null,hex:J.hex}; }
 function jwFix(v){ const o=jwFixBag({jw:v}); o.last=o.last.map(x=>cleanText(x,160)); return jwPub(o); }
 { const cs=coState; coState=function(p){ const d=cs.apply(this,arguments); try{ d.jw=jwPub(jwFixBag(coBag(coSeatP(p)))); }catch(x){ d.jw=jwPub(jwNew()); } return d; }; }
-{ const ca=coAct; coAct=function(pid,d){ if(d&&d.a==='jw'){ const p=NET.players.find(x=>x.pid===pid); if(!p||p.host||!coOn()||TW.on) return; const k=d.k==='inv'||d.k==='call'?d.k:'',i=Math.max(-1,Math.min(2,d.i|0)); if(!k) return; let ok=false; coWith(coSeatP(p),coKeyP(p),()=>{ ok=jwChoose(k,i); }); if(ok) twStore(); coTell(p); return; } return ca.apply(this,arguments); }; }
+{ const ca=coAct; coAct=function(pid,d){ if(d&&d.a==='jw'){ const p=NET.players.find(x=>x.pid===pid); if(!p||p.host||!coOn()||TW.on) return; const k=d.k==='inv'||d.k==='call'?d.k:'',i=Math.max(-1,Math.min(2,d.i|0)); if(!k) return; let ok=false; jwMine=false; try{ coWith(coSeatP(p),coKeyP(p),()=>{ ok=jwChoose(k,i); }); }finally{ jwMine=true; } if(ok) twStore(); coTell(p); return; } return ca.apply(this,arguments); }; }
+
+/* 손님의 도감: 방장이 알려 준 표시에서 호감 · 가호가 늘어난 존재를 적는다(다시 접속한 뒤 처음 받은 것은 바탕으로만 쓴다) */
+let jwPrev=null;
+onMsg('client',{post(d){ try{ if(!d||!NET.client) return; if(d.t==='twme'&&d.jw){ const a=jwPrev,b=d.jw; if(a){ let ch=0; for(const id of Object.keys(b.fv)) if(JW.has(id)&&(b.fv[id]|0)>(a.fv[id]|0)){ JWR.seen[id]=(JWR.seen[id]|0)+1; ch=1; } for(const id of Object.keys(b.g)) if(JW.has(id)&&(b.g[id]|0)>(a.g[id]|0)){ JWR.got[id]=(JWR.got[id]|0)+1; ch=1; } if(ch) jwSave(); } jwPrev={fv:Object.assign({},b.fv),g:Object.assign({},b.g)}; } else if(d.t==='tw'&&d.end) jwPrev=null; }catch(x){} }});
+{ const cl=clientLost; clientLost=function(){ jwPrev=null; return cl.apply(this,arguments); }; }
 
 /* ── 화면 ── */
 { const st=document.createElement('style');
