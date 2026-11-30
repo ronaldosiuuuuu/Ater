@@ -92,12 +92,19 @@ function jwIvDo(e,S,iv,D){ const k=iv.k,v=iv.v,t=iv.t,foe=jwFoe(e); let x='';
     case 'foeheal': if(!foe||foe.hp>=foe.max) return null; D.push(()=>heal(foe,foe.max*v)); break;
     case 'foeshield': if(!foe) return null; D.push(()=>shield(foe,Math.round(foe.max*v),t)); break;
     case 'cdup': for(const s in e.cd) if(s!=='b') e.cd[s]=(e.cd[s]||0)+v; break;
+    case 'silme': D.push(()=>add(e,'silence',t,0)); break;
+    case 'trialoff': if(!TW.jw||!TW.jw.tr) return null; TW.jw.tr=null; break;
     default: return null; }
   return JW.ivText(iv,x); }
+/* 그 존재가 걸 수 있는 개입을 앞에서부터: 제 것(원문의 관심 표현) → 칭호 · 가호의 성격에 맞는 종류 → 진영의 것. 못마땅해하는 쪽은 해로운 것만 */
+function jwIvPool(b,hostile){ const mix=L=>L.slice().sort(()=>Math.random()-.5),own=JW.BIV[b.t]; if(own){ const L=own.filter(x=>!hostile||x.bad); if(L.length) return mix(L); }
+  if(hostile) return mix(JW.IV.filter(x=>x.bad)); const out=[];
+  for(const k of mix(b.iv||[])){ const E=JW.IV.filter(x=>!x.bad&&x.k===k); if(!E.length) continue; const e=E.find(x=>x.f===b.f)||jwPick(E); out.push(e.f===b.f?e:Object.assign({},e,{n:JW.IVN[k]||e.n})); }
+  return out.concat(mix(JW.IV.filter(x=>!x.bad&&x.f===b.f))); }
 /* 지켜보던 존재가 개입할지 정한다(나를 초대한 존재 > 아는 얼굴 > 처음 보는 존재 · 못마땅해하는 쪽은 해로운 개입) */
 function jwIvTry(e,S,J,b,D){ const V=JW.N.iv,hostile=!!(b.bad||J.hex===b.f); if(hostile?S.ivBad>=V.maxBad:S.ivN>=V.max) return null;
   if(Math.random()>=(hostile?V.pBad:J.sp.includes(b.id)?V.pSp:(J.fv[b.id]|0)>=2?V.pKnown:V.pNew)) return null;
-  for(const it of JW.IV.filter(x=>x.bad===hostile&&(hostile||x.f===b.f)).sort(()=>Math.random()-.5)){ let iv=it; if(iv.k==='chaos'){ const bad=Math.random()<.3; iv=jwPick(JW.IV.filter(x=>x.k!=='chaos'&&x.bad===bad)); }
+  for(const it of jwIvPool(b,hostile)){ let iv=it; if(iv.k==='chaos'){ const bad=Math.random()<.3; iv=jwPick(JW.IV.filter(x=>x.k!=='chaos'&&x.bad===bad)); }
     const txt=jwIvDo(e,S,iv,D); if(txt==null) continue; if(hostile||iv.bad) S.ivBad++; else S.ivN++; S.ivAll++; return "'"+b.f+', '+b.t+josa(b.t,'이/가')+' 개입합니다. 「'+it.n+'」 · '+txt+"'"; } return null; }
 /* 싸움 중의 한 때(k)에 누군가 지켜본다. 주머니 안의 일은 twAs 안에서, 싸움판을 만지는 일은 밖에서 한다(겹쳐 들어가지 않게) */
 function jwLive(e,S,k){ S.fired[k]=1; if(Math.random()>=JW.N.live.p) return; const D=[]; let told=false;
