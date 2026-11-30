@@ -106,20 +106,55 @@ let jwPrev=null;
 onMsg('client',{post(d){ try{ if(!d||!NET.client) return; if(d.t==='twme'&&d.jw){ const a=jwPrev,b=d.jw; if(a){ let ch=0; for(const id of Object.keys(b.fv)) if(JW.has(id)&&(b.fv[id]|0)>(a.fv[id]|0)){ JWR.seen[id]=(JWR.seen[id]|0)+1; ch=1; } for(const id of Object.keys(b.g)) if(JW.has(id)&&(b.g[id]|0)>(a.g[id]|0)){ JWR.got[id]=(JWR.got[id]|0)+1; ch=1; } if(ch) jwSave(); } jwPrev={fv:Object.assign({},b.fv),g:Object.assign({},b.g)}; } else if(d.t==='tw'&&d.end) jwPrev=null; }catch(x){} }});
 { const cl=clientLost; clientLost=function(){ jwPrev=null; return cl.apply(this,arguments); }; }
 
+/* 싸움 중 시련 표시: 남은 시간 · 더 잃어도 되는 체력(손님은 조건만 보인다) */
+function jwHud(){ let h=$('jw-hud'),tr=null,mine=false; try{ if(running&&!over&&!practice){ if(NET.client) tr=NET.twMe&&NET.twMe.jw&&NET.twMe.jw.tr; else if(twOn()&&TW.jw){ tr=TW.jw.tr; mine=true; } } }catch(x){}
+  if(!tr||!JW.has(tr.by)){ if(h) h.hidden=true; return; } if(!h){ h=jwEl('div',''); h.id='jw-hud'; document.body.appendChild(h); } const T=JW.N.t; let txt,bad=false;
+  if(tr.k==='fast'){ if(mine){ const left=Math.ceil(T.trialFast-now); bad=left<0; txt=bad?'시련 실패 · 시간이 지났다':'시련 · 남은 '+left+'초'; } else txt='시련 · '+T.trialFast+'초 안에 끝낸다'; }
+  else if(mine&&me){ const S=jwStat(me),left=Math.round((T.trialSafe-(S.r0-S.minR))*100); bad=left<0; txt=bad?'시련 실패 · 체력을 너무 잃었다':'시련 · 더 잃어도 되는 체력 '+left+'%'; } else txt='시련 · 체력을 '+Math.round(T.trialSafe*100)+'% 넘게 잃지 않는다';
+  try{ const hb=$('hud'),r=hb&&hb.getBoundingClientRect(); if(r&&r.height) h.style.top=Math.round(r.bottom+6)+'px'; }catch(x){} if(h.textContent!==txt) h.textContent=txt; h.classList.toggle('bad',bad); h.hidden=false; }
+setInterval(()=>{ try{ jwHud(); }catch(x){} },250);
+
 /* ── 화면 ── */
+/* 3.0.2: 진영마다 글씨체와 색을 달리한다(글씨체를 못 받으면 원래 글씨체로 보인다) · 알림 종류마다 딱지 · 싸움 중 시련 표시 */
+const JWCSS='.jw-box .ln{position:relative;padding:3px 0 3px 9px;border-left:2px solid var(--c,var(--line));margin:3px 0}.jw-box.fresh .ln{animation:jwin .45s both}.jw-box.fresh .ln:nth-of-type(2){animation-delay:.12s}.jw-box.fresh .ln:nth-of-type(3){animation-delay:.24s}.jw-box.fresh .ln:nth-of-type(4){animation-delay:.36s}.jw-box.fresh .ln:nth-of-type(n+5){animation-delay:.48s}@keyframes jwin{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.jw-box.fresh .ln{animation:none}}'
+ +'.jw-fb{display:inline-block;font:600 10.5px/1.5 var(--body);letter-spacing:.06em;border:1px solid var(--c,var(--line));color:var(--c,var(--muted));border-radius:4px;padding:0 5px;margin-right:6px;vertical-align:1px;white-space:nowrap}.jw-box .nm{color:var(--c,var(--gold))}'
+ +'.jw-box .ln.q{border-left-color:transparent;padding-left:22px;font-style:normal;color:var(--c,var(--muted));font-size:15px;line-height:1.5;text-shadow:0 0 10px color-mix(in srgb,var(--c,#fff) 40%,transparent)}'
+ +'.jw-box .ln.inv{background:linear-gradient(90deg,color-mix(in srgb,var(--c,#e3c377) 16%,transparent),transparent);border-radius:0 6px 6px 0}.jw-box .ln.fail{color:var(--muted)}'
+ +'.jw-box .jf0,.jw-card b.jf0,.jw-chip.jf0{font-family:var(--display);font-weight:600;letter-spacing:.04em}'
+ +'.jw-box .jf1,.jw-card b.jf1,.jw-chip.jf1{font-family:"Kirang Haerang",var(--display);font-weight:400;font-size:1.22em;letter-spacing:.03em}'
+ +'.jw-box .jf2,.jw-card b.jf2,.jw-chip.jf2{font-family:"Song Myung",var(--display);font-weight:400;font-size:1.08em;text-shadow:0 0 8px rgba(255,80,100,.5)}'
+ +'.jw-box .jf3,.jw-card b.jf3,.jw-chip.jf3{font-family:"Do Hyeon",var(--body);font-weight:400;font-size:1.1em}'
+ +'.jw-box .jf4,.jw-card b.jf4,.jw-chip.jf4{font-family:"Nanum Brush Script",var(--display);font-weight:400;font-size:1.5em;line-height:1}'
+ +'.jw-box .jf5,.jw-card b.jf5,.jw-chip.jf5{font-family:"Gugi",var(--body);font-weight:400;letter-spacing:.05em}'
+ +'.jw-box .jf6,.jw-card b.jf6,.jw-chip.jf6{font-family:"Orbit",var(--mono,monospace);font-weight:400;letter-spacing:.05em;word-spacing:-.3em}'
+ +'.jw-card b{color:var(--c,var(--ink))}.jw-card p{font-size:13.5px}'
+ +'#jw-hud{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 64px);z-index:6;pointer-events:none;font:600 12.5px/1.4 var(--body);padding:3px 12px;border-radius:999px;border:1px solid var(--warn,#f0b062);color:var(--warn,#f0b062);background:rgba(8,12,28,.78);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}#jw-hud.bad{border-color:var(--line);color:var(--muted)}';
+const JWNM=JW.B.slice().sort((a,b)=>b.t.length-a.t.length);
+/* 알림 한 줄을 꾸민다: 진영 딱지 · 존재 이름(진영 글씨체) · 종류 딱지. 돌려주는 것은 [줄, 진영 번호] */
+function jwLineEl(s,pf){ if(s[0]==='“'){ const q=jwEl('div','ln q'+(pf>=0?' jf'+pf:''),s); if(pf>=0) q.style.setProperty('--c',JW.FCOL[JW.F[pf]]); return [q,pf]; }
+  let t=s; if(t[0]==="'"&&t[t.length-1]==="'") t=t.slice(1,-1); const d=jwEl('div','ln'),tag=(x,c)=>{ const e=jwEl('span','jw-fb',x); if(c) e.style.setProperty('--c',c); return e; };
+  const m=/^(성좌|혼돈|사악|영웅|전설|이계|외차원)(, |의 존재들)/.exec(t); let fi=-1;
+  if(m&&m[2]!==', '){ fi=JW.F.indexOf(m[1]); const c=JW.FCOL[m[1]]; d.style.setProperty('--c',c); d.append(tag('반목','var(--bad,#ff7d8c)'),jwEl('span','nm jf'+fi,m[1]),t.slice(m[1].length)); return [d,fi]; }
+  const rest=m?t.slice(m[0].length):t,b=JWNM.find(x=>rest.startsWith(x.t)&&(!m||x.f===m[1]))||(m?JWNM.find(x=>rest.startsWith(x.t)):null);
+  if(b){ fi=JW.F.indexOf(b.f); d.style.setProperty('--c',JW.FCOL[b.f]); const after=rest.slice(b.t.length);
+    if(m) d.appendChild(tag(b.f)); else d.appendChild(tag(/시련/.test(after)?'시련':/초대/.test(after)?'초대':'가호','var(--gold)'));
+    if(/초대합니다/.test(after)) d.classList.add('inv'); d.append(jwEl('span','nm jf'+fi,b.t),after); return [d,fi]; }
+  const k=/넘지 못했/.test(t)?['시련','fail']:/시련/.test(t)?['시련','']:/훼방/.test(t)?['반목','']:/부릅니다/.test(t)?['부름','']:['알림','']; d.appendChild(tag(k[0],k[1]?'':'var(--gold)')); if(k[1]) d.classList.add(k[1]); d.appendChild(document.createTextNode(t)); return [d,-1]; }
 { const st=document.createElement('style');
   st.textContent='.jw-box{border:1px solid var(--line);border-radius:10px;background:#0a0f24;padding:8px 10px;margin:8px 0}.jw-box h3{margin:0 0 4px;font-size:12px;letter-spacing:.2em;color:var(--gold)}.jw-box .ln{font-size:13px;line-height:1.6;color:var(--ink);word-break:keep-all;padding:1px 0}.jw-box .ln.q{color:var(--muted);padding-left:10px;font-style:italic}'
    +'.jw-card{display:block;width:100%;text-align:left;border:1px solid var(--line);border-left:3px solid var(--c,var(--gold));border-radius:2px 10px 10px 2px;background:var(--deep);color:var(--ink);font:inherit;padding:8px 10px;margin:6px 0}.jw-card b{font:600 14.5px var(--display)}.jw-card i{font-style:normal;font-size:11.5px;margin-left:6px;color:var(--c,var(--gold))}.jw-card p{margin:3px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink)}.jw-card small{display:block;margin-top:2px;font-size:11.5px;color:var(--muted)}'
    +'.jw-row{display:flex;gap:8px;margin:6px 0}.jw-row>button{flex:1 1 0;margin:0!important;min-width:0}.jw-tr{border-left:3px solid var(--warn);padding:4px 8px;margin:6px 0;font-size:12.5px;line-height:1.55;background:var(--deep);border-radius:2px 8px 8px 2px}.jw-tr b{color:var(--warn)}'
-   +'.jw-chip{display:inline-block;font-size:12px;line-height:1.7;padding:0 9px;border-radius:999px;border:1px solid var(--c,var(--line));color:var(--c,var(--ink));margin:2px 4px 2px 0;white-space:nowrap}#jwv{z-index:30}';
+   +'.jw-chip{display:inline-block;font-size:12px;line-height:1.7;padding:0 9px;border-radius:999px;border:1px solid var(--c,var(--line));color:var(--c,var(--ink));margin:2px 4px 2px 0;white-space:nowrap}#jwv{z-index:30}'
+   +JWCSS;
   document.head.appendChild(st); }
 function jwEl(tag,cls,txt){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
-function jwCard(b,tier,attr,val,extra){ const c=jwEl('button','jw-card'); c.type='button'; c.style.setProperty('--c',JW.FCOL[b.f]); if(attr) c.setAttribute(attr,val); const G=JW.GT[b.g]; c.append(jwEl('b','',b.t),jwEl('i','',b.f+(b.f2?' · '+b.f2:'')+' · 가호 「'+G[0]+'」 '+tier+'단계'),jwEl('p','',JW.fxText(G[2],tier))); if(extra) c.appendChild(jwEl('small','',extra)); return c; }
+function jwCard(b,tier,attr,val,extra){ const c=jwEl('button','jw-card'); c.type='button'; c.style.setProperty('--c',JW.FCOL[b.f]); if(attr) c.setAttribute(attr,val); const G=JW.GT[b.g]; c.append(jwEl('b','jf'+JW.F.indexOf(b.f),b.t),jwEl('i','',b.f+(b.f2?' · '+b.f2:'')+' · 가호 「'+G[0]+'」 '+tier+'단계'),jwEl('p','',JW.fxText(G[2],tier))); if(extra) c.appendChild(jwEl('small','',extra)); return c; }
 /* J = 지금 보는 사람의 표시(방장 · 혼자는 TW.jw, 손님은 twme.jw). guest면 고른 것을 방장에게 보낸다 */
 function jwBlock(J,guest){ const box=jwEl('div','jw-box'); box.id='jw-box'; if(guest) box.dataset.g='1'; const nG=Object.keys(J.g).length;
   if(!J.last.length&&!J.inv&&!J.call&&!J.tr&&!nG&&!J.sp.length) return null;
   box.appendChild(jwEl('h3','','주시'));
-  for(const s of J.last) box.appendChild(jwEl('div','ln'+(s[0]==='“'?' q':''),s));
+  { const sig=J.last.join('|'),t=Date.now(); if(sig!==jwBlock.sig){ jwBlock.sig=sig; jwBlock.at=t; } if(sig&&t-(jwBlock.at||0)<900) box.classList.add('fresh'); }
+  { let pf=-1; for(const s of J.last){ const r=jwLineEl(s,pf); pf=r[1]; box.appendChild(r[0]); } }
   if(J.tr){ const b=JW.BY[J.tr.by],t=jwEl('div','jw-tr'); t.append(jwEl('b','',"위업 재현의 시련 · "+b.t),document.createElement('br'),'조건 : '+jwTrialText(J.tr.k),document.createElement('br'),'보상 : 증표 '+JW.N.trialGold+'개 · '+b.t+'의 호감'); box.appendChild(t); }
   if(J.hex) box.appendChild(jwEl('div','ln','· '+J.hex+'의 훼방: 다음 싸움 상대의 체력 +'+Math.round(JW.N.hexHp*100)+'% · 이기면 증표 '+JW.N.hexGold+'개'));
   if(J.inv){ const b=JW.BY[J.inv],op=JW.OPP[b.f]; box.appendChild(jwCard(b,(J.g[b.id]|0)+1,null,null,'초대를 받으면 이 가호를 받고, 부름에 늘 나온다(한 등반에 '+JW.N.sponsors+'명까지)'+(op?' · '+op+'의 존재들이 못마땅해한다':''))); const r=jwEl('div','jw-row'),y=jwEl('button','ghost','초대를 받는다'),n=jwEl('button','ghost','받지 않는다'); y.type=n.type='button'; y.dataset.jw='inv:1'; n.dataset.jw='inv:0'; r.append(y,n); box.appendChild(r); }
@@ -132,13 +167,13 @@ function jwPlace(body,J,guest){ if(!body) return; const old=body.querySelector('
 /* 가호 · 호감 보기 */
 function jwView(J){ let v=$('jwv'); if(!v){ v=document.createElement('div'); v.className='overlay'; v.id='jwv'; document.body.appendChild(v); } const w=jwEl('div','wrap'); w.innerHTML=head('GAHO','주시와 가호','이번 등반에서 받은 것');
   const add=(t)=>w.appendChild(jwEl('h2','',t)); add('가호'); const G=Object.keys(J.g); if(!G.length) w.appendChild(jwEl('p','note','아직 받은 가호가 없다. 초대를 받거나, 부름에서 고르면 생긴다.')); for(const id of G) w.appendChild(jwCard(JW.BY[id],J.g[id],null,null,J.sp.includes(id)?'나를 초대한 존재':''));
-  add('호감'); const F=Object.keys(J.fv).filter(id=>J.fv[id]>0).sort((a,b)=>J.fv[b]-J.fv[a]).slice(0,24); if(!F.length) w.appendChild(jwEl('p','note','아직 눈여겨보는 존재가 없다.')); const box=jwEl('div',''); for(const id of F){ const b=JW.BY[id],c=jwEl('span','jw-chip',b.t+' '+J.fv[id]); c.style.setProperty('--c',JW.FCOL[b.f]); box.appendChild(c); } w.appendChild(box);
+  add('호감'); const F=Object.keys(J.fv).filter(id=>J.fv[id]>0).sort((a,b)=>J.fv[b]-J.fv[a]).slice(0,24); if(!F.length) w.appendChild(jwEl('p','note','아직 눈여겨보는 존재가 없다.')); const box=jwEl('div',''); for(const id of F){ const b=JW.BY[id],c=jwEl('span','jw-chip jf'+JW.F.indexOf(b.f),b.t+' '+J.fv[id]); c.style.setProperty('--c',JW.FCOL[b.f]); box.appendChild(c); } w.appendChild(box);
   w.appendChild(jwEl('p','note','호감이 '+JW.N.invite+'이 되면 초대가 온다. 부름은 '+JW.N.callEvery+'층마다 온다. 가호는 '+JW.N.tierMax+'단계까지 오른다.'));
   const d=jwEl('div','dock'),x=jwEl('button','ghost','닫기'); x.type='button'; x.dataset.jw='close'; d.appendChild(x); w.appendChild(d); v.replaceChildren(w); v.hidden=false; v.scrollTop=0; }
 /* 도감(기록 탭): 만난 존재 */
 function jwDex(){ let v=$('jwv'); if(!v){ v=document.createElement('div'); v.className='overlay'; v.id='jwv'; document.body.appendChild(v); } const w=jwEl('div','wrap'),met=Object.keys(JWR.seen).length; w.innerHTML=head('WATCHERS','주시 도감','만난 존재 '+met+' / '+JW.B.length);
   for(const f of JW.F){ const L=JW.B.filter(b=>b.f===f),m=L.filter(b=>JWR.seen[b.id]); const h=jwEl('h2','',f+' '); h.appendChild(jwEl('small','',m.length+' / '+L.length)); w.appendChild(h); const box=jwEl('div','');
-    for(const b of L.slice().sort((a,c)=>(JWR.seen[c.id]|0)-(JWR.seen[a.id]|0))){ const n=JWR.seen[b.id]|0,c=jwEl(n?'button':'span','jw-chip',n?b.t+' '+n:'???'); if(n){ c.type='button'; c.dataset.jw='dex:'+b.id; c.style.cssText='background:none;font:inherit;font-size:12px;cursor:pointer'; } c.style.setProperty('--c',n?JW.FCOL[f]:'var(--line)'); box.appendChild(c); } w.appendChild(box); }
+    for(const b of L.slice().sort((a,c)=>(JWR.seen[c.id]|0)-(JWR.seen[a.id]|0))){ const n=JWR.seen[b.id]|0,c=jwEl(n?'button':'span','jw-chip'+(n?' jf'+JW.F.indexOf(f):''),n?b.t+' '+n:'???'); if(n){ c.type='button'; c.dataset.jw='dex:'+b.id; c.style.cssText='background:none;cursor:pointer'; } c.style.setProperty('--c',n?JW.FCOL[f]:'var(--line)'); box.appendChild(c); } w.appendChild(box); }
   const info=jwEl('div',''); info.id='jw-dexinfo'; w.appendChild(info); w.appendChild(jwEl('p','note','등반에서 싸움을 이기면 지켜보던 존재가 알림을 남긴다. 만난 존재의 이름을 누르면 가호가 보인다.'));
   const d=jwEl('div','dock'),x=jwEl('button','ghost','닫기'); x.type='button'; x.dataset.jw='close'; d.appendChild(x); w.appendChild(d); v.replaceChildren(w); v.hidden=false; v.scrollTop=0; }
 { const dr=drawRec; drawRec=function(){ const r=dr.apply(this,arguments); try{ const el=$('rec'); if(el&&!el.querySelector('#jw-dexb')){ const b=jwEl('button','ghost','주시 도감 · 만난 존재 '+Object.keys(JWR.seen).length+' / '+JW.B.length); b.type='button'; b.id='jw-dexb'; b.dataset.jw='dexopen'; b.style.cssText='width:100%;margin:8px 0'; const hs=[...el.querySelectorAll('h2')],at=hs.find(x=>/^업적/.test(x.textContent.trim())); if(at) at.before(b); else el.appendChild(b); } }catch(x){} return r; }; }
