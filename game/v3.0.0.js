@@ -36,7 +36,7 @@ setInterval(()=>{ try{ if(!running||over||paused||!twOn()) return; for(const e o
 function jwSum(g){ const F={}; for(const id of Object.keys(g||{})){ const b=JW.BY[id]; if(!b) continue; const fx=JW.GT[b.g][2],t=Math.max(1,Math.min(JW.N.tierMax,g[id]|0))-1; for(const k of Object.keys(fx)) F[k]=(F[k]||0)+fx[k][t]; } return F; }
 /* 싸운 층과 상대는 판이 시작될 때 적어 둔다(끝났을 때는 이미 다음 층으로 넘어가 있다) */
 const JWF={floor:0,nx:{}};
-on('begin',()=>{ JWS.clear(); if(!twOn()) return; const nx=TW.next||{},big=!!(nx.boss||nx.elite); JWF.floor=TW.floor|0; JWF.nx={boss:!!nx.boss,elite:!!nx.elite,curse:!!nx.curse,horde:!!(nx.horde&&nx.horde.length)}; let hex=0;
+on('begin',()=>{ JWS.clear(); JWA.length=0; if(!twOn()) return; const nx=TW.next||{},big=!!(nx.boss||nx.elite); JWF.floor=TW.floor|0; JWF.nx={boss:!!nx.boss,elite:!!nx.elite,curse:!!nx.curse,horde:!!(nx.horde&&nx.horde.length)}; let hex=0;
   for(const e of twMen()) twAs(e,()=>{ const J=jwOf(),F=jwSum(J.g),S=jwStat(e),c0=e.c,n=Object.assign({},c0),v=k=>F[k]||0; if(J.hex) hex=1;
     J.live=[]; const bv=k=>{ const q=S.buf[k]; return q&&q.until>now?q.v:0; };
     if(v('hp')){ const a=v('hp'); e.max=Math.max(50,e.max+a); e.hp=a>0?Math.min(e.max,e.hp+a):Math.min(e.hp,e.max); S.r0=S.minR=e.hp/e.max; }
@@ -106,10 +106,14 @@ function jwIvTry(e,S,J,b,D){ const V=JW.N.iv,hostile=!!(b.bad||J.hex===b.f); if(
   if(Math.random()>=(hostile?V.pBad:J.sp.includes(b.id)?V.pSp:(J.fv[b.id]|0)>=2?V.pKnown:V.pNew)) return null;
   for(const it of jwIvPool(b,hostile)){ let iv=it; if(iv.k==='chaos'){ const bad=Math.random()<.3; iv=jwPick(JW.IV.filter(x=>x.k!=='chaos'&&x.bad===bad)); }
     const txt=jwIvDo(e,S,iv,D); if(txt==null) continue; if(hostile||iv.bad) S.ivBad++; else S.ivN++; S.ivAll++; return "'"+b.f+', '+b.t+josa(b.t,'이/가')+' 개입합니다. 「'+it.n+'」 · '+txt+"'"; } return null; }
+/* 함께 등반: 아군에게 뜬 주시 · 개입도 서로에게 보인다(「당신」을 「(닉네임)님」으로 바꿔 적는다 · 직접 건넨 말은 본인에게만) */
+const JWA=[];
+const jwNameOf=e=>{ let n=''; try{ if(e===me){ const h=NET.players.find(p=>p.host); n=(h&&h.name)||''; } else n=e.pname||''; }catch(x){} return String(n||'동료').slice(0,16); };
+const jwAlly=(s,name)=>s[0]==='“'?null:name+'|'+s.replace(/당신들/g,name+'님 일행').replace(/당신/g,name+'님').replace(/(이|가) 개입합니다\. 「/,'$1 '+name+'님에게 개입합니다. 「');
 /* 싸움 중의 한 때(k)에 누군가 지켜본다. 주머니 안의 일은 twAs 안에서, 싸움판을 만지는 일은 밖에서 한다(겹쳐 들어가지 않게) */
-function jwLive(e,S,k){ S.fired[k]=1; if(Math.random()>=JW.N.live.p) return; const D=[]; let told=false;
-  twAs(e,()=>{ jwMine=e===me; try{ const J=jwOf(),dk=baseKey(e.key),C=jwCands(J,k,null,dk); if(!C.length) return; const b=jwPickW(C); if(!b) return; for(const s of jwSee(J,S,b,k,dk)) J.live.push(s); const iv=jwIvTry(e,S,J,b,D); if(iv) J.live.push(iv); S.live++; S.lastT=now; told=true; if(jwMine) jwSave(); }finally{ jwMine=true; } });
-  for(const f of D) try{ f(); }catch(x){ console.error('개입',x); } if(told&&e!==me) try{ coTell(e); }catch(x){} }
+function jwLive(e,S,k){ S.fired[k]=1; if(Math.random()>=JW.N.live.p) return; const D=[]; let told=false,added=[];
+  twAs(e,()=>{ jwMine=e===me; try{ const J=jwOf(),dk=baseKey(e.key),C=jwCands(J,k,null,dk); if(!C.length) return; const b=jwPickW(C); if(!b) return; const n0=J.live.length; for(const s of jwSee(J,S,b,k,dk)) J.live.push(s); const iv=jwIvTry(e,S,J,b,D); if(iv) J.live.push(iv); added=J.live.slice(n0); S.live++; S.lastT=now; told=true; if(jwMine) jwSave(); }finally{ jwMine=true; } });
+  for(const f of D) try{ f(); }catch(x){ console.error('개입',x); } if(told&&coOn()){ const nm=jwNameOf(e); for(const s of added){ const a=jwAlly(s,nm); if(a) JWA.push({e:e.id,s:a}); } if(JWA.length>60) JWA.splice(0,JWA.length-60); try{ coTellAll(); }catch(x){} } }
 /* 0.2초마다: 채워진 때 가운데 아직 안 뜬 것 하나를 고른다(한 싸움에 max줄 · 줄 사이 gap초) */
 function jwScan(e,s){ const N=JW.N,T=N.t,nx=JWF.nx; if(practice||now<1.2||s.live>=N.live.max||now-s.lastT<N.live.gap) return;
   const ev=[['boss',nx.boss],['elite',nx.elite],['curse',nx.curse],['horde',nx.horde],['first',s.hitN>0],['crit',s.crit>0],['kill',s.kills>0],['ult',s.ultN>0],['low',s.minR<=T.low],['big',s.r0-s.minR>=T.big],['skill',s.cast>=T.skill],['basic',s.basic>=T.basic[0]&&s.cast<=T.basic[1]],['jump',s.jump>=T.jump],['move',s.dist>=T.move],['combo',e===me&&typeof ST28!=='undefined'&&ST28.cb>=T.combo],['slow',now>=T.slow]].filter(x=>x[1]&&!s.fired[x[0]]);
@@ -140,7 +144,7 @@ function jwAfter(e,win){ const J=jwOf(),S=jwStat(e),nx=JWF.nx,N=JW.N,dollKey=bas
     const rest=JW.B.filter(b=>can(b)&&!opt.includes(b.id)); while(opt.length<3&&rest.length){ const fs=new Set(opt.map(id=>JW.BY[id].f)); let P=rest.filter(b=>!fs.has(b.f)); if(!P.length) P=rest; const b=P[Math.floor(Math.random()*P.length)]; rest.splice(rest.indexOf(b),1); opt.push(b.id); }
     if(opt.length){ J.call=opt; J.last.push("'지켜보던 존재들이 당신을 부릅니다.'"); } }
   J.ev={}; jwSave(); }
-on('end',w=>{ try{ if(practice||!w||!twOn()) return; const win=w.team===0; for(const e of twMen()) twAs(e,()=>{ jwMine=e===me; try{ jwAfter(e,win); }finally{ jwMine=true; } }); }catch(x){ jwMine=true; console.error('주시',x); } });
+on('end',w=>{ JWA.length=0; try{ if(practice||!w||!twOn()) return; const win=w.team===0; for(const e of twMen()) twAs(e,()=>{ jwMine=e===me; try{ jwAfter(e,win); }finally{ jwMine=true; } }); }catch(x){ jwMine=true; console.error('주시',x); } });
 /* 고르기: k = inv(초대 받기 · i가 1이면 받는다) · call(부름 · i번째, -1은 건너뛴다). 지금 든 주머니(TW)에 적용한다 */
 function jwChoose(k,i){ const J=jwOf(),N=JW.N; if(k==='inv'){ const id=J.inv; if(!id) return false; J.inv=''; if(i===1&&J.sp.length<N.sponsors){ const b=JW.BY[id]; J.sp.push(id); jwGive(J,id); J.last.push("'"+b.t+"의 초대를 받아들였습니다.'");
       const op=JW.OPP[b.f]; if(op){ for(const x of Object.keys(J.fv)) if(JW.BY[x].f===op) J.fv[x]=Math.floor(J.fv[x]/2); J.hex=op; J.last.push("'"+op+"의 존재들이 당신을 못마땅하게 여깁니다.'"); } } return true; }
@@ -158,8 +162,8 @@ BAGK.push('jw');
 { const cf=coFix; coFix=function(){ const keep={}; try{ if(TW&&TW.co&&typeof TW.co==='object') for(const k of Object.keys(TW.co)){ const b=TW.co[k]; if(b&&typeof b==='object') keep[k]=b.jw; } }catch(x){} const r=cf.apply(this,arguments); try{ for(const k of Object.keys(TW.co||{})){ TW.co[k].jw=keep[k]; jwFixBag(TW.co[k]); } }catch(x){} return r; }; }
 /* 손님에게 보내는 것 · 손님이 받은 것 거르기 */
 function jwPub(J){ return {fv:Object.assign({},J.fv),sp:J.sp.slice(),g:Object.assign({},J.g),last:J.last.slice(),live:(J.live||[]).slice(),inv:J.inv,call:J.call?J.call.slice():null,tr:J.tr?{by:J.tr.by,k:J.tr.k}:null,hex:J.hex}; }
-function jwFix(v){ const o=jwFixBag({jw:v}); o.last=o.last.map(x=>cleanText(x,200)); o.live=o.live.map(x=>cleanText(x,200)); return jwPub(o); }
-{ const cs=coState; coState=function(p){ const d=cs.apply(this,arguments); try{ d.jw=jwPub(jwFixBag(coBag(coSeatP(p)))); }catch(x){ d.jw=jwPub(jwNew()); } return d; }; }
+function jwFix(v){ const o=jwFixBag({jw:v}); o.last=o.last.map(x=>cleanText(x,200)); o.live=o.live.map(x=>cleanText(x,200)); const r=jwPub(o); r.ally=(v&&Array.isArray(v.ally)?v.ally:[]).filter(x=>typeof x==='string').slice(-8).map(x=>cleanText(x,220)); return r; }
+{ const cs=coState; coState=function(p){ const d=cs.apply(this,arguments); try{ d.jw=jwPub(jwFixBag(coBag(coSeatP(p)))); }catch(x){ d.jw=jwPub(jwNew()); } try{ const en=running?ents.find(o=>o.net&&o.net.pid===p.pid):null; d.jw.ally=JWA.filter(x=>!en||x.e!==en.id).slice(-8).map(x=>x.s); }catch(x){ d.jw.ally=[]; } return d; }; }
 { const ca=coAct; coAct=function(pid,d){ if(d&&d.a==='jw'){ const p=NET.players.find(x=>x.pid===pid); if(!p||p.host||!coOn()||TW.on) return; const k=d.k==='inv'||d.k==='call'?d.k:'',i=Math.max(-1,Math.min(2,d.i|0)); if(!k) return; let ok=false; jwMine=false; try{ coWith(coSeatP(p),coKeyP(p),()=>{ ok=jwChoose(k,i); }); }finally{ jwMine=true; } if(ok) twStore(); coTell(p); return; } return ca.apply(this,arguments); }; }
 
 /* 손님의 도감: 방장이 알려 준 표시에서 호감 · 가호가 늘어난 존재를 적는다(다시 접속한 뒤 처음 받은 것은 바탕으로만 쓴다) */
@@ -174,15 +178,16 @@ function jwHud(){ let h=$('jw-hud'),tr=null,mine=false; try{ if(running&&!over&&
   else if(mine&&me){ const S=jwStat(me),left=Math.round((T.trialSafe-(S.r0-S.minR))*100); bad=left<0; txt=bad?'시련 실패 · 체력을 너무 잃었다':'시련 · 더 잃어도 되는 체력 '+left+'%'; } else txt='시련 · 체력을 '+Math.round(T.trialSafe*100)+'% 넘게 잃지 않는다';
   try{ const hb=$('hud'),r=hb&&hb.getBoundingClientRect(); if(r&&r.height) h.style.top=Math.round(r.bottom+6)+'px'; }catch(x){} if(h.textContent!==txt) h.textContent=txt; h.classList.toggle('bad',bad); h.hidden=false; }
 /* 싸움 중에 뜨는 주시 줄(화면 오른쪽 위). 방장 · 혼자는 제 표시에서, 손님은 방장이 알려 준 것에서 읽는다 */
-const JWT={n:0,stale:null,run:false};
+const JWT={n:0,stale:null,run:false,al:new Set()};
 function jwTick(){ let src=null; try{ if(running&&!practice){ if(NET.client) src=NET.twMe&&NET.twMe.jw&&NET.twMe.jw.live; else if(twOn()&&TW.jw) src=TW.jw.live; } }catch(x){}
   let box=$('jw-tick'); if(!running){ JWT.run=false; if(box&&box.firstChild) box.replaceChildren(); return; }
-  if(!JWT.run){ JWT.run=true; JWT.n=0; JWT.stale=NET.client&&Array.isArray(src)?src.join('|'):null; }
+  if(!JWT.run){ JWT.run=true; JWT.n=0; JWT.al=new Set(NET.client&&NET.twMe&&NET.twMe.jw&&Array.isArray(NET.twMe.jw.ally)?NET.twMe.jw.ally:[]); JWT.stale=NET.client&&Array.isArray(src)?src.join('|'):null; }
+  let al=[]; try{ if(NET.client) al=(NET.twMe&&NET.twMe.jw&&NET.twMe.jw.ally)||[]; else if(twOn()&&me) al=JWA.filter(x=>x.e!==me.id).map(x=>x.s); }catch(x){}
+  const put=(el)=>{ if(!box){ box=jwEl('div','jw-box'); box.id='jw-tick'; document.body.appendChild(box); } try{ const hb=$('hud'),r=hb&&hb.getBoundingClientRect(),ch=$('jw-hud'); if(r&&r.height) box.style.top=Math.round(r.bottom+6+(ch&&!ch.hidden?30:0))+'px'; }catch(x){} box.appendChild(el); setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(),450); },5200); while(box.children.length>4) box.firstChild.remove(); };
+  for(const s of al){ if(typeof s!=='string'||JWT.al.has(s)) continue; JWT.al.add(s); const i=s.indexOf("|'"),el=jwLineEl(i>0?s.slice(i+1):s,-1)[0]; el.classList.add('al'); if(i>0){ const t=jwEl('span','jw-fb',s.slice(0,i).slice(0,16)+'님'); t.style.setProperty('--c','var(--ink)'); el.insertBefore(t,el.firstChild); } put(el); }
   if(!Array.isArray(src)) return; if(JWT.stale!=null){ if(src.join('|')===JWT.stale) return; JWT.stale=null; JWT.n=0; }
   if(src.length<JWT.n) JWT.n=0; if(src.length===JWT.n) return;
-  if(!box){ box=jwEl('div','jw-box'); box.id='jw-tick'; document.body.appendChild(box); }
-  try{ const hb=$('hud'),r=hb&&hb.getBoundingClientRect(),ch=$('jw-hud'); if(r&&r.height) box.style.top=Math.round(r.bottom+6+(ch&&!ch.hidden?30:0))+'px'; }catch(x){}
-  let pf=-1; for(;JWT.n<src.length;JWT.n++){ const r=jwLineEl(String(src[JWT.n]),pf),el=r[0]; pf=r[1]; box.appendChild(el); setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(),450); },5200); while(box.children.length>4) box.firstChild.remove(); } }
+  let pf=-1; for(;JWT.n<src.length;JWT.n++){ const r=jwLineEl(String(src[JWT.n]),pf); pf=r[1]; put(r[0]); } }
 setInterval(()=>{ try{ jwHud(); }catch(x){} try{ jwTick(); }catch(x){} },250);
 
 /* ── 화면 ── */
@@ -200,7 +205,7 @@ const JWCSS='.jw-box .ln{position:relative;padding:3px 0 3px 9px;border-left:2px
  +'.jw-box .jf6,.jw-card b.jf6,.jw-chip.jf6{font-family:"Orbit",var(--mono,monospace);font-weight:400;letter-spacing:.05em;word-spacing:-.3em}'
  +'.jw-card b{color:var(--c,var(--ink))}.jw-card p{font-size:13.5px}'
  +'.jw-box .ln.iv{background:linear-gradient(90deg,color-mix(in srgb,var(--c,#e3c377) 22%,transparent),transparent);border-radius:0 6px 6px 0}.jw-more summary{font-size:12.5px;color:var(--muted);padding:6px 0;cursor:pointer}'
- +'#jw-tick{position:fixed;right:max(8px,env(safe-area-inset-right,0px));top:120px;z-index:6;pointer-events:none;width:min(58vw,400px);display:flex;flex-direction:column;align-items:flex-end;gap:3px;border:0;background:none;padding:0;margin:0}#jw-tick .ln{background:rgba(8,12,28,.8);border-radius:0 8px 8px 0;padding:3px 8px;margin:0;font-size:12px;line-height:1.45;color:var(--ink);max-width:100%;animation:jwin .35s both;transition:opacity .4s}#jw-tick .ln.out{opacity:0}#jw-tick .ln.q{font-size:13.5px;padding-left:12px}#jw-tick .ln.iv{background:linear-gradient(90deg,color-mix(in srgb,var(--c,#e3c377) 30%,rgba(8,12,28,.9)),rgba(8,12,28,.84))}'
+ +'#jw-tick{position:fixed;right:max(8px,env(safe-area-inset-right,0px));top:120px;z-index:6;pointer-events:none;width:min(58vw,400px);display:flex;flex-direction:column;align-items:flex-end;gap:3px;border:0;background:none;padding:0;margin:0}#jw-tick .ln{background:rgba(8,12,28,.8);border-radius:0 8px 8px 0;padding:3px 8px;margin:0;font-size:12px;line-height:1.45;color:var(--ink);max-width:100%;animation:jwin .35s both;transition:opacity .4s}#jw-tick .ln.out{opacity:0}#jw-tick .ln.al{opacity:.86;border-left-style:dashed}#jw-tick .ln.q{font-size:13.5px;padding-left:12px}#jw-tick .ln.iv{background:linear-gradient(90deg,color-mix(in srgb,var(--c,#e3c377) 30%,rgba(8,12,28,.9)),rgba(8,12,28,.84))}'
  +'#jw-hud{position:fixed;right:max(8px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 64px);z-index:6;pointer-events:none;font:600 12.5px/1.4 var(--body);padding:3px 12px;border-radius:999px;border:1px solid var(--warn,#f0b062);color:var(--warn,#f0b062);background:rgba(8,12,28,.78);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}#jw-hud.bad{border-color:var(--line);color:var(--muted)}';
 const JWNM=JW.B.slice().sort((a,b)=>b.t.length-a.t.length);
 /* 알림 한 줄을 꾸민다: 진영 딱지 · 존재 이름(진영 글씨체) · 종류 딱지. 돌려주는 것은 [줄, 진영 번호] */
@@ -211,7 +216,7 @@ function jwLineEl(s,pf){ if(s[0]==='“'){ const q=jwEl('div','ln q'+(pf>=0?' jf
   const rest=m?t.slice(m[0].length):t,b=JWNM.find(x=>rest.startsWith(x.t)&&(!m||x.f===m[1]))||(m?JWNM.find(x=>rest.startsWith(x.t)):null);
   if(b){ fi=JW.F.indexOf(b.f); d.style.setProperty('--c',JW.FCOL[b.f]); const after=rest.slice(b.t.length);
     if(m) d.appendChild(tag(b.f)); else d.appendChild(tag(/시련/.test(after)?'시련':/초대/.test(after)?'초대':'가호','var(--gold)'));
-    if(/초대합니다/.test(after)) d.classList.add('inv'); if(/^. 개입합니다/.test(after)){ d.classList.add('iv'); d.appendChild(tag('개입','var(--gold)')); } d.append(jwEl('span','nm jf'+fi,b.t),after); return [d,fi]; }
+    if(/초대합니다/.test(after)) d.classList.add('inv'); if(/^. (\S+님에게 )?개입합니다\. 「/.test(after)){ d.classList.add('iv'); d.appendChild(tag('개입','var(--gold)')); } d.append(jwEl('span','nm jf'+fi,b.t),after); return [d,fi]; }
   const k=/넘지 못했/.test(t)?['시련','fail']:/시련/.test(t)?['시련','']:/훼방/.test(t)?['반목','']:/부릅니다/.test(t)?['부름','']:/지켜본 존재/.test(t)?['종합','']:['알림','']; d.appendChild(tag(k[0],k[1]?'':'var(--gold)')); if(k[1]) d.classList.add(k[1]); d.appendChild(document.createTextNode(t)); return [d,-1]; }
 { const st=document.createElement('style');
   st.textContent='.jw-box{border:1px solid var(--line);border-radius:10px;background:#0a0f24;padding:8px 10px;margin:8px 0}.jw-box h3{margin:0 0 4px;font-size:12px;letter-spacing:.2em;color:var(--gold)}.jw-box .ln{font-size:13px;line-height:1.6;color:var(--ink);word-break:keep-all;padding:1px 0}.jw-box .ln.q{color:var(--muted);padding-left:10px;font-style:italic}'
@@ -254,7 +259,7 @@ function jwDex(){ let v=$('jwv'); if(!v){ v=document.createElement('div'); v.cla
 { const dr=drawRec; drawRec=function(){ const r=dr.apply(this,arguments); try{ const el=$('rec'); if(el&&!el.querySelector('#jw-dexb')){ const b=jwEl('button','ghost','주시 도감 · 만난 존재 '+Object.keys(JWR.seen).length+' / '+JW.B.length); b.type='button'; b.id='jw-dexb'; b.dataset.jw='dexopen'; b.style.cssText='width:100%;margin:8px 0'; const hs=[...el.querySelectorAll('h2')],at=hs.find(x=>/^업적/.test(x.textContent.trim())); if(at) at.before(b); else el.appendChild(b); } }catch(x){} return r; }; }
 document.addEventListener('click',e=>{ const b=e.target&&e.target.closest&&e.target.closest('[data-jw]'); if(!b) return; const v=b.dataset.jw; e.stopPropagation();
   if(v==='close'){ const o=$('jwv'); if(o) o.hidden=true; return; } if(v==='dexopen') return jwDex();
-  if(v.indexOf('dex:')===0){ const x=JW.BY[v.slice(4)],box=$('jw-dexinfo'); if(x&&box){ box.replaceChildren(jwCard(x,1,null,null,(x.w?'정체: '+x.w+' · ':'')+'만난 횟수 '+(JWR.seen[x.id]|0)+(x.q.length?' · “'+x.q[0]+'”':''))); box.scrollIntoView({block:'nearest'}); } return; }
+  if(v.indexOf('dex:')===0){ const x=JW.BY[v.slice(4)],box=$('jw-dexinfo'); if(x&&box){ box.replaceChildren(jwCard(x,1,null,null,'만난 횟수 '+(JWR.seen[x.id]|0)+(x.q.length?' · “'+x.q[0]+'”':''))); box.scrollIntoView({block:'nearest'}); } return; }
   const guest=!!b.closest('#co-mine');
   if(v==='view') return jwView(guest?(NET.twMe&&NET.twMe.jw)||jwPub(jwNew()):jwOf());
   const [k,i]=v.split(':'); if(k!=='inv'&&k!=='call') return;
