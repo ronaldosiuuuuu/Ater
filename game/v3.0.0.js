@@ -1,0 +1,147 @@
+"use strict";
+/* ════════════════ 3.0.0 주시 — 등반에서 이방인을 지켜보는 존재들 ════════════════
+   명단과 수치표는 game/juwi.js(JW). 여기에는 진행과 화면을 둔다. 등반에서만 돈다.
+   1) 주시: 싸움을 이기면 조건에 맞는 존재가 알림 한 줄을 남기고 호감이 오른다(숫자에는 영향 없음)
+   2) 초대: 호감이 문턱에 닿으면 초대가 온다. 받으면 그 존재의 가호 1단계 · 부름에 꼭 나온다(한 등반에 둘까지)
+   3) 부름: 몇 층마다 세 존재가 가호를 내민다. 하나를 고르거나 건너뛴다. 같은 존재의 가호를 다시 받으면 단계가 오른다(3단계까지)
+   4) 시련: 가끔 다음 싸움에 조건이 걸린다(실패해도 벌은 없다)  5) 반목: 초대를 받으면 맞서는 진영이 다음 싸움 상대를 굳세게 한다(이기면 증표)
+   · 사람마다 따로: 표시는 TW.jw 하나에 모은다(함께 등반 주머니 BAGK에 넣는다. 이름이 다른 칸과 겹치지 않게 jw만 쓴다)
+   · 손님: 방장이 twme.jw로 알려 주고(jwFix가 거른다), 손님은 twc a:'jw'로 고른 것을 보낸다(방장의 coAct가 살핀다)
+   · 저장 칸 aetherJuwi = 만난 존재 기록(도감) */
+const JWK='aetherJuwi';
+function jwLoad(){ let d=null; try{ d=JSON.parse(localStorage.getItem(JWK)||'null'); }catch(x){} const o={seen:{},got:{}}; if(d&&typeof d==='object'){ for(const k of ['seen','got']){ const s=d[k]&&typeof d[k]==='object'?d[k]:{}; for(const id of Object.keys(s).slice(0,400)) if(JW.has(id)) o[k][id]=Math.max(0,Math.min(99999,+s[id]|0)); } } return o; }
+let JWR=jwLoad(); function jwSave(){ try{ localStorage.setItem(JWK,JSON.stringify(JWR)); }catch(x){} }
+if(typeof SAVEKEYS!=='undefined'&&!SAVEKEYS.includes(JWK)) SAVEKEYS.push(JWK);
+
+/* ── 표시(TW.jw) 다듬기: 저장 · 주머니에서 읽은 것은 있는 존재만, 숫자는 범위 안에서만 ── */
+function jwNew(){ return {fv:{},sp:[],g:{},last:[],inv:'',call:null,tr:null,hex:'',w:0,ev:{}}; }
+function jwFixBag(B){ if(!B) return jwNew(); const s=B.jw&&typeof B.jw==='object'&&!Array.isArray(B.jw)?B.jw:{},o=jwNew(),N=(v,a,b)=>{ v=+v; return Number.isFinite(v)?Math.max(a,Math.min(b,v|0)):a; };
+  const fv=s.fv&&typeof s.fv==='object'?s.fv:{}; for(const id of Object.keys(fv).slice(0,300)) if(JW.has(id)) o.fv[id]=N(fv[id],0,99);
+  o.sp=(Array.isArray(s.sp)?s.sp:[]).filter(JW.has).slice(0,JW.N.sponsors); const g=s.g&&typeof s.g==='object'?s.g:{}; for(const id of Object.keys(g).slice(0,60)) if(JW.has(id)) o.g[id]=N(g[id],1,JW.N.tierMax);
+  o.last=(Array.isArray(s.last)?s.last:[]).filter(x=>typeof x==='string').map(x=>x.slice(0,160)).slice(0,8); o.inv=JW.has(s.inv)?s.inv:''; o.call=Array.isArray(s.call)&&s.call.length&&s.call.every(JW.has)?s.call.slice(0,3):null;
+  const t=s.tr; o.tr=t&&typeof t==='object'&&JW.has(t.by)&&(t.k==='fast'||t.k==='safe')?{by:t.by,k:t.k}:null; o.hex=JW.F.includes(s.hex)?s.hex:''; o.w=N(s.w,0,9999); const ev=s.ev&&typeof s.ev==='object'?s.ev:{}; for(const k of ['rest','path','dup','chat']) if(ev[k]) o.ev[k]=1;
+  B.jw=o; return o; }
+const jwOf=()=>jwFixBag(TW);
+/* 알림 한 줄: 원문 꼴(작은따옴표 한 줄 · …합니다체) */
+const jwLine=(b,what)=>"'"+b.f+', '+b.t+josa(b.t,'이/가')+' '+what+".'";
+const jwTrialText=k=>k==='fast'?'다음 싸움을 '+JW.N.t.trialFast+'초 안에 끝낸다':'다음 싸움에서 체력을 최대 체력의 '+Math.round(JW.N.t.trialSafe*100)+'% 넘게 잃지 않는다';
+
+/* ── 싸움 동안 사람마다 세는 것(스킬 · 점프 · 기본 공격 횟수 · 가장 낮았던 체력 · 움직인 거리) ── */
+const JWS=new Map();
+const jwStat=e=>{ let s=JWS.get(e.id); if(!s){ s={cast:0,jump:0,basic:0,r0:e.max>0?e.hp/e.max:1,minR:1,dist:0,x:e.x,y:e.y,rd:Math.random(),rt:Math.random(),hit:0}; s.minR=s.r0; JWS.set(e.id,s); } return s; };
+{ const c0=cast; cast=function(e,slot){ const r=c0.apply(this,arguments); try{ if(r&&!benching&&twOn()&&e&&e.team===0&&(e===me||e.net)){ const s=jwStat(e); if(slot==='b') s.basic++; else if(slot==='jump') s.jump++; else if(slot!=='crouch') s.cast++; } }catch(x){} return r; }; }
+setInterval(()=>{ try{ if(!running||over||!twOn()) return; for(const e of twMen()){ if(e.dead) continue; const s=jwStat(e),r=e.max>0?e.hp/e.max:1; if(!s.init){ s.init=1; s.r0=s.minR=r; } if(r<s.minR) s.minR=r; const d=Math.hypot(e.x-s.x,e.y-s.y); if(d<8) s.dist+=d; s.x=e.x; s.y=e.y; } }catch(x){} },200);
+
+/* ── 가호 효과: 판이 시작될 때 사람마다 한 겹 얹는다(주는 피해는 합적용 twDealAdd로) ── */
+function jwSum(g){ const F={}; for(const id of Object.keys(g||{})){ const b=JW.BY[id]; if(!b) continue; const fx=JW.GT[b.g][2],t=Math.max(1,Math.min(JW.N.tierMax,g[id]|0))-1; for(const k of Object.keys(fx)) F[k]=(F[k]||0)+fx[k][t]; } return F; }
+/* 싸운 층과 상대는 판이 시작될 때 적어 둔다(끝났을 때는 이미 다음 층으로 넘어가 있다) */
+const JWF={floor:0,nx:{}};
+on('begin',()=>{ JWS.clear(); if(!twOn()) return; const nx=TW.next||{},big=!!(nx.boss||nx.elite); JWF.floor=TW.floor|0; JWF.nx={boss:!!nx.boss,elite:!!nx.elite,curse:!!nx.curse,horde:!!(nx.horde&&nx.horde.length)}; let hex=0;
+  for(const e of twMen()) twAs(e,()=>{ const J=jwOf(),F=jwSum(J.g),S=jwStat(e),c0=e.c,n=Object.assign({},c0),v=k=>F[k]||0; if(J.hex) hex=1;
+    if(!Object.keys(F).length) return;
+    if(v('hp')){ const a=v('hp'); e.max=Math.max(50,e.max+a); e.hp=a>0?Math.min(e.max,e.hp+a):Math.min(e.hp,e.max); S.r0=S.minR=e.hp/e.max; }
+    const rd=v('rndDeal')*S.rd,rt=v('rndTake')*S.rt;
+    n.modDeal=(x,t,a,l,o)=>{ let b=0; if(a>0&&x!==t&&t){ const q=o||{},hr=x.max>0?x.hp/x.max:1,fr=t.max>0?t.hp/t.max:1; b=v('deal')+rd+(hr>.5?v('dealHi'):0)+(hr<.3?v('dealLow'):0)+(fr>.5?v('dealFoeHi'):0)+(fr<.25?v('dealFoeLow'):0)+(q.basic?v('dealBasic'):v('dealSkill'))+(big?v('dealBoss'):0); if(v('first')&&!S.hit){ S.hit=1; b+=v('first'); } } return twDealAdd(x,c0.modDeal,[x,t,a,l,o],b); };
+    if(v('take')||v('takeBig')||v('takeLow')||rt) n.modTake=(x,src,a,l,o)=>{ if(c0.modTake) a=c0.modTake(x,src,a,l,o); if(!(a>0)||src===x) return a; let m=1+v('take')-rt; if(a>x.max*.15) m-=v('takeBig'); if(x.max>0&&x.hp/x.max<.3) m-=v('takeLow'); return a*Math.max(.3,m); };
+    if(v('speed')) n.speedMod=x=>(c0.speedMod?c0.speedMod(x):1)*Math.max(.5,1+v('speed'));
+    if(v('regen')||v('regenLow')) n.tick=(x,dt)=>{ if(c0.tick) c0.tick(x,dt); if(x.dead||over) return; const r=v('regen')+(x.max>0&&x.hp/x.max<.3?v('regenLow'):0); if(r>0) x.hp=Math.min(x.max,x.hp+x.max*r*dt); else if(r<0) x.hp=Math.max(1,x.hp+x.max*r*dt); };
+    e.c=n; });
+  /* 반목: 못마땅해하는 진영이 상대를 굳세게 한다(한 판에 한 번) */
+  if(hex){ for(const e of ents) if(e.team!==0&&!e.dead){ e.max=Math.round(e.max*(1+JW.N.hexHp)); e.hp=e.max; } msg([['훼방 ','#ff7d8c'],['상대의 체력이 '+Math.round(JW.N.hexHp*100)+'% 늘었다','#fff6d6']],0,true); } });
+
+/* ── 싸움이 끝났을 때: 주시 · 초대 · 부름 · 시련 · 반목 ── */
+function jwTrig(b,X){ const T=JW.N.t; switch(b.tr){ case 'win': return true; case 'nohit': return X.r0-X.minR<=T.nohit; case 'big': return X.r0-X.minR>=T.big; case 'low': return X.minR<=T.low; case 'fast': return X.time<=T.fast; case 'slow': return X.time>=T.slow;
+    case 'boss': return X.boss; case 'elite': return X.elite; case 'curse': return X.curse; case 'horde': return X.horde; case 'skill': return X.cast>=T.skill; case 'basic': return X.basic>=T.basic[0]&&X.cast<=T.basic[1]; case 'jump': return X.jump>=T.jump; case 'move': return X.dist>=T.move;
+    case 'combo': return X.combo>=T.combo; case 'gold': return X.gold>=T.gold; case 'lv': return X.lv>=T.lv; case 'streak': return X.w>0&&X.w%T.streak===0; case 'rest': return !!X.ev.rest; case 'path': return !!X.ev.path; case 'dup': return !!X.ev.dup; case 'chat': return !!X.ev.chat; } return false; }
+function jwPickW(L){ let s=0; for(const x of L) s+=x[1]; let r=Math.random()*s; for(const x of L){ r-=x[1]; if(r<=0) return x[0]; } return L.length?L[L.length-1][0]:null; }
+function jwGive(J,id){ const b=JW.BY[id],was=J.g[id]|0; if(was>=JW.N.tierMax) return false; const fx=JW.GT[b.g][2]; if(fx.pay&&typeof TW!=='undefined'&&TW) TW.gold=Math.max(0,(TW.gold|0)-fx.pay[was]); J.g[id]=was+1; JWR.got[id]=(JWR.got[id]|0)+1; jwSave(); return true; }
+function jwAfter(e,win){ const J=jwOf(),S=jwStat(e),nx=JWF.nx,N=JW.N,dollKey=baseKey(e.key); J.last=[];
+  const X={r0:S.r0,minR:S.minR,time:over?over.t:999,boss:nx.boss,elite:nx.elite,curse:nx.curse,horde:nx.horde,cast:S.cast,basic:S.basic,jump:S.jump,dist:S.dist,combo:e===me&&typeof ST28!=='undefined'?ST28.cb:0,gold:TW.gold|0,lv:Object.values(TW.pl||{}).reduce((a,b)=>a+(b|0),0),w:J.w+(win?1:0),ev:J.ev};
+  /* 시련 결과 */
+  if(J.tr){ const b=JW.BY[J.tr.by],ok=win&&(J.tr.k==='fast'?X.time<=N.t.trialFast:X.r0-X.minR<=N.t.trialSafe); if(ok){ TW.gold=(TW.gold|0)+N.trialGold; J.fv[b.id]=Math.min(99,(J.fv[b.id]|0)+N.trialFavor); J.last.push("'위업 재현의 시련을 넘어섰습니다. 증표 "+N.trialGold+"개를 얻었습니다.'"); } else J.last.push("'위업 재현의 시련을 넘지 못했습니다.'"); J.tr=null; }
+  if(!win){ J.ev={}; return; }
+  J.w++; if(J.hex){ TW.gold=(TW.gold|0)+N.hexGold; J.last.push("'훼방을 이겨 냈습니다. 증표 "+N.hexGold+"개를 얻었습니다.'"); J.hex=''; }
+  /* 가호의 「이길 때 증표」 */ { const wg=jwSum(J.g).winGold|0; if(wg>0) TW.gold=(TW.gold|0)+wg; }
+  /* 주시: 조건에 맞는 존재 가운데 무게를 두어 뽑는다(후원자 · 아는 얼굴 · 내 인형의 원본이 더 잘 나온다) */
+  const spF=new Set(J.sp.map(id=>JW.BY[id].f)),C=[]; for(const b of JW.B){ const doll=b.k&&b.k===dollKey; if(!doll&&!jwTrig(b,X)) continue; let w=1; if(J.sp.includes(b.id)) w*=N.w.sponsor; else if(J.fv[b.id]) w*=N.w.known+J.fv[b.id]; if(doll) w*=N.w.doll; if(spF.has(b.f)) w*=N.w.kin; C.push([b,w,doll]); }
+  const picked=[]; for(let i=0;i<N.lines.length;i++){ if(!C.length||Math.random()>=N.lines[i]) break; const b=jwPickW(C.filter(x=>!picked.includes(x[0])).map(x=>[x[0],x[1]])); if(!b) break; picked.push(b); }
+  for(const b of picked){ const doll=b.k&&b.k===dollKey; J.fv[b.id]=Math.min(99,(J.fv[b.id]|0)+(doll?N.doll:1)); JWR.seen[b.id]=(JWR.seen[b.id]|0)+1;
+    J.last.push(jwLine(b,JW.TRT[b.bad?'bad':doll?'doll':b.tr])); if(b.q.length&&Math.random()<N.quote) J.last.push('“'+b.q[Math.floor(Math.random()*b.q.length)]+'”');
+    if(b.bad){ if(!J.hex&&Math.random()<N.badHex) J.hex=b.f; continue; }
+    /* 시련: 성좌 · 영웅 · 전설이 가끔 건다 */ if(!J.tr&&(b.f==='성좌'||b.f==='영웅'||b.f==='전설')&&Math.random()<N.trial){ J.tr={by:b.id,k:Math.random()<.5?'fast':'safe'}; J.last.push("'"+b.t+josa(b.t,'이/가')+" 당신에게 위업 재현의 시련을 부과합니다.'"); }
+    /* 초대 */ if(!J.inv&&J.sp.length<N.sponsors&&!J.sp.includes(b.id)&&(J.fv[b.id]|0)>=N.invite&&(J.g[b.id]|0)<N.tierMax) J.inv=b.id; }
+  if(J.inv) J.last.push("'"+JW.BY[J.inv].f+', '+JW.BY[J.inv].t+josa(JW.BY[J.inv].t,'이/가')+" 당신을 초대합니다.'");
+  /* 부름: 몇 층마다(보스 층 빼고) 세 존재가 가호를 내민다 */
+  if(!nx.boss&&JWF.floor%N.callEvery===N.callAt%N.callEvery){ const can=b=>!b.bad&&(J.g[b.id]|0)<N.tierMax,opt=[]; for(const id of J.sp) if(can(JW.BY[id])) opt.push(id);
+    const known=Object.keys(J.fv).filter(id=>J.fv[id]>0&&!opt.includes(id)&&can(JW.BY[id])).sort((a,b)=>J.fv[b]-J.fv[a]); if(known.length&&opt.length<3) opt.push(known[0]);
+    const rest=JW.B.filter(b=>can(b)&&!opt.includes(b.id)); while(opt.length<3&&rest.length){ const fs=new Set(opt.map(id=>JW.BY[id].f)); let P=rest.filter(b=>!fs.has(b.f)); if(!P.length) P=rest; const b=P[Math.floor(Math.random()*P.length)]; rest.splice(rest.indexOf(b),1); opt.push(b.id); }
+    if(opt.length){ J.call=opt; J.last.push("'지켜보던 존재들이 당신을 부릅니다.'"); } }
+  J.ev={}; jwSave(); }
+on('end',w=>{ try{ if(practice||!w||!twOn()) return; const win=w.team===0; for(const e of twMen()) twAs(e,()=>jwAfter(e,win)); }catch(x){ console.error('주시',x); } });
+/* 고르기: k = inv(초대 받기 · i가 1이면 받는다) · call(부름 · i번째, -1은 건너뛴다). 지금 든 주머니(TW)에 적용한다 */
+function jwChoose(k,i){ const J=jwOf(),N=JW.N; if(k==='inv'){ const id=J.inv; if(!id) return false; J.inv=''; if(i===1&&J.sp.length<N.sponsors){ const b=JW.BY[id]; J.sp.push(id); jwGive(J,id); J.last.push("'"+b.t+"의 초대를 받아들였습니다.'");
+      const op=JW.OPP[b.f]; if(op){ for(const x of Object.keys(J.fv)) if(JW.BY[x].f===op) J.fv[x]=Math.floor(J.fv[x]/2); J.hex=op; J.last.push("'"+op+"의 존재들이 당신을 못마땅하게 여깁니다.'"); } } return true; }
+  if(k==='call'){ if(!J.call) return false; const id=i>=0?J.call[i]:null; J.call=null; if(id&&jwGive(J,id)) J.last.push("'"+JW.BY[id].t+"의 가호를 받았습니다.'"); return true; }
+  return false; }
+
+/* ── 길 · 같은 권능 · 채팅: 반응하는 때로 쓰인다 ── */
+{ const tp=towerPath; towerPath=function(i){ let t=''; try{ const n=TW&&TW.fork&&TW.fork[i]; t=n?n.t:''; }catch(x){} const r=tp.apply(this,arguments); try{ if(TW&&t){ const mark=B=>{ const J=jwFixBag(B); J.ev.path=1; if(t==='rest'||t==='shop') J.ev.rest=1; }; mark(TW); if(TW.co) for(const k of Object.keys(TW.co)) mark(TW.co[k]); } }catch(x){} return r; }; }
+{ const g0=gain; gain=function(r){ let dup=false; try{ dup=!!(r&&r.t==='pw'&&TW&&TW.pw.includes(r.id)); }catch(x){} const out=g0.apply(this,arguments); try{ if(dup&&TW) jwOf().ev.dup=1; }catch(x){} return out; }; }
+{ const cs=window.chatShow; window.chatShow=m=>{ const r=cs(m); try{ if(m&&m.text&&NET.host&&typeof TW!=='undefined'&&TW&&!TW.on&&coOn()){ if(m.pid==='host') jwOf().ev.chat=1; else { const p=NET.players.find(x=>x.pid===m.pid&&!x.host); if(p) jwFixBag(coBag(coSeatP(p))).ev.chat=1; } } }catch(x){} return r; }; }
+
+/* ── 이어 하기 · 함께 등반 주머니 ── */
+BAGK.push('jw');
+{ const ts=towerStart; towerStart=function(resume){ const r=ts.apply(this,arguments); try{ if(typeof TW!=='undefined'&&TW){ if(!resume) TW.jw=jwNew(); jwFixBag(TW); if(TW.co) for(const k of Object.keys(TW.co)) jwFixBag(TW.co[k]); } }catch(x){} return r; }; }
+{ const cf=coFix; coFix=function(){ const keep={}; try{ if(TW&&TW.co&&typeof TW.co==='object') for(const k of Object.keys(TW.co)){ const b=TW.co[k]; if(b&&typeof b==='object') keep[k]=b.jw; } }catch(x){} const r=cf.apply(this,arguments); try{ for(const k of Object.keys(TW.co||{})){ TW.co[k].jw=keep[k]; jwFixBag(TW.co[k]); } }catch(x){} return r; }; }
+/* 손님에게 보내는 것 · 손님이 받은 것 거르기 */
+function jwPub(J){ return {fv:Object.assign({},J.fv),sp:J.sp.slice(),g:Object.assign({},J.g),last:J.last.slice(),inv:J.inv,call:J.call?J.call.slice():null,tr:J.tr?{by:J.tr.by,k:J.tr.k}:null,hex:J.hex}; }
+function jwFix(v){ const o=jwFixBag({jw:v}); o.last=o.last.map(x=>cleanText(x,160)); return jwPub(o); }
+{ const cs=coState; coState=function(p){ const d=cs.apply(this,arguments); try{ d.jw=jwPub(jwFixBag(coBag(coSeatP(p)))); }catch(x){ d.jw=jwPub(jwNew()); } return d; }; }
+{ const ca=coAct; coAct=function(pid,d){ if(d&&d.a==='jw'){ const p=NET.players.find(x=>x.pid===pid); if(!p||p.host||!coOn()||TW.on) return; const k=d.k==='inv'||d.k==='call'?d.k:'',i=Math.max(-1,Math.min(2,d.i|0)); if(!k) return; let ok=false; coWith(coSeatP(p),coKeyP(p),()=>{ ok=jwChoose(k,i); }); if(ok) twStore(); coTell(p); return; } return ca.apply(this,arguments); }; }
+
+/* ── 화면 ── */
+{ const st=document.createElement('style');
+  st.textContent='.jw-box{border:1px solid var(--line);border-radius:10px;background:#0a0f24;padding:8px 10px;margin:8px 0}.jw-box h3{margin:0 0 4px;font-size:12px;letter-spacing:.2em;color:var(--gold)}.jw-box .ln{font-size:13px;line-height:1.6;color:var(--ink);word-break:keep-all;padding:1px 0}.jw-box .ln.q{color:var(--muted);padding-left:10px;font-style:italic}'
+   +'.jw-card{display:block;width:100%;text-align:left;border:1px solid var(--line);border-left:3px solid var(--c,var(--gold));border-radius:2px 10px 10px 2px;background:var(--deep);color:var(--ink);font:inherit;padding:8px 10px;margin:6px 0}.jw-card b{font:600 14.5px var(--display)}.jw-card i{font-style:normal;font-size:11.5px;margin-left:6px;color:var(--c,var(--gold))}.jw-card p{margin:3px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink)}.jw-card small{display:block;margin-top:2px;font-size:11.5px;color:var(--muted)}'
+   +'.jw-row{display:flex;gap:8px;margin:6px 0}.jw-row>button{flex:1 1 0;margin:0!important;min-width:0}.jw-tr{border-left:3px solid var(--warn);padding:4px 8px;margin:6px 0;font-size:12.5px;line-height:1.55;background:var(--deep);border-radius:2px 8px 8px 2px}.jw-tr b{color:var(--warn)}'
+   +'.jw-chip{display:inline-block;font-size:12px;line-height:1.7;padding:0 9px;border-radius:999px;border:1px solid var(--c,var(--line));color:var(--c,var(--ink));margin:2px 4px 2px 0;white-space:nowrap}#jwv{z-index:30}';
+  document.head.appendChild(st); }
+function jwEl(tag,cls,txt){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+function jwCard(b,tier,attr,val,extra){ const c=jwEl('button','jw-card'); c.type='button'; c.style.setProperty('--c',JW.FCOL[b.f]); if(attr) c.setAttribute(attr,val); const G=JW.GT[b.g]; c.append(jwEl('b','',b.t),jwEl('i','',b.f+(b.f2?' · '+b.f2:'')+' · 가호 「'+G[0]+'」 '+tier+'단계'),jwEl('p','',JW.fxText(G[2],tier))); if(extra) c.appendChild(jwEl('small','',extra)); return c; }
+/* J = 지금 보는 사람의 표시(방장 · 혼자는 TW.jw, 손님은 twme.jw). guest면 고른 것을 방장에게 보낸다 */
+function jwBlock(J,guest){ const box=jwEl('div','jw-box'); box.id='jw-box'; if(guest) box.dataset.g='1'; const nG=Object.keys(J.g).length;
+  if(!J.last.length&&!J.inv&&!J.call&&!J.tr&&!nG&&!J.sp.length) return null;
+  box.appendChild(jwEl('h3','','주시'));
+  for(const s of J.last) box.appendChild(jwEl('div','ln'+(s[0]==='“'?' q':''),s));
+  if(J.tr){ const b=JW.BY[J.tr.by],t=jwEl('div','jw-tr'); t.append(jwEl('b','',"위업 재현의 시련 · "+b.t),document.createElement('br'),'조건 : '+jwTrialText(J.tr.k),document.createElement('br'),'보상 : 증표 '+JW.N.trialGold+'개 · '+b.t+'의 호감'); box.appendChild(t); }
+  if(J.hex) box.appendChild(jwEl('div','ln','· '+J.hex+'의 훼방: 다음 싸움 상대의 체력 +'+Math.round(JW.N.hexHp*100)+'% · 이기면 증표 '+JW.N.hexGold+'개'));
+  if(J.inv){ const b=JW.BY[J.inv],op=JW.OPP[b.f]; box.appendChild(jwCard(b,(J.g[b.id]|0)+1,null,null,'초대를 받으면 이 가호를 받고, 부름에 늘 나온다(한 등반에 '+JW.N.sponsors+'명까지)'+(op?' · '+op+'의 존재들이 못마땅해한다':''))); const r=jwEl('div','jw-row'),y=jwEl('button','ghost','초대를 받는다'),n=jwEl('button','ghost','받지 않는다'); y.type=n.type='button'; y.dataset.jw='inv:1'; n.dataset.jw='inv:0'; r.append(y,n); box.appendChild(r); }
+  if(J.call){ box.appendChild(jwEl('div','ln','부름 · 가호를 하나 고른다')); J.call.forEach((id,i)=>{ const b=JW.BY[id],fv=J.fv[id]|0; box.appendChild(jwCard(b,(J.g[id]|0)+1,'data-jw','call:'+i,(J.sp.includes(id)?'나를 초대한 존재':fv?'호감 '+fv:'처음 보는 존재'))); }); const s=jwEl('button','ghost','건너뛴다'); s.type='button'; s.dataset.jw='call:-1'; s.style.cssText='width:100%;margin:2px 0 0'; box.appendChild(s); }
+  if(nG||J.sp.length){ const m=jwEl('button','ghost','가호 '+nG+'개'+(J.sp.length?' · 나를 초대한 존재 '+J.sp.length:'')+' 보기'); m.type='button'; m.dataset.jw='view'; m.style.cssText='width:100%;margin:6px 0 0;min-height:40px;font-size:13px'; box.appendChild(m); }
+  return box; }
+function jwPlace(body,J,guest){ if(!body) return; const old=body.querySelector('#jw-box'); if(old) old.remove(); const b=jwBlock(J,guest); if(!b) return; const at=body.querySelector('.sum294')||body.querySelector('header')||body.firstElementChild; if(at&&at.parentElement===body) at.after(b); else body.insertBefore(b,body.firstChild); }
+{ const ts=towerScreen; towerScreen=function(lost){ const r=ts.apply(this,arguments); try{ if(!lost&&typeof TW!=='undefined'&&TW&&!NET.client) jwPlace($('tw-body'),jwOf(),false); }catch(x){ console.error('주시 화면',x); } return r; }; }
+{ const cm=coMine; coMine=function(){ const r=cm.apply(this,arguments); try{ const d=NET.twMe; if(d&&d.jw) jwPlace($('co-mine'),d.jw,true); }catch(x){ console.error('주시 화면(손님)',x); } return r; }; }
+/* 가호 · 호감 보기 */
+function jwView(J){ let v=$('jwv'); if(!v){ v=document.createElement('div'); v.className='overlay'; v.id='jwv'; document.body.appendChild(v); } const w=jwEl('div','wrap'); w.innerHTML=head('GAHO','주시와 가호','이번 등반에서 받은 것');
+  const add=(t)=>w.appendChild(jwEl('h2','',t)); add('가호'); const G=Object.keys(J.g); if(!G.length) w.appendChild(jwEl('p','note','아직 받은 가호가 없다. 초대를 받거나, 부름에서 고르면 생긴다.')); for(const id of G) w.appendChild(jwCard(JW.BY[id],J.g[id],null,null,J.sp.includes(id)?'나를 초대한 존재':''));
+  add('호감'); const F=Object.keys(J.fv).filter(id=>J.fv[id]>0).sort((a,b)=>J.fv[b]-J.fv[a]).slice(0,24); if(!F.length) w.appendChild(jwEl('p','note','아직 눈여겨보는 존재가 없다.')); const box=jwEl('div',''); for(const id of F){ const b=JW.BY[id],c=jwEl('span','jw-chip',b.t+' '+J.fv[id]); c.style.setProperty('--c',JW.FCOL[b.f]); box.appendChild(c); } w.appendChild(box);
+  w.appendChild(jwEl('p','note','호감이 '+JW.N.invite+'이 되면 초대가 온다. 부름은 '+JW.N.callEvery+'층마다 온다. 가호는 '+JW.N.tierMax+'단계까지 오른다.'));
+  const d=jwEl('div','dock'),x=jwEl('button','ghost','닫기'); x.type='button'; x.dataset.jw='close'; d.appendChild(x); w.appendChild(d); v.replaceChildren(w); v.hidden=false; v.scrollTop=0; }
+/* 도감(기록 탭): 만난 존재 */
+function jwDex(){ let v=$('jwv'); if(!v){ v=document.createElement('div'); v.className='overlay'; v.id='jwv'; document.body.appendChild(v); } const w=jwEl('div','wrap'),met=Object.keys(JWR.seen).length; w.innerHTML=head('WATCHERS','주시 도감','만난 존재 '+met+' / '+JW.B.length);
+  for(const f of JW.F){ const L=JW.B.filter(b=>b.f===f),m=L.filter(b=>JWR.seen[b.id]); const h=jwEl('h2','',f+' '); h.appendChild(jwEl('small','',m.length+' / '+L.length)); w.appendChild(h); const box=jwEl('div','');
+    for(const b of L.slice().sort((a,c)=>(JWR.seen[c.id]|0)-(JWR.seen[a.id]|0))){ const n=JWR.seen[b.id]|0,c=jwEl(n?'button':'span','jw-chip',n?b.t+' '+n:'???'); if(n){ c.type='button'; c.dataset.jw='dex:'+b.id; c.style.cssText='background:none;font:inherit;font-size:12px;cursor:pointer'; } c.style.setProperty('--c',n?JW.FCOL[f]:'var(--line)'); box.appendChild(c); } w.appendChild(box); }
+  const info=jwEl('div',''); info.id='jw-dexinfo'; w.appendChild(info); w.appendChild(jwEl('p','note','등반에서 싸움을 이기면 지켜보던 존재가 알림을 남긴다. 만난 존재의 이름을 누르면 가호가 보인다.'));
+  const d=jwEl('div','dock'),x=jwEl('button','ghost','닫기'); x.type='button'; x.dataset.jw='close'; d.appendChild(x); w.appendChild(d); v.replaceChildren(w); v.hidden=false; v.scrollTop=0; }
+{ const dr=drawRec; drawRec=function(){ const r=dr.apply(this,arguments); try{ const el=$('rec'); if(el&&!el.querySelector('#jw-dexb')){ const b=jwEl('button','ghost','주시 도감 · 만난 존재 '+Object.keys(JWR.seen).length+' / '+JW.B.length); b.type='button'; b.id='jw-dexb'; b.dataset.jw='dexopen'; b.style.cssText='width:100%;margin:8px 0'; const hs=[...el.querySelectorAll('h2')],at=hs.find(x=>/^업적/.test(x.textContent.trim())); if(at) at.before(b); else el.appendChild(b); } }catch(x){} return r; }; }
+document.addEventListener('click',e=>{ const b=e.target&&e.target.closest&&e.target.closest('[data-jw]'); if(!b) return; const v=b.dataset.jw; e.stopPropagation();
+  if(v==='close'){ const o=$('jwv'); if(o) o.hidden=true; return; } if(v==='dexopen') return jwDex();
+  if(v.indexOf('dex:')===0){ const x=JW.BY[v.slice(4)],box=$('jw-dexinfo'); if(x&&box){ box.replaceChildren(jwCard(x,1,null,null,(x.w?'정체: '+x.w+' · ':'')+'만난 횟수 '+(JWR.seen[x.id]|0)+(x.q.length?' · “'+x.q[0]+'”':''))); box.scrollIntoView({block:'nearest'}); } return; }
+  const guest=!!b.closest('#co-mine');
+  if(v==='view') return jwView(guest?(NET.twMe&&NET.twMe.jw)||jwPub(jwNew()):jwOf());
+  const [k,i]=v.split(':'); if(k!=='inv'&&k!=='call') return;
+  if(guest){ if(NET.client&&NET.tx&&!running){ try{ NET.tx.send({t:'twc',a:'jw',k,i:+i}); }catch(x){} b.disabled=true; } return; }
+  if(NET.client||typeof TW==='undefined'||!TW||TW.on||running) return; if(jwChoose(k,+i)){ twStore(); towerScreen(); if(typeof coTellAll==='function'&&coOn()) try{ coTellAll(); }catch(x){} } },true);
+/* 기록 지우기: 도감도 지운다 */
+{ const ra=resetAll; resetAll=function(){ try{ JWR={seen:{},got:{}}; jwSave(); }catch(x){} return ra.apply(this,arguments); }; }
