@@ -27,7 +27,8 @@ const jwLine=(b,what)=>"'"+b.f+', '+b.t+josa(b.t,'이/가')+' '+what+".'";
 const jwTrialText=k=>JW.trText(k);
 /* 시련을 넘었는가(X = 끝났을 때의 셈 · S = 싸움 동안 센 것 · e = 그 사람) */
 function jwTrOk(k,X,S,e){ const T=JW.N.t; switch(k){ case 'fast': return X.time<=T.trialFast; case 'safe': return X.r0-X.minR<=T.trialSafe; case 'blood': return X.minR<=.3; case 'duel': return X.cast<=3; case 'lion': return X.basic>=20; case 'myth': return S.ultN>0; case 'origin': return !!S.half; case 'leap': return X.jump>=8;
-    case 'still': return X.dist<=10; case 'purge': return e.max>0&&e.hp/e.max>=.7; case 'barrage': return X.cast>=8; case 'long': return X.time>=45; } return false; }
+    case 'still': return X.dist<=10; case 'purge': return e.max>0&&e.hp/e.max>=.7; case 'barrage': return X.cast>=8; case 'long': return X.time>=45;
+    case 'nopot': return !S.pot; case 'noult': return !S.ultN; case 'crit3': return S.crit>=3; case 'nojump': return !X.jump; case 'close': return S.close>=8; case 'far': return S.far>=8; case 'comeback': return !!S.cb; case 'heal': return S.heal>=.25; case 'move': return X.dist>=60; case 'basiconly': return !X.cast&&X.basic>0; case 'quick10': return X.time<=10; case 'full': return X.r0-X.minR<=.001; } return false; }
 /* 시련 보상(주머니 안에서 부른다). 돌려주는 것은 알림에 적을 글 */
 function jwTrPay(J,k,dbl){ const T=JW.TR[k]||JW.TR.fast,m=dbl?2:1; if(T[2]==='gold'){ TW.gold=(TW.gold|0)+T[3]*m; return '증표 '+T[3]*m+'개를 얻었습니다.'; }
   if(T[2]==='atk'){ TW.atkB=(TW.atkB|0)+m; return '기본 공격이 '+m+' 올랐습니다.'; }
@@ -36,23 +37,25 @@ function jwTrPay(J,k,dbl){ const T=JW.TR[k]||JW.TR.fast,m=dbl?2:1; if(T[2]==='go
 
 /* ── 싸움 동안 사람마다 세는 것(스킬 · 점프 · 기본 공격 횟수 · 가장 낮았던 체력 · 움직인 거리) ── */
 const JWS=new Map();
-const jwStat=e=>{ let s=JWS.get(e.id); if(!s){ s={cast:0,jump:0,basic:0,r0:e.max>0?e.hp/e.max:1,minR:1,dist:0,x:e.x,y:e.y,rd:Math.random(),rt:Math.random(),hit:0,heal:0,idle:0,far:0,close:0,pot:0,half:0,pr:null,hitN:0,crit:0,kills:0,ultN:0,live:0,lastT:-9,fired:{},fv:{},ivN:0,ivBad:0,ivAll:0,buf:{}}; s.minR=s.r0; JWS.set(e.id,s); } return s; };
+const jwStat=e=>{ let s=JWS.get(e.id); if(!s){ s={cast:0,jump:0,basic:0,r0:e.max>0?e.hp/e.max:1,minR:1,dist:0,x:e.x,y:e.y,rd:Math.random(),rt:Math.random(),hit:0,q:[],next:0,g1:0,m1:0,cb:0,goldWin:0,dots:[],ids:new Set(),sy:{},heal:0,idle:0,far:0,close:0,pot:0,half:0,pr:null,hitN:0,crit:0,kills:0,ultN:0,live:0,lastT:-9,fired:{},fv:{},ivN:0,ivBad:0,ivAll:0,buf:{}}; s.minR=s.r0; JWS.set(e.id,s); } return s; };
 { const c0=cast; cast=function(e,slot){ const r=c0.apply(this,arguments); try{ if(r&&!benching&&twOn()&&e&&e.team===0&&(e===me||e.net)){ const s=jwStat(e); if(slot==='b') s.basic++; else if(slot==='jump') s.jump++; else if(slot!=='crouch') s.cast++; if(slot==='ult') s.ultN++; } }catch(x){} return r; }; }
-setInterval(()=>{ try{ if(!running||over||paused||!twOn()) return; for(const e of twMen()){ if(e.dead) continue; const s=jwStat(e),r=e.max>0?e.hp/e.max:1; if(!s.init){ s.init=1; s.r0=s.minR=r; } if(r<s.minR) s.minR=r; const d=Math.hypot(e.x-s.x,e.y-s.y); if(d<8) s.dist+=d; s.x=e.x; s.y=e.y; if(s.pr!=null&&r>s.pr) s.heal+=r-s.pr; s.pr=r; s.idle=d<.02?s.idle+.2:0; { const f=jwFoe(e); if(f){ const fd=Math.hypot(f.x-e.x,f.y-e.y); if(fd>JW.N.t.far[0]) s.far+=.2; if(fd<JW.N.t.close[0]) s.close+=.2; if(now<=10&&f.max>0&&f.hp/f.max<=.5) s.half=1; } } jwScan(e,s); } }catch(x){} },200);
+setInterval(()=>{ try{ if(!running||over||paused||!twOn()) return; for(const e of twMen()){ if(e.dead) continue; const s=jwStat(e),r=e.max>0?e.hp/e.max:1; if(!s.init){ s.init=1; s.r0=s.minR=r; } if(r<s.minR) s.minR=r; const d=Math.hypot(e.x-s.x,e.y-s.y); if(d<8) s.dist+=d; s.x=e.x; s.y=e.y; if(s.pr!=null&&r>s.pr) s.heal+=r-s.pr; s.pr=r; jwSide(e,s,r); s.idle=d<.02?s.idle+.2:0; { const f=jwFoe(e); if(f){ const fd=Math.hypot(f.x-e.x,f.y-e.y); if(fd>JW.N.t.far[0]) s.far+=.2; if(fd<JW.N.t.close[0]) s.close+=.2; if(now<=10&&f.max>0&&f.hp/f.max<=.5) s.half=1; } } jwScan(e,s); } }catch(x){} },200);
 
 /* ── 가호 효과: 판이 시작될 때 사람마다 한 겹 얹는다(주는 피해는 합적용 twDealAdd로) ── */
-function jwSum(g){ const F={}; for(const id of Object.keys(g||{})){ const b=JW.BY[id]; if(!b) continue; const fx=JW.GT[b.g][2],t=Math.max(1,Math.min(JW.N.tierMax,g[id]|0))-1; for(const k of Object.keys(fx)) F[k]=(F[k]||0)+fx[k][t]; } return F; }
+function jwSum(g,plus){ const F={}; for(const id of Object.keys(g||{})){ const b=JW.BY[id]; if(!b) continue; const fx=JW.GT[b.g][2],t=Math.max(1,Math.min(JW.N.tierMax,(g[id]|0)+(plus|0)))-1; for(const k of Object.keys(fx)) F[k]=(F[k]||0)+fx[k][t]; } return F; }
 /* 싸운 층과 상대는 판이 시작될 때 적어 둔다(끝났을 때는 이미 다음 층으로 넘어가 있다) */
 const JWF={floor:0,nx:{}};
 on('begin',()=>{ JWS.clear(); JWA.length=0; if(!twOn()) return; const nx=TW.next||{},big=!!(nx.boss||nx.elite); JWF.floor=TW.floor|0; JWF.nx={boss:!!nx.boss,elite:!!nx.elite,curse:!!nx.curse,horde:!!(nx.horde&&nx.horde.length)}; let hex=0;
-  for(const e of twMen()) twAs(e,()=>{ const J=jwOf(),F=jwSum(J.g),S=jwStat(e),c0=e.c,n=Object.assign({},c0),v=k=>F[k]||0; if(J.hex) hex=1;
+  for(const e of twMen()) twAs(e,()=>{ const J=jwOf(),ID=new Set(twIds()),F=jwSum(J.g,ID.has('n:거대한 그릇')?1:0),S=jwStat(e),c0=e.c,n=Object.assign({},c0),v=k=>F[k]||0; if(J.hex) hex=1; S.ids=ID;
+    /* 3.3.0: 새 시너지(혼돈 · 이계 · 희망 · 절망 · 가중)와 새 권능 가운데 싸움판에 걸리는 것 */ const sy={ch:tOf(e,'혼돈'),ig:tOf(e,'이계'),hp:tOf(e,'희망'),ds:tOf(e,'절망'),wt:tOf(e,'가중')},rdSy=sy.ch>=1?Math.random()*.14:0,gearN=Object.keys(TW.gear||{}).length,burn=ID.has('n:번제'),evil=ID.has('n:흐릿한 악성')&&!!J.hex,proto=ID.has('n:원형'); S.sy=sy;
+    if(burn) e.hp=Math.max(1,e.hp-e.max*.1); if(ID.has('n:여명')) try{ shield(e,Math.round(e.max*.08),600); }catch(x){}
     J.live=[]; const bv=k=>{ const q=S.buf[k]; return q&&q.until>now?q.v:0; }; const nG=Object.keys(J.g).length,trOn=!!J.tr&&tOf(e,'위업')>=1; e._jwG=nG; if(tOf(e,'후원')>=1&&nG){ const up=Math.round(e.max*Math.min(.12,.02*nG)); e.max+=up; e.hp=Math.min(e.max,e.hp+up); S.r0=S.minR=e.hp/e.max; }
     if(v('hp')){ const a=v('hp'); e.max=Math.max(50,e.max+a); e.hp=a>0?Math.min(e.max,e.hp+a):Math.min(e.hp,e.max); S.r0=S.minR=e.hp/e.max; }
     const rd=v('rndDeal')*S.rd,rt=v('rndTake')*S.rt;
-    n.modDeal=(x,t,a,l,o)=>{ let b=0; if(a>0&&x!==t&&t){ const q=o||{},hr=x.max>0?x.hp/x.max:1,fr=t.max>0?t.hp/t.max:1; b=v('deal')+rd+(hr>.5?v('dealHi'):0)+(hr<.3?v('dealLow'):0)+(fr>.5?v('dealFoeHi'):0)+(fr<.25?v('dealFoeLow'):0)+(q.basic?v('dealBasic')+bv('basic'):v('dealSkill')+bv('skill'))+bv('deal')+bv('syDeal')+bv('pride')+(trOn?.12:0)+(big?v('dealBoss'):0); if(v('first')&&!S.hit){ S.hit=1; b+=v('first'); } } return twDealAdd(x,c0.modDeal,[x,t,a,l,o],b); };
-    n.modTake=(x,src,a,l,o)=>{ if(c0.modTake) a=c0.modTake(x,src,a,l,o); if(!(a>0)||src===x) return a; let m=1+v('take')-rt-bv('take')-(trOn?.08:0); if(a>x.max*.15) m-=v('takeBig'); if(x.max>0&&x.hp/x.max<.3) m-=v('takeLow'); return a*Math.max(.3,m); };
+    n.modDeal=(x,t,a,l,o)=>{ let b=0; if(a>0&&x!==t&&t){ const q=o||{},hr=x.max>0?x.hp/x.max:1,fr=t.max>0?t.hp/t.max:1; b=v('deal')+rd+(hr>.5?v('dealHi'):0)+(hr<.3?v('dealLow'):0)+(fr>.5?v('dealFoeHi'):0)+(fr<.25?v('dealFoeLow'):0)+(q.basic?v('dealBasic')+bv('basic'):v('dealSkill')+bv('skill'))+bv('deal')+bv('syDeal')+bv('pride')+(trOn?.12:0)+(big?v('dealBoss'):0)+rdSy+(sy.hp>=1&&hr>=.7?.10:0)+(sy.ds>=1?.02*Math.floor((1-hr)*10):0)+(sy.wt>=1?Math.min(.16,.04*S.kills):0)+(burn?.14:0)+(evil?.15:0)+(proto?.02*gearN:0); if(S.next){ b+=S.next; S.next=0; } { const lc=bv('leech'); if(lc&&!q.amp) S.q.push(()=>{ if(!x.dead) heal(x,a*lc,true); }); } if(v('first')&&!S.hit){ S.hit=1; b+=v('first'); } } return twDealAdd(x,c0.modDeal,[x,t,a,l,o],b); };
+    n.modTake=(x,src,a,l,o)=>{ if(c0.modTake) a=c0.modTake(x,src,a,l,o); if(!(a>0)||src===x) return a; { const dg=bv('dodge'); if(dg&&Math.random()<dg){ say(x,'회피','#ffe9a0'); return 0; } } let m=1+v('take')-rt-bv('take')-(trOn?.08:0)-(proto?.01*gearN:0)-(sy.ch>=2&&x.max>0&&x.hp/x.max<.3?.15:0); if(S.g1){ m-=S.g1; S.g1=0; } if(S.m1){ m+=S.m1; S.m1=0; } { const th=bv('thorn'); if(th&&src&&!src.dead&&!(o&&o.amp)) S.q.push(()=>{ if(!src.dead&&!x.dead) damage(x,src,Math.max(1,a*th),'되돌림',{fixed:true,amp:true}); }); } if(a>x.max*.15) m-=v('takeBig'); if(x.max>0&&x.hp/x.max<.3) m-=v('takeLow'); return a*Math.max(.3,m); };
     n.speedMod=x=>(c0.speedMod?c0.speedMod(x):1)*Math.max(.5,1+v('speed')+bv('speed'));
-    if(v('regen')||v('regenLow')) n.tick=(x,dt)=>{ if(c0.tick) c0.tick(x,dt); if(x.dead||over) return; const r=v('regen')+(x.max>0&&x.hp/x.max<.3?v('regenLow'):0); if(r>0) x.hp=Math.min(x.max,x.hp+x.max*r*dt); else if(r<0) x.hp=Math.max(1,x.hp+x.max*r*dt); };
+    n.tick=(x,dt)=>{ if(c0.tick) c0.tick(x,dt); if(x.dead||over) return; const low=x.max>0&&x.hp/x.max<.3; if(sy.ds>=2&&low) for(const k in x.cd) if(k!=='b'&&x.cd[k]>0) x.cd[k]=Math.max(0,x.cd[k]-dt*.3); const r=v('regen')+(low?v('regenLow'):0)+bv('hot')+(sy.ch>=2&&low?.01:0); if(!r) return; if(r>0) x.hp=Math.min(x.max,x.hp+x.max*r*dt); else if(r<0) x.hp=Math.max(1,x.hp+x.max*r*dt); };
     e.c=n; });
   /* 반목: 못마땅해하는 진영이 상대를 굳세게 한다(한 판에 한 번) */
   if(hex){ for(const e of ents) if(e.team!==0&&!e.dead){ e.max=Math.round(e.max*(1+JW.N.hexHp)); e.hp=e.max; } msg([['훼방 ','#ff7d8c'],['상대의 체력이 '+Math.round(JW.N.hexHp*100)+'% 늘었다','#fff6d6']],0,true); } });
@@ -68,9 +71,9 @@ function jwSay(b,k,o){ o=o||{}; const sit=JW.SIT[o.doll&&Math.random()<.6?'doll'
   if(b.bad||o.hex) body=jwPick(sit)+' '+jwPick(JW.BADM); else if(JW.FULL[k]&&Math.random()<.22) body=jwPick(JW.FULL[o.doll&&Math.random()<.5?'doll':k]); else body=jwPick(sit)+' '+jwPick(o.sp&&Math.random()<.35?JW.SPM:JW.MOOD[b.f]);
   return "'"+b.f+', '+b.t+josa(b.t,'이/가')+' '+body+"'"; }
 /* 뽑힐 존재와 무게. k가 있으면 그때에 반응하는 존재(제 때 = 1 · 진영의 덤 = side), 없으면 끝난 뒤의 조건(jwTrig)으로 본다 */
-function jwCands(J,k,X,dollKey,skip){ const N=JW.N,spF=new Set(J.sp.map(id=>JW.BY[id].f)),C=[];
+function jwCands(J,k,X,dollKey,skip){ const N=JW.N,spF=new Set(J.sp.map(id=>JW.BY[id].f)),C=[],ids=twIds(),dim=ids.includes('n:희미한 빛'),adv=ids.includes('n:모험가');
   for(const b of JW.B){ if(skip&&skip[b.id]) continue; const doll=!!(b.k&&b.k===dollKey); let w=0; if(k){ if(b.tr===k) w=1; else if(JW.FLV[b.f].includes(k)) w=N.live.side; if(doll) w=Math.max(w,1); } else if(doll||jwTrig(b,X)) w=1; if(!w) continue;
-    if(J.sp.includes(b.id)) w*=N.w.sponsor; else if(J.fv[b.id]) w*=N.w.known+J.fv[b.id]; if(doll) w*=N.w.doll; if(spF.has(b.f)) w*=N.w.kin; C.push([b,w]); } return C; }
+    if(J.sp.includes(b.id)) w*=N.w.sponsor; else if(J.fv[b.id]) w*=N.w.known+J.fv[b.id]; if(doll) w*=N.w.doll; if(spF.has(b.f)) w*=N.w.kin; if(adv){ if(b.f==='혼돈'||b.f==='이계') continue; if(b.f==='영웅'||b.f==='전설') w*=2; } if(dim&&b.f==='성좌') w*=2; C.push([b,w]); } return C; }
 /* 한 존재가 지켜본다: 줄을 짓고, 한 싸움에 한 번만 호감 · 도감을 적는다 */
 function jwSee(J,S,b,k,dollKey){ const doll=!!(b.k&&b.k===dollKey),out=[jwSay(b,k,{doll,sp:J.sp.includes(b.id),hex:J.hex===b.f})];
   if(!S.fv[b.id]){ S.fv[b.id]=1; J.fv[b.id]=Math.min(99,(J.fv[b.id]|0)+(doll?JW.N.doll:1)); if(jwMine) JWR.seen[b.id]=(JWR.seen[b.id]|0)+1; }
@@ -106,6 +109,18 @@ function jwIvDo(e,S,iv,D){ const k=iv.k,v=iv.v,t=iv.t,foe=jwFoe(e); let x='';
     case 'silfoe': if(!foe||foe.boss) return null; D.push(()=>add(foe,'silence',t,0,{by:e})); break;
     case 'rootfoe': if(!foe||foe.boss) return null; D.push(()=>add(foe,'root',t,0,{by:e})); break;
     case 'cleanse': if(!e.st.some(q=>DEBUFFS.includes(q.k)&&q.until>now)) return null; e.st=e.st.filter(q=>!DEBUFFS.includes(q.k)); break;
+    case 'hot': S.buf.hot={v,until:now+t}; break;
+    case 'thorn': case 'leech': case 'dodge': S.buf[k]={v,until:now+t}; break;
+    case 'mark': S.next=v; break;
+    case 'guard1': S.g1=v; break;
+    case 'bleed': if(!foe) return null; S.dots.push({by:e,t:foe,per:Math.min(foe.max*v,e.max*.6)/t,next:now,until:now+t}); break;
+    case 'foecd': if(!foe) return null; for(const q in foe.cd) if(q!=='b') foe.cd[q]=(foe.cd[q]||0)+v; break;
+    case 'goldwin': S.goldWin+=v; break;
+    case 'favor': if(!S.ivBy||!JW.has(S.ivBy)) return null; TW.jw.fv[S.ivBy]=Math.min(99,(TW.jw.fv[S.ivBy]|0)+v); break;
+    case 'bleedme': S.dots.push({by:foe||e,t:e,per:e.max*v/t,next:now,until:now+t}); break;
+    case 'foecdreset': { if(!foe) return null; let any=0; for(const q in foe.cd) if(q!=='b'&&foe.cd[q]>0){ foe.cd[q]=0; any=1; } if(!any) return null; break; }
+    case 'foehaste': if(!foe) return null; D.push(()=>add(foe,'haste',t,v)); break;
+    case 'markme': S.m1=v; break;
     case 'rootme': D.push(()=>add(e,'root',t,0)); break;
     case 'vulnme': D.push(()=>add(e,'vuln',t,v)); break;
     case 'blindme': D.push(()=>add(e,'blind',t,0)); break;
@@ -121,7 +136,7 @@ function jwIvPool(b,hostile){ const mix=L=>L.slice().sort(()=>Math.random()-.5),
 /* 지켜보던 존재가 개입할지 정한다(나를 초대한 존재 > 아는 얼굴 > 처음 보는 존재 · 못마땅해하는 쪽은 해로운 개입) */
 function jwIvTry(e,S,J,b,D){ const V=JW.N.iv,hostile=!!(b.bad||J.hex===b.f),sp2=tOf(e,'후원')>=2,ids=twIds(); if(hostile&&ids.includes('n:눈 밖의 걸음')) return null; if(hostile?S.ivBad>=V.maxBad:S.ivN>=V.max+(sp2?1:0)) return null;
   if(Math.random()>=(hostile?V.pBad:(J.sp.includes(b.id)?V.pSp:(J.fv[b.id]|0)>=2?V.pKnown:V.pNew)*(sp2?2:1))) return null;
-  for(const it of jwIvPool(b,hostile)){ let iv=it; if(iv.k==='chaos'){ const bad=Math.random()<.3; iv=jwPick(JW.IV.filter(x=>x.k!=='chaos'&&x.bad===bad)); }
+  S.ivBy=b.id; for(const it of jwIvPool(b,hostile)){ let iv=it; if(iv.k==='chaos'){ const bad=Math.random()<.3; iv=jwPick(JW.IV.filter(x=>x.k!=='chaos'&&x.bad===bad)); }
     const txt=jwIvDo(e,S,iv,D); if(txt==null) continue; if(hostile||iv.bad){ S.ivBad++; if(ids.includes('n:이방인의 긍지')) S.buf.pride={v:.2,until:now+10}; } else S.ivN++; S.ivAll++; if(ids.includes('n:총애')) D.push(()=>heal(e,e.max*.05)); return "'"+b.f+', '+b.t+josa(b.t,'이/가')+' 개입합니다. 「'+it.n+'」 · '+txt+"'"; } return null; }
 /* 함께 등반: 아군에게 뜬 주시 · 개입도 서로에게 보인다(「당신」을 「(닉네임)님」으로 바꿔 적는다 · 직접 건넨 말은 본인에게만) */
 const JWA=[];
@@ -129,10 +144,16 @@ const jwNameOf=e=>{ let n=''; try{ if(e===me){ const h=NET.players.find(p=>p.hos
 const jwAlly=(s,name)=>s[0]==='“'?null:name+'|'+s.replace(/당신들/g,name+' 일행').replace(/당신/g,name).replace(/(이|가) 개입합니다\. 「/,'$1 '+name+'에게 개입합니다. 「');
 /* 싸움 중의 한 때(k)에 누군가 지켜본다. 주머니 안의 일은 twAs 안에서, 싸움판을 만지는 일은 밖에서 한다(겹쳐 들어가지 않게) */
 function jwLive(e,S,k){ S.fired[k]=1; const sy=tOf(e,'주시'); if(Math.random()>=JW.N.live.p*(sy>=2?2:1)) return; const D=[]; let told=false,added=[];
-  twAs(e,()=>{ jwMine=e===me; try{ const J=jwOf(),dk=baseKey(e.key),C=jwCands(J,k,null,dk); if(!C.length) return; const b=jwPickW(C); if(!b) return; const n0=J.live.length; for(const s of jwSee(J,S,b,k,dk)) J.live.push(s); const iv=jwIvTry(e,S,J,b,D); if(iv) J.live.push(iv); added=J.live.slice(n0); S.live++; S.lastT=now; told=true; if(sy>=1) S.buf.syDeal={v:.10,until:now+6}; if(sy>=2) D.push(()=>heal(e,e.max*.03,true)); if(jwMine) jwSave(); }finally{ jwMine=true; } });
+  twAs(e,()=>{ jwMine=e===me; try{ const J=jwOf(),dk=baseKey(e.key),C=jwCands(J,k,null,dk); if(!C.length) return; const b=jwPickW(C); if(!b) return; const n0=J.live.length; for(const s of jwSee(J,S,b,k,dk)) J.live.push(s); const iv=jwIvTry(e,S,J,b,D); if(iv) J.live.push(iv); added=J.live.slice(n0); S.live++; S.lastT=now; told=true; if(S.ids.has('n:눈을 뜬 자')) D.push(()=>{ for(const k in e.cd) if(k!=='b'&&e.cd[k]>0) e.cd[k]=Math.max(0,e.cd[k]-1); }); if(sy>=1) S.buf.syDeal={v:.10,until:now+6}; if(sy>=2) D.push(()=>heal(e,e.max*.03,true)); if(jwMine) jwSave(); }finally{ jwMine=true; } });
   for(const f of D) try{ f(); }catch(x){ console.error('개입',x); } if(told&&coOn()){ const nm=jwNameOf(e); for(const s of added){ const a=jwAlly(s,nm); if(a) JWA.push({e:e.id,s:a}); } if(JWA.length>60) JWA.splice(0,JWA.length-60); try{ coTellAll(); }catch(x){} } }
 /* 0.2초마다: 채워진 때 가운데 아직 안 뜬 것 하나를 고른다(한 싸움에 max줄 · 줄 사이 gap초) */
-function jwScan(e,s){ const N=JW.N,T=N.t,nx=JWF.nx; if(practice||now<1.2||s.live>=N.live.max||now-s.lastT<N.live.gap) return;
+/* 0.2초마다 하는 곁일: 미뤄 둔 일(되돌림 · 흡수) · 지속 피해 · 이계 · 희망 시너지 · 되돌아옴 세기 */
+function jwSide(e,s,r){ if(s.q.length){ const Q=s.q.splice(0); for(const f of Q) try{ f(); }catch(x){} }
+  if(s.minR<=.3&&r>=.6) s.cb=1;
+  for(const d of s.dots.slice()){ if(now>=d.until||!d.t||d.t.dead){ s.dots.splice(s.dots.indexOf(d),1); continue; } if(now>=d.next){ d.next=now+1; try{ damage(d.by,d.t,Math.max(1,d.per),'개입',{fixed:true,amp:true}); }catch(x){} } }
+  const sy=s.sy||{}; if(sy.ig>=1&&now>=5&&(!s.igT||(sy.ig>=2&&now>=s.igT+12))){ s.igT=now; const f=jwFoe(e); if(f) try{ add(f,'vuln',3,.15,{by:e}); }catch(x){} }
+  if(sy.hp>=2&&!s.hopeUsed&&r<.3){ s.hopeUsed=1; try{ heal(e,e.max*.15); say(e,'희망','#ffe9a0'); }catch(x){} } }
+function jwScan(e,s){ const N=JW.N,T=N.t,nx=JWF.nx; if(practice||now<1.2||s.live>=N.live.max+(s.ids.has('n:만계의 메아리')?1:0)||now-s.lastT<N.live.gap) return;
   const ev=[['boss',nx.boss],['elite',nx.elite],['curse',nx.curse],['horde',nx.horde],['first',s.hitN>0],['crit',s.crit>0],['kill',s.kills>0],['ult',s.ultN>0],['low',s.minR<=T.low],['big',s.r0-s.minR>=T.big],['skill',s.cast>=T.skill],['basic',s.basic>=T.basic[0]&&s.cast<=T.basic[1]],['jump',s.jump>=T.jump],['move',s.dist>=T.move],['combo',e===me&&typeof ST28!=='undefined'&&ST28.cb>=T.combo],['slow',now>=T.slow],['pot',s.pot>0],['healed',s.heal>=T.healed],['idle',s.idle>=T.idle],['comeback',s.minR<=T.comeback[0]&&e.max>0&&e.hp/e.max>=T.comeback[1]],['multi',s.kills>=T.multi],['far',s.far>=T.far[1]],['close',s.close>=T.close[1]]].filter(x=>x[1]&&!s.fired[x[0]]);
   if(ev.length) jwLive(e,s,jwPick(ev)[0]); }
 on('hit',(src,t,amt)=>{ try{ if(!src||!t||src===t||!(amt>0)||src.team!==0||t.team===0||!twOn()||!(src===me||src.net)) return; const s=jwStat(src); s.hitN++; if(t.max>0&&amt>=t.max*JW.N.live.crit) s.crit++; }catch(x){} });
@@ -144,16 +165,16 @@ function jwGive(J,id){ const b=JW.BY[id],was=J.g[id]|0; if(was>=JW.N.tierMax) re
 function jwAfter(e,win){ const J=jwOf(),S=jwStat(e),nx=JWF.nx,N=JW.N,dollKey=baseKey(e.key); J.last=[];
   const X={r0:S.r0,minR:S.minR,time:over?over.t:999,boss:nx.boss,elite:nx.elite,curse:nx.curse,horde:nx.horde,cast:S.cast,basic:S.basic,jump:S.jump,dist:S.dist,combo:e===me&&typeof ST28!=='undefined'?ST28.cb:0,gold:TW.gold|0,lv:Object.values(TW.pl||{}).reduce((a,b)=>a+(b|0),0),w:J.w+(win?1:0),ev:J.ev};
   /* 시련 결과 */
-  if(J.tr){ const b=JW.BY[J.tr.by],nm=(JW.TR[J.tr.k]||JW.TR.fast)[0],ok=win&&jwTrOk(J.tr.k,X,S,e); if(ok){ const pay=jwTrPay(J,J.tr.k,tOf(e,'위업')>=2); J.fv[b.id]=Math.min(99,(J.fv[b.id]|0)+N.trialFavor); J.last.push("'위업 재현의 시련 「"+nm+"」"+josa(nm,'을/를')+" 넘어섰습니다. "+pay+"'"); if(twIds().includes('n:위업의 계승자')&&twGrowAdd('n:위업의 계승자',1,8,e)) J.last.push("'위업의 계승자: 기본 공격이 1 올랐습니다.'"); } else J.last.push("'위업 재현의 시련 「"+nm+"」"+josa(nm,'을/를')+" 넘지 못했습니다.'"); J.tr=null; }
+  if(J.tr){ const b=JW.BY[J.tr.by],nm=(JW.TR[J.tr.k]||JW.TR.fast)[0],ok=win&&jwTrOk(J.tr.k,X,S,e); if(ok){ const pay=jwTrPay(J,J.tr.k,tOf(e,'위업')>=2); J.fv[b.id]=Math.min(99,(J.fv[b.id]|0)+N.trialFavor); J.last.push("'위업 재현의 시련 「"+nm+"」"+josa(nm,'을/를')+" 넘어섰습니다. "+pay+"'"); if(twIds().includes('n:위업의 계승자')&&twGrowAdd('n:위업의 계승자',1,8,e)) J.last.push("'위업의 계승자: 기본 공격이 1 올랐습니다.'"); } else { J.last.push("'위업 재현의 시련 「"+nm+"」"+josa(nm,'을/를')+" 넘지 못했습니다.'"); if(win&&twIds().includes('n:열두 위업의 그림자')){ TW.gold=(TW.gold|0)+4; J.last.push("'열두 위업의 그림자: 증표 4개를 얻었습니다.'"); } } J.tr=null; }
   if(!win){ J.ev={}; J.live=[]; return; }
   J.w++; if(J.hex){ TW.gold=(TW.gold|0)+N.hexGold; J.last.push("'훼방을 이겨 냈습니다. 증표 "+N.hexGold+"개를 얻었습니다.'"); J.hex=''; }
-  /* 가호의 「이길 때 증표」 */ { const wg=jwSum(J.g).winGold|0; if(wg>0) TW.gold=(TW.gold|0)+wg; }
+  /* 가호의 「이길 때 증표」 */ { const wg=jwSum(J.g).winGold|0; if(wg>0) TW.gold=(TW.gold|0)+wg; } if(S.goldWin>0) TW.gold=(TW.gold|0)+S.goldWin; if(tOf(e,'가중')>=2&&Math.random()<.3){ TW.gold=(TW.gold|0)+2; J.last.push("'업의 가중이 증표 2개로 돌아왔습니다.'"); }
   /* 끝난 뒤의 주시: 싸움 중에 보지 않은 존재 가운데 뽑는다. 그리고 싸움 중에 뜬 것과 한데 모은다(종합) */
-  const endL=[]; { const C=jwCands(J,'',X,dollKey,S.fv),got=[]; for(let i=0;i<N.lines.length;i++){ if(!C.length||Math.random()>=N.lines[i]) break; const b=jwPickW(C.filter(x=>!got.includes(x[0]))); if(!b) break; got.push(b); for(const s of jwSee(J,S,b,b.k&&b.k===dollKey?'doll':b.tr,dollKey)) endL.push(s); } }
+  const endL=[]; { const C=jwCands(J,'',X,dollKey,S.fv),got=[]; for(let i=0;i<N.lines.length;i++){ if(!C.length||Math.random()>=N.lines[i]*(S.ids.has('n:세상에 외치는 소리')?2:1)) break; const b=jwPickW(C.filter(x=>!got.includes(x[0]))); if(!b) break; got.push(b); for(const s of jwSee(J,S,b,b.k&&b.k===dollKey?'doll':b.tr,dollKey)) endL.push(s); } }
   { const seen=Object.keys(S.fv),head=J.last.splice(0),liveL=J.live.slice(-10); J.live=[]; if(seen.length&&twIds().includes('n:이야기꾼')) TW.gold=(TW.gold|0)+1; if(seen.length) J.last.push("'이번 싸움을 지켜본 존재 "+seen.length+(S.ivAll?' · 개입 '+S.ivAll+'회':'')+"'"); for(const s of head.concat(liveL,endL)) J.last.push(s);
     for(const id of seen){ const b=JW.BY[id]; if(!b) continue; if(b.bad){ if(!J.hex&&Math.random()<N.badHex) J.hex=b.f; continue; }
-      /* 시련: 성좌 · 영웅 · 전설이 가끔 건다 */ if(!J.tr&&(b.f==='성좌'||b.f==='영웅'||b.f==='전설')&&Math.random()<N.trial*(tOf(e,'위업')>=2?2:1)){ J.tr={by:b.id,k:JW.BTR[b.t]||jwPick(JW.TRK)}; J.last.push("'"+b.t+josa(b.t,'이/가')+" 당신에게 위업 재현의 시련을 부과합니다.'"); }
-      /* 초대 */ if(!J.inv&&J.sp.length<N.sponsors&&!J.sp.includes(b.id)&&(J.fv[b.id]|0)>=N.invite&&(J.g[b.id]|0)<N.tierMax) J.inv=b.id; } }
+      /* 시련: 성좌 · 영웅 · 전설이 가끔 건다 */ if(!J.tr&&(b.f==='성좌'||b.f==='영웅'||b.f==='전설'||hasK(JW.BTR,b.t))&&Math.random()<N.trial*(tOf(e,'위업')>=2?2:1)){ J.tr={by:b.id,k:JW.BTR[b.t]||jwPick(JW.TRK)}; J.last.push("'"+b.t+josa(b.t,'이/가')+" 당신에게 위업 재현의 시련을 부과합니다.'"); }
+      /* 초대 */ if(!J.inv&&J.sp.length<N.sponsors&&!J.sp.includes(b.id)&&(J.fv[b.id]|0)>=N.invite-(S.ids.has('n:흐릿한 신격')?1:0)&&(J.g[b.id]|0)<N.tierMax) J.inv=b.id; } }
   if(J.inv) J.last.push("'"+JW.BY[J.inv].f+', '+JW.BY[J.inv].t+josa(JW.BY[J.inv].t,'이/가')+" 당신을 초대합니다.'");
   /* 부름: 몇 층마다(보스 층 빼고) 세 존재가 가호를 내민다 */
   if(!nx.boss&&JWF.floor%N.callEvery===N.callAt%N.callEvery){ const can=b=>!b.bad&&(J.g[b.id]|0)<N.tierMax,opt=[]; for(const id of J.sp) if(can(JW.BY[id])) opt.push(id);
@@ -196,6 +217,9 @@ function jwHud(){ let h=$('jw-hud'),tr=null,mine=false; try{ if(running&&!over&&
     else if(k==='blood') st=S.minR<=.3?'조건을 채웠다 · 이기면 된다':'체력 30% 아래까지'; else if(k==='duel'){ bad=S.cast>3; st=bad?'스킬을 너무 썼다':'스킬 '+S.cast+' / 3'; } else if(k==='lion') st='기본 공격 '+Math.min(S.basic,20)+' / 20'; else if(k==='myth') st=S.ultN>0?'조건을 채웠다 · 이기면 된다':'궁극기를 쓴다';
     else if(k==='origin'){ bad=!S.half&&now>10; st=S.half?'조건을 채웠다 · 이기면 된다':bad?'시간이 지났다':'남은 '+Math.ceil(10-now)+'초 안에 상대 체력 절반'; } else if(k==='leap') st='점프 '+Math.min(S.jump,8)+' / 8'; else if(k==='still'){ bad=S.dist>10; st=bad?'너무 움직였다':'움직인 거리 '+Math.round(S.dist)+' / 10칸'; }
     else if(k==='purge') st='끝날 때 체력 70% 이상 · 지금 '+Math.round(me.hp/me.max*100)+'%'; else if(k==='barrage') st='스킬 '+Math.min(S.cast,8)+' / 8'; else if(k==='long') st=now>=45?'조건을 채웠다 · 이기면 된다':'남은 '+Math.ceil(45-now)+'초 버티기';
+    else if(k==='nopot'){ bad=S.pot>0; st=bad?'물약을 썼다':'물약 없이'; } else if(k==='noult'){ bad=S.ultN>0; st=bad?'궁극기를 썼다':'궁극기 없이'; } else if(k==='crit3') st='큰 타격 '+Math.min(S.crit,3)+' / 3'; else if(k==='nojump'){ bad=S.jump>0; st=bad?'점프했다':'점프 없이'; }
+    else if(k==='close') st='붙어 싸운 시간 '+Math.min(8,Math.floor(S.close))+' / 8초'; else if(k==='far') st='떨어져 싸운 시간 '+Math.min(8,Math.floor(S.far))+' / 8초'; else if(k==='comeback') st=S.cb?'조건을 채웠다 · 이기면 된다':S.minR<=.3?'체력을 60% 위로 되돌린다':'체력 30% 아래까지';
+    else if(k==='heal') st='회복 '+Math.min(25,Math.round(S.heal*100))+' / 25%'; else if(k==='move') st='움직인 거리 '+Math.min(60,Math.round(S.dist))+' / 60칸'; else if(k==='basiconly'){ bad=S.cast>0; st=bad?'스킬을 썼다':'기본 공격만'; } else if(k==='quick10'){ const left=Math.ceil(10-now); bad=left<0; st=bad?'시간이 지났다':'남은 '+left+'초'; } else if(k==='full'){ bad=S.r0-S.minR>.001; st=bad?'체력을 잃었다':'체력을 잃지 않는다'; }
     txt=(bad?'시련 실패 · ':'시련 「'+nm+'」 · ')+st; } else txt='시련 「'+nm+'」 · '+jwTrialText(tr.k).replace('다음 싸움','이 싸움');
   try{ const hb=$('hud'),r=hb&&hb.getBoundingClientRect(); if(r&&r.height) h.style.top=Math.round(r.bottom+6)+'px'; }catch(x){} if(h.textContent!==txt) h.textContent=txt; h.classList.toggle('bad',bad); h.hidden=false; }
 /* 싸움 중에 뜨는 주시 줄(화면 오른쪽 위). 방장 · 혼자는 제 표시에서, 손님은 방장이 알려 준 것에서 읽는다 */
@@ -311,4 +335,35 @@ for(const d of [['주시','성향',[2,4],['싸움 중 주시 알림이 뜨면 6�
   N('이방인의 긍지',6,['역경','주시'],null,'해로운 개입을 받으면 10초 동안 주는 피해 20% 증가.');
   N('흐릿한 재현',7,['연격','위업'],null,'기본 공격 10번마다 기본 공격의 200%만큼 추가 피해.',{basic(e,t,P){ if(!P) return; P.n=(P.n||0)+1; if(P.n>=10){ P.n=0; if(t&&!t.dead) damage(e,t,e.atk*2,'흐릿한 재현',{amp:true}); } }});
   N('눈 밖의 걸음',9,['주시'],{deal:6},'못마땅해하는 존재의 해로운 개입을 받지 않는다.');
+  /* 3.3.0: 시너지 다섯(혼돈 · 이계 · 희망 · 절망 · 가중)과 권능 스물셋. 이름은 원문의 낱말(파편 · 가중치 · 번제 · 칭호 · 권능 이름)에서 가져왔다 */
+  for(const d of [['혼돈','힘',[2,4],['싸움마다 주는 피해 +0~14% 가운데 무작위','내 체력 30% 아래에서 받는 피해 -15% · 매초 체력 1% 회복']],
+    ['이계','힘',[2,4],['싸움을 시작하고 5초 뒤 가장 가까운 상대가 3초 동안 받는 피해 +15%','그 뒤로도 12초마다 되풀이된다']],
+    ['희망','성향',[2,4],['내 체력이 70% 이상일 때 주는 피해 +10%','싸움마다 한 번, 체력이 30% 아래로 떨어지면 최대 체력의 15% 회복']],
+    ['절망','성향',[2,4],['잃은 체력 10%마다 주는 피해 +2%','내 체력 30% 아래에서 스킬 재사용 대기시간이 30% 빨리 돈다']],
+    ['가중','성향',[2,3],['적을 쓰러뜨릴 때마다 그 싸움 동안 주는 피해 +4%(최대 +16%)','싸움을 이기면 30% 확률로 증표 +2']]]){
+    if(hasK(SY,d[0])) continue; SYDEF.push(d); SY[d[0]]={name:d[0],group:d[1],tiers:d[2],tx:d[3]}; SYN_NAMES.push(d[0]); POWERS['sg:'+d[0]]=Object.assign(modHooks({deal:2}),{name:d[0]+'의 문장',lv:4,tier:'4',src:'3.3',syn:[d[0]],text:'「'+d[0]+'」 시너지 1점.\n주는 모든 피해 2% 증가.'}); made.push('sg:'+d[0]); }
+  N('희망의 파편',3,['희망'],{heal:10});
+  N('절망의 파편',3,['절망'],{brave:8});
+  N('여명',5,['희망','성광'],null,'싸움을 시작할 때 최대 체력의 8%만큼 보호막을 얻는다.');
+  N('밤하늘',5,['절망','심연'],null,'내 체력이 50% 이하일 때 준 피해의 4%만큼 체력을 회복한다.',{onDeal(e,t,a,l,o){ if(a>0&&!(o&&o.amp)&&e.hp<=e.max*.5) heal(e,a*.04,true); }});
+  N('번제',7,['절망','화염'],null,'싸움을 시작할 때 최대 체력의 10%를 잃고, 그 싸움 동안 주는 피해 14% 증가.');
+  N('업의 가중',4,['가중'],{killheal:12});
+  N('모든 세상에 내걸린 업',7,['가중','사냥'],null,'적을 쓰러뜨릴 때마다 30% 확률로 이번 등반 동안 주는 피해 1% 증가. (최대 10%)',{onKill(e){ if(Math.random()<.3&&twGrowAdd('n:모든 세상에 내걸린 업',1,10,e)) say(e,'가중 +1','#e3c377'); },modDeal:(e,t,a)=>a*(1+twGrow('n:모든 세상에 내걸린 업',e)/100)});
+  N('원형',6,['가중','강철'],null,'낀 장비 하나마다 주는 피해 2% 증가 · 받는 피해 1% 감소.');
+  N('기어드는 혼돈',6,['혼돈','질풍'],{dodge:6});
+  N('혼돈의 잔',5,['혼돈','생명'],null,'받는 회복 효과가 0~40% 사이에서 무작위로 늘어난다.',{modHeal:(e,a)=>a*(1+Math.random()*.4)});
+  N('뒤섞인 운명',8,['혼돈'],null,'스킬을 쓸 때 15% 확률로 그 스킬의 재사용 대기시간이 절반이 된다.',{onCast(e,sl){ if(sl==='b'||sl==='crouch'||sl==='jump'||sl==='ult') return; if(Math.random()<.15&&e.cd[sl]>0){ e.cd[sl]*=.5; say(e,'뒤섞임','#d08cff'); } }});
+  N('이계의 영혼',5,['이계'],{ten:15});
+  N('이계의 균열',7,['이계','속박'],null,'기본 공격이 8% 확률로 상대를 0.6초 동안 묶는다.',{onDeal(e,t,a,l,o){ if(o&&o.basic&&!o.amp&&t&&!t.dead&&Math.random()<.08) add(t,'root',.6,0,{by:e}); }});
+  N('눈을 뜬 자',6,['이계','주시'],null,'싸움 중 주시 알림이 뜰 때마다 모든 재사용 대기시간 1초 감소.');
+  N('희미한 빛',3,['성좌','주시'],null,'성좌의 눈에 두 배로 잘 띈다.');
+  N('모험가',3,['선봉','주시'],null,'영웅과 전설의 눈에 두 배로 잘 띈다. 혼돈과 이계는 지켜보지 않는다.');
+  N('신성지체',6,['성좌','철벽'],{take:5,ten:10});
+  N('궤성흔',8,['성좌','역경'],null,'해로운 상태에 걸리면 2초 동안 받는 피해 20% 감소.',{onStatus(e,k,t){ e._gsh=now+2; return t; },modTake:(e,src,a)=>src!==e&&a>0&&e._gsh>now?a*.8:a});
+  N('열두 위업의 그림자',4,['위업'],null,'시련을 넘지 못하고 이겨도 증표 4개를 얻는다.');
+  N('만계의 메아리',4,['주시','후원'],null,'한 싸움에 주시 알림이 한 줄 더 뜰 수 있다.');
+  N('세상에 외치는 소리',2,['주시'],null,'싸움이 끝난 뒤 주시 알림이 뜰 확률이 2배가 된다.');
+  N('거대한 그릇',9,['후원'],null,'가진 가호가 모두 한 단계 높게 듣는다. (가장 높은 단계는 그대로)');
+  N('흐릿한 신격',8,['성좌','후원'],null,'초대에 필요한 호감이 1 줄어든다.');
+  N('흐릿한 악성',8,['절망','후원'],null,'반목이 걸린 싸움에서 주는 피해 15% 증가.');
   for(const id of made){ const P=POWERS[id]; if(id.slice(0,3)!=='sg:') PLFLAT.add(id); if(typeof P.modDeal==='function'){ const f=P.modDeal; P.modDeal=function(e,x,amt){ const r=f.apply(this,arguments); if(typeof r!=='number'||typeof amt!=='number') return r; if(e&&e._addOn&&amt>0){ e._addD+=(r-amt)/amt; return amt; } return r; }; } } }
