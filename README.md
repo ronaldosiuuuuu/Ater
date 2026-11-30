@@ -11,7 +11,7 @@
 
 설치 없이 휴대폰 · PC 브라우저에서 바로 가능합니다. 홈 화면에 추가하면 앱처럼 쓸 수 있습니다.
 
-![버전](https://img.shields.io/badge/버전-3.1.2-e3c377?style=flat-square) [![자동 점검](https://github.com/ronaldosiuuuuu/Ater/actions/workflows/smoke.yml/badge.svg)](https://github.com/ronaldosiuuuuu/Ater/actions/workflows/smoke.yml) ![캐릭터](https://img.shields.io/badge/캐릭터-134명-7fe9ff?style=flat-square) ![레이드 보스](https://img.shields.io/badge/레이드_보스-31종-ff7d8c?style=flat-square) ![맵](https://img.shields.io/badge/맵-13개-8fd0a0?style=flat-square)
+![버전](https://img.shields.io/badge/버전-3.2.0-e3c377?style=flat-square) [![자동 점검](https://github.com/ronaldosiuuuuu/Ater/actions/workflows/smoke.yml/badge.svg)](https://github.com/ronaldosiuuuuu/Ater/actions/workflows/smoke.yml) ![캐릭터](https://img.shields.io/badge/캐릭터-134명-7fe9ff?style=flat-square) ![레이드 보스](https://img.shields.io/badge/레이드_보스-31종-ff7d8c?style=flat-square) ![맵](https://img.shields.io/badge/맵-13개-8fd0a0?style=flat-square)
 
 </div>
 
@@ -34,7 +34,7 @@
   - 3대3 태그매치: 셋을 골라 한 명씩 나서고 교대하며 싸운다.
   - 레이드: 보스 31종, 난이도 5단계(소란 · 집결 · 결속 · 군주 · 위신), 편이 함께 쓰는 데스카운트
   - 등반(층 오르기 · 권능 · 장비), 이야기(정사 장면), 오늘의 도전, 연습
-- **주시**: 등반에서 일곱 진영의 존재 225가 싸움을 지켜보며 알림을 남기고, 초대와 부름으로 가호를 내린다.
+- **주시**: 등반에서 일곱 진영의 존재 224가 싸움을 지켜보며 알림을 남기고, 초대와 부름으로 가호를 내린다.
 - **유희(카드 결투)**: 카드 8장과 무기 2개로 덱을 짜서 겨룬다. 카드 72장 · 무기 9종, 컴퓨터 상대와 친구 결투.
 - **모으고 키우기**: 코인 뽑기(처음 나온 캐릭터는 바로 얻고, 이미 가진 캐릭터는 파편), 별무리 뽑기, 재림 · 완성, 숙련, 계정 레벨, 임무, 업적
 - **친구와 함께**: 방 코드나 초대 링크로 모인다. 대전 · 팀전 · 태그매치 · 레이드 · 등반 · 유희 결투를 같이 하고, 준비 표시 · 채팅도 있다. 서버 없이 기기끼리 바로 잇는다(P2P).
