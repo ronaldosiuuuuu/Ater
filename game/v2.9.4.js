@@ -4,13 +4,7 @@
    대전: 1) 멈춤 화면에 지금 걸린 상태
    등반: 3) 체력 막대  4) 방금 싸움 요약  5) 쓰러진 화면 요약
    메뉴: 6) 재화 줄  7) 마지막 탭 기억(저장 칸 aetherTab)  8) 탭 밀어 넘기기  9) 설정 찾기 */
-{ const st=document.createElement('style');
-  st.textContent='#p-st294{grid-column:1 / -1;border:1px solid var(--line);border-radius:10px;background:var(--deep);padding:8px 10px;margin:8px 0 0}#p-st294 h3{margin:0 0 4px;font-size:12px;letter-spacing:.2em;color:var(--gold)}#p-st294 .who{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:4px 0;font-size:13px}#p-st294 .who b{min-width:3.2em}#p-st294 .who span{font-size:12px;line-height:1.6;padding:0 8px;border-radius:999px;border:1px solid var(--aether);color:var(--aether);white-space:nowrap}#p-st294 .who em{font-style:normal;color:var(--muted);font-size:12px}'
-   +'#tw-body .hp294{height:8px;border-radius:5px;background:#0a0f24;border:1px solid var(--line);overflow:hidden;margin:2px 0 8px}#tw-body .hp294 i{display:block;height:100%;background:var(--ok)}#tw-body .hp294.low i{background:var(--foe)}#tw-body .hp294.mid i{background:var(--warn)}'
-   +'#tw-body .sum294{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#tw-body .sum294 span{font-size:12.5px;line-height:1.7;padding:1px 10px;border-radius:999px;border:1px solid var(--line);background:var(--deep);white-space:nowrap}#tw-body .sum294 span b{color:var(--gold)}#tw-body .sum294 span.up b{color:var(--ok)}#tw-body .sum294 span.dn b{color:var(--foe)}'
-   +'.cur294{display:flex;justify-content:flex-end;gap:10px;font-size:12px;color:var(--muted);margin:0 0 6px;min-height:16px}.cur294 b{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}'
-   +'#of294{width:100%;margin:0 0 8px}#of294n{margin:0 0 8px}';
-  document.head.appendChild(st); }
+/* 모양(CSS)은 ui/legacy.css로 옮겼다 */
 
 /* ── 1) 멈춤 화면: 지금 걸린 상태(이름 · 남은 시간) ── */
 function st294Draw(){ const pz=$('pause'); if(!pz||pz.hidden||!running||!me) return; let box=$('p-st294'); if(!box){ box=document.createElement('div'); box.id='p-st294'; const dock=pz.querySelector('.dock'); if(dock) dock.after(box); else pz.querySelector('.wrap').appendChild(box); }

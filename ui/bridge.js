@@ -1,0 +1,73 @@
+/* 화면 다리(UI): 옛 화면 사슬과 새 화면(ui/)을 잇는 맨 바깥 한 겹.
+   index.html이 game/ 줄 맨 뒤(game/v3.0.0.js 다음) · story2.js 앞에서 읽는다. 그래서 여기서 쓰는 옛 함수(chatSheet · yhClose · on …)는
+   모든 판 덩어리가 다 읽힌 뒤의 것이다. 새 game/ 덩어리 파일은 이 파일보다 앞에 둔다.
+   하는 일
+   1. 창 표: 창 24종 + 설정에서 여는 넷(#build · #forge · #bench · #welcome)을 창 등록부(UI.reg)에 올린다 — 띠 · 닫는 법 · 뒤로로 닫는지 · 판 시작 때 남기는지
+   2. 뒤로 가기 · Esc 맨 바깥 한 겹: 열린 등록 창이 있으면 맨 위 하나만 닫고 끝낸다(밑의 창 · 탭은 그대로). 없으면 옛 사슬(backStep)이 그대로 돈다
+   3. 판이 시작되면(on('begin')) 열린 창을 모두 닫는다. 손님 판 시작(clientStart)은 game/v1.7.1-1.8.3.js에서 UI.closeAll을 부른다
+   옛 함수를 감싸지 않는다(ui/ 규칙). 즉시 실행 함수 안에만 두고 밖에는 UI.*만 낸다 */
+(()=>{ 'use strict';
+  if(!window.UI||typeof UI.reg!=='function') return;   /* ui/base.js가 없으면 아무것도 하지 않는다(옛 사슬 그대로) */
+  const $=id=>document.getElementById(id);
+  /* 닫기 단추를 누른다: 그 단추에 걸린 정리 · 저장 · 타이머 해제가 그대로 돈다. 단추가 없으면 숨기거나(늘 있는 창) 지운다(열 때 만드는 창) */
+  const press=(sel,id,made)=>()=>{ const b=document.querySelector(sel); if(b){ b.click(); return; } const el=$(id); if(!el) return; if(made) el.remove(); else el.hidden=true; };
+  const hide=id=>()=>{ const el=$(id); if(el) el.hidden=true; };
+  /* 유희 결투가 아직 끝나지 않았다(받기를 기다리는 때 포함) */
+  const duel=()=>typeof YS!=='undefined'&&!!YS&&!(YS.v&&YS.v.over);
+  /* 끝난 결투 화면을 닫는다: 친구 결투면 나간다고 알린다(옛 뒤로 가기와 같다) */
+  const duelEnd=()=>{ try{ if(typeof YS!=='undefined'&&YS&&YS.mode!=='ai'&&typeof yhSend==='function') yhSend({a:'quit',id:YS.id}); }finally{ if(typeof yhClose==='function') yhClose(); else hide('yh')(); } };
+  /* 결과 창 뒤로: 「캐릭터 바꾸기」와 같이 닫되 밑의 탭은 그대로 둔다(이야기 · 오늘의 도전이면 그 목록으로 돌아간다).
+     uiKeep 표시는 game/v1.3-1.5.js의 「캐릭터 바꾸기는 캐릭터 탭으로」가 본다 */
+  const resBack=()=>{ const b=$('back'); if(!b){ hide('res')(); return; } const ev=new MouseEvent('click',{bubbles:true,cancelable:true,view:window}); ev.uiKeep=1; b.dispatchEvent(ev); };
+
+  /* ── 창 표 ──
+     [id, 띠, 항목]. 띠는 ui/legacy.css 끝 「층 표」의 이름이다(menu 30 · pause 35 · screen 40 · sheet 50 · dialog 60 · boot 80).
+     close = 뒤로 · Esc로 닫는 법(그 창의 닫기 단추) · made = 열 때 만들고 닫을 때 지우는 창
+     back:false = 뒤로 · Esc로 닫지 않는다(꼭 거칠 창 · 누르기로만 넘기는 창) · keep = 판이 시작돼도 남긴다(UI.closeAll)
+     all = 판이 시작될 때 쓰는 조용한 닫는 법(소리 · 음악 · 탭 바뀜 없이 숨기기만) */
+  const T=[
+    ['sel',     'menu',   {name:'고르는 화면(메뉴)', base:true}],
+    ['title',   'boot',   {name:'제목 화면', made:true, back:false, keep:true}],             /* 누르기 · Enter로만 넘긴다 */
+    ['nickv',   'dialog', {name:'닉네임 정하기', made:true, back:false, keep:true}],        /* 이름을 정해야 닫힌다(꼭 거칠 창) */
+    ['patchv',  'dialog', {name:'패치 내역', made:true, close:press('#pv-ok','patchv',true)}],
+    ['pause',   'pause',  {name:'멈춤', close:press('#p-resume','pause'), all:hide('pause')}],   /* 뒤로 = 「계속」 */
+    ['res',     'screen', {name:'결과', close:resBack, all:hide('res')}],
+    ['info',    'sheet',  {name:'캐릭터 상세', close:press('#i-close','info')}],
+    ['tower',   'screen', {name:'등반 · 이야기 · 도전 · 임무 · 뽑기 결과', close:press('#tower #tw-out','tower'), all:hide('tower')}],
+    ['twinv',   'sheet',  {name:'보유 권능 및 장비', close:press('#twinv-x','twinv')}],
+    ['sywin',   'sheet',  {name:'시너지 · 스킬 설명 · 권능 고르기', close:()=>{ if(typeof PLW!=='undefined') PLW=null; press('#sywin-x','sywin')(); }}],   /* 고르던 「버릴 권능」은 없던 일로 */
+    ['jwv',     'sheet',  {name:'주시 도감 · 가호 보기', close:press('#jwv [data-jw="close"]','jwv')}],
+    ['achv',    'sheet',  {name:'업적', made:true, close:press('#ach-out','achv',true)}],
+    ['bagv',    'sheet',  {name:'가방 세부', made:true, close:press('#bag-out','bagv',true)}],
+    ['keysv',   'sheet',  {name:'조작키', made:true, close:press('#kv-out','keysv',true)}],
+    ['yh-sheet','sheet',  {name:'유희 덱 고치기 · 규칙 · 도감', close:press('#yh-sheet [data-yclose]','yh-sheet')}],
+    ['yh',      'screen', {name:'유희 결투', keep:duel, close:duelEnd,
+                           back:()=>{ if(duel()){ if(typeof toast==='function') toast('결투 중이다 · 나가려면 위의 「그만두기」를 누른다',2200); return; } duelEnd(); }}],   /* 결투 중에는 지킨다 */
+    ['chatv',   'sheet',  {name:'채팅', made:true, close:press('#cv-x','chatv',true)}],
+    ['invv',    'dialog', {name:'친구 초대 받기', made:true, close:press('#inv-no','invv',true)}],          /* 「나중에」 */
+    ['yh-ask',  'dialog', {name:'결투 신청 받기', made:true, close:press('#yh-ask [data-yans="0"]','yh-ask',true)}],   /* 「나중에」: 받지 않는다고 알린다 */
+    ['renv',    'dialog', {name:'이름 바꾸기', made:true, close:press('#rn-no','renv',true)}],
+    ['resetv',  'dialog', {name:'기록 지우기 확인', made:true, close:press('#reset-no','resetv',true)}],
+    ['build',   'screen', {name:'조합 캐릭터 만들기', close:press('#bd-close','build')}],
+    ['forge',   'screen', {name:'카드로 만들기', close:press('#f-close','forge')}],
+    ['bench',   'screen', {name:'컴퓨터끼리 대전표', close:press('#b-close','bench')}],   /* 돌던 대전표도 멈춘다 */
+    ['welcome', 'screen', {name:'조작법 도움말', close:press('#w-close','welcome')}]
+  ];
+  for(const [id,band,o] of T) UI.reg(id,Object.assign({band,drop:!!o.made},o));
+  UI.reg.watch();
+
+  /* ── 뒤로 · Esc 맨 바깥 한 겹 ── ui/base.js가 head에서 잡아 둔 자리(옛 처리기보다 먼저 듣는다)에 넣는다.
+     Esc: 입력 칸에 초점이 있어도 그 칸이 열린 창 안이면 맨 위 창을 닫는다. 메뉴의 찾기 칸 · 싸움 채팅 칸처럼 창 밖의 입력 칸이면 옛 처리기에 맡긴다.
+     휴대폰 뒤로 가기: 옛 규칙과 같다 — 무엇을 닫았으면 기록을 하나 다시 쌓아(pushState) 다음 뒤로 가기도 받고, 닫을 것이 없으면 옛 사슬로 넘긴다
+     (거기서도 없으면 「한 번 더 누르면 닫힌다」). 처리했으면 그 사건을 여기서 멈춰 한 번 누름에 두 겹이 함께 돌지 않게 한다 */
+  UI.hooks.esc=ev=>{ if(ev.repeat||ev.isComposing) return;
+    const a=document.activeElement;
+    if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!UI.reg.inside(a)) return;
+    if(UI.back('esc')){ ev.preventDefault(); ev.stopImmediatePropagation(); } };
+  UI.hooks.pop=ev=>{ if(!UI.back('back')) return;
+    try{ history.pushState({aether:1},''); }catch(x){}
+    ev.stopImmediatePropagation(); };
+
+  /* ── 판이 시작되면 열린 창을 모두 닫는다(결투 중 유희 · 제목 · 이름 창은 남긴다) ── */
+  if(typeof on==='function') on('begin',()=>{ UI.closeAll('begin'); });
+})();

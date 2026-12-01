@@ -9,12 +9,7 @@
    모양 이름은 다른 화면과 겹치지 않게 모두 tw- 로 시작한다. */
 
 /* ── 모양: 등급 딱지 · 단계 · 꼬리표 ── */
-{ const st=document.createElement('style'); st.textContent=
-   '.tw-gb{display:inline-block;font-family:inherit;font-size:11px;font-weight:700;line-height:1.55;padding:0 7px;margin-right:5px;border-radius:999px;color:var(--gc);border:1px solid var(--gc);background:rgba(255,255,255,.05);vertical-align:1px;letter-spacing:.02em;white-space:nowrap}'
-  +'@supports (background:color-mix(in srgb,red 10%,transparent)){.tw-gb{background:color-mix(in srgb,var(--gc) 18%,transparent)}}'
-  +'.tw-lv{font-size:11px;color:var(--muted);font-weight:400;margin-left:2px}'
-  +'.tw-tgs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.tw-tg{display:inline-block;font-size:11px;line-height:1.6;padding:0 7px;border-radius:6px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}';
-  document.head.appendChild(st); }
+/* 모양(CSS)은 ui/legacy.css로 옮겼다 */
 
 /* ── 상대 보정(TWB.stat) ── 방장 · 혼자만 건다(손님 화면은 방장 판을 그대로 받는다). 한 몸에 한 번만(_twS) */
 const twOn=()=>!NET.client&&typeof TW!=='undefined'&&TW&&TW.on;

@@ -32,7 +32,7 @@ function resetAsk(){ const old=$('resetv'); if(old) old.remove(); let nm=''; try
 function resetAll(){ const own={}; for(const k of (typeof START!=='undefined'?START:['ei','vira'])) own[k]=1;
   const fresh={own,coin:1500,star:0,codes:PF.codes&&typeof PF.codes==='object'?PF.codes:{}}; if(PF.tut) fresh.tut=PF.tut;
   PFLOCK=true; TW=null;   /* 이 뒤로는 이 창이 옛 기록을 다시 쓰지 않는다 */
-  try{ localStorage.setItem('aetherProfile',JSON.stringify(fresh)); localStorage.removeItem('aetherTower'); }catch(x){}
+  try{ localStorage.setItem('aetherProfile',JSON.stringify(fresh)); localStorage.removeItem('aetherTower'); localStorage.removeItem('aetherUI'); }catch(x){}   /* 화면 칸(aetherUI)도 지운다. 이 기기 칸(aetherUiDev)은 남긴다 */
   const v=$('resetv'); if(v) v.remove(); toast('기록을 모두 지웠다 · 다시 연다',2400); setTimeout(()=>location.reload(),900); }
 
 /* ── 게임 창 둘: 다른 창이 기록을 저장하면 이 창은 저장을 멈추고 다시 불러온다(싸우는 중이면 판이 끝난 뒤) ──

@@ -5,12 +5,7 @@
    2) 등반 층 화면: 컴퓨터 실력 · 상대 강화 수치를 딱지로 보인다.
    3) 등반 첫 화면: 긴 규칙 문단을 줄 목록으로 나눈다.
    숫자와 동작은 건드리지 않는다(앞 덩어리가 만든 화면을 다시 놓기만 한다). */
-{ const st=document.createElement('style');
-  st.textContent='#tw-body .tw25-row{display:flex;gap:8px;margin:8px 0}#tw-body .tw25-row>button{flex:1 1 0;width:auto!important;margin:0!important;min-width:0}'
-   +'#tw-body details.tw25-own{margin:8px 0;border:1px solid var(--line);border-radius:10px;background:var(--deep);padding:0 10px}#tw-body details.tw25-own>summary{cursor:pointer;padding:10px 2px;font-size:13px;color:var(--ink);list-style:none}#tw-body details.tw25-own>summary::-webkit-details-marker{display:none}#tw-body details.tw25-own>summary::after{content:"펼치기 ▾";float:right;color:var(--muted);font-size:12px}#tw-body details.tw25-own[open]>summary::after{content:"접기 ▴"}'
-   +'#tw-body .tw25-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#tw-body .tw25-chips>span{font-size:12.5px;line-height:1.7;padding:1px 10px;border-radius:999px;border:1px solid var(--line);background:var(--deep);color:var(--ink);white-space:nowrap}#tw-body .tw25-chips>span b{color:var(--gold);font-weight:700}#tw-body .tw25-chips>span.d2{border-color:var(--foe)}#tw-body .tw25-chips>span.d2 b{color:var(--foe)}'
-   +'#tw-body .tw25-h{margin:14px 0 4px;font-size:12px;letter-spacing:.2em;color:var(--gold)}#tw-body ul.tw25-ul{margin:0 0 6px;padding:0;list-style:none}#tw-body ul.tw25-ul>li{position:relative;padding:5px 0 5px 14px;font-size:13px;line-height:1.55;color:var(--ink);border-bottom:1px solid rgba(255,255,255,.05);word-break:keep-all}#tw-body ul.tw25-ul>li::before{content:"";position:absolute;left:2px;top:13px;width:5px;height:5px;border-radius:50%;background:var(--gold)}';
-  document.head.appendChild(st); }
+/* 모양(CSS)은 ui/legacy.css로 옮겼다 */
 
 /* 문단 하나를 문장마다 한 줄인 목록으로 바꾼다(글은 그대로, textContent로만 옮긴다) */
 function tw25List(p,title,strip){ let t=p.textContent.trim(); if(strip&&t.indexOf(strip)===0) t=t.slice(strip.length); const L=t.replace(/([다\)%])\.\s+/g,'$1\u0001').split('\u0001').map(s=>s.replace(/\.$/,'').trim()).filter(Boolean); if(L.length<2) return;

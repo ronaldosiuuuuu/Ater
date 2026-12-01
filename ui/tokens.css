@@ -1,0 +1,11 @@
+/* 에테르 토큰: 색 · 글꼴 이름(CSS 변수).
+   1단계(리빌딩)에 index.html <style>의 :root에서 이름 · 값 그대로 옮겼다. 새 토큰은 2단계에 더한다.
+   index.html이 이 파일을 ui/legacy.css보다 먼저 읽는다 */
+:root{
+  --night:#0a0f24; --deep:#111838; --panel:#172047; --line:#2a3566; --ink:#eef1ff; --muted:#97a1cf;
+  --aether:#8fe9ff; --gold:#e3c377; --foe:#ff7d8c; --ok:#7fe3b5; --warn:#f0b458;
+  --g-gohwa:#b9c3ea; --g-seosa:#c6a1ff; --g-jeonseol:#e3c377;
+  --display:"Hahmlet","Nanum Myeongjo",serif; --body:"Gothic A1","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+  --mono:ui-monospace,"Nanum Gothic Coding",Menlo,Consolas,monospace;
+  --ui:1;   /* 조작 크기. 설정이 <html>의 style에 다시 적는다(engine.js uiApply) */
+}

@@ -43,7 +43,7 @@ tagUi=function(){ let el=document.getElementById('tagbar'); const V=(running||ov
   let qi=0; const h=(V.wait?'<span class="tgw">동료 차례</span>':'')+V.mine.map((o,i)=>{ const may=V.aOwn===V.who||o.own===V.who,f=Math.max(0,o.hp/o.max),why=V.adead?'':V.why,st=o.dead?'쓰러짐':V.pick===o.id?'다음':!may?'동료 몫':V.adead?'다음에 나서기':(why||'교대'),key=may&&!o.dead?(qi++?'E':'Q'):''; return '<button type="button" data-tid="'+(+o.id||0)+'"'+(o.dead||!may||why&&V.pick!==o.id?' class="off"':'')+'><b>'+(pc&&key?key+' · ':'')+esc(o.name)+' <small>'+esc(st)+'</small></b><i><u style="width:'+Math.round(f*100)+'%"></u></i></button>'; }).join('')
    +'<span class="tgf">'+V.foes.map(o=>'<em'+(o.dead?' class="off"':'')+'>'+esc(o.name)+' '+(o.dead?'✕':Math.round(o.hp/o.max*100)+'%')+'</em>').join('')+'</span>';
   if(el.__h!==h){ el.__h=h; el.innerHTML=h; } };
-{ const st=document.createElement('style'); st.textContent='body.tagwait #btns,body.tagwait #stick{visibility:hidden}#tagbar .tgw{align-self:center;font:700 11px var(--body);color:#fff3cf;background:rgba(40,30,6,.82);border:1px solid var(--gold);border-radius:9px;padding:3px 7px;white-space:nowrap}'; document.head.appendChild(st);
+{ /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
   const ask=id=>{ if(NET.client){ if(NET.tx) NET.tx.send({t:'tag',id}); sfx('ui'); return; } const r=tagAsk('host',id); if(r) toast(r,1600); };
   window.addEventListener('click',e=>{ const b=e.target.closest('#tagbar [data-tid]'); if(!b) return; e.stopImmediatePropagation(); if(!running||over||paused) return; ask(+b.dataset.tid); },true);
   window.addEventListener('keydown',e=>{ if(e.code!=='KeyQ'&&e.code!=='KeyE') return; const V=running&&!over&&!paused?tagView():null; if(!V) return; const a=document.activeElement; if(a&&/INPUT|TEXTAREA/.test(a.tagName)) return; e.stopImmediatePropagation(); const may=V.mine.filter(o=>(V.aOwn===V.who||o.own===V.who)&&!o.dead),o=may[e.code==='KeyQ'?0:1]; if(o&&!o.dead) ask(o.id); },true); }
@@ -93,13 +93,7 @@ document.addEventListener('click',e=>{ if(TUT.on&&e.target.closest('#menu')&&TST
 /* 멈춤 화면에서 「계속」으로 돌아오면 멈춤 단계가 끝난다 */
 document.addEventListener('click',e=>{ if(TUT.on&&e.target.closest('#p-resume')&&TUT.menu&&TUT.i<TSTEP.length&&TSTEP[TUT.i].t==='멈춤') setTimeout(()=>{ if(TUT.on&&TSTEP[TUT.i]&&TSTEP[TUT.i].ok()){ TUT.real++; tutNext(); } },50); });
 { const sr10=showResult; showResult=function(){ const was=TUT.active; if(TUT.on) tutEnd(); const r=sr10(); if(was){ tutRestore(); $('res').hidden=true; $('sel').hidden=false; goPage('play'); hubCard(); } return r; }; }
-{ const st=document.createElement('style'); st.textContent='body.land #coach{left:auto;right:max(12px,env(safe-area-inset-right));transform:none;width:min(42vw,330px);padding:8px 10px}body.land #coach b{font-size:14.5px}body.land #coach p{font-size:12px}'
-   +'#coach{position:fixed;left:50%;transform:translateX(-50%);z-index:4;width:min(92vw,420px);padding:10px 12px 9px;border:1px solid var(--gold);border-radius:6px 16px 6px 16px;background:rgba(10,15,36,.94);box-shadow:0 0 30px rgba(227,195,119,.2);color:var(--ink)}'
-   +'#coach small{display:block;font:700 10.5px var(--mono);letter-spacing:.12em;color:var(--gold)}#coach b{display:block;font:700 16px var(--display);margin:2px 0 3px}#coach p{margin:0;font-size:13px;line-height:1.5;color:#d5dbf5}#coach p em{font-style:normal;color:var(--gold);font-weight:700}'
-   +'#coach div{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}#coach button{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:600 12.5px var(--body);padding:6px 12px;min-height:34px}#coach button.cg{border-color:var(--gold);background:linear-gradient(180deg,#f0d696,var(--gold));color:#1b1404;font-weight:800}'
-   +'.coach-hi{outline:3px solid #ffd36b!important;outline-offset:3px;animation:coachp 1s ease-in-out infinite}@keyframes coachp{50%{outline-color:rgba(255,211,107,.25)}}'
-   +'.hub .tut{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:10px 12px;border:1px solid var(--gold);border-radius:10px;background:linear-gradient(90deg,rgba(227,195,119,.18),rgba(227,195,119,.04));color:var(--ink);font:inherit;text-align:left}.hub .tut b{font:700 14.5px var(--display);color:#fff3cf}.hub .tut small{color:var(--muted);font-size:11.5px;display:block}.hub .tut i{margin-left:auto;font-style:normal;color:var(--gold);font-size:18px}';
-  document.head.appendChild(st);
+{ /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
   /* 들어가는 곳: 모험 칸 맨 위(처음 끝낼 때까지) · 첫 방문 안내 화면 · 설정 → 도구 */
   const hc2=hubCard; hubCard=function(){ hc2(); const el=$('twcard'); if(!el||PF.tut||(PF.w+PF.l)>=5) return; const h=el.querySelector('.hubh'); if(h&&!el.querySelector('#hub-tut')) h.insertAdjacentHTML('afterend','<button type="button" class="tut" id="hub-tut"><span><b>처음이라면 · 첫 판 안내</b><small>1분 · 조작을 한 판 안에서 하나씩 해 본다 · 코인 1,000</small></span><i>▶</i></button>'); }; hubCard();
   const wd=$('w-close'); if(wd){ wd.className='ghost'; wd.textContent='나중에'; wd.insertAdjacentHTML('beforebegin','<button class="go" id="w-tut" type="button">첫 판 안내로 시작 (1분)</button>'); }
@@ -178,28 +172,7 @@ function roomDiff(){ const cur=new Map(NET.players.map(p=>[p.pid||'host',{name:p
   b.addEventListener('click',e=>{ e.stopPropagation(); pop.hidden=!pop.hidden; }); pop.addEventListener('click',e=>{ const q=e.target.closest('[data-q]'); if(!q) return; e.stopPropagation(); chatSend(RQ[+q.dataset.q]); pop.hidden=true; });
   document.addEventListener('pointerdown',e=>{ if(!pop.hidden&&!e.target.closest('#qcp,#qcb')) pop.hidden=true; },true);
   setInterval(()=>{ const on=running&&!over&&inRoom(); b.style.display=on?'block':'none'; if(!on) pop.hidden=true; },300); }
-{ const st=document.createElement('style'); st.textContent=[
-  '#roomb{margin:8px 0 4px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:rgba(6,9,23,.55)}#roomb[hidden]{display:none}',
-  '#roomb .rhd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:12px;color:var(--muted)}#roomb .rhd b{color:var(--gold);font:700 12.5px var(--mono);letter-spacing:.08em}#roomb .rhd .rr{margin-left:auto;color:var(--ok);font-weight:700}',
-  '#roomb .rrow2{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}#roomb .rrow2 em{font-style:normal;font:700 11px var(--body);color:#8fe9ff;min-width:42px}#roomb .rrow2.foe em{color:#ff9aa5}',
-  '.rchip{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:4px 9px;border:1px solid var(--line);border-left:3px solid #8fe9ff;border-radius:3px 10px 10px 3px;background:var(--panel);color:var(--ink);font:inherit;min-height:42px;max-width:100%;text-align:left}.foe .rchip{border-left-color:#ff7d8c}',
-  '.rchip.me{box-shadow:0 0 0 1px var(--aether) inset}.rchip b{font:700 12.5px var(--body)}.rchip span{font-size:11.5px;color:#cfd6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}.rchip i{font-style:normal;font-size:10.5px;color:var(--muted)}.rchip.ok i{color:var(--ok)}',
-  '.rcpu{font-size:12px;color:var(--muted);padding:6px 10px;border:1px dashed var(--line);border-radius:8px}',
-  'body.land.inroom .main{grid-template-rows:auto auto 1fr}body.land #roomb{grid-column:1 / -1;grid-row:2;margin:0 12px 6px}body.land.inroom .pages{grid-row:3}body.land.inroom.guest #roomb{grid-column:1;grid-row:1;margin:8px 8px 6px 12px}body.land.inroom.guest .main{grid-template-rows:auto 1fr}body.land.inroom.guest .pages{grid-row:2}'
-  +'body.land #roomb{padding:6px 8px}body.land #roomb .rrow2{margin-top:4px}body.land .rchip{min-height:36px;flex-direction:row;align-items:baseline;gap:6px}',
-  'body.inroom #twcard{display:none}body.inroom.guest #sel .vs{display:none}body.inroom.guest details.acc,body.inroom.guest #freeh{display:none}',
-  '#roomc{margin-top:14px}#roomc[hidden]{display:none}#roomc .rch{display:flex;align-items:baseline;gap:8px}#roomc .rch b{font:700 15px var(--display)}#roomc .rch span{font-size:12px;color:var(--muted)}#roomc .rsum{margin:6px 0 0;font:700 14px var(--body);color:#fff3cf}',
-  '#roomc .rqa{margin-top:8px;flex-wrap:wrap}#roomc .rqa button{flex:1 1 40%}',
-  '#roomc .rlog{margin-top:10px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:rgba(6,9,23,.5);font-size:13px;line-height:1.5;min-height:34px;max-height:96px;overflow:auto}#roomc .rlog .none{color:var(--muted);font-size:12px}#roomc .rlog b{margin-right:4px}',
-  '#roomc .rqk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#roomc .rqk button{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);font:600 12.5px var(--body);padding:6px 12px;min-height:34px}',
-  '#roomc .rin{margin-top:8px;flex-wrap:nowrap}#roomc .rin input{flex:1 1 0;min-width:0;min-height:40px}#roomc .rin button{flex:none;padding:0 14px}',
-  '.rpick{margin-left:6px;font:700 10.5px var(--body);color:#1b1404;background:#e3c377;border-radius:8px;padding:1px 6px}',
-  '#slot-foe.humanfoe{border-style:dashed}',
-  '#qcb{position:fixed;display:none;top:calc(8px + env(safe-area-inset-top));right:calc(max(8px,calc((100vw - 520px)/2 + 8px)) + 52px);z-index:3;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:18px}',
-  'body.pc #qcb{right:calc(max(8px,calc((100vw - 1180px)/2 + 8px)) + 52px)}body.land #qcb{right:auto;left:calc(50% + 28px);top:calc(5px + env(safe-area-inset-top));background:rgba(23,32,71,.8)}',
-  '#qcp{position:fixed;z-index:6;top:calc(58px + env(safe-area-inset-top));right:max(8px,calc((100vw - 520px)/2 + 8px));display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid var(--line);border-radius:10px;background:rgba(10,15,36,.96)}#qcp[hidden]{display:none}body.pc #qcp{right:max(8px,calc((100vw - 1180px)/2 + 8px))}body.land #qcp{right:auto;left:calc(50% - 40px);top:calc(54px + env(safe-area-inset-top))}',
-  '#qcp button{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:600 13px var(--body);padding:7px 14px;min-height:36px;text-align:left}'
- ].join(''); document.head.appendChild(st); }
+/* 모양(CSS)은 ui/legacy.css로 옮겼다 */
 /* 방에서 나가면 띠 · 칸을 정리하고, 탭을 옮길 때마다 새로 그린다 */
 { const gp5=goPage; goPage=function(p){ gp5(p); roomDraw(); }; roomDraw(); }
 
@@ -209,7 +182,7 @@ function roomDiff(){ const cur=new Map(NET.players.map(p=>[p.pid||'host',{name:p
 { const dsm=drawSum; drawSum=function(){ dsm(); if(NET.client&&inRoom()&&NET.hs&&NET.hs.sum){ const el=$('sumline'); if(el) el.textContent='방장이 정한 판 · '+NET.hs.sum; } }; }
 /* 싸움 중 빠른 채팅 단추 자리만큼 체력 줄을 비켜 준다 */
 setInterval(()=>{ const q=document.getElementById('qcb'); document.body.classList.toggle('qchat',!!q&&q.style.display==='block'); },300);
-{ const st=document.createElement('style'); st.textContent='body.qchat:not(.land) #hud{padding-right:106px}body.land.qchat #hud{column-gap:104px}body.land.qchat #menu{margin-left:-48px}body.land.qchat #qcb{left:calc(50% + 4px)}'; document.head.appendChild(st); }
+/* 모양(CSS)은 ui/legacy.css로 옮겼다 */
 /* 방에서 나가면 채팅 기록 · 방 정보를 비운다 */
 { const nl2=netLeave; netLeave=function(q){ const r=nl2(q); NET.chatLog=[]; NET.hs=null; NET.hm=0; roomDiff.prev=null; roomDraw(); try{ drawSum(); hubCard(); }catch(x){} return r; }; }
 

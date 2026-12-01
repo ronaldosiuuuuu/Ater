@@ -105,11 +105,7 @@ on('step',dt=>{ if(!TG) return; for(const tm of [0,1]) for(const o of TG.bench[t
 on('end',()=>{ setTimeout(tagUi,0); });
 /* 교대 단추: 화면 위쪽 가운데. PC는 Q · E */
 function tagUi(){ /* 뒤의 판에서 통째로 바꿨다. 이 몸통은 쓰지 않는다 */ }
-{ const st=document.createElement('style'); st.textContent='#tagbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(96px + env(safe-area-inset-top));z-index:3;display:flex;gap:6px;align-items:flex-start;pointer-events:auto}#tagbar[hidden]{display:none}'
-   +'#tagbar button{width:96px;border:1px solid var(--aether);border-radius:10px;background:rgba(10,14,34,.82);color:var(--ink);padding:5px 6px;font:inherit;text-align:left}#tagbar button.off{border-color:var(--line);opacity:.55}'
-   +'#tagbar b{display:block;font:700 11.5px var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tagbar i{display:block;height:4px;background:#2a3566;border-radius:2px;margin:3px 0}#tagbar u{display:block;height:100%;background:#7fe9ff;border-radius:2px}#tagbar small{font-size:10.5px;color:var(--muted)}'
-   +'#tagbar .tgf{display:flex;flex-direction:column;gap:2px;margin-left:4px}#tagbar em{font-style:normal;font-size:10.5px;color:#ff9aa5;background:rgba(10,14,34,.82);border-radius:6px;padding:2px 6px;white-space:nowrap}#tagbar em.off{opacity:.45}'
-   +'body.land #tagbar{top:calc(58px + env(safe-area-inset-top))}'; document.head.appendChild(st);
+{ /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
   document.addEventListener('keydown',e=>{ if(!TG||!running||over||paused) return; const a=document.activeElement; if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')) return; const i=e.code==='KeyQ'?0:e.code==='KeyE'?1:-1; if(i<0) return; const o=TG.bench[0][i]; if(!o||o.dead) return; const w=tagWhy(0); if(w){ toast('지금은 교대할 수 없다 · '+w,1400); return; } tagSwap(0,o); }); }
 /* 고르는 화면: 태그매치는 3대3 고정, 함께 하기에서는 못 한다 */
 { let prevN=null,lastT=false; window.tagPrevReset=()=>{ prevN=null; }; const mn0=modeNote; modeNote=function(){ const tg=mode===7&&!practice; if(!KEEP){ if(tg){ if(!lastT) prevN=teamN; teamN=3; } else if(lastT&&prevN!=null){ teamN=prevN; prevN=null; } lastT=tg; } else if(tg) teamN=3; mn0(); $('size').style.display=mode===7&&!practice?'none':'';
@@ -171,7 +167,7 @@ setInterval(layoutTop,150); addEventListener('resize',layoutTop);
 if(typeof CanvasRenderingContext2D!=='undefined'&&!CanvasRenderingContext2D.prototype.roundRect){ CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){ r=Math.max(0,Math.min(typeof r==='number'?r:(Array.isArray(r)?r[0]||0:0),Math.abs(w)/2,Math.abs(h)/2)); this.moveTo(x+r,y); this.lineTo(x+w-r,y); this.quadraticCurveTo(x+w,y,x+w,y+r); this.lineTo(x+w,y+h-r); this.quadraticCurveTo(x+w,y+h,x+w-r,y+h); this.lineTo(x+r,y+h); this.quadraticCurveTo(x,y+h,x,y+h-r); this.lineTo(x,y+r); this.quadraticCurveTo(x,y,x+r,y); this.closePath(); return this; }; }
 
 /* 함께 하기: 자리가 모자라 캐릭터를 못 받은 손님은 그 판을 관전한다(조작 단추를 숨기고, 코인 · 전적 · 경험치는 세지 않는다) */
-{ const st=document.createElement('style'); st.textContent='body.spect #btns,body.spect #stick,body.spect #tagbar{visibility:hidden}'; document.head.appendChild(st);
+{ /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
   const cs1=clientStart; clientStart=function(d){ const r=cs1(d); NET.spect=!d.you; document.body.classList.toggle('spect',NET.spect); if(NET.spect) setTimeout(()=>toast('자리가 모자라 이번 판은 관전한다',3200),300); return r; };
   const nl1=netLeave; netLeave=function(q){ NET.spect=false; document.body.classList.remove('spect'); return nl1(q); };
   const sr9=showResult; showResult=function(){ if(NET.client&&NET.spect&&over){ over.paid=over.cnt=over.xp=true; } return sr9(); }; }
@@ -207,32 +203,7 @@ function onRespawn(n,t){ const b=t.base0; if(!b) return; n.base0=b; n.c=b.c; n.m
   document.addEventListener('keydown',e=>{ if(!live()||!running||over||paused) return; const a=document.activeElement; if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')) return; const i=e.code==='KeyQ'?0:e.code==='KeyE'?1:-1; if(i<0) return; e.stopImmediatePropagation(); pick(i); },true); }
 
 /* ════════════════ 1.5.3 화면 · 조작 손질 (휴대폰 · 태블릿 · PC) ════════════════ */
-{ const st=document.createElement('style'); st.textContent=[
-  /* 싸우는 중 알림은 한 줄로 짧게 */
-  '#toast.ingame{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(86vw,520px);padding:6px 12px;font-size:12.5px}',
-  /* 교대 단추: 낮은 칩 모양(32px 안팎) */
-  '#tagbar button{width:auto;min-width:92px;max-width:132px;padding:4px 8px 5px}#tagbar b{display:flex;gap:6px;align-items:baseline;justify-content:space-between}#tagbar b small{font-weight:600}#tagbar i{margin:3px 0 0}',
-  '#tagbar .tgf{flex-direction:row;flex-wrap:wrap;max-width:120px}#tagbar em{font-size:10px;padding:1px 5px}',
-  /* 왼손 배치: 단추 묶음도 거울처럼(기본 공격이 바깥쪽) */
-  'body.lefty #btns{direction:rtl}body.lefty #btns>*{direction:ltr}',
-  /* 세로 화면: 스틱 칸이 화면 폭의 30%를 넘지 않게, 조작 크기를 키우면 함께 커지게 */
-  'body:not(.land):not(.pc) #pad{grid-template-columns:clamp(92px,calc(128px*var(--ui)),30vw) 1fr}body.lefty:not(.land):not(.pc) #pad{grid-template-columns:1fr clamp(92px,calc(128px*var(--ui)),30vw)}',
-  /* 노치 · 홈 막대(안전 영역) */
-  '#hud{padding-top:calc(7px + env(safe-area-inset-top))}body.land #hud{padding-top:calc(5px + env(safe-area-inset-top))}',
-  '#menu{top:calc(8px + env(safe-area-inset-top));width:44px;height:44px;font-size:17px;right:max(8px,calc((100vw - 520px)/2 + 8px))}body.pc #menu{right:max(8px,calc((100vw - 1180px)/2 + 8px))}body.land #menu{top:calc(5px + env(safe-area-inset-top));margin-left:-22px;right:auto}',
-  'body:not(.land):not(.pc) #pad{padding-bottom:calc(10px + env(safe-area-inset-bottom));height:calc(196px*var(--ui) + env(safe-area-inset-bottom))}body.xs:not(.land):not(.pc) #pad{height:calc(268px*var(--ui) + env(safe-area-inset-bottom))}',
-  '.overlay .wrap{padding-top:calc(16px + env(safe-area-inset-top))}.overlay .dock{padding-bottom:calc(12px + env(safe-area-inset-bottom))}.shell{padding-top:env(safe-area-inset-top)}',
-  /* 가로 화면의 창: 아래 단추들을 한 줄로 나란히(세로로 쌓이면 화면 절반을 덮는다) */
-  'body.land .overlay:not(#sel) .dock{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}body.land .overlay:not(#sel) .dock>button{flex:1 1 150px;width:auto;margin:0;min-height:44px}body.land .overlay:not(#sel) .dock>.go{flex:2 1 220px}',
-  /* 좁은 세로 화면의 캐릭터 고르기: 찾기 줄을 한 줄로 */
-  '@media (max-width:420px){.crow{flex-wrap:nowrap;gap:6px}.crow #q{flex:1 1 0;min-width:0}.crow button{flex:none;max-width:28vw;padding:0 8px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}',
-  /* 좁은 화면의 뽑기 결과: 네 칸씩 */
-  '@media (max-width:400px){.gst{grid-template-columns:repeat(4,1fr)}}.gst .gc .ft em{word-break:keep-all}',
-  /* 만들기 창의 이름 칸이 납작해지지 않게 */
-  '#build input[type="text"],#build input:not([type]){min-height:40px}',
-  /* 창 제목이 늦게 뜨던 것을 빠르게 */
-  '@media (prefers-reduced-motion:no-preference){.overlay .brand h1{animation-duration:.45s}}'
- ].join(''); document.head.appendChild(st); }
+/* 모양(CSS)은 ui/legacy.css로 옮겼다 */
 /* 교대 단추 모양: 이름과 상태를 한 줄에 */
 { const tu0=tagUi; tagUi=function(){ tu0(); const el=document.getElementById('tagbar'); if(!el||el.hidden||!TG) return; el.querySelectorAll('button[data-tg]').forEach(b=>{ const sm=b.querySelector('small'),bb=b.querySelector('b'); if(sm&&bb&&sm.parentNode!==bb) bb.appendChild(sm); }); }; }
 /* 스킬 단추 글자가 단추에 다 들어가게: 넘치면 글자를 줄이고, 그래도 넘치면 두 줄로 */
@@ -248,8 +219,8 @@ function fitSk(){ document.querySelectorAll('#btns .sk .nm').forEach(el=>{ el.st
 /* 소리 · 음악 끄기는 다음에 켤 때도 그대로 */
 { try{ const v=JSON.parse(localStorage.getItem('aetherSound')||'{}'); if(v.m){ muted=true; $('p-mute').textContent='소리 켜기'; } if(v.b){ bgmOff=true; $('bgmb').textContent='음악 켜기'; } }catch(x){}
   const keep=()=>{ try{ localStorage.setItem('aetherSound',JSON.stringify({m:muted?1:0,b:bgmOff?1:0})); }catch(x){} }; $('p-mute').addEventListener('click',()=>setTimeout(keep,0)); $('bgmb').addEventListener('click',()=>setTimeout(keep,0)); }
-/* 결과 화면 '캐릭터 바꾸기'는 캐릭터 탭으로 */
-{ const bk1=$('back').onclick; $('back').onclick=function(ev){ const m=showResult.last; const r=bk1.call(this,ev); if(!m&&!NET.client&&!(TW&&TW.on)&&$('tower').hidden) goPage('chars'); return r; }; }
+/* 결과 화면 '캐릭터 바꾸기'는 캐릭터 탭으로(뒤로 가기 · Esc로 닫을 때는 탭을 그대로 둔다: ui/bridge.js가 사건에 uiKeep을 단다) */
+{ const bk1=$('back').onclick; $('back').onclick=function(ev){ const m=showResult.last; const r=bk1.call(this,ev); if(!m&&!NET.client&&!(TW&&TW.on)&&$('tower').hidden&&!(ev&&ev.uiKeep)) goPage('chars'); return r; }; }
 /* 레이드 결과 화면의 상대 칸은 보스로(가장 가까운 잡몹이 아니라) */
 { const fn0=finish; finish=function(w){ if(!over&&mode===6&&!practice){ const bz=ents.find(o=>o.c&&o.c.mon); if(bz) foe=bz; } return fn0(w); }; }
 /* 뽑기 연출: 카드 쪽을 누르면 한 번에 모두 뒤집고, 한 번 더 누르면 결과로 */

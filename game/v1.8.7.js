@@ -72,7 +72,7 @@ function frDraw(){ const sec=document.querySelector('section[data-page="net"]');
    +(FRD.list.length?FRD.list.map(x=>row(x,B('data-inv="'+x.c+'"','초대',!inRm)+B('data-del="'+x.c+'"','지우기'))).join(''):'<p class="note">아직 친구가 없다. 같은 방에 있었던 사람은 아래 「최근 함께한 사람」에 남는다.</p>')
    +(rec.length?'<h2>최근 함께한 사람</h2>'+rec.map(x=>row(x,B('data-fadd="'+x.c+'"','친구로'))).join(''):'')
    +'<p class="note">서로 친구로 등록하면 접속 중인지와 마지막 접속 시간이 보인다. 친구가 게임을 켜 두고 있으면 「초대」로 지금 방에 바로 부른다. 친구로 등록한 사람의 초대만 받는다. 설정의 「친구 초대 받기」로 끌 수 있다.</p>'; }
-{ const st=document.createElement('style'); st.textContent='#frbox .pl{flex-wrap:wrap;gap:6px}#frbox .frb{height:32px;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:12.5px;flex:0 0 auto}#frbox .frb:first-of-type{margin-left:auto}#frbox .frb:disabled{opacity:.45}#frbox #fr-copy{flex:0 0 auto;padding:0 16px}#frbox .frc{white-space:nowrap;letter-spacing:.08em}'; document.head.appendChild(st);
+{ /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
   document.addEventListener('click',e=>{ const t=e.target; if(!t||!t.closest) return; const box=t.closest('#frbox'); if(!box) return;
     if(t.id==='fr-copy'){ const v=frShow(FRD.id); (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('친구 코드를 복사했다 · '+v,2000),()=>toast('친구 코드 '+v,3000)); return; }
     if(t.id==='fr-add'){ const i=$('fr-in'); if(friendAdd(i.value)){ i.value=''; toast('친구로 더했다',1600); } return; }
@@ -90,7 +90,7 @@ setTimeout(frStart,1500);
 
 /* ════════════════ 1.8.7 무작위 제한 안내 ════════════════
    지금 설정으로는 빈 칸을 가진 캐릭터로 채울 수 없으면, 싸우기를 누르기 전에 고르는 화면의 싸우기 단추 위에 미리 알린다 */
-{ const st=document.createElement('style'); st.textContent='#shortv{margin:6px 0 8px;padding:9px 12px;border:1px solid var(--gold);border-radius:10px;background:rgba(227,195,119,.08);font-size:13px;line-height:1.45;color:var(--ink)}#shortv b{color:var(--gold)}#shortv .row{margin-top:6px}#shortv button{height:34px;min-height:34px;font-size:13px}'; document.head.appendChild(st);
+{ /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
   let sig='';
   setInterval(()=>{ try{ const sel=$('sel'),dock=document.querySelector('#sel .main>.dock'); if(!sel||sel.hidden||!dock||running) return; const s=typeof randShort==='function'?randShort():null,k=s?s.tm+':'+s.need+':'+s.have:'';
       let el=$('shortv'); if(k===sig&&(!!el===!!s)) return; sig=k; if(!s){ if(el) el.remove(); return; }

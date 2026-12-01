@@ -9,9 +9,9 @@
   6. 재접속: 손님이 대기실에서 · 판 중에 · 결과 화면에서 끊겼다 다시 들어오면 제 자리(편 · 캐릭터)로 돌아오고,
      판 중이면 제 캐릭터를 돌려받고, 결과 화면이었으면 다음 판에 들어간다
   7. 방장이 태그매치를 고르면 손님이 캐릭터 탭의 「우리 팀」 칸 둘을 골라, 그 둘이 방장 쪽에 닿고 판에 들어간다
-  8. 손님이 창(캐릭터 상세 · 보유 권능 및 장비 · 시너지 · 주시 도감 · 조작법 · 채팅)을 연 채 방장이 판을 시작하면
-     창이 닫히고 손님 화면 가운데가 경기장인지 — 지금 판에서 남는 창(KNOWN_LEFT: 보유 · 시너지 · 주시 도감 · 조작법)은
-     「알려진 문제」로 따로 찍고, 그 밖의 창이 남으면 새 실패다
+  8. 손님이 창(캐릭터 상세 · 보유 권능 및 장비 · 시너지 · 주시 도감 · 조작법 · 채팅 · 업적 · 조작키 · 가방 세부 · 유희 시트 ·
+     조합 캐릭터)을 연 채 방장이 판을 시작하면 창이 모두 닫히고 손님 화면 가운데가 경기장인지(1단계 창 등록부 UI.closeAll).
+     남아도 되는 창(KNOWN_LEFT)을 두면 그 창은 「알려진 문제」로 따로 찍고, 그 밖의 창이 남으면 새 실패다
 그리고 그동안 화면에 스크립트 오류가 없어야 한다.
 
 끊김은 실제 연결(PeerJS)이 닫힐 때를 흉내 낸다. 손님 쪽은 clientLost(…, true)로 조용히 나가 같은 자리 표로 다시 잇고,
@@ -44,11 +44,17 @@ WINS = [
     ('jwv', '주시 도감', "jwDex()"),
     ('welcome', '조작법', "$('helpb').click()"),
     ('chatv', '채팅', "chatSheet(true)"),
+    ('achv', '업적', "achScreen()"),
+    ('keysv', '조작키', "keysScreen()"),
+    ('bagv', '가방 세부', "bagPop('sh')"),
+    ('yh-sheet', '유희 시트', "yhRule()"),
+    ('build', '조합 캐릭터', "$('buildb').click()"),
 ]
 
-# 판 시작 때 손님 창이 닫히지 않는 알려진 문제의 범위(3.4.1에서 남는 창). 이 밖의 창이 남거나, 남은 창이 없는데 가운데가
-# 경기장이 아니면 알려진 문제가 아니라 새 실패로 친다(알려진 문제가 다른 고장을 덮지 않게). 고친 단계에서 여기서도 뺀다
-KNOWN_LEFT = {'twinv', 'sywin', 'jwv', 'welcome'}
+# 판 시작 때 손님 창이 닫히지 않는 알려진 문제의 범위. 이 밖의 창이 남거나, 남은 창이 없는데 가운데가
+# 경기장이 아니면 알려진 문제가 아니라 새 실패로 친다(알려진 문제가 다른 고장을 덮지 않게). 고친 단계에서 여기서도 뺀다.
+# 3.4.1에서는 보유 · 시너지 · 주시 도감 · 조작법이 남았다. 1단계 창 등록부(UI.closeAll)로 모두 닫히게 되어 비었다
+KNOWN_LEFT = set()
 
 # 손님 쪽에서 본 내 자리(방장 명단에서 나를 찾는다)
 SEAT_G = "()=>{ const p=NET.players.find(x=>x.pid===NET.pid); return {client:!!NET.client, tx:!!NET.tx, pid:NET.pid, n:NET.players.length, team:p?p.team:null, key:p?p.key:null, name:p?p.name:null}; }"
@@ -196,7 +202,8 @@ def main():
             return {center:e?(o?'#'+o.id:e.tagName):'', stage:!!(e&&e.closest('#stage')), left}; }""", opened)
         names = dict((w[0], w[1]) for w in WINS)
         extra = [x for x in st['left'] if x not in KNOWN_LEFT]
-        check('판 시작 때 손님이 열어 둔 창 가운데 알려진 것(#%s) 밖은 닫히고, 남은 창이 없으면 가운데가 경기장이다' % ' · #'.join(sorted(KNOWN_LEFT)),
+        check(('판 시작 때 손님이 열어 둔 창 가운데 알려진 것(#%s) 밖은 닫히고, 남은 창이 없으면 가운데가 경기장이다' % ' · #'.join(sorted(KNOWN_LEFT)))
+              if KNOWN_LEFT else '판 시작 때 손님이 열어 둔 창(%d개)이 모두 닫히고 가운데가 경기장이다' % len(opened),
               not extra and (st['stage'] or bool(st['left'])),
               '남은 창 ' + (', '.join('#%s(%s)' % (x, names.get(x, '')) for x in extra) or '없음') + ' · 가운데 ' + st['center'])
         note('판 시작 때 손님이 열어 둔 창이 닫히고 가운데가 경기장이다', st['stage'] and not st['left'],

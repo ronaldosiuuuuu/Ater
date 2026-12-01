@@ -273,22 +273,6 @@ function jwTick(){ let src=null; try{ if(running&&!practice){ if(NET.client) src
 setInterval(()=>{ try{ jwHud(); }catch(x){} try{ jwTick(); }catch(x){} },250);
 
 /* ── 화면 ── */
-/* 3.0.2: 진영마다 글씨체와 색을 달리한다(글씨체를 못 받으면 원래 글씨체로 보인다) · 알림 종류마다 딱지 · 싸움 중 시련 표시 */
-const JWCSS='.jw-box .ln{position:relative;padding:3px 0 3px 9px;border-left:2px solid var(--c,var(--line));margin:3px 0}.jw-box.fresh .ln{animation:jwin .45s both}.jw-box.fresh .ln:nth-of-type(2){animation-delay:.12s}.jw-box.fresh .ln:nth-of-type(3){animation-delay:.24s}.jw-box.fresh .ln:nth-of-type(4){animation-delay:.36s}.jw-box.fresh .ln:nth-of-type(n+5){animation-delay:.48s}@keyframes jwin{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.jw-box.fresh .ln{animation:none}}'
- +'.jw-fb{display:inline-block;font:600 10.5px/1.5 var(--body);letter-spacing:.06em;border:1px solid var(--c,var(--line));color:var(--c,var(--muted));border-radius:4px;padding:0 5px;margin-right:6px;vertical-align:1px;white-space:nowrap}.jw-box .nm{color:var(--c,var(--gold))}'
- +'.jw-box .ln.q{border-left-color:transparent;padding-left:22px;font-style:normal;color:var(--c,var(--muted));font-size:15px;line-height:1.5;text-shadow:0 0 10px color-mix(in srgb,var(--c,#fff) 40%,transparent)}'
- +'.jw-box .ln.inv{background:linear-gradient(90deg,color-mix(in srgb,var(--c,#e3c377) 16%,transparent),transparent);border-radius:0 6px 6px 0}.jw-box .ln.fail{color:var(--muted)}'
- +'.jw-box .jf0,.jw-card b.jf0,.jw-chip.jf0{font-family:var(--display);font-weight:600;letter-spacing:.04em}'
- +'.jw-box .jf1,.jw-card b.jf1,.jw-chip.jf1{font-family:"Kirang Haerang",var(--display);font-weight:400;font-size:1.22em;letter-spacing:.03em}'
- +'.jw-box .jf2,.jw-card b.jf2,.jw-chip.jf2{font-family:"Song Myung",var(--display);font-weight:400;font-size:1.08em;text-shadow:0 0 8px rgba(255,80,100,.5)}'
- +'.jw-box .jf3,.jw-card b.jf3,.jw-chip.jf3{font-family:"Do Hyeon",var(--body);font-weight:400;font-size:1.1em}'
- +'.jw-box .jf4,.jw-card b.jf4,.jw-chip.jf4{font-family:"Nanum Brush Script",var(--display);font-weight:400;font-size:1.5em;line-height:1}'
- +'.jw-box .jf5,.jw-card b.jf5,.jw-chip.jf5{font-family:"Gugi",var(--body);font-weight:400;letter-spacing:.05em}'
- +'.jw-box .jf6,.jw-card b.jf6,.jw-chip.jf6{font-family:"Orbit",var(--mono,monospace);font-weight:400;letter-spacing:.05em;word-spacing:-.3em}'
- +'.jw-card b{color:var(--c,var(--ink))}.jw-card p{font-size:13.5px}'
- +'.jw-box .ln.iv{background:linear-gradient(90deg,color-mix(in srgb,var(--c,#e3c377) 22%,transparent),transparent);border-radius:0 6px 6px 0}.jw-more summary{font-size:12.5px;color:var(--muted);padding:6px 0;cursor:pointer}'
- +'#jw-tick{position:fixed;right:max(8px,env(safe-area-inset-right,0px));top:120px;z-index:6;pointer-events:none;width:min(58vw,400px);display:flex;flex-direction:column;align-items:flex-end;gap:3px;border:0;background:none;padding:0;margin:0}#jw-tick{contain:layout style}#jw-tick .ln{background:rgba(8,12,28,.8);border-radius:0 8px 8px 0;padding:3px 8px;margin:0;font-size:12px;line-height:1.45;color:var(--ink);max-width:100%;animation:none;transition:opacity .4s}#jw-tick [class*="jf"]{font-family:var(--body);font-size:1em;font-weight:700;letter-spacing:0;line-height:inherit;text-shadow:none}#jw-tick .ln.out{opacity:0}#jw-tick .ln.al{opacity:.86;border-left-style:dashed}#jw-tick .ln.q{font-size:12.5px;padding-left:12px;text-shadow:none}#jw-tick .ln.iv{background:rgba(8,12,28,.86);border-left-width:4px}'
- +'#jw-hud{position:fixed;right:max(8px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 64px);z-index:6;pointer-events:none;font:600 12.5px/1.4 var(--body);padding:3px 12px;border-radius:999px;border:1px solid var(--warn,#f0b062);color:var(--warn,#f0b062);background:rgba(8,12,28,.78);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}#jw-hud.bad{border-color:var(--line);color:var(--muted)}';
 const JWNM=JW.B.slice().sort((a,b)=>b.t.length-a.t.length);
 /* 알림 한 줄을 꾸민다: 진영 딱지 · 존재 이름(진영 글씨체) · 종류 딱지. 돌려주는 것은 [줄, 진영 번호] */
 function jwLineEl(s,pf){ jwFonts(); if(s[0]==='“'){ const q=jwEl('div','ln q'+(pf>=0?' jf'+pf:''),s); if(pf>=0) q.style.setProperty('--c',JW.FCOL[JW.F[pf]]); return [q,pf]; }
@@ -300,13 +284,7 @@ function jwLineEl(s,pf){ jwFonts(); if(s[0]==='“'){ const q=jwEl('div','ln q'+
     if(m) d.appendChild(tag(b.f)); else d.appendChild(tag(/시련/.test(after)?'시련':/초대/.test(after)?'초대':'가호','var(--gold)'));
     if(/초대합니다/.test(after)) d.classList.add('inv'); if(/^. (.{1,20}에게 )?개입합니다\. 「/.test(after)){ d.classList.add('iv'); d.appendChild(tag('개입','var(--gold)')); } d.append(jwEl('span','nm jf'+fi,b.t),after); return [d,fi]; }
   const k=/넘지 못했/.test(t)?['시련','fail']:/시련/.test(t)?['시련','']:/훼방/.test(t)?['반목','']:/부릅니다/.test(t)?['부름','']:/지켜본 존재/.test(t)?['종합','']:['알림','']; d.appendChild(tag(k[0],k[1]?'':'var(--gold)')); if(k[1]) d.classList.add(k[1]); d.appendChild(document.createTextNode(t)); return [d,-1]; }
-{ const st=document.createElement('style');
-  st.textContent='.jw-box{border:1px solid var(--line);border-radius:10px;background:#0a0f24;padding:8px 10px;margin:8px 0}.jw-box h3{margin:0 0 4px;font-size:12px;letter-spacing:.2em;color:var(--gold)}.jw-box .ln{font-size:13px;line-height:1.6;color:var(--ink);word-break:keep-all;padding:1px 0}.jw-box .ln.q{color:var(--muted);padding-left:10px;font-style:italic}'
-   +'.jw-card{display:block;width:100%;text-align:left;border:1px solid var(--line);border-left:3px solid var(--c,var(--gold));border-radius:2px 10px 10px 2px;background:var(--deep);color:var(--ink);font:inherit;padding:8px 10px;margin:6px 0}.jw-card b{font:600 14.5px var(--display)}.jw-card i{font-style:normal;font-size:11.5px;margin-left:6px;color:var(--c,var(--gold))}.jw-card p{margin:3px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink)}.jw-card small{display:block;margin-top:2px;font-size:11.5px;color:var(--muted)}'
-   +'.jw-row{display:flex;gap:8px;margin:6px 0}.jw-row>button{flex:1 1 0;margin:0!important;min-width:0}.jw-tr{border-left:3px solid var(--warn);padding:4px 8px;margin:6px 0;font-size:12.5px;line-height:1.55;background:var(--deep);border-radius:2px 8px 8px 2px}.jw-tr b{color:var(--warn)}'
-   +'.jw-chip{display:inline-block;font-size:12px;line-height:1.7;padding:0 9px;border-radius:999px;border:1px solid var(--c,var(--line));color:var(--c,var(--ink));margin:2px 4px 2px 0;white-space:nowrap}#jwv{z-index:30}'
-   +JWCSS;
-  document.head.appendChild(st); }
+/* 모양(CSS)은 ui/legacy.css로 옮겼다 */
 /* 싸움 화면 위 칸(체력 줄)의 아래 끝. 화면 크기가 바뀔 때와 2초마다만 다시 잰다(잴 때마다 화면을 다시 계산하게 되므로) */
 const JWTOP={y:0,at:0}; addEventListener('resize',()=>{ JWTOP.at=0; });
 function jwTop(){ const t=performance.now(); if(t-JWTOP.at>2000){ JWTOP.at=t; try{ const hb=$('hud'),r=hb&&hb.getBoundingClientRect(); if(r&&r.height) JWTOP.y=Math.round(r.bottom); }catch(x){} } return JWTOP.y; }

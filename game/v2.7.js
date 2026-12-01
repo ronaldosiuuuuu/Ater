@@ -69,8 +69,7 @@ BAGK.push('pl');
     PLDROP=(d.a==='rw'||d.a==='buy')&&typeof d.drop==='string'&&hasK(POWERS,d.drop)?d.drop:null; try{ return ca.apply(this,arguments); } finally{ PLDROP=null; } }; }
 
 /* ════════ 화면 ════════ */
-{ const st=document.createElement('style'); st.textContent='.pl-tag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;border:1px solid rgba(227,195,119,.5);font:700 11px var(--body);line-height:1.6;color:var(--gold);vertical-align:1px;white-space:nowrap}.pl-tag.new{border-color:var(--line);color:var(--muted)}.pl-tag.max{background:var(--gold);color:#1a1405}'
-   +'#tw-body .pl-line{margin:4px 0 0;font-size:12.5px;color:var(--gold)}#tw-body .pl-slots{display:block;width:max-content;margin:6px 0 2px;padding:1px 10px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;color:var(--ink)}#tw-body .pl-slots.full{border-color:var(--foe);color:var(--foe)}#sywin .pl-pick{display:block;width:100%;text-align:left}'; document.head.appendChild(st); }
+/* 모양(CSS)은 ui/legacy.css로 옮겼다 */
 const plPct=L=>Math.round(plK(L)*100)+'%';
 const plTag=(L,cls)=>'<span class="pl-tag'+(cls?' '+cls:'')+'">Lv.'+L+'</span>';
 /* 보상 · 상인 칸에 레벨 줄을 붙인다. box 안의 [attr="i"] 칸과 list[i]를 짝짓는다 */
