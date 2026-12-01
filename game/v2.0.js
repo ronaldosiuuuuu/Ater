@@ -253,13 +253,7 @@ function twFix20(){ if(!TW) return; if(!SY[TW.free]) delete TW.free; for(const k
   const b=TW.bought&&typeof TW.bought==='object'?TW.bought:{}; TW.bought={train:Math.max(0,Math.min(999,b.train|0)),hone:Math.max(0,Math.min(999,b.hone|0))}; if(TW.next&&TW.next.aff&&!hasK(AFFIX,TW.next.aff)) delete TW.next.aff; }
 
 /* ── 화면 ── */
-{ const st=document.createElement('style'); st.textContent=
-   '.sy-row{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 8px}.sy-c{font:inherit;font-size:12px;line-height:1.7;padding:0 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:transparent;white-space:nowrap}'
-  +'.sy-c.on{color:var(--ink);border-color:var(--gold);background:rgba(227,195,119,.14)}.sy-c b{color:var(--gold);font-weight:700}.sy-note{font-size:12px;color:var(--gold);margin:6px 0 0;white-space:pre-line}'
-  +'.sy-g{font-size:12px;letter-spacing:.12em;color:var(--gold);margin:14px 0 4px}.sy-t{display:block;font-size:13px;color:var(--muted);white-space:pre-line}.sy-t.on{color:var(--ink)}'
-  +'.sy-btns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}.sy-btns .ghost{flex:1 1 140px}.sy-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin:8px 0}'
-  +'.sy-ct{white-space:pre-wrap;font-size:13px;line-height:1.6;color:var(--ink);margin:6px 0 0}details.sy-d{margin:6px 0}details.sy-d summary{cursor:pointer;color:var(--gold);font-size:13px}';
-  document.head.appendChild(st); }
+/* 모양(CSS)은 ui/legacy.css로 옮겼다 */
 const syChip=(k,n)=>{ const t=syTier(k,n),nx=syNext(k,n); return '<span class="sy-c'+(t?' on':'')+'">'+esc(k)+' <b>'+n+'</b>'+(nx?'/'+nx:'')+(t?' · '+t+'단계':'')+'</span>'; };
 const syRow=n=>{ const ks=SYN_NAMES.filter(k=>n[k]).sort((a,b)=>(syTier(b,n[b])-syTier(a,n[a]))||(n[b]-n[a])); return ks.length?'<div class="sy-row">'+ks.map(k=>syChip(k,n[k])).join('')+'</div>':''; };
 /* 보유 권능 및 장비 창의 시너지 칸(1.9.10의 꼬리표 칸을 갈아 끼운다) */

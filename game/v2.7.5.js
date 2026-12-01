@@ -15,10 +15,7 @@
 setInterval(()=>{ try{ const b=$('p-quit'); if(!b||!b.offsetParent) return; const live=typeof TW!=='undefined'&&TW&&TW.on&&running&&!NET.client; if(live&&b.textContent==='그만두기') b.textContent='그만두기 (등반이 여기서 끝난다)'; else if(live&&b.textContent==='한 번 더 누르면 그만둔다') b.textContent='한 번 더 누르면 등반이 끝난다'; else if(!live&&/등반이/.test(b.textContent)) b.textContent='그만두기'; }catch(x){} },300);
 
 /* ── 2) 함께하는 사람 칸 ── */
-{ const st=document.createElement('style'); st.textContent='#co-stat{margin:10px 0;border:1px solid var(--line);border-radius:12px;background:var(--deep);padding:10px 12px}#co-stat h3{margin:0 0 6px;font:700 13px var(--body);color:var(--gold);display:flex;align-items:center;gap:8px}#co-stat h3 span{margin-left:auto;font-weight:600;color:var(--muted)}#co-stat h3 span.all{color:#8ff0b0}'
-   +'#co-stat .cr{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px;border-top:1px solid rgba(255,255,255,.05)}#co-stat .cr b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#co-stat .cr small{color:var(--muted);font-size:11.5px}#co-stat .cs{flex:0 0 auto;padding:1px 10px;border-radius:999px;font:700 12px var(--body);line-height:1.7;border:1px solid var(--line);color:var(--muted);white-space:nowrap}#co-stat .cs.ok{border-color:#4be38a;color:#8ff0b0;background:rgba(75,227,138,.1)}#co-stat .cs.wait{border-color:var(--gold);color:var(--gold);background:rgba(227,195,119,.1)}'
-   +'#co-stat .cc{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#co-stat .cc em{color:var(--muted);font-style:normal}#co-stat .cb{display:flex;gap:6px;margin-top:8px}#co-stat .cb button{flex:1 1 0;min-width:0;height:36px;min-height:36px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);font-size:13px;padding:0 4px}#co-stat .cb #co-chat{flex:1.3 1 0;border-color:var(--aether)}'
-   +'#tw-go.co-ready{box-shadow:0 0 0 2px #4be38a,0 0 18px rgba(75,227,138,.45)}#tw-go.co-wait{opacity:.72}'; document.head.appendChild(st); }
+/* 모양(CSS)은 ui/legacy.css로 옮겼다 */
 const COPH={rew:'보상을 고르는 중',shop:'상인을 보는 중',fork:'길을 고르는 중',next:'올라갈 준비를 마쳤다'};
 const coPhase=()=>TW.rew?'rew':TW.shop?'shop':TW.fork?'fork':TW.next?'next':'';
 /* 사람마다 [이름, 방장인가, 나인가, 상태(ok · wait · ''), 글] */

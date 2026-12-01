@@ -4,8 +4,7 @@
      방장은 제 자료로 그리고, 손님에게는 twme의 mates로 보낸다(game/v1.8.4.js의 fix가 거른다 · 보기만 한다).
    · 상인: 손님이 「상인 다 봤다」를 누르면(twc a:'done') 방장과 다른 사람에게 「다 봤음」으로 보인다. 모두 다 보면 방장의 「떠난다」 단추가 초록 테두리가 된다.
    · 정리: 글로만 적던 「함께하는 사람」 줄(이름: 시너지)은 칸으로 옮겼으니 뺀다. 아래 game/v2.7.5.js의 coRows · coStatHtml을 갈아 끼운다. */
-{ const st=document.createElement('style'); st.textContent='#co-stat .cr{flex-wrap:wrap;cursor:pointer;row-gap:3px}#co-stat .cr:active{opacity:.75}#co-stat .cr .ci{flex:1 0 100%;display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden}#co-stat .cr .hb{flex:0 0 74px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}#co-stat .cr .hb i{display:block;height:100%;background:#4be38a;border-radius:3px}#co-stat .cr .hb.low i{background:var(--foe)}#co-stat .cr .ci b{flex:none;color:var(--ink);font-weight:600}#co-stat .cr .ci span{overflow:hidden;text-overflow:ellipsis}#co-stat .cs.shop{border-color:var(--aether);color:var(--aether)}#co-stat p.ch{font-size:11.5px;color:var(--muted);margin:4px 0 0;padding:0;border:0;background:none;box-shadow:none;border-radius:0}'
-   +'#tw-shopout.co-ready{box-shadow:0 0 0 2px #4be38a,0 0 18px rgba(75,227,138,.45)}#co-mine #co-done{width:100%;margin:6px 0 8px}#co-mine #co-done.on{border-color:#4be38a;color:#8ff0b0}#sywin .mt-l{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}#sywin .mt-l span{font-size:12.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--deep);white-space:nowrap}#sywin .mt-l span b{color:var(--gold)}'; document.head.appendChild(st); }
+/* 모양(CSS)은 ui/legacy.css로 옮겼다 */
 const COST={wait:['wait','고르는 중'],ok:['ok','준비됨'],shop:['shop','상인 보는 중'],done:['ok','다 봤음'],fork:['','길 고르는 중']};
 /* 방장: 사람마다 {이름 · 캐릭터 · 방장인가 · 체력 · 증표 · 권능 · 레벨 · 장비 · 상태 · 높은 시너지} */
 function coMates(forPid){ const L=[],ph=coPhase(); if(!coOn()) return L;

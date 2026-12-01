@@ -2,7 +2,7 @@
  "v": 1,
  "base": "3.4.1",
  "made": "2026-12-01",
- "about": "UI 리빌딩(새 화면은 4.0.0 한 번에 낸다) 동안 지킬 것 목록. 0단계(준비)에 3.4.1 코드로 만들었다. 다른 점검 도구(ui_check · ui_lint)와 뒤 단계 작업자가 읽는다. 파일:줄은 3.4.1 기준이고, 코드가 바뀌면 줄이 밀리니 이름과 뜻으로 찾는다.",
+ "about": "UI 리빌딩(새 화면은 4.0.0 한 번에 낸다) 동안 지킬 것 목록. 0단계(준비)에 3.4.1 코드로 만들었다. 다른 점검 도구(ui_check · ui_lint)와 뒤 단계 작업자가 읽는다. 파일:줄은 3.4.1 기준이고, 코드가 바뀌면 줄이 밀리니 이름과 뜻으로 찾는다. 1단계(ui/ 뼈대 · CSS 옮기기)에 index.html <style>과 JS가 넣던 <style>을 ui/legacy.css로 옮기며, 고친 파일의 파일:줄은 옮긴 뒤 자리로 고쳐 적었다. 1단계 ⑤ ⑥ ⑦에 창 등록부(ui/base.js UI.reg · ui/bridge.js 창 표) · 층 표(ui/legacy.css 끝) · 뒤로/Esc 맨 바깥 한 겹 · 판 시작 때 UI.closeAll을 넣고 timers · layer_plan · layers · overlays를 그에 맞게 고쳤다(overlays의 back · esc는 고친 뒤 값, 3.4.1 값은 was).",
  "how": {
   "auto": "required_at_load · required_selectors · load_lookups 는 python tools/ui_contract_scan.py(전부 돌리기)가 만든다. --write로 이 파일의 그 칸만 고쳐 쓰고, --check로 지금 코드와 견준다",
   "hand": "나머지 칸은 계획(plan.architecture · plan.keepStable · plan.tokens)을 옮겨 적고 코드에서 찾은 파일:줄을 붙였다",
@@ -183,7 +183,7 @@
   "list": [
    {
     "id": "stage",
-    "line": "index.html:381",
+    "line": "index.html:30",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -202,7 +202,7 @@
    },
    {
     "id": "cv",
-    "line": "index.html:381",
+    "line": "index.html:30",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -221,7 +221,7 @@
    },
    {
     "id": "szone",
-    "line": "index.html:382",
+    "line": "index.html:31",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -240,7 +240,7 @@
    },
    {
     "id": "stick",
-    "line": "index.html:384",
+    "line": "index.html:33",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -259,7 +259,7 @@
    },
    {
     "id": "menu",
-    "line": "index.html:394",
+    "line": "index.html:43",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -278,7 +278,7 @@
    },
    {
     "id": "sel",
-    "line": "index.html:396",
+    "line": "index.html:45",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -294,15 +294,15 @@
     "lookups_at": [
      "engine.js:627",
      "game/v1.0-1.2.js:190",
-     "game/v1.3-1.5.js:153",
+     "game/v1.3-1.5.js:149",
      "game/v1.8.7.js:95",
-     "game/v2.9.4.js:40",
-     "game/v2.9.4.js:47"
+     "game/v2.9.4.js:34",
+     "game/v2.9.4.js:41"
     ]
    },
    {
     "id": "nav",
-    "line": "index.html:397",
+    "line": "index.html:46",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -318,13 +318,13 @@
     "lookups_at": [
      "engine.js:671",
      "engine.js:672",
-     "game/v1.3-1.5.js:165",
+     "game/v1.3-1.5.js:161",
      "net.js:185"
     ]
    },
    {
     "id": "slot-me",
-    "line": "index.html:402",
+    "line": "index.html:51",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -345,7 +345,7 @@
    },
    {
     "id": "slot-foe",
-    "line": "index.html:403",
+    "line": "index.html:52",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -361,14 +361,14 @@
     "lookups_at": [
      "engine.js:570",
      "engine.js:581",
-     "game/v1.6-1.7.0.js:171",
+     "game/v1.6-1.7.0.js:165",
      "game/v1.7.1-1.8.3.js:35",
-     "game/v1.8.14.js:48"
+     "game/v1.8.14.js:36"
     ]
    },
    {
     "id": "pages",
-    "line": "index.html:405",
+    "line": "index.html:54",
     "when": "tab:chars",
     "phase": "tab:chars",
     "scen": [
@@ -383,12 +383,12 @@
     "error": "Cannot set properties of null (setting 'scrollTop')",
     "lookups_at": [
      "engine.js:671",
-     "game/v2.9.4.js:50"
+     "game/v2.9.4.js:44"
     ]
    },
    {
     "id": "size",
-    "line": "index.html:410",
+    "line": "index.html:59",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -406,12 +406,12 @@
      "engine.js:595",
      "engine.js:615",
      "game/core.js:344",
-     "game/v1.3-1.5.js:115"
+     "game/v1.3-1.5.js:111"
     ]
    },
    {
     "id": "mode",
-    "line": "index.html:411",
+    "line": "index.html:60",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -433,7 +433,7 @@
    },
    {
     "id": "raid",
-    "line": "index.html:412",
+    "line": "index.html:61",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -454,7 +454,7 @@
    },
    {
     "id": "monrow",
-    "line": "index.html:413",
+    "line": "index.html:62",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -474,7 +474,7 @@
    },
    {
     "id": "mon",
-    "line": "index.html:413",
+    "line": "index.html:62",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -493,7 +493,7 @@
    },
    {
     "id": "monhp",
-    "line": "index.html:413",
+    "line": "index.html:62",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -512,7 +512,7 @@
    },
    {
     "id": "modenote",
-    "line": "index.html:414",
+    "line": "index.html:63",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -532,7 +532,7 @@
    },
    {
     "id": "o-sand",
-    "line": "index.html:416",
+    "line": "index.html:65",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -551,7 +551,7 @@
    },
    {
     "id": "s-sand",
-    "line": "index.html:416",
+    "line": "index.html:65",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -571,7 +571,7 @@
    },
    {
     "id": "sinf",
-    "line": "index.html:417",
+    "line": "index.html:66",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -591,7 +591,7 @@
    },
    {
     "id": "sact",
-    "line": "index.html:418",
+    "line": "index.html:67",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -611,7 +611,7 @@
    },
    {
     "id": "maps",
-    "line": "index.html:420",
+    "line": "index.html:69",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -632,7 +632,7 @@
    },
    {
     "id": "mapcv",
-    "line": "index.html:420",
+    "line": "index.html:69",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -651,7 +651,7 @@
    },
    {
     "id": "mapnote",
-    "line": "index.html:420",
+    "line": "index.html:69",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -670,7 +670,7 @@
    },
    {
     "id": "diff",
-    "line": "index.html:421",
+    "line": "index.html:70",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -691,7 +691,7 @@
    },
    {
     "id": "hint",
-    "line": "index.html:424",
+    "line": "index.html:73",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -711,7 +711,7 @@
    },
    {
     "id": "roster",
-    "line": "index.html:425",
+    "line": "index.html:74",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -731,7 +731,7 @@
    },
    {
     "id": "q",
-    "line": "index.html:427",
+    "line": "index.html:76",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -747,13 +747,13 @@
     "lookups_at": [
      "engine.js:577",
      "engine.js:587",
-     "game/meta.js:161",
-     "game/v1.7.1-1.8.3.js:119"
+     "game/meta.js:142",
+     "game/v1.7.1-1.8.3.js:107"
     ]
    },
    {
     "id": "reb",
-    "line": "index.html:427",
+    "line": "index.html:76",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -775,7 +775,7 @@
    },
    {
     "id": "rebi",
-    "line": "index.html:427",
+    "line": "index.html:76",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -795,7 +795,7 @@
    },
    {
     "id": "gf",
-    "line": "index.html:428",
+    "line": "index.html:77",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -816,7 +816,7 @@
    },
    {
     "id": "tabs",
-    "line": "index.html:429",
+    "line": "index.html:78",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -837,7 +837,7 @@
    },
    {
     "id": "recent",
-    "line": "index.html:431",
+    "line": "index.html:80",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -857,7 +857,7 @@
    },
    {
     "id": "clsline",
-    "line": "index.html:432",
+    "line": "index.html:81",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -877,7 +877,7 @@
    },
    {
     "id": "list",
-    "line": "index.html:433",
+    "line": "index.html:82",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -893,12 +893,12 @@
     "lookups_at": [
      "engine.js:578",
      "engine.js:588",
-     "game/v2.8.0.js:29"
+     "game/v2.8.0.js:26"
     ]
    },
    {
     "id": "randme",
-    "line": "index.html:434",
+    "line": "index.html:83",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -913,14 +913,14 @@
     "error": "Cannot set properties of null (setting 'onclick')",
     "lookups_at": [
      "engine.js:606",
-     "game/meta.js:110",
+     "game/meta.js:91",
      "game/v1.8.11.js:12",
      "game/v1.8.12.js:11"
     ]
    },
    {
     "id": "rand",
-    "line": "index.html:434",
+    "line": "index.html:83",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -942,7 +942,7 @@
    },
    {
     "id": "rg",
-    "line": "index.html:435",
+    "line": "index.html:84",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -962,7 +962,7 @@
    },
    {
     "id": "n-name",
-    "line": "index.html:439",
+    "line": "index.html:88",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -977,14 +977,14 @@
     "error": "Cannot read properties of null (reading 'addEventListener')",
     "lookups_at": [
      "game/v1.0-1.2.js:93",
-     "game/v1.7.1-1.8.3.js:88",
-     "game/v1.7.1-1.8.3.js:89",
+     "game/v1.7.1-1.8.3.js:76",
+     "game/v1.7.1-1.8.3.js:77",
      "net.js:193"
     ]
    },
    {
     "id": "n-off",
-    "line": "index.html:440",
+    "line": "index.html:89",
     "when": "tab:net",
     "phase": "tab:net",
     "scen": [
@@ -1003,7 +1003,7 @@
    },
    {
     "id": "n-host",
-    "line": "index.html:441",
+    "line": "index.html:90",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1022,7 +1022,7 @@
    },
    {
     "id": "n-join",
-    "line": "index.html:442",
+    "line": "index.html:91",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1041,7 +1041,7 @@
    },
    {
     "id": "n-on",
-    "line": "index.html:444",
+    "line": "index.html:93",
     "when": "tab:net",
     "phase": "tab:net",
     "scen": [
@@ -1060,7 +1060,7 @@
    },
    {
     "id": "n-share",
-    "line": "index.html:446",
+    "line": "index.html:95",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1079,7 +1079,7 @@
    },
    {
     "id": "n-team",
-    "line": "index.html:448",
+    "line": "index.html:97",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1098,7 +1098,7 @@
    },
    {
     "id": "n-list",
-    "line": "index.html:449",
+    "line": "index.html:98",
     "when": "tab:net",
     "phase": "tab:net",
     "scen": [
@@ -1112,14 +1112,14 @@
     ],
     "error": "Cannot read properties of null (reading 'insertAdjacentHTML')",
     "lookups_at": [
-     "game/meta.js:89",
+     "game/meta.js:79",
      "game/v1.3-1.5.js:7",
-     "game/v1.8.14.js:45"
+     "game/v1.8.14.js:33"
     ]
    },
    {
     "id": "n-leave",
-    "line": "index.html:450",
+    "line": "index.html:99",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1138,7 +1138,7 @@
    },
    {
     "id": "n-stat",
-    "line": "index.html:452",
+    "line": "index.html:101",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1157,7 +1157,7 @@
    },
    {
     "id": "bgmb",
-    "line": "index.html:469",
+    "line": "index.html:118",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1172,12 +1172,12 @@
     "error": "Cannot set properties of null (setting 'onclick')",
     "lookups_at": [
      "engine.js:628",
-     "game/v1.3-1.5.js:250"
+     "game/v1.3-1.5.js:221"
     ]
    },
    {
     "id": "o-speed",
-    "line": "index.html:472",
+    "line": "index.html:121",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1196,7 +1196,7 @@
    },
    {
     "id": "s-speed",
-    "line": "index.html:472",
+    "line": "index.html:121",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1217,7 +1217,7 @@
    },
    {
     "id": "o-atk",
-    "line": "index.html:473",
+    "line": "index.html:122",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1236,7 +1236,7 @@
    },
    {
     "id": "s-atk",
-    "line": "index.html:473",
+    "line": "index.html:122",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1257,7 +1257,7 @@
    },
    {
     "id": "o-reach",
-    "line": "index.html:474",
+    "line": "index.html:123",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1276,7 +1276,7 @@
    },
    {
     "id": "s-reach",
-    "line": "index.html:474",
+    "line": "index.html:123",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1297,7 +1297,7 @@
    },
    {
     "id": "o-kb",
-    "line": "index.html:475",
+    "line": "index.html:124",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1316,7 +1316,7 @@
    },
    {
     "id": "s-kb",
-    "line": "index.html:475",
+    "line": "index.html:124",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1337,7 +1337,7 @@
    },
    {
     "id": "instb",
-    "line": "index.html:479",
+    "line": "index.html:128",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1357,7 +1357,7 @@
    },
    {
     "id": "buildb",
-    "line": "index.html:480",
+    "line": "index.html:129",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1377,7 +1377,7 @@
    },
    {
     "id": "forgeb",
-    "line": "index.html:481",
+    "line": "index.html:130",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1397,7 +1397,7 @@
    },
    {
     "id": "benchb",
-    "line": "index.html:482",
+    "line": "index.html:131",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1417,7 +1417,7 @@
    },
    {
     "id": "helpb",
-    "line": "index.html:483",
+    "line": "index.html:132",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1437,7 +1437,7 @@
    },
    {
     "id": "calls",
-    "line": "index.html:484",
+    "line": "index.html:133",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1456,7 +1456,7 @@
    },
    {
     "id": "netbar",
-    "line": "index.html:487",
+    "line": "index.html:136",
     "when": "tab:net",
     "phase": "tab:net",
     "scen": [
@@ -1475,7 +1475,7 @@
    },
    {
     "id": "start",
-    "line": "index.html:487",
+    "line": "index.html:136",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1492,13 +1492,13 @@
      "engine.js:597",
      "engine.js:625",
      "game/core.js:100",
-     "game/v1.6-1.7.0.js:168",
+     "game/v1.6-1.7.0.js:162",
      "net.js:185"
     ]
    },
    {
     "id": "toast",
-    "line": "index.html:490",
+    "line": "index.html:139",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1508,19 +1508,19 @@
      "fresh_h"
     ],
     "breaks_at": [
-     "game/v1.3-1.5.js:153"
+     "game/v1.3-1.5.js:149"
     ],
     "error": "Cannot read properties of null (reading 'classList')",
     "lookups_at": [
      "engine.js:673",
-     "game/v1.3-1.5.js:153",
-     "game/v1.8.14.js:27",
-     "game/v1.8.14.js:31"
+     "game/v1.3-1.5.js:149",
+     "game/v1.8.14.js:15",
+     "game/v1.8.14.js:19"
     ]
    },
    {
     "id": "pause",
-    "line": "index.html:492",
+    "line": "index.html:141",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1535,12 +1535,12 @@
     "error": "Failed to execute 'observe' on 'MutationObserver': parameter 1 is not of type 'Node'.",
     "lookups_at": [
      "game/v1.9.9.js:49",
-     "game/v2.9.4.js:16"
+     "game/v2.9.4.js:10"
     ]
    },
    {
     "id": "p-resume",
-    "line": "index.html:494",
+    "line": "index.html:143",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1559,7 +1559,7 @@
    },
    {
     "id": "p-me",
-    "line": "index.html:495",
+    "line": "index.html:144",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1574,12 +1574,12 @@
     "error": "Cannot set properties of null (setting 'onclick')",
     "lookups_at": [
      "engine.js:654",
-     "game/meta.js:117"
+     "game/meta.js:98"
     ]
    },
    {
     "id": "p-foe",
-    "line": "index.html:496",
+    "line": "index.html:145",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1599,7 +1599,7 @@
    },
    {
     "id": "p-cd",
-    "line": "index.html:497",
+    "line": "index.html:146",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1618,7 +1618,7 @@
    },
    {
     "id": "p-free",
-    "line": "index.html:498",
+    "line": "index.html:147",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1637,7 +1637,7 @@
    },
    {
     "id": "p-heal",
-    "line": "index.html:499",
+    "line": "index.html:148",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1656,7 +1656,7 @@
    },
    {
     "id": "p-zero",
-    "line": "index.html:500",
+    "line": "index.html:149",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1675,7 +1675,7 @@
    },
    {
     "id": "p-mute",
-    "line": "index.html:501",
+    "line": "index.html:150",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1690,12 +1690,12 @@
     "error": "Cannot set properties of null (setting 'onclick')",
     "lookups_at": [
      "engine.js:637",
-     "game/v1.3-1.5.js:250"
+     "game/v1.3-1.5.js:221"
     ]
    },
    {
     "id": "p-quit",
-    "line": "index.html:503",
+    "line": "index.html:152",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1715,7 +1715,7 @@
    },
    {
     "id": "i-lore",
-    "line": "index.html:511",
+    "line": "index.html:160",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1734,7 +1734,7 @@
    },
    {
     "id": "i-close",
-    "line": "index.html:512",
+    "line": "index.html:161",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1753,7 +1753,7 @@
    },
    {
     "id": "bd-form",
-    "line": "index.html:516",
+    "line": "index.html:165",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1772,7 +1772,7 @@
    },
    {
     "id": "bd-new",
-    "line": "index.html:517",
+    "line": "index.html:166",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1791,7 +1791,7 @@
    },
    {
     "id": "bd-save",
-    "line": "index.html:517",
+    "line": "index.html:166",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1810,7 +1810,7 @@
    },
    {
     "id": "bd-list",
-    "line": "index.html:518",
+    "line": "index.html:167",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1829,7 +1829,7 @@
    },
    {
     "id": "bd-close",
-    "line": "index.html:519",
+    "line": "index.html:168",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1848,7 +1848,7 @@
    },
    {
     "id": "f-ex",
-    "line": "index.html:524",
+    "line": "index.html:173",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1867,7 +1867,7 @@
    },
    {
     "id": "f-parse",
-    "line": "index.html:524",
+    "line": "index.html:173",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1886,7 +1886,7 @@
    },
    {
     "id": "f-add",
-    "line": "index.html:524",
+    "line": "index.html:173",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1905,7 +1905,7 @@
    },
    {
     "id": "f-copy",
-    "line": "index.html:526",
+    "line": "index.html:175",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1924,7 +1924,7 @@
    },
    {
     "id": "f-list",
-    "line": "index.html:527",
+    "line": "index.html:176",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1943,7 +1943,7 @@
    },
    {
     "id": "f-close",
-    "line": "index.html:528",
+    "line": "index.html:177",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1962,7 +1962,7 @@
    },
    {
     "id": "welcome",
-    "line": "index.html:530",
+    "line": "index.html:179",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1979,7 +1979,7 @@
    },
    {
     "id": "w-close",
-    "line": "index.html:538",
+    "line": "index.html:187",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -1993,13 +1993,13 @@
     ],
     "error": "Cannot set properties of null (setting 'onclick')",
     "lookups_at": [
-     "game/v1.6-1.7.0.js:105",
+     "game/v1.6-1.7.0.js:99",
      "guide.js:25"
     ]
    },
    {
     "id": "b-pool",
-    "line": "index.html:542",
+    "line": "index.html:191",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -2018,7 +2018,7 @@
    },
    {
     "id": "b-n",
-    "line": "index.html:543",
+    "line": "index.html:192",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -2037,7 +2037,7 @@
    },
    {
     "id": "b-run",
-    "line": "index.html:545",
+    "line": "index.html:194",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -2056,7 +2056,7 @@
    },
    {
     "id": "b-csv",
-    "line": "index.html:545",
+    "line": "index.html:194",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -2075,7 +2075,7 @@
    },
    {
     "id": "b-close",
-    "line": "index.html:545",
+    "line": "index.html:194",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -2094,7 +2094,7 @@
    },
    {
     "id": "b-tbl",
-    "line": "index.html:547",
+    "line": "index.html:196",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -2113,7 +2113,7 @@
    },
    {
     "id": "again",
-    "line": "index.html:556",
+    "line": "index.html:205",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -2129,13 +2129,13 @@
     "lookups_at": [
      "engine.js:625",
      "game/core.js:280",
-     "game/v1.6-1.7.0.js:169",
+     "game/v1.6-1.7.0.js:163",
      "net.js:185"
     ]
    },
    {
     "id": "back",
-    "line": "index.html:556",
+    "line": "index.html:205",
     "when": "open",
     "phase": "load",
     "scen": [
@@ -2151,8 +2151,8 @@
     "lookups_at": [
      "engine.js:626",
      "game/core.js:281",
-     "game/v1.3-1.5.js:252",
-     "game/v1.8.14.js:71"
+     "game/v1.3-1.5.js:223",
+     "game/v1.8.14.js:59"
     ]
    }
   ],
@@ -2162,7 +2162,7 @@
     {
      "id": "hud",
      "breaks_at": [
-      "game/v1.3-1.5.js:155"
+      "game/v1.3-1.5.js:151"
      ],
      "error": "Cannot read properties of null (reading 'getBoundingClientRect')"
     },
@@ -2183,7 +2183,7 @@
     {
      "id": "btns",
      "breaks_at": [
-      "game/v1.3-1.5.js:160"
+      "game/v1.3-1.5.js:156"
      ],
      "error": "Cannot read properties of null (reading 'getBoundingClientRect')"
     },
@@ -2737,7 +2737,7 @@
     "at": [
      "engine.js:625",
      "game/core.js:280",
-     "game/v1.6-1.7.0.js:169",
+     "game/v1.6-1.7.0.js:163",
      "net.js:185"
     ],
     "scen": [
@@ -2867,8 +2867,8 @@
     "at": [
      "engine.js:626",
      "game/core.js:281",
-     "game/v1.3-1.5.js:252",
-     "game/v1.8.14.js:71"
+     "game/v1.3-1.5.js:223",
+     "game/v1.8.14.js:59"
     ],
     "scen": [
      "back",
@@ -3015,7 +3015,7 @@
     "calls": 8,
     "at": [
      "engine.js:628",
-     "game/v1.3-1.5.js:250"
+     "game/v1.3-1.5.js:221"
     ],
     "scen": [
      "back",
@@ -3143,7 +3143,7 @@
     "found": 1,
     "calls": 10,
     "at": [
-     "game/meta.js:158",
+     "game/meta.js:139",
      "game/v1.0-1.2.js:114"
     ],
     "scen": [
@@ -3535,7 +3535,7 @@
     "at": [
      "engine.js:578",
      "engine.js:588",
-     "game/v2.8.0.js:29"
+     "game/v2.8.0.js:26"
     ],
     "scen": [
      "back",
@@ -3723,7 +3723,7 @@
     "found": 1,
     "calls": 4,
     "at": [
-     "game/v1.6-1.7.0.js:175"
+     "game/v1.6-1.7.0.js:169"
     ],
     "scen": [
      "back",
@@ -3813,9 +3813,9 @@
     "found": 1,
     "calls": 12,
     "at": [
-     "game/meta.js:89",
+     "game/meta.js:79",
      "game/v1.3-1.5.js:7",
-     "game/v1.8.14.js:45"
+     "game/v1.8.14.js:33"
     ],
     "scen": [
      "back",
@@ -3834,8 +3834,8 @@
     "calls": 201,
     "at": [
      "game/v1.0-1.2.js:93",
-     "game/v1.7.1-1.8.3.js:88",
-     "game/v1.7.1-1.8.3.js:89",
+     "game/v1.7.1-1.8.3.js:76",
+     "game/v1.7.1-1.8.3.js:77",
      "net.js:193"
     ],
     "scen": [
@@ -3893,7 +3893,7 @@
     "found": 1,
     "calls": 4,
     "at": [
-     "game/meta.js:122"
+     "game/meta.js:103"
     ],
     "scen": [
      "back",
@@ -4003,7 +4003,7 @@
     "at": [
      "engine.js:671",
      "engine.js:672",
-     "game/v1.3-1.5.js:165",
+     "game/v1.3-1.5.js:161",
      "net.js:185"
     ],
     "scen": [
@@ -4140,8 +4140,8 @@
     "found": 1,
     "calls": 8,
     "at": [
-     "game/v2.9.4.js:66",
-     "game/v2.9.4.js:67"
+     "game/v2.9.4.js:60",
+     "game/v2.9.4.js:61"
     ],
     "scen": [
      "back",
@@ -4159,7 +4159,7 @@
     "found": 0,
     "calls": 4,
     "at": [
-     "game/v2.8.0.js:97"
+     "game/v2.8.0.js:94"
     ],
     "scen": [
      "back",
@@ -4251,7 +4251,7 @@
     "calls": 8,
     "at": [
      "engine.js:654",
-     "game/meta.js:117"
+     "game/meta.js:98"
     ],
     "scen": [
      "back",
@@ -4270,7 +4270,7 @@
     "calls": 8,
     "at": [
      "engine.js:637",
-     "game/v1.3-1.5.js:250"
+     "game/v1.3-1.5.js:221"
     ],
     "scen": [
      "back",
@@ -4355,7 +4355,7 @@
     "calls": 37,
     "at": [
      "engine.js:671",
-     "game/v2.9.4.js:50"
+     "game/v2.9.4.js:44"
     ],
     "scen": [
      "back",
@@ -4382,7 +4382,7 @@
     "calls": 32,
     "at": [
      "game/v1.9.9.js:49",
-     "game/v2.9.4.js:16"
+     "game/v2.9.4.js:10"
     ],
     "scen": [
      "back",
@@ -4430,8 +4430,8 @@
     "at": [
      "engine.js:577",
      "engine.js:587",
-     "game/meta.js:161",
-     "game/v1.7.1-1.8.3.js:119"
+     "game/meta.js:142",
+     "game/v1.7.1-1.8.3.js:107"
     ],
     "scen": [
      "back",
@@ -4450,7 +4450,7 @@
     "found": 1,
     "calls": 52,
     "at": [
-     "game/v1.6-1.7.0.js:211"
+     "game/v1.6-1.7.0.js:184"
     ],
     "scen": [
      "back",
@@ -4540,7 +4540,7 @@
     "calls": 20,
     "at": [
      "engine.js:606",
-     "game/meta.js:110",
+     "game/meta.js:91",
      "game/v1.8.11.js:12",
      "game/v1.8.12.js:11"
     ],
@@ -4603,11 +4603,11 @@
     "calls": 29,
     "at": [
      "game/core.js:297",
-     "game/meta.js:66",
+     "game/meta.js:56",
      "game/v1.0-1.2.js:112",
      "game/v1.0-1.2.js:140",
-     "game/v2.8.0.js:57",
-     "game/v3.0.0.js:346"
+     "game/v2.8.0.js:54",
+     "game/v3.0.0.js:324"
     ],
     "scen": [
      "back",
@@ -4645,8 +4645,8 @@
     "found": 1,
     "calls": 10,
     "at": [
-     "game/meta.js:68",
-     "game/meta.js:158"
+     "game/meta.js:58",
+     "game/meta.js:139"
     ],
     "scen": [
      "back",
@@ -4685,7 +4685,7 @@
     "found": 1,
     "calls": 36,
     "at": [
-     "game/v1.8.14.js:74"
+     "game/v1.8.14.js:62"
     ],
     "scen": [
      "back",
@@ -4729,8 +4729,8 @@
     "found": 1,
     "calls": 78,
     "at": [
-     "game/v1.6-1.7.0.js:124",
-     "game/v1.8.14.js:44"
+     "game/v1.6-1.7.0.js:118",
+     "game/v1.8.14.js:32"
     ],
     "scen": [
      "back",
@@ -4896,10 +4896,10 @@
     "at": [
      "engine.js:627",
      "game/v1.0-1.2.js:190",
-     "game/v1.3-1.5.js:153",
+     "game/v1.3-1.5.js:149",
      "game/v1.8.7.js:95",
-     "game/v2.9.4.js:40",
-     "game/v2.9.4.js:47"
+     "game/v2.9.4.js:34",
+     "game/v2.9.4.js:41"
     ],
     "scen": [
      "back",
@@ -4978,7 +4978,7 @@
      "engine.js:595",
      "engine.js:615",
      "game/core.js:344",
-     "game/v1.3-1.5.js:115"
+     "game/v1.3-1.5.js:111"
     ],
     "scen": [
      "back",
@@ -4998,9 +4998,9 @@
     "at": [
      "engine.js:570",
      "engine.js:581",
-     "game/v1.6-1.7.0.js:171",
+     "game/v1.6-1.7.0.js:165",
      "game/v1.7.1-1.8.3.js:35",
-     "game/v1.8.14.js:48"
+     "game/v1.8.14.js:36"
     ],
     "scen": [
      "back",
@@ -5061,7 +5061,7 @@
      "engine.js:597",
      "engine.js:625",
      "game/core.js:100",
-     "game/v1.6-1.7.0.js:168",
+     "game/v1.6-1.7.0.js:162",
      "net.js:185"
     ],
     "scen": [
@@ -5212,9 +5212,9 @@
     "calls": 129,
     "at": [
      "engine.js:673",
-     "game/v1.3-1.5.js:153",
-     "game/v1.8.14.js:27",
-     "game/v1.8.14.js:31"
+     "game/v1.3-1.5.js:149",
+     "game/v1.8.14.js:15",
+     "game/v1.8.14.js:19"
     ],
     "scen": [
      "back",
@@ -5246,8 +5246,8 @@
     "calls": 28,
     "at": [
      "game/core.js:315",
-     "game/meta.js:118",
-     "game/v1.6-1.7.0.js:106"
+     "game/meta.js:99",
+     "game/v1.6-1.7.0.js:100"
     ],
     "scen": [
      "back",
@@ -5267,9 +5267,9 @@
     "at": [
      "game/core.js:284",
      "game/core.js:352",
-     "game/meta.js:32",
-     "game/meta.js:65",
-     "game/v1.6-1.7.0.js:104"
+     "game/meta.js:22",
+     "game/meta.js:55",
+     "game/v1.6-1.7.0.js:98"
     ],
     "scen": [
      "back",
@@ -5306,7 +5306,7 @@
     "found": 1,
     "calls": 8,
     "at": [
-     "game/v1.6-1.7.0.js:105",
+     "game/v1.6-1.7.0.js:99",
      "guide.js:25"
     ],
     "scen": [
@@ -5342,7 +5342,7 @@
     "found": 0,
     "calls": 20,
     "at": [
-     "game/v2.9.0.js:303"
+     "game/v2.9.0.js:278"
     ],
     "scen": [
      "back",
@@ -5367,7 +5367,7 @@
     "found": 1,
     "calls": 8,
     "at": [
-     "game/v2.9.0.js:50"
+     "game/v2.9.0.js:25"
     ],
     "scen": [
      "back",
@@ -5422,7 +5422,7 @@
     "found": 0,
     "calls": 111,
     "at": [
-     "game/v1.3-1.5.js:163"
+     "game/v1.3-1.5.js:159"
     ],
     "scen": [
      "back",
@@ -5456,7 +5456,7 @@
     "found": 0,
     "calls": 111,
     "at": [
-     "game/v1.3-1.5.js:163"
+     "game/v1.3-1.5.js:159"
     ],
     "scen": [
      "back",
@@ -5490,7 +5490,7 @@
     "found": 1,
     "calls": 111,
     "at": [
-     "game/v1.3-1.5.js:163"
+     "game/v1.3-1.5.js:159"
     ],
     "scen": [
      "back",
@@ -5545,7 +5545,7 @@
     "found": 1,
     "calls": 4,
     "at": [
-     "game/v1.3-1.5.js:244"
+     "game/v1.3-1.5.js:215"
     ],
     "scen": [
      "back",
@@ -5566,7 +5566,7 @@
     "found": 0,
     "calls": 21,
     "at": [
-     "game/v1.3-1.5.js:241"
+     "game/v1.3-1.5.js:212"
     ],
     "scen": [
      "back",
@@ -5596,7 +5596,7 @@
     "found": 0,
     "calls": 21,
     "at": [
-     "game/v1.3-1.5.js:239"
+     "game/v1.3-1.5.js:210"
     ],
     "scen": [
      "back",
@@ -5626,7 +5626,7 @@
     "found": 1,
     "calls": 111,
     "at": [
-     "game/v1.3-1.5.js:163"
+     "game/v1.3-1.5.js:159"
     ],
     "scen": [
      "back",
@@ -5681,7 +5681,7 @@
     "found": 1,
     "calls": 4,
     "at": [
-     "net.js:223"
+     "net.js:220"
     ],
     "scen": [
      "back",
@@ -5702,7 +5702,7 @@
     "found": 1,
     "calls": 4,
     "at": [
-     "net.js:223"
+     "net.js:220"
     ],
     "scen": [
      "back",
@@ -5723,7 +5723,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/v2.7.5.js:44"
+     "game/v2.7.5.js:41"
     ],
     "scen": [
      "back",
@@ -5754,7 +5754,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/v2.7.8.js:49"
+     "game/v2.7.8.js:48"
     ],
     "scen": [
      "back",
@@ -5785,7 +5785,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/v2.7.8.js:31"
+     "game/v2.7.8.js:30"
     ],
     "scen": [
      "back",
@@ -5816,7 +5816,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/meta.js:159"
+     "game/meta.js:140"
     ],
     "scen": [
      "back",
@@ -5878,7 +5878,7 @@
     "found": 1,
     "calls": 111,
     "at": [
-     "game/v1.3-1.5.js:163"
+     "game/v1.3-1.5.js:159"
     ],
     "scen": [
      "back",
@@ -5964,7 +5964,7 @@
     "found": 0,
     "calls": 5,
     "at": [
-     "game/v2.8.0.js:57"
+     "game/v2.8.0.js:54"
     ],
     "scen": [
      "back",
@@ -5986,7 +5986,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/meta.js:31"
+     "game/meta.js:21"
     ],
     "scen": [
      "back",
@@ -6017,7 +6017,7 @@
     "found": 0,
     "calls": 6,
     "at": [
-     "game/v1.6-1.7.0.js:104"
+     "game/v1.6-1.7.0.js:98"
     ],
     "scen": [
      "fresh",
@@ -6037,7 +6037,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/v1.6-1.7.0.js:107"
+     "game/v1.6-1.7.0.js:101"
     ],
     "scen": [
      "back",
@@ -6068,7 +6068,7 @@
     "found": 1,
     "calls": 111,
     "at": [
-     "game/v1.3-1.5.js:163"
+     "game/v1.3-1.5.js:159"
     ],
     "scen": [
      "back",
@@ -6102,7 +6102,7 @@
     "found": 0,
     "calls": 4,
     "at": [
-     "game/v3.0.0.js:346"
+     "game/v3.0.0.js:324"
     ],
     "scen": [
      "back",
@@ -6123,7 +6123,7 @@
     "found": 0,
     "calls": 111,
     "at": [
-     "game/v1.3-1.5.js:163"
+     "game/v1.3-1.5.js:159"
     ],
     "scen": [
      "back",
@@ -6157,7 +6157,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/v2.8.0.js:38"
+     "game/v2.8.0.js:35"
     ],
     "scen": [
      "back",
@@ -6219,7 +6219,7 @@
     "found": 0,
     "calls": 72,
     "at": [
-     "game/meta.js:123",
+     "game/meta.js:104",
      "game/v1.7.1-1.8.3.js:25"
     ],
     "scen": [
@@ -6282,7 +6282,7 @@
     "found": 0,
     "calls": 4,
     "at": [
-     "game/meta.js:89"
+     "game/meta.js:79"
     ],
     "scen": [
      "back",
@@ -6303,7 +6303,7 @@
     "found": 1,
     "calls": 8,
     "at": [
-     "game/v2.8.0.js:93"
+     "game/v2.8.0.js:90"
     ],
     "scen": [
      "back",
@@ -6327,7 +6327,7 @@
     "found": 1,
     "calls": 111,
     "at": [
-     "game/v1.3-1.5.js:163"
+     "game/v1.3-1.5.js:159"
     ],
     "scen": [
      "back",
@@ -6397,7 +6397,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/v2.8.0.js:98"
+     "game/v2.8.0.js:95"
     ],
     "scen": [
      "back",
@@ -6428,7 +6428,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/meta.js:119"
+     "game/meta.js:100"
     ],
     "scen": [
      "back",
@@ -6459,7 +6459,7 @@
     "found": 1,
     "calls": 111,
     "at": [
-     "game/v1.3-1.5.js:163"
+     "game/v1.3-1.5.js:159"
     ],
     "scen": [
      "back",
@@ -6493,7 +6493,7 @@
     "found": 1,
     "calls": 111,
     "at": [
-     "game/v1.3-1.5.js:163"
+     "game/v1.3-1.5.js:159"
     ],
     "scen": [
      "back",
@@ -6599,7 +6599,7 @@
     "found": 1,
     "calls": 111,
     "at": [
-     "game/v1.3-1.5.js:163"
+     "game/v1.3-1.5.js:159"
     ],
     "scen": [
      "back",
@@ -6633,7 +6633,7 @@
     "found": 1,
     "calls": 4,
     "at": [
-     "game/v1.8.14.js:71"
+     "game/v1.8.14.js:59"
     ],
     "scen": [
      "back",
@@ -6654,7 +6654,7 @@
     "found": 1,
     "calls": 111,
     "at": [
-     "game/v1.3-1.5.js:163"
+     "game/v1.3-1.5.js:159"
     ],
     "scen": [
      "back",
@@ -6688,7 +6688,7 @@
     "found": 1,
     "calls": 4,
     "at": [
-     "game/v1.6-1.7.0.js:125"
+     "game/v1.6-1.7.0.js:119"
     ],
     "scen": [
      "back",
@@ -6742,7 +6742,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/v1.6-1.7.0.js:173"
+     "game/v1.6-1.7.0.js:167"
     ],
     "scen": [
      "back",
@@ -6804,7 +6804,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/meta.js:76"
+     "game/meta.js:66"
     ],
     "scen": [
      "back",
@@ -6866,7 +6866,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/v2.0.js:284"
+     "game/v2.0.js:278"
     ],
     "scen": [
      "back",
@@ -6897,7 +6897,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/v1.3-1.5.js:206"
+     "game/v1.3-1.5.js:202"
     ],
     "scen": [
      "back",
@@ -6959,7 +6959,7 @@
     "found": 1,
     "calls": 111,
     "at": [
-     "game/v1.3-1.5.js:163"
+     "game/v1.3-1.5.js:159"
     ],
     "scen": [
      "back",
@@ -6993,7 +6993,7 @@
     "found": 1,
     "calls": 111,
     "at": [
-     "game/v1.3-1.5.js:163"
+     "game/v1.3-1.5.js:159"
     ],
     "scen": [
      "back",
@@ -7089,7 +7089,7 @@
     "found": 1,
     "calls": 111,
     "at": [
-     "game/v1.3-1.5.js:163"
+     "game/v1.3-1.5.js:159"
     ],
     "scen": [
      "back",
@@ -7123,7 +7123,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/v2.9.0.js:271"
+     "game/v2.9.0.js:246"
     ],
     "scen": [
      "back",
@@ -7154,7 +7154,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/v2.9.0.js:260"
+     "game/v2.9.0.js:235"
     ],
     "scen": [
      "back",
@@ -7185,7 +7185,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/v2.9.0.js:257"
+     "game/v2.9.0.js:232"
     ],
     "scen": [
      "back",
@@ -7216,7 +7216,7 @@
     "found": 1,
     "calls": 12,
     "at": [
-     "game/v2.8.0.js:29"
+     "game/v2.8.0.js:26"
     ],
     "scen": [
      "back",
@@ -7238,7 +7238,7 @@
     "found": 1,
     "calls": 22,
     "at": [
-     "game/v2.9.4.js:40"
+     "game/v2.9.4.js:34"
     ],
     "scen": [
      "back",
@@ -7265,8 +7265,8 @@
     "found": 1,
     "calls": 1925,
     "at": [
-     "game/v1.3-1.5.js:164",
-     "game/v1.8.14.js:24"
+     "game/v1.3-1.5.js:160",
+     "game/v1.8.14.js:12"
     ],
     "scen": [
      "back",
@@ -7300,7 +7300,7 @@
     "found": 0,
     "calls": 8,
     "at": [
-     "game/v2.8.0.js:93"
+     "game/v2.8.0.js:90"
     ],
     "scen": [
      "back",
@@ -7325,8 +7325,8 @@
     "found": 0,
     "calls": 84,
     "at": [
-     "game/v2.8.0.js:30",
-     "game/v2.8.0.js:32"
+     "game/v2.8.0.js:27",
+     "game/v2.8.0.js:29"
     ],
     "scen": [
      "back",
@@ -7358,7 +7358,7 @@
     "found": 1,
     "calls": 72,
     "at": [
-     "game/v2.8.0.js:31"
+     "game/v2.8.0.js:28"
     ],
     "scen": [
      "back",
@@ -7411,8 +7411,8 @@
     "found": 1,
     "calls": 26,
     "at": [
-     "game/meta.js:65",
-     "game/v1.6-1.7.0.js:104"
+     "game/meta.js:55",
+     "game/v1.6-1.7.0.js:98"
     ],
     "scen": [
      "back",
@@ -7434,7 +7434,7 @@
     "found": 1,
     "calls": 48,
     "at": [
-     "game/v2.8.0.js:30"
+     "game/v2.8.0.js:27"
     ],
     "scen": [
      "back",
@@ -7459,7 +7459,7 @@
      "engine.js:656",
      "engine.js:657",
      "game/core.js:312",
-     "game/v2.9.4.js:66"
+     "game/v2.9.4.js:60"
     ],
     "scen": [
      "back",
@@ -7480,7 +7480,7 @@
     "found": 1,
     "calls": 1825,
     "at": [
-     "game/v1.8.14.js:24"
+     "game/v1.8.14.js:12"
     ],
     "scen": [
      "back",
@@ -7509,7 +7509,7 @@
     "found": 1,
     "calls": 15,
     "at": [
-     "game/v1.8.14.js:23"
+     "game/v1.8.14.js:11"
     ],
     "scen": [
      "back",
@@ -7532,7 +7532,7 @@
     "found": 1,
     "calls": 8,
     "at": [
-     "game/v1.8.14.js:32"
+     "game/v1.8.14.js:20"
     ],
     "scen": [
      "back",
@@ -7555,7 +7555,7 @@
     "found": 1,
     "calls": 48,
     "at": [
-     "game/v2.8.0.js:30"
+     "game/v2.8.0.js:27"
     ],
     "scen": [
      "back",
@@ -7578,8 +7578,8 @@
     "found": 1,
     "calls": 11,
     "at": [
-     "game/meta.js:67",
-     "game/v1.8.14.js:45",
+     "game/meta.js:57",
+     "game/v1.8.14.js:33",
      "game/v2.6.js:32",
      "game/v2.6.js:35"
     ],
@@ -7689,7 +7689,7 @@
     "found": 1,
     "calls": 132,
     "at": [
-     "game/v2.9.4.js:39"
+     "game/v2.9.4.js:33"
     ],
     "scen": [
      "back",
@@ -7881,7 +7881,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/v3.0.0.js:347"
+     "game/v3.0.0.js:325"
     ],
     "scen": [
      "back",
@@ -7954,7 +7954,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/meta.js:151"
+     "game/meta.js:132"
     ],
     "scen": [
      "back",
@@ -8068,7 +8068,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/v2.7.js:98"
+     "game/v2.7.js:97"
     ],
     "scen": [
      "back",
@@ -8099,7 +8099,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/v1.7.1-1.8.3.js:83"
+     "game/v1.7.1-1.8.3.js:71"
     ],
     "scen": [
      "back",
@@ -8130,7 +8130,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/v2.0.js:284"
+     "game/v2.0.js:278"
     ],
     "scen": [
      "back",
@@ -8193,7 +8193,7 @@
     "calls": 637,
     "at": [
      "engine.js:570",
-     "game/meta.js:67"
+     "game/meta.js:57"
     ],
     "scen": [
      "back",
@@ -8254,7 +8254,7 @@
     "found": 1,
     "calls": 36,
     "at": [
-     "game/v2.9.0.js:255"
+     "game/v2.9.0.js:230"
     ],
     "scen": [
      "back",
@@ -8285,7 +8285,7 @@
     "found": 1,
     "calls": 2,
     "at": [
-     "game/meta.js:105"
+     "game/meta.js:86"
     ],
     "scen": [
      "back_h",
@@ -8304,7 +8304,7 @@
     "found": 1,
     "calls": 20,
     "at": [
-     "game/v1.6-1.7.0.js:171"
+     "game/v1.6-1.7.0.js:165"
     ],
     "scen": [
      "back",
@@ -8328,8 +8328,8 @@
     "at": [
      "game/v1.0-1.2.js:113",
      "game/v1.0-1.2.js:141",
-     "game/v2.8.0.js:59",
-     "game/v3.0.0.js:346"
+     "game/v2.8.0.js:56",
+     "game/v3.0.0.js:324"
     ],
     "scen": [
      "back",
@@ -8373,7 +8373,7 @@
     "calls": 26,
     "at": [
      "engine.js:671",
-     "game/v2.9.4.js:39"
+     "game/v2.9.4.js:33"
     ],
     "scen": [
      "back",
@@ -8422,7 +8422,7 @@
     "calls": 26,
     "at": [
      "engine.js:671",
-     "game/v2.9.4.js:39"
+     "game/v2.9.4.js:33"
     ],
     "scen": [
      "back",
@@ -8452,7 +8452,7 @@
      "engine.js:671",
      "game/v1.8.7.js:66",
      "game/v1.8.7.js:83",
-     "game/v2.9.4.js:39"
+     "game/v2.9.4.js:33"
     ],
     "scen": [
      "back",
@@ -8484,8 +8484,8 @@
     "at": [
      "engine.js:671",
      "game/core.js:314",
-     "game/v2.9.4.js:39",
-     "game/v2.9.4.js:66"
+     "game/v2.9.4.js:33",
+     "game/v2.9.4.js:60"
     ],
     "scen": [
      "back",
@@ -8513,7 +8513,7 @@
     "found": 1,
     "calls": 4,
     "at": [
-     "game/v2.8.0.js:97"
+     "game/v2.8.0.js:94"
     ],
     "scen": [
      "back",
@@ -8558,8 +8558,8 @@
     "calls": 28,
     "at": [
      "engine.js:671",
-     "game/v2.9.4.js:39",
-     "game/v2.9.4.js:47"
+     "game/v2.9.4.js:33",
+     "game/v2.9.4.js:41"
     ],
     "scen": [
      "back",
@@ -8588,7 +8588,7 @@
     "calls": 26,
     "at": [
      "engine.js:671",
-     "game/v2.9.4.js:39"
+     "game/v2.9.4.js:33"
     ],
     "scen": [
      "back",
@@ -9178,7 +9178,7 @@
    "what": "대전 탭 단추에 받을 임무 점(.dot28, 금색)을 1.5초마다 단다",
    "by": "v2.8.0 탭 점",
    "at": [
-    "game/v2.8.0.js:93"
+    "game/v2.8.0.js:90"
    ]
   },
   {
@@ -9186,8 +9186,8 @@
    "what": "탭 차례 = 단추 차례(밀어 넘기기 · 8칸 CSS repeat(8,1fr))",
    "by": "v2.9.4 밀어 넘기기 · v2.9.0 탭 CSS",
    "at": [
-    "game/v2.9.4.js:54",
-    "game/v2.9.0.js:20"
+    "game/v2.9.4.js:48",
+    "ui/legacy.css:558"
    ]
   },
   {
@@ -9195,7 +9195,7 @@
    "what": "방 정보 띠 #roomb를 .vs 바로 뒤에 끼운다(roomDraw)",
    "by": "roomDraw",
    "at": [
-    "game/v1.6-1.7.0.js:125"
+    "game/v1.6-1.7.0.js:119"
    ]
   },
   {
@@ -9223,7 +9223,7 @@
    "by": "v1.9.9 · v2.7.5",
    "at": [
     "game/v1.9.9.js:44",
-    "game/v2.7.5.js:32"
+    "game/v2.7.5.js:29"
    ]
   },
   {
@@ -9232,10 +9232,10 @@
    "by": "v1.9.9 · v2.0 · v2.1 · v2.7 · v2.9.4",
    "at": [
     "game/v1.9.9.js:42",
-    "game/v2.0.js:292",
+    "game/v2.0.js:286",
     "game/v2.1.js:125",
-    "game/v2.7.js:82",
-    "game/v2.9.4.js:30"
+    "game/v2.7.js:81",
+    "game/v2.9.4.js:24"
    ]
   },
   {
@@ -9243,10 +9243,10 @@
    "what": "규칙 · 권능/장비 줄 글(「지면 등반이 끝난다」 · 「권능:」 · 「장비:」 · 「함께하는 사람」)을 찾아 고치거나 접는다",
    "by": "v2.0 · v2.1 · v2.5 · v2.7.8 · v2.8.0",
    "at": [
-    "game/v2.0.js:303",
-    "game/v2.5.js:36",
-    "game/v2.7.8.js:47",
-    "game/v2.8.0.js:37"
+    "game/v2.0.js:297",
+    "game/v2.5.js:31",
+    "game/v2.7.8.js:46",
+    "game/v2.8.0.js:34"
    ]
   },
   {
@@ -9262,7 +9262,7 @@
    "what": "탭 맨 위 재화 줄(코인 · 별무리)을 0.8초마다 만들고 고친다(대전 · 가방 탭 빼고)",
    "by": "v2.9.4 재화 줄",
    "at": [
-    "game/v2.9.4.js:39"
+    "game/v2.9.4.js:33"
    ]
   },
   {
@@ -9270,8 +9270,8 @@
    "what": "멈춤 창 단추 줄 뒤에 「걸린 상태」 #p-st294를 붙이고, #p-me 앞에 조작키 단추 #p-keys, #p-foe 뒤에 #p-twinv",
    "by": "v2.9.4 · meta.js · v1.9.9",
    "at": [
-    "game/v2.9.4.js:16",
-    "game/meta.js:117",
+    "game/v2.9.4.js:10",
+    "game/meta.js:98",
     "game/v1.9.9.js:47"
    ]
   },
@@ -9281,8 +9281,8 @@
    "by": "core.js · meta.js · v1.6-1.7.0",
    "at": [
     "game/core.js:314",
-    "game/meta.js:118",
-    "game/v1.6-1.7.0.js:106"
+    "game/meta.js:99",
+    "game/v1.6-1.7.0.js:100"
    ]
   },
   {
@@ -9291,7 +9291,7 @@
    "by": "drawRec 사슬",
    "at": [
     "game/core.js:297",
-    "game/v3.0.0.js:346"
+    "game/v3.0.0.js:324"
    ]
   }
  ],
@@ -9304,9 +9304,9 @@
     "engine.js:593",
     "engine.js:615",
     "game/hoisted.js:13",
-    "game/v1.3-1.5.js:116",
+    "game/v1.3-1.5.js:112",
     "game/v1.8.7.js:99",
-    "game/meta.js:124"
+    "game/meta.js:105"
    ]
   },
   {
@@ -9358,7 +9358,7 @@
    "state": "방식 설명 글(modeNote · 태그매치 안내가 덮어씀)",
    "at": [
     "engine.js:594",
-    "game/v1.3-1.5.js:116"
+    "game/v1.3-1.5.js:112"
    ]
   },
   {
@@ -9433,7 +9433,7 @@
    "state": "자유 대전 접이 줄. summary b 글이 지금 고른 방식 · 맵 · 실력 요약이고, 함께 레이드면 #acc-mode를 펼친다",
    "at": [
     "game/core.js:349",
-    "game/meta.js:124"
+    "game/meta.js:105"
    ]
   },
   {
@@ -9448,7 +9448,7 @@
    "sel": "#pause[hidden]",
    "state": "멈춤 여부. 함께 하기에서 0.2초마다 hidden을 엿봐 pz를 보낸다(scraped 참고)",
    "at": [
-    "net.js:244"
+    "net.js:238"
    ]
   },
   {
@@ -9494,7 +9494,7 @@
    "goes": "{t:'pz',on} 멈춤 알림(방장은 who:'host' · name)",
    "rule": "#pause를 hidden으로 여닫는 방식을 지킨다(멈춤 시트를 새로 만들어도 #pause hidden이 바뀌어야 한다)",
    "at": [
-    "net.js:244"
+    "net.js:238"
    ]
   }
  ],
@@ -9507,7 +9507,7 @@
    ],
    "matched_at": [
     "game/v1.9.8.js:8",
-    "game/v2.0.js:303"
+    "game/v2.0.js:297"
    ]
   },
   {
@@ -9524,10 +9524,10 @@
    "text": "em '상대 편 · 사람'",
    "what": "방장 화면 #slot-foe em 글. 같은 줄이 이 글을 보고 되돌린다",
    "made_at": [
-    "game/v1.6-1.7.0.js:171"
+    "game/v1.6-1.7.0.js:165"
    ],
    "matched_at": [
-    "game/v1.6-1.7.0.js:171"
+    "game/v1.6-1.7.0.js:165"
    ]
   },
   {
@@ -9538,8 +9538,8 @@
    ],
    "matched_at": [
     "game/v1.0-1.2.js:113",
-    "game/v2.8.0.js:59",
-    "game/v3.0.0.js:346"
+    "game/v2.8.0.js:56",
+    "game/v3.0.0.js:324"
    ]
   },
   {
@@ -9559,7 +9559,7 @@
     "game/core.js:227"
    ],
    "matched_at": [
-    "game/v2.5.js:29"
+    "game/v2.5.js:24"
    ]
   },
   {
@@ -9570,7 +9570,7 @@
     "game/v2.1.js:115"
    ],
    "matched_at": [
-    "game/v2.9.4.js:25"
+    "game/v2.9.4.js:19"
    ]
   },
   {
@@ -9580,7 +9580,7 @@
     "game/core.js:210"
    ],
    "matched_at": [
-    "game/v2.5.js:25"
+    "game/v2.5.js:20"
    ]
   },
   {
@@ -9590,19 +9590,19 @@
     "game/v2.1.js:100"
    ],
    "matched_at": [
-    "game/v2.7.8.js:44",
-    "game/v2.7.8.js:47"
+    "game/v2.7.8.js:43",
+    "game/v2.7.8.js:46"
    ]
   },
   {
    "text": "알림 '💬' 머리",
    "what": "채팅 알림 글은 💬로 시작한다. 유희 결투 중에는 이 머리를 보고 채팅 알림을 가린다",
    "made_at": [
-    "game/v1.6-1.7.0.js:151",
+    "game/v1.6-1.7.0.js:145",
     "game/v1.7.1-1.8.3.js:60"
    ],
    "matched_at": [
-    "game/v2.9.0.js:297"
+    "game/v2.9.0.js:272"
    ]
   },
   {
@@ -9610,7 +9610,7 @@
    "what": "창 아래 단추 글이 이 넷이면 .shut(어두운 닫기)을 단다(관찰자)",
    "made_at": [],
    "matched_at": [
-    "game/v1.8.14.js:22"
+    "game/v1.8.14.js:10"
    ]
   },
   {
@@ -9639,9 +9639,9 @@
    "made_at": [
     "game/core.js:51",
     "game/core.js:274",
-    "game/meta.js:51",
-    "game/meta.js:58",
-    "game/meta.js:61"
+    "game/meta.js:41",
+    "game/meta.js:48",
+    "game/meta.js:51"
    ],
    "matched_at": [
     "tools/flow_check.py gain_check"
@@ -9659,7 +9659,7 @@
   "at": [
    "net.js:184"
   ],
-  "defined": "index.html:452",
+  "defined": "index.html:101",
   "required_at_load": true
  },
  "keep_ids": {
@@ -9949,135 +9949,135 @@
    ]
   },
   "where": {
-   "n-name": "index.html:439",
-   "app": "index.html:376",
-   "hud": "index.html:377",
-   "hb-me": "index.html:379",
-   "hb-foe": "index.html:378",
-   "stage": "index.html:381",
-   "cv": "index.html:381",
-   "szone": "index.html:382",
-   "pad": "index.html:383",
-   "stick": "index.html:384",
-   "knob": "index.html:384",
-   "btns": "index.html:385",
-   "menu": "index.html:394",
-   "chat-in": "net.js:222",
-   "tabs": "index.html:429",
-   "recent": "index.html:431",
-   "q": "index.html:427",
-   "list": "index.html:433",
-   "roster": "index.html:425",
-   "reb": "index.html:427",
-   "rebi": "index.html:427",
-   "gf": "index.html:428",
-   "rg": "index.html:435",
-   "randme": "index.html:434",
-   "rand": "index.html:434",
-   "calls": "index.html:484",
-   "s-sand": "index.html:416",
-   "s-speed": "index.html:472",
-   "s-atk": "index.html:473",
-   "s-reach": "index.html:474",
-   "s-kb": "index.html:475",
-   "o-sand": "index.html:416",
-   "o-speed": "index.html:472",
-   "o-atk": "index.html:473",
-   "o-reach": "index.html:474",
-   "o-kb": "index.html:475",
-   "bgmb": "index.html:469",
-   "instb": "index.html:479",
-   "sel": "index.html:396",
-   "nav": "index.html:397",
-   "pages": "index.html:405",
-   "slot-me": "index.html:402",
-   "slot-foe": "index.html:403",
-   "sumline": "index.html:487",
-   "netbar": "index.html:487",
-   "start": "index.html:487",
-   "toast": "index.html:490",
-   "twcard": "index.html:408",
-   "hub-tut": "game/v1.6-1.7.0.js:104",
-   "w-tut": "game/v1.6-1.7.0.js:105",
-   "tutb": "game/v1.6-1.7.0.js:106",
-   "pause": "index.html:492",
-   "p-resume": "index.html:494",
-   "p-me": "index.html:495",
-   "p-foe": "index.html:496",
-   "p-cd": "index.html:497",
-   "p-free": "index.html:498",
-   "p-heal": "index.html:499",
-   "p-zero": "index.html:500",
-   "p-mute": "index.html:501",
-   "p-quit": "index.html:503",
-   "info": "index.html:505",
-   "res": "index.html:550",
-   "r-title": "index.html:551",
-   "r-small": "index.html:551",
-   "r-sub": "index.html:551",
-   "r-chart": "index.html:552",
-   "r-me-h": "index.html:553",
-   "r-me": "index.html:553",
-   "r-foe-h": "index.html:554",
-   "r-foe": "index.html:554",
-   "r-loot": "index.html:555",
-   "again": "index.html:556",
-   "again2": "game/v1.8.14.js:70",
-   "back": "index.html:556",
-   "tower": "index.html:549",
-   "tw-body": "index.html:549",
+   "n-name": "index.html:88",
+   "app": "index.html:25",
+   "hud": "index.html:26",
+   "hb-me": "index.html:28",
+   "hb-foe": "index.html:27",
+   "stage": "index.html:30",
+   "cv": "index.html:30",
+   "szone": "index.html:31",
+   "pad": "index.html:32",
+   "stick": "index.html:33",
+   "knob": "index.html:33",
+   "btns": "index.html:34",
+   "menu": "index.html:43",
+   "chat-in": "net.js:219",
+   "tabs": "index.html:78",
+   "recent": "index.html:80",
+   "q": "index.html:76",
+   "list": "index.html:82",
+   "roster": "index.html:74",
+   "reb": "index.html:76",
+   "rebi": "index.html:76",
+   "gf": "index.html:77",
+   "rg": "index.html:84",
+   "randme": "index.html:83",
+   "rand": "index.html:83",
+   "calls": "index.html:133",
+   "s-sand": "index.html:65",
+   "s-speed": "index.html:121",
+   "s-atk": "index.html:122",
+   "s-reach": "index.html:123",
+   "s-kb": "index.html:124",
+   "o-sand": "index.html:65",
+   "o-speed": "index.html:121",
+   "o-atk": "index.html:122",
+   "o-reach": "index.html:123",
+   "o-kb": "index.html:124",
+   "bgmb": "index.html:118",
+   "instb": "index.html:128",
+   "sel": "index.html:45",
+   "nav": "index.html:46",
+   "pages": "index.html:54",
+   "slot-me": "index.html:51",
+   "slot-foe": "index.html:52",
+   "sumline": "index.html:136",
+   "netbar": "index.html:136",
+   "start": "index.html:136",
+   "toast": "index.html:139",
+   "twcard": "index.html:57",
+   "hub-tut": "game/v1.6-1.7.0.js:98",
+   "w-tut": "game/v1.6-1.7.0.js:99",
+   "tutb": "game/v1.6-1.7.0.js:100",
+   "pause": "index.html:141",
+   "p-resume": "index.html:143",
+   "p-me": "index.html:144",
+   "p-foe": "index.html:145",
+   "p-cd": "index.html:146",
+   "p-free": "index.html:147",
+   "p-heal": "index.html:148",
+   "p-zero": "index.html:149",
+   "p-mute": "index.html:150",
+   "p-quit": "index.html:152",
+   "info": "index.html:154",
+   "res": "index.html:199",
+   "r-title": "index.html:200",
+   "r-small": "index.html:200",
+   "r-sub": "index.html:200",
+   "r-chart": "index.html:201",
+   "r-me-h": "index.html:202",
+   "r-me": "index.html:202",
+   "r-foe-h": "index.html:203",
+   "r-foe": "index.html:203",
+   "r-loot": "index.html:204",
+   "again": "index.html:205",
+   "again2": "game/v1.8.14.js:58",
+   "back": "index.html:205",
+   "tower": "index.html:198",
+   "tw-body": "index.html:198",
    "tw-out": "game/core.js:223",
-   "yh": "game/v2.9.0.js:147",
-   "yh-ok": "game/v2.9.0.js:131",
-   "jwv": "game/v3.0.0.js:335",
+   "yh": "game/v2.9.0.js:122",
+   "yh-ok": "game/v2.9.0.js:106",
+   "jwv": "game/v3.0.0.js:313",
    "twinv": "game/v1.9.9.js:33",
-   "sywin": "game/v2.0.js:276",
-   "title": "game/meta.js:103",
+   "sywin": "game/v2.0.js:270",
+   "title": "game/meta.js:84",
    "nickv": "game/v1.0-1.2.js:92",
    "patchv": "game/v1.0-1.2.js:91",
-   "renv": "game/v1.7.1-1.8.3.js:94",
-   "build": "index.html:514",
-   "forge": "index.html:521",
-   "bench": "index.html:540",
-   "welcome": "index.html:530",
-   "keysv": "game/meta.js:116",
-   "n-host": "index.html:441",
-   "n-join": "index.html:442",
-   "n-join-code": "index.html:442",
-   "n-share": "index.html:446",
-   "n-leave": "index.html:450",
-   "n-team": "index.html:448",
+   "renv": "game/v1.7.1-1.8.3.js:82",
+   "build": "index.html:163",
+   "forge": "index.html:170",
+   "bench": "index.html:189",
+   "welcome": "index.html:179",
+   "keysv": "game/meta.js:97",
+   "n-host": "index.html:90",
+   "n-join": "index.html:91",
+   "n-join-code": "index.html:91",
+   "n-share": "index.html:95",
+   "n-leave": "index.html:99",
+   "n-team": "index.html:97",
    "n-ready": "game/v1.3-1.5.js:7",
-   "n-qraid": "index.html:447",
-   "n-qtower": "index.html:447",
-   "n-list": "index.html:449",
-   "n-stat": "index.html:452",
-   "n-web": "index.html:453",
+   "n-qraid": "index.html:96",
+   "n-qtower": "index.html:96",
+   "n-list": "index.html:98",
+   "n-stat": "index.html:101",
+   "n-web": "index.html:102",
    "invv": "game/v1.8.7.js:50",
    "inv-ok": "game/v1.8.7.js:51",
    "inv-no": "game/v1.8.7.js:51",
-   "sv-out": "game/meta.js:68",
-   "sv-in": "game/meta.js:68",
+   "sv-out": "game/meta.js:58",
+   "sv-in": "game/meta.js:58",
    "sv-file": "game/v1.8.5.js:26",
    "sv-load": "game/v1.8.5.js:26",
    "rec-reset": "game/core.js:303",
-   "code-in": "game/meta.js:158",
-   "code-go": "game/meta.js:158",
-   "size": "index.html:410",
-   "mode": "index.html:411",
-   "raid": "index.html:412",
-   "monrow": "index.html:413",
+   "code-in": "game/meta.js:139",
+   "code-go": "game/meta.js:139",
+   "size": "index.html:59",
+   "mode": "index.html:60",
+   "raid": "index.html:61",
+   "monrow": "index.html:62",
    "montier": "raid.js:82",
-   "mon": "index.html:413",
-   "monhp": "index.html:413",
-   "modenote": "index.html:414",
-   "popt": "index.html:415",
-   "sinf": "index.html:417",
-   "sact": "index.html:418",
-   "maps": "index.html:420",
-   "mapcv": "index.html:420",
-   "mapnote": "index.html:420",
-   "diff": "index.html:421",
+   "mon": "index.html:62",
+   "monhp": "index.html:62",
+   "modenote": "index.html:63",
+   "popt": "index.html:64",
+   "sinf": "index.html:66",
+   "sact": "index.html:67",
+   "maps": "index.html:69",
+   "mapcv": "index.html:69",
+   "mapnote": "index.html:69",
+   "diff": "index.html:70",
    "acc-mode": "game/core.js:346 (이름이 나오는 줄)"
   }
  },
@@ -10091,7 +10091,7 @@
    "css_in_index_html": 49,
    "css_in_js": 5,
    "read_at": [
-    "game/v1.8.14.js:53",
+    "game/v1.8.14.js:41",
     "game/v2.0-items.js:89"
    ]
   },
@@ -10105,8 +10105,8 @@
    "css_in_js": 45,
    "read_at": [
     "engine.js:423",
-    "game/v1.3-1.5.js:156",
-    "game/v1.3-1.5.js:165",
+    "game/v1.3-1.5.js:152",
+    "game/v1.3-1.5.js:161",
     "game/v1.6-1.7.0.js:71",
     "game/v2.3.js:76"
    ]
@@ -10158,7 +10158,7 @@
    "cls": "spect",
    "what": "함께 하기 관전",
    "set_at": [
-    "game/v1.3-1.5.js:175"
+    "game/v1.3-1.5.js:171"
    ],
    "css_in_index_html": 0,
    "css_in_js": 3,
@@ -10178,7 +10178,7 @@
    "cls": "qchat",
    "what": "빠른 채팅 단추가 보이는 중(0.3초 엿보기)",
    "set_at": [
-    "game/v1.6-1.7.0.js:211"
+    "game/v1.6-1.7.0.js:184"
    ],
    "css_in_index_html": 0,
    "css_in_js": 4,
@@ -10188,7 +10188,7 @@
    "cls": "inroom",
    "what": "방 안(방장 · 손님)",
    "set_at": [
-    "game/v1.6-1.7.0.js:124"
+    "game/v1.6-1.7.0.js:118"
    ],
    "css_in_index_html": 0,
    "css_in_js": 9,
@@ -10198,7 +10198,7 @@
    "cls": "guest",
    "what": "방 안 손님",
    "set_at": [
-    "game/v1.6-1.7.0.js:124"
+    "game/v1.6-1.7.0.js:118"
    ],
    "css_in_index_html": 0,
    "css_in_js": 6,
@@ -10218,7 +10218,7 @@
    "cls": "uiS",
    "what": "메뉴 글자 크기 작게(zoom .92)",
    "set_at": [
-    "game/v1.8.14.js:65"
+    "game/v1.8.14.js:53"
    ],
    "css_in_index_html": 0,
    "css_in_js": 2,
@@ -10228,7 +10228,7 @@
    "cls": "uiL",
    "what": "메뉴 글자 크기 크게(zoom 1.12)",
    "set_at": [
-    "game/v1.8.14.js:65"
+    "game/v1.8.14.js:53"
    ],
    "css_in_index_html": 0,
    "css_in_js": 2,
@@ -10254,17 +10254,17 @@
   }
  ],
  "timers": {
-  "count": 42,
+  "count": 43,
   "setInterval": 31,
   "by_kind": {
    "음악": 1,
    "망": 11,
    "화면엿보기": 20,
    "셈": 4,
-   "그림": 6
+   "그림": 7
   },
   "by_removeAt": {
-   "None": 23,
+   "None": 24,
    "8단계": 9,
    "1단계": 2,
    "7단계": 3,
@@ -10290,7 +10290,7 @@
     "removeAt": null
    },
    {
-    "at": "net.js:244",
+    "at": "net.js:238",
     "how": "setInterval",
     "every": "0.2초",
     "does": "함께 하기 싸움 중: #pause가 열렸는지 엿봐 pz를 보내고 멈춘 사람 표시(#pzb · #pzs)를 다시 그린다",
@@ -10316,7 +10316,7 @@
     "note": "계획에는 v1.0-1.2.js:95로 적혔다(실제 96)"
    },
    {
-    "at": "game/v1.3-1.5.js:167",
+    "at": "game/v1.3-1.5.js:163",
     "how": "setInterval",
     "every": "0.15초",
     "does": "layoutTop: 떠 있는 칸(#pzs · #dcb · #tagbar · #coach · 알림) 자리를 다시 잡고 HUDY · HUDLIM을 정한다. 메뉴에서는 알림 자리",
@@ -10325,7 +10325,7 @@
     "note": "1단계에 알림 자리(위쪽)만 그 파일에서 직접 고친다"
    },
    {
-    "at": "game/v1.6-1.7.0.js:180",
+    "at": "game/v1.6-1.7.0.js:174",
     "how": "setInterval",
     "every": "0.3초",
     "does": "빠른 채팅 단추 #qcb를 방 안 싸움 중에만 보이고, 아니면 #qcp를 닫는다",
@@ -10333,7 +10333,7 @@
     "removeAt": "7단계"
    },
    {
-    "at": "game/v1.6-1.7.0.js:211",
+    "at": "game/v1.6-1.7.0.js:184",
     "how": "setInterval",
     "every": "0.3초",
     "does": "#qcb가 보이는지로 body.qchat을 켜고 끈다",
@@ -10349,7 +10349,7 @@
     "removeAt": "8단계"
    },
    {
-    "at": "game/v1.8.14.js:58",
+    "at": "game/v1.8.14.js:46",
     "how": "setInterval",
     "every": "1초",
     "does": "판이 시작될 때 익명 통계 hit를 보낸다(배포 주소에서만)",
@@ -10357,7 +10357,7 @@
     "removeAt": null
    },
    {
-    "at": "game/v1.8.14.js:74",
+    "at": "game/v1.8.14.js:62",
     "how": "setInterval",
     "every": "0.4초",
     "does": "결과 창이 열려 있으면 「같은 상대로 다시」 #again2 보임을 맞춘다",
@@ -10423,7 +10423,7 @@
     "note": "계획 표에는 1.5초로 적혔다(1.5초는 같은 줄 on(begin)의 setTimeout)"
    },
    {
-    "at": "game/v2.8.0.js:54",
+    "at": "game/v2.8.0.js:51",
     "how": "setInterval",
     "every": "0.15초",
     "does": "싸우는 동안 최대 연타 수를 적는다(ST28.cb)",
@@ -10431,7 +10431,7 @@
     "removeAt": null
    },
    {
-    "at": "game/v2.8.0.js:63",
+    "at": "game/v2.8.0.js:60",
     "how": "setInterval",
     "every": "0.12초",
     "does": "스킬 준비 알림: 대기가 막 끝난 스킬 단추를 반짝인다",
@@ -10439,7 +10439,7 @@
     "removeAt": "8단계"
    },
    {
-    "at": "game/v2.8.0.js:68",
+    "at": "game/v2.8.0.js:65",
     "how": "setInterval",
     "every": "0.7초",
     "does": "손님 싸움 중 지연 시간 #ping28 글",
@@ -10447,7 +10447,7 @@
     "removeAt": "8단계"
    },
    {
-    "at": "game/v2.8.0.js:93",
+    "at": "game/v2.8.0.js:90",
     "how": "setInterval",
     "every": "1.5초",
     "does": "대전 탭 단추에 받을 임무 점 .dot28",
@@ -10455,7 +10455,7 @@
     "removeAt": "3단계"
    },
    {
-    "at": "game/v2.8.0.js:116",
+    "at": "game/v2.8.0.js:113",
     "how": "setInterval",
     "every": "1초",
     "does": "방 사람 수가 바뀌면 방장 등반 첫 화면을 다시 그린다(towerScreen → coopSend)",
@@ -10463,7 +10463,7 @@
     "removeAt": null
    },
    {
-    "at": "game/v2.9.0.js:193",
+    "at": "game/v2.9.0.js:168",
     "how": "setInterval",
     "every": "1초",
     "does": "방장: 싸움이 시작되면 걸린 유희 결투를 모두 끝내고, 방이 아니면 결투 목록을 비운다",
@@ -10471,7 +10471,7 @@
     "removeAt": null
    },
    {
-    "at": "game/v2.9.0.js:247",
+    "at": "game/v2.9.0.js:222",
     "how": "setInterval",
     "every": "0.25초",
     "does": "친구 결투: 방이 열리기를 기다렸다가(10초까지) 신청을 보내고 멈춘다",
@@ -10479,7 +10479,7 @@
     "removeAt": null
    },
    {
-    "at": "game/v2.9.0.js:291",
+    "at": "game/v2.9.0.js:266",
     "how": "setInterval",
     "every": "1초",
     "does": "손님 유희: 낸 카드의 받음 답이 2.5초 없으면 다시 보낸다(5번까지)",
@@ -10487,7 +10487,7 @@
     "removeAt": null
    },
    {
-    "at": "game/v2.9.0.js:303",
+    "at": "game/v2.9.0.js:278",
     "how": "setInterval",
     "every": "0.7초",
     "does": "싸움이 시작되면 열린 유희 결투 창을 접는다(결투 상태를 끝냄)",
@@ -10496,7 +10496,7 @@
     "note": "창을 닫지만 결투 상태를 끝내는 일이라 계획 표에서 남긴다"
    },
    {
-    "at": "game/v2.9.4.js:20",
+    "at": "game/v2.9.4.js:14",
     "how": "setInterval",
     "every": "0.5초",
     "does": "멈춤 창 「걸린 상태」 #p-st294를 다시 그린다",
@@ -10504,7 +10504,7 @@
     "removeAt": "8단계"
    },
    {
-    "at": "game/v2.9.4.js:41",
+    "at": "game/v2.9.4.js:35",
     "how": "setInterval",
     "every": "0.8초",
     "does": "탭 위 재화 줄 .cur294(코인 · 별무리) 글",
@@ -10547,7 +10547,7 @@
     "note": "engine.js 고리와 같은 loop"
    },
    {
-    "at": "game/meta.js:106",
+    "at": "game/meta.js:87",
     "how": "raf",
     "every": "장면마다",
     "does": "제목 화면 별 그림(제목이 떠 있는 동안만 · Math.random)",
@@ -10590,7 +10590,7 @@
     "removeAt": null
    },
    {
-    "at": "game/v2.9.0.js:142",
+    "at": "game/v2.9.0.js:117",
     "how": "timeout",
     "every": "0.26~0.62초(빠르게 ×0.3)",
     "does": "유희 결투 장면을 한 걸음씩 보여 준다(스스로 다시 건다)",
@@ -10599,7 +10599,7 @@
     "note": "7단계에 결투 화면과 함께 옮긴다(계산은 그대로)"
    },
    {
-    "at": "game/v1.7.1-1.8.3.js:90",
+    "at": "game/v1.7.1-1.8.3.js:78",
     "how": "observer",
     "every": "바뀔 때",
     "does": "닉네임 창이 닫히면(body 자식이 바뀌면) 함께 탭 이름 칸 #n-name을 잠근다",
@@ -10608,7 +10608,7 @@
     "note": "계획 표에 없음(1단계 이름 흐름과 함께 볼 것)"
    },
    {
-    "at": "game/v1.8.14.js:24",
+    "at": "game/v1.8.14.js:12",
     "how": "observer",
     "every": "바뀔 때",
     "does": "새로 붙은 창 단추 글이 「닫기|그만둔다|나중에」면 .shut(어두운 닫기 단추)을 단다",
@@ -10624,336 +10624,256 @@
     "kind": "화면엿보기",
     "removeAt": "8단계",
     "note": "계획 표에 없음(멈춤 시트를 옮기는 8단계에 함께)"
+   },
+   {
+    "at": "ui/base.js:142",
+    "how": "observer",
+    "every": "바뀔 때(body 자식 목록 · 등록한 창 노드의 hidden)",
+    "does": "창 등록부: 창이 열리고 닫히면 연 차례를 다시 셈하고 연 창 노드에 --zo(층 표 기준 + 띠 안 차례)를 쓴다. 뒤로 · Esc(맨 위 창 하나) · 판 시작 때 UI.closeAll이 이 차례를 쓴다",
+    "kind": "그림",
+    "removeAt": null,
+    "note": "새 화면 바탕(1단계 ⑤ ⑥). 싸움 중에도 켜 둔다. style(--zo)만 쓰고 hidden만 보므로 스스로 다시 돌지 않는다. 싸움 중 매 장면 바뀌는 HUD 노드는 보지 않는다(body 자식 목록만, 하위 트리 아님)"
    }
   ]
  },
  "layers": {
-  "count": 52,
+  "count": 34,
   "by_src": {
-   "index.html <style>": 15,
+   "ui/legacy.css": 14,
    "index.html 인라인 style": 6,
-   "JS가 넣는 <style>": 17,
    "JS style.zIndex": 11,
    "JS cssText": 3
   },
-  "note": "z-index를 쓰는 모든 곳: index.html <style> · index.html 인라인 style · JS가 넣는 <style>(z가 든 것만, 넣는 style 33장 중) · JS 인라인(style.zIndex · cssText). 같은 노드에 둘이 겹치는 곳: #chatv(인라인 12 · 유희 중 CSS 45!important), #tower · #info · #build · #forge · #bench · #welcome(.overlay 5를 인라인이 덮음)",
+  "note": "z-index를 쓰는 모든 곳: ui/legacy.css(옛 index.html <style>과 옛 JS가 넣던 <style>) · index.html 인라인 style · JS 인라인(style.zIndex · cssText). 1단계에 「층 표」(ui/legacy.css 끝)를 두고, 층 표가 덮어 쓰는 칸의 옛 CSS z-index 19곳은 지웠다. 인라인 · JS의 z(note에 「층 표가 덮어 쓴다」)는 효과가 없고 9단계에 걷는다. 층 표 밖의 z(.overlay 5 · 싸움 화면 안 #pad · #hud · 스킬 단추 속)는 그대로",
   "list": [
-   {
-    "sel": "#menu",
-    "z": "3",
-    "at": "index.html:66",
-    "src": "index.html <style>"
-   },
    {
     "sel": ".overlay",
     "z": "5",
-    "at": "index.html:67",
-    "src": "index.html <style>"
+    "at": "ui/legacy.css:48",
+    "src": "ui/legacy.css"
    },
    {
     "sel": "body.kb .sk::before",
     "z": "2",
-    "at": "index.html:137",
-    "src": "index.html <style>"
+    "at": "ui/legacy.css:118",
+    "src": "ui/legacy.css"
    },
    {
     "sel": "body.land #hud",
     "z": "2",
-    "at": "index.html:156",
-    "src": "index.html <style>"
+    "at": "ui/legacy.css:137",
+    "src": "ui/legacy.css"
    },
    {
     "sel": "body.land #pad",
     "z": "2",
-    "at": "index.html:161",
-    "src": "index.html <style>"
+    "at": "ui/legacy.css:142",
+    "src": "ui/legacy.css"
    },
    {
     "sel": "#pad",
     "z": "2",
-    "at": "index.html:179",
-    "src": "index.html <style>"
+    "at": "ui/legacy.css:160",
+    "src": "ui/legacy.css"
    },
    {
     "sel": "#szone",
     "z": "1",
-    "at": "index.html:180",
-    "src": "index.html <style>"
+    "at": "ui/legacy.css:161",
+    "src": "ui/legacy.css"
    },
    {
     "sel": ".stickbar",
     "z": "2",
-    "at": "index.html:219",
-    "src": "index.html <style>"
-   },
-   {
-    "sel": "#toast",
-    "z": "59",
-    "at": "index.html:253",
-    "src": "index.html <style>"
+    "at": "ui/legacy.css:200",
+    "src": "ui/legacy.css"
    },
    {
     "sel": ".sk .tg",
     "z": "1",
-    "at": "index.html:331",
-    "src": "index.html <style>"
+    "at": "ui/legacy.css:312",
+    "src": "ui/legacy.css"
    },
    {
     "sel": ".sk .nm",
     "z": "1",
-    "at": "index.html:332",
-    "src": "index.html <style>"
+    "at": "ui/legacy.css:313",
+    "src": "ui/legacy.css"
    },
    {
     "sel": ".sk small.kind",
     "z": "1",
-    "at": "index.html:335",
-    "src": "index.html <style>"
+    "at": "ui/legacy.css:316",
+    "src": "ui/legacy.css"
    },
    {
     "sel": ".sk small.need",
     "z": "1",
-    "at": "index.html:336",
-    "src": "index.html <style>"
+    "at": "ui/legacy.css:317",
+    "src": "ui/legacy.css"
    },
    {
     "sel": ".sk .cd",
     "z": "2",
-    "at": "index.html:338",
-    "src": "index.html <style>"
+    "at": "ui/legacy.css:319",
+    "src": "ui/legacy.css"
    },
    {
     "sel": ".sk .ic",
     "z": "0",
-    "at": "index.html:359",
-    "src": "index.html <style>"
+    "at": "ui/legacy.css:340",
+    "src": "ui/legacy.css"
+   },
+   {
+    "sel": "층 표(41칸)",
+    "z": "var(--zo,var(--zb))!important",
+    "at": "ui/legacy.css:637",
+    "src": "ui/legacy.css"
    },
    {
     "sel": "#info",
     "z": "7",
-    "at": "index.html:505",
-    "src": "index.html 인라인 style"
+    "at": "index.html:154",
+    "src": "index.html 인라인 style",
+    "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
    },
    {
     "sel": "#build",
     "z": "7",
-    "at": "index.html:514",
-    "src": "index.html 인라인 style"
+    "at": "index.html:163",
+    "src": "index.html 인라인 style",
+    "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
    },
    {
     "sel": "#forge",
     "z": "7",
-    "at": "index.html:521",
-    "src": "index.html 인라인 style"
+    "at": "index.html:170",
+    "src": "index.html 인라인 style",
+    "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
    },
    {
     "sel": "#welcome",
     "z": "8",
-    "at": "index.html:530",
-    "src": "index.html 인라인 style"
+    "at": "index.html:179",
+    "src": "index.html 인라인 style",
+    "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
    },
    {
     "sel": "#bench",
     "z": "7",
-    "at": "index.html:540",
-    "src": "index.html 인라인 style"
+    "at": "index.html:189",
+    "src": "index.html 인라인 style",
+    "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
    },
    {
     "sel": "#tower",
     "z": "6",
-    "at": "index.html:549",
-    "src": "index.html 인라인 style"
-   },
-   {
-    "sel": "#title",
-    "z": "50",
-    "at": "game/meta.js:93",
-    "src": "JS가 넣는 <style>"
+    "at": "index.html:198",
+    "src": "index.html 인라인 style",
+    "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
    },
    {
     "sel": "#keysv",
     "z": "9",
-    "at": "game/meta.js:116",
-    "src": "JS style.zIndex"
+    "at": "game/meta.js:97",
+    "src": "JS style.zIndex",
+    "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
    },
    {
     "sel": "#patchv",
     "z": "44",
     "at": "game/v1.0-1.2.js:91",
-    "src": "JS style.zIndex"
+    "src": "JS style.zIndex",
+    "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
    },
    {
     "sel": "#nickv",
     "z": "46",
     "at": "game/v1.0-1.2.js:92",
-    "src": "JS style.zIndex"
+    "src": "JS style.zIndex",
+    "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
    },
    {
     "sel": "#achv",
     "z": "9",
     "at": "game/v1.0-1.2.js:179",
-    "src": "JS style.zIndex"
+    "src": "JS style.zIndex",
+    "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
    },
    {
     "sel": "#bagv",
     "z": "9",
     "at": "game/v1.0-1.2.js:204",
-    "src": "JS style.zIndex"
-   },
-   {
-    "sel": "#tagbar",
-    "z": "3",
-    "at": "game/v1.3-1.5.js:108",
-    "src": "JS가 넣는 <style>"
-   },
-   {
-    "sel": "#coach",
-    "z": "4",
-    "at": "game/v1.6-1.7.0.js:97",
-    "src": "JS가 넣는 <style>"
-   },
-   {
-    "sel": "#qcb",
-    "z": "3",
-    "at": "game/v1.6-1.7.0.js:198",
-    "src": "JS가 넣는 <style>"
-   },
-   {
-    "sel": "#qcp",
-    "z": "6",
-    "at": "game/v1.6-1.7.0.js:200",
-    "src": "JS가 넣는 <style>"
+    "src": "JS style.zIndex",
+    "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
    },
    {
     "sel": "#chatv",
     "z": "12",
     "at": "game/v1.7.1-1.8.3.js:50",
-    "src": "JS style.zIndex"
+    "src": "JS style.zIndex",
+    "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
    },
    {
     "sel": "#renv",
     "z": "46",
-    "at": "game/v1.7.1-1.8.3.js:94",
-    "src": "JS style.zIndex"
-   },
-   {
-    "sel": "#revealv",
-    "z": "60",
-    "at": "game/v1.8.13.js:6",
-    "src": "JS가 넣는 <style>"
+    "at": "game/v1.7.1-1.8.3.js:82",
+    "src": "JS style.zIndex",
+    "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
    },
    {
     "sel": "#invv",
     "z": "48",
     "at": "game/v1.8.7.js:50",
-    "src": "JS style.zIndex"
+    "src": "JS style.zIndex",
+    "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
    },
    {
     "sel": "#resetv",
     "z": "58",
     "at": "game/v1.9.11.js:17",
-    "src": "JS style.zIndex"
+    "src": "JS style.zIndex",
+    "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
    },
    {
     "sel": "#twinv",
     "z": "9",
     "at": "game/v1.9.9.js:33",
-    "src": "JS style.zIndex"
+    "src": "JS style.zIndex",
+    "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
    },
    {
     "sel": "#potb",
     "z": "6",
     "at": "game/v2.0-items.js:86",
-    "src": "JS cssText"
+    "src": "JS cssText",
+    "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
    },
    {
     "sel": "#sywin",
     "z": "10",
-    "at": "game/v2.0.js:276",
-    "src": "JS style.zIndex"
+    "at": "game/v2.0.js:270",
+    "src": "JS style.zIndex",
+    "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
    },
    {
     "sel": "#sybar",
     "z": "5",
     "at": "game/v2.3.js:71",
-    "src": "JS cssText"
-   },
-   {
-    "sel": "#ping28",
-    "z": "6",
-    "at": "game/v2.8.0.js:24",
-    "src": "JS가 넣는 <style>"
-   },
-   {
-    "sel": "#yh",
-    "z": "40",
-    "at": "game/v2.9.0.js:25",
-    "src": "JS가 넣는 <style>"
-   },
-   {
-    "sel": "#yh-sheet",
-    "z": "44",
-    "at": "game/v2.9.0.js:37",
-    "src": "JS가 넣는 <style>"
-   },
-   {
-    "sel": "#yh-ask",
-    "z": "46",
-    "at": "game/v2.9.0.js:37",
-    "src": "JS가 넣는 <style>"
-   },
-   {
-    "sel": "#chatv",
-    "z": "45!important",
-    "at": "game/v2.9.0.js:37",
-    "src": "JS가 넣는 <style>"
-   },
-   {
-    "sel": "#jw-tick",
-    "z": "6",
-    "at": "game/v3.0.0.js:290",
-    "src": "JS가 넣는 <style>"
-   },
-   {
-    "sel": "#jw-hud",
-    "z": "6",
-    "at": "game/v3.0.0.js:291",
-    "src": "JS가 넣는 <style>"
-   },
-   {
-    "sel": "#jwv",
-    "z": "30",
-    "at": "game/v3.0.0.js:307",
-    "src": "JS가 넣는 <style>"
-   },
-   {
-    "sel": "#chat",
-    "z": "40",
-    "at": "net.js:219",
-    "src": "JS가 넣는 <style>"
-   },
-   {
-    "sel": "#pzb",
-    "z": "30",
-    "at": "net.js:237",
-    "src": "JS가 넣는 <style>"
-   },
-   {
-    "sel": "#pzs",
-    "z": "30",
-    "at": "net.js:239",
-    "src": "JS가 넣는 <style>"
+    "src": "JS cssText",
+    "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
    },
    {
     "sel": "#dcb",
     "z": "4",
     "at": "raid.js:93",
-    "src": "JS cssText"
+    "src": "JS cssText",
+    "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
    }
   ]
  },
  "layer_plan": {
-  "rule": "z-index:var(--zo,기준값)!important 한 덩어리를 legacy.css 끝에 둔다(인라인 z를 이기면서 차례를 매김). 등록부는 --zo만 쓴다. 창 띠(40~59) 안에서는 연 차례대로 나중 것이 위. 판이 시작되면 등록된 창을 모두 닫는다(결투 중 #yh만 남김)",
+  "rule": "ui/legacy.css 끝 「층 표」 한 덩어리: 칸마다 기준값 --zb를 주고, 모든 칸에 z-index:var(--zo,var(--zb))!important 한 줄(인라인 z를 이기면서 차례를 매김 · !important는 이 덩어리만). 창 등록부(ui/base.js)는 연 창 노드에 --zo만 쓴다(같은 띠 안에서 나중 것이 위: 기준 + 0~9, 다음 띠를 넘지 않게). 판이 시작되면 등록된 창을 모두 닫는다(결투 중 #yh · 제목 · 이름 창만 남김)",
   "bands": [
    {
     "name": "float",
@@ -11073,8 +10993,52 @@
     ]
    }
   ],
-  "note": "지금 값: #sel 5(.overlay 규칙) · 설정 창 넷 7~8(인라인 style) · #tower 6(인라인). 층 표에서 #sel을 30으로 올리면 설정 창 넷과 #tower · #info도 꼭 40~50 띠에 넣는다(빼먹으면 #sel 밑에 열림). #toast는 지금 59 → 70. #revealv 60 · #resetv 58 같은 높은 값은 띠 이름으로 다시 매긴다.",
-  "source": "plan.tokens --z-*(층 표) · plan.architecture 「창 등록부」 · 1단계 ⑥"
+  "note": "3.4.1 값: #sel 5(.overlay 규칙) · 설정 창 넷 7~8(인라인 style) · #tower 6(인라인) · #toast 59 · #revealv 60 · #resetv 58 · #chatv 12(유희 중 45!important). 1단계에 이 표로 바꿨다. 싸움 위 칸(float 20 · float-hi 25)은 띠 안에서 3.4.1의 위아래를 지키려고 기준을 한두 칸 올렸다(actual). 띠에서 벗어난 것 하나: #ping28은 띠로는 float지만 휴대폰 세로에서 ≡ · 💬 단추 위쪽에 겹쳐 그려지므로, 3.4.1처럼 지연 글이 단추 위에 보이도록 27(float-hi 끝)에 둔다(pointer-events:none이라 누르기는 지나간다). 띠가 바뀌어 달라진 것(뜻한 것): 물약 · 시너지 · 시련 · 빠른 채팅 · 지연 · 채팅 줄 · 편성 띠가 멈춤 · 창 · 메뉴 밑으로, 빠른 채팅 · ≡ · 교대 줄 · 물약이 편성 띠 위로, 손님 가림 #pzb(28)이 #pzs · #chat · #revealv 위로(3.4.1은 #pzb 30 < #chat 40 · #revealv 60, #pzs는 같은 30에 나중), 알림 #toast가 제목 밑으로(3.4.1은 59 > 제목 50).",
+  "source": "plan.tokens --z-*(층 표) · plan.architecture 「창 등록부」 · 1단계 ⑥",
+  "at": "ui/legacy.css:637",
+  "actual": {
+   "#dcb": 20,
+   "#sybar": 21,
+   "#jw-hud": 22,
+   "#jw-tick": 22,
+   "#pzs": 23,
+   "#chat": 24,
+   "#revealv": 24,
+   "#menu": 25,
+   "#qcb": 25,
+   "#tagbar": 25,
+   "#coach": 26,
+   "#ping28": 27,
+   "#potb": 27,
+   "#qcp": 27,
+   "#pzb": 28,
+   "#sel": 30,
+   "#pause": 35,
+   "#bench": 40,
+   "#build": 40,
+   "#forge": 40,
+   "#res": 40,
+   "#tower": 40,
+   "#welcome": 40,
+   "#yh": 40,
+   "#achv": 50,
+   "#bagv": 50,
+   "#chatv": 50,
+   "#info": 50,
+   "#jwv": 50,
+   "#keysv": 50,
+   "#sywin": 50,
+   "#twinv": 50,
+   "#yh-sheet": 50,
+   "#invv": 60,
+   "#nickv": 60,
+   "#patchv": 60,
+   "#renv": 60,
+   "#resetv": 60,
+   "#yh-ask": 60,
+   "#toast": 70,
+   "#title": 80
+  }
  },
  "overlays": {
   "count": {
@@ -11099,7 +11063,7 @@
     "name": "고르는 화면(메뉴)",
     "kind": "늘 있음",
     "group": "창",
-    "made_at": "index.html:396",
+    "made_at": "index.html:45",
     "open": {
      "how": [],
      "from": "켤 때 · 싸움/결과 뒤",
@@ -11110,18 +11074,29 @@
      "center": "#pages"
     },
     "close": "싸우기(#start)로 숨는다 · 판이 끝나면 결과 뒤 #back으로 돌아온다",
-    "back": "모름",
-    "esc": "모름",
-    "z": "5",
+    "back": "옛 사슬",
+    "esc": "옛 사슬",
+    "z": "30",
     "inline_z": null,
-    "note": "바탕 메뉴라 닫는 창이 아니다(뒤로 가기는 다른 탭이면 대전 탭으로, 대전 탭이면 「한 번 더 누르면 닫힌다」)"
+    "note": "바탕 메뉴라 닫는 창이 아니다(뒤로 가기는 다른 탭이면 대전 탭으로, 대전 탭이면 「한 번 더 누르면 닫힌다」)",
+    "was": {
+     "back": "모름",
+     "esc": "모름",
+     "z": "5"
+    },
+    "band": "menu",
+    "reg": {
+     "close": "바탕 메뉴(등록부가 차례만 매긴다)",
+     "back": "옛 사슬(다른 탭이면 대전 탭 · 대전 탭이면 「한 번 더 누르면 닫힌다」)",
+     "closeAll": "닫지 않는다"
+    }
    },
    {
     "id": "title",
     "name": "제목 화면",
     "kind": "열 때 만들고 지움",
     "group": "창",
-    "made_at": "game/meta.js:103",
+    "made_at": "game/meta.js:84",
     "open": {
      "how": [],
      "from": "켤 때(webdriver 숨김 · ?room · ?bc 아님)",
@@ -11132,11 +11107,22 @@
      "center": "#title"
     },
     "close": "아무 데나 누르기(pointerup) · Enter · Space → 0.56초 뒤 지움",
-    "back": false,
-    "esc": false,
-    "z": "50",
+    "back": "stay",
+    "esc": "stay",
+    "z": "80",
     "inline_z": null,
-    "note": "뒤로 가기 · Esc로 닫히지 않는다(뒤로를 누른 뒤 탭: rec) · 일부러 누르기로만 넘긴다(계획 결정 2: 다 읽히면 1초 뒤 저절로)"
+    "note": "뒤로 가기 · Esc로 닫히지 않는다(뒤로를 누른 뒤 탭: rec) · 일부러 누르기로만 넘긴다(계획 결정 2: 다 읽히면 1초 뒤 저절로)",
+    "was": {
+     "back": false,
+     "esc": false,
+     "z": "50"
+    },
+    "band": "boot",
+    "reg": {
+     "close": "누르기 · Enter · Space로만 넘긴다",
+     "back": "닫지 않는다(아무것도 바뀌지 않음)",
+     "closeAll": "남긴다"
+    }
    },
    {
     "id": "nickv",
@@ -11157,11 +11143,22 @@
      "center": "#nickv"
     },
     "close": "「정했다」(#nk-ok, 2~8자) → 지움. 닫기 단추 없음",
-    "back": false,
-    "esc": false,
-    "z": "46",
+    "back": "stay",
+    "esc": "stay",
+    "z": "60+연 차례",
     "inline_z": "46",
-    "note": "뒤로 가기 · Esc로 닫히지 않는다(뒤로를 누른 뒤 탭: play) · 이름을 정해야 닫힌다(일부러)"
+    "note": "뒤로 가기 · Esc로 닫히지 않는다(뒤로를 누른 뒤 탭: play) · 이름을 정해야 닫힌다(일부러)",
+    "was": {
+     "back": false,
+     "esc": false,
+     "z": "46"
+    },
+    "band": "dialog",
+    "reg": {
+     "close": "「정했다」로만 닫힌다(꼭 거칠 창)",
+     "back": "닫지 않는다(아무것도 바뀌지 않음)",
+     "closeAll": "남긴다"
+    }
    },
    {
     "id": "patchv",
@@ -11184,15 +11181,26 @@
     "close": "「확인」(#pv-ok) → 지움",
     "back": true,
     "esc": true,
-    "z": "44",
-    "inline_z": "44"
+    "z": "60+연 차례",
+    "inline_z": "44",
+    "was": {
+     "back": true,
+     "esc": true,
+     "z": "44"
+    },
+    "band": "dialog",
+    "reg": {
+     "close": "「확인」(#pv-ok)을 누른다",
+     "back": "닫힌다",
+     "closeAll": "「확인」으로 닫는다"
+    }
    },
    {
     "id": "pause",
     "name": "멈춤",
     "kind": "늘 있음",
     "group": "창",
-    "made_at": "index.html:492",
+    "made_at": "index.html:141",
     "open": {
      "how": [
       "#start",
@@ -11209,16 +11217,27 @@
     "close": "「계속」(#p-resume) · ≡ 다시 · 그만두기(#p-quit 두 번 → 결과)",
     "back": true,
     "esc": true,
-    "z": "5",
+    "z": "35",
     "inline_z": null,
-    "note": "뒤로 가기는 #p-resume(계속)을 누른 것과 같다"
+    "note": "뒤로 가기는 #p-resume(계속)을 누른 것과 같다",
+    "was": {
+     "back": true,
+     "esc": true,
+     "z": "5"
+    },
+    "band": "pause",
+    "reg": {
+     "close": "「계속」(#p-resume)을 누른다",
+     "back": "닫힌다(계속)",
+     "closeAll": "숨긴다(판이 멈춤을 푼다)"
+    }
    },
    {
     "id": "res",
     "name": "결과",
     "kind": "늘 있음",
     "group": "창",
-    "made_at": "index.html:550",
+    "made_at": "index.html:199",
     "open": {
      "how": [
       "#start",
@@ -11238,16 +11257,27 @@
     "close": "「다시」(#again) · 「같은 상대로 다시」(#again2) · 「캐릭터 바꾸기」(#back)",
     "back": true,
     "esc": true,
-    "z": "5",
+    "z": "40+연 차례",
     "inline_z": null,
-    "note": "뒤로 가기는 #back(캐릭터 바꾸기)을 누른 것과 같다"
+    "note": "뒤로 가기는 #back(캐릭터 바꾸기)을 누른 것과 같다",
+    "was": {
+     "back": true,
+     "esc": true,
+     "z": "5"
+    },
+    "band": "screen",
+    "reg": {
+     "close": "「캐릭터 바꾸기」(#back)를 누르되 밑의 탭은 그대로(이야기 · 도전이면 그 목록)",
+     "back": "닫힌다(탭 그대로)",
+     "closeAll": "숨긴다"
+    }
    },
    {
     "id": "info",
     "name": "캐릭터 상세",
     "kind": "늘 있음",
     "group": "창",
-    "made_at": "index.html:505",
+    "made_at": "index.html:154",
     "open": {
      "how": [
       "#nav button[data-p=\"chars\"]",
@@ -11263,15 +11293,26 @@
     "close": "「닫기」(#i-close)",
     "back": true,
     "esc": true,
-    "z": "7",
-    "inline_z": "7"
+    "z": "50+연 차례",
+    "inline_z": "7",
+    "was": {
+     "back": true,
+     "esc": true,
+     "z": "7"
+    },
+    "band": "sheet",
+    "reg": {
+     "close": "「닫기」(#i-close)",
+     "back": "닫힌다",
+     "closeAll": "「닫기」로 닫는다"
+    }
    },
    {
     "id": "tower",
     "name": "등반 첫 화면",
     "kind": "늘 있음",
     "group": "창",
-    "made_at": "index.html:549",
+    "made_at": "index.html:198",
     "open": {
      "how": [
       "#nav button[data-p=\"play\"]",
@@ -11287,15 +11328,26 @@
     "close": "「닫기」(#tw-out) · 이야기 #st-back · 도전/임무/뽑기는 아래 줄 닫기 단추",
     "back": true,
     "esc": true,
-    "z": "6",
-    "inline_z": "6"
+    "z": "40+연 차례",
+    "inline_z": "6",
+    "was": {
+     "back": true,
+     "esc": true,
+     "z": "6"
+    },
+    "band": "screen",
+    "reg": {
+     "close": "「닫기 · 나가기 · 쉬었다 가기 · 가방으로」(#tw-out)가 있으면 누르고, 없으면(상인 등) 숨긴다",
+     "back": "닫힌다",
+     "closeAll": "숨긴다"
+    }
    },
    {
     "id": "tower",
     "name": "이야기",
     "kind": "늘 있음",
     "group": "창",
-    "made_at": "index.html:549",
+    "made_at": "index.html:198",
     "open": {
      "how": [
       "#nav button[data-p=\"play\"]",
@@ -11311,15 +11363,26 @@
     "close": "「닫기」(#tw-out) · 이야기 #st-back · 도전/임무/뽑기는 아래 줄 닫기 단추",
     "back": true,
     "esc": true,
-    "z": "6",
-    "inline_z": "6"
+    "z": "40+연 차례",
+    "inline_z": "6",
+    "was": {
+     "back": true,
+     "esc": true,
+     "z": "6"
+    },
+    "band": "screen",
+    "reg": {
+     "close": "「닫기 · 나가기 · 쉬었다 가기 · 가방으로」(#tw-out)가 있으면 누르고, 없으면(상인 등) 숨긴다",
+     "back": "닫힌다",
+     "closeAll": "숨긴다"
+    }
    },
    {
     "id": "tower",
     "name": "오늘의 도전",
     "kind": "늘 있음",
     "group": "창",
-    "made_at": "index.html:549",
+    "made_at": "index.html:198",
     "open": {
      "how": [
       "#nav button[data-p=\"play\"]",
@@ -11335,15 +11398,26 @@
     "close": "「닫기」(#tw-out) · 이야기 #st-back · 도전/임무/뽑기는 아래 줄 닫기 단추",
     "back": true,
     "esc": true,
-    "z": "6",
-    "inline_z": "6"
+    "z": "40+연 차례",
+    "inline_z": "6",
+    "was": {
+     "back": true,
+     "esc": true,
+     "z": "6"
+    },
+    "band": "screen",
+    "reg": {
+     "close": "「닫기 · 나가기 · 쉬었다 가기 · 가방으로」(#tw-out)가 있으면 누르고, 없으면(상인 등) 숨긴다",
+     "back": "닫힌다",
+     "closeAll": "숨긴다"
+    }
    },
    {
     "id": "tower",
     "name": "임무",
     "kind": "늘 있음",
     "group": "창",
-    "made_at": "index.html:549",
+    "made_at": "index.html:198",
     "open": {
      "how": [
       "#nav button[data-p=\"play\"]",
@@ -11359,15 +11433,26 @@
     "close": "「닫기」(#tw-out) · 이야기 #st-back · 도전/임무/뽑기는 아래 줄 닫기 단추",
     "back": true,
     "esc": true,
-    "z": "6",
-    "inline_z": "6"
+    "z": "40+연 차례",
+    "inline_z": "6",
+    "was": {
+     "back": true,
+     "esc": true,
+     "z": "6"
+    },
+    "band": "screen",
+    "reg": {
+     "close": "「닫기 · 나가기 · 쉬었다 가기 · 가방으로」(#tw-out)가 있으면 누르고, 없으면(상인 등) 숨긴다",
+     "back": "닫힌다",
+     "closeAll": "숨긴다"
+    }
    },
    {
     "id": "tower",
     "name": "뽑기 결과",
     "kind": "늘 있음",
     "group": "창",
-    "made_at": "index.html:549",
+    "made_at": "index.html:198",
     "open": {
      "how": [
       "#nav button[data-p=\"bag\"]",
@@ -11383,8 +11468,19 @@
     "close": "「닫기」(#tw-out) · 이야기 #st-back · 도전/임무/뽑기는 아래 줄 닫기 단추",
     "back": true,
     "esc": true,
-    "z": "6",
-    "inline_z": "6"
+    "z": "40+연 차례",
+    "inline_z": "6",
+    "was": {
+     "back": true,
+     "esc": true,
+     "z": "6"
+    },
+    "band": "screen",
+    "reg": {
+     "close": "「닫기 · 나가기 · 쉬었다 가기 · 가방으로」(#tw-out)가 있으면 누르고, 없으면(상인 등) 숨긴다",
+     "back": "닫힌다",
+     "closeAll": "숨긴다"
+    }
    },
    {
     "id": "twinv",
@@ -11409,15 +11505,26 @@
     "close": "「닫기」(.dock 단추) → hidden",
     "back": true,
     "esc": true,
-    "z": "9",
-    "inline_z": "9"
+    "z": "50+연 차례",
+    "inline_z": "9",
+    "was": {
+     "back": true,
+     "esc": true,
+     "z": "9"
+    },
+    "band": "sheet",
+    "reg": {
+     "close": "「닫기」(#twinv-x)",
+     "back": "닫힌다",
+     "closeAll": "「닫기」로 닫는다"
+    }
    },
    {
     "id": "sywin",
     "name": "시너지 도감",
     "kind": "만들고 숨김",
     "group": "창",
-    "made_at": "game/v2.0.js:276",
+    "made_at": "game/v2.0.js:270",
     "open": {
      "how": [
       "#nav button[data-p=\"play\"]",
@@ -11434,15 +11541,26 @@
     "close": "「닫기」 → hidden",
     "back": true,
     "esc": true,
-    "z": "10",
-    "inline_z": "10"
+    "z": "50+연 차례",
+    "inline_z": "10",
+    "was": {
+     "back": true,
+     "esc": true,
+     "z": "10"
+    },
+    "band": "sheet",
+    "reg": {
+     "close": "고르던 「버릴 권능」(PLW)을 없던 일로 하고 「닫기」(#sywin-x)",
+     "back": "닫힌다",
+     "closeAll": "「닫기」로 닫는다"
+    }
    },
    {
     "id": "jwv",
     "name": "주시 도감",
     "kind": "만들고 숨김",
     "group": "창",
-    "made_at": "game/v3.0.0.js:335",
+    "made_at": "game/v3.0.0.js:313",
     "open": {
      "how": [
       "#nav button[data-p=\"rec\"]",
@@ -11456,18 +11574,29 @@
      "center": "#jwv"
     },
     "close": "「닫기」([data-jw=close]) → hidden",
-    "back": false,
-    "esc": false,
-    "z": "30",
+    "back": true,
+    "esc": true,
+    "z": "50+연 차례",
     "inline_z": null,
-    "note": "뒤로 가기 · Esc로 닫히지 않는다(뒤로를 누른 뒤 탭: play) · 알려진 문제 「주시 도감 뒤로 안 닫힘」: 창은 남고 밑의 탭만 대전으로 바뀐다"
+    "note": "뒤로 가기 · Esc로 닫히지 않는다(뒤로를 누른 뒤 탭: play) · 알려진 문제 「주시 도감 뒤로 안 닫힘」: 창은 남고 밑의 탭만 대전으로 바뀐다",
+    "was": {
+     "back": false,
+     "esc": false,
+     "z": "30"
+    },
+    "band": "sheet",
+    "reg": {
+     "close": "「닫기」([data-jw=close])",
+     "back": "닫힌다",
+     "closeAll": "「닫기」로 닫는다"
+    }
    },
    {
     "id": "jwv",
     "name": "가호 보기",
     "kind": "만들고 숨김",
     "group": "창",
-    "made_at": "game/v3.0.0.js:335",
+    "made_at": "game/v3.0.0.js:313",
     "open": {
      "how": [
       "#nav button[data-p=\"play\"]",
@@ -11482,11 +11611,22 @@
      "center": "#jwv"
     },
     "close": "「닫기」([data-jw=close]) → hidden",
-    "back": false,
-    "esc": false,
-    "z": "30",
+    "back": true,
+    "esc": true,
+    "z": "50+연 차례",
     "inline_z": null,
-    "note": "뒤로 가기 · Esc로 닫히지 않는다(뒤로를 누른 뒤 탭: play) · 알려진 문제 「주시 도감 뒤로 안 닫힘」: 창은 남고 밑의 탭만 대전으로 바뀐다"
+    "note": "뒤로 가기 · Esc로 닫히지 않는다(뒤로를 누른 뒤 탭: play) · 알려진 문제 「주시 도감 뒤로 안 닫힘」: 창은 남고 밑의 탭만 대전으로 바뀐다",
+    "was": {
+     "back": false,
+     "esc": false,
+     "z": "30"
+    },
+    "band": "sheet",
+    "reg": {
+     "close": "「닫기」([data-jw=close])",
+     "back": "닫힌다",
+     "closeAll": "「닫기」로 닫는다"
+    }
    },
    {
     "id": "achv",
@@ -11509,8 +11649,19 @@
     "close": "「닫기」 → 지움",
     "back": true,
     "esc": true,
-    "z": "9",
-    "inline_z": "9"
+    "z": "50+연 차례",
+    "inline_z": "9",
+    "was": {
+     "back": true,
+     "esc": true,
+     "z": "9"
+    },
+    "band": "sheet",
+    "reg": {
+     "close": "「닫기」(#ach-out)",
+     "back": "닫힌다",
+     "closeAll": "「닫기」로 닫는다"
+    }
    },
    {
     "id": "resetv",
@@ -11532,10 +11683,21 @@
     },
     "close": "「그만둔다」 · 닉네임을 그대로 적고 「모두 지운다」",
     "back": true,
-    "esc": false,
-    "z": "58",
+    "esc": true,
+    "z": "60+연 차례",
     "inline_z": "58",
-    "note": "뒤로 가기로는 닫히지만 Esc로는 안 닫힌다: 열리면 입력 칸에 초점이 가고, Esc 처리(v1.3-1.5.js:247)는 입력 칸에서 누른 Esc를 받지 않는다"
+    "note": "뒤로 가기로는 닫히지만 Esc로는 안 닫힌다: 열리면 입력 칸에 초점이 가고, Esc 처리(v1.3-1.5.js:247)는 입력 칸에서 누른 Esc를 받지 않는다",
+    "was": {
+     "back": true,
+     "esc": false,
+     "z": "58"
+    },
+    "band": "dialog",
+    "reg": {
+     "close": "「그만둔다」(#reset-no)",
+     "back": "닫힌다(입력 칸에서 누른 Esc도)",
+     "closeAll": "「그만둔다」로 닫는다"
+    }
    },
    {
     "id": "bagv",
@@ -11558,15 +11720,26 @@
     "close": "「가방으로」 → 지움",
     "back": true,
     "esc": true,
-    "z": "9",
-    "inline_z": "9"
+    "z": "50+연 차례",
+    "inline_z": "9",
+    "was": {
+     "back": true,
+     "esc": true,
+     "z": "9"
+    },
+    "band": "sheet",
+    "reg": {
+     "close": "「가방으로」(#bag-out)",
+     "back": "닫힌다",
+     "closeAll": "「가방으로」로 닫는다"
+    }
    },
    {
     "id": "keysv",
     "name": "조작키",
     "kind": "열 때 만들고 지움",
     "group": "창",
-    "made_at": "game/meta.js:116",
+    "made_at": "game/meta.js:97",
     "open": {
      "how": [
       "#nav button[data-p=\"opts\"]",
@@ -11582,15 +11755,26 @@
     "close": "「닫기」 → 지움",
     "back": true,
     "esc": true,
-    "z": "9",
-    "inline_z": "9"
+    "z": "50+연 차례",
+    "inline_z": "9",
+    "was": {
+     "back": true,
+     "esc": true,
+     "z": "9"
+    },
+    "band": "sheet",
+    "reg": {
+     "close": "「닫기」(#kv-out)",
+     "back": "닫힌다",
+     "closeAll": "「닫기」로 닫는다"
+    }
    },
    {
     "id": "yh-sheet",
     "name": "유희 덱 고치기",
     "kind": "만들고 숨김",
     "group": "창",
-    "made_at": "game/v2.9.0.js:62",
+    "made_at": "game/v2.9.0.js:37",
     "open": {
      "how": [
       "#nav button[data-p=\"yuhui\"]",
@@ -11606,15 +11790,26 @@
     "close": "「닫기」 · 저장 → hidden",
     "back": true,
     "esc": true,
-    "z": "44",
-    "inline_z": null
+    "z": "50+연 차례",
+    "inline_z": null,
+    "was": {
+     "back": true,
+     "esc": true,
+     "z": "44"
+    },
+    "band": "sheet",
+    "reg": {
+     "close": "「닫기 · 그만두기」([data-yclose])",
+     "back": "닫힌다",
+     "closeAll": "「닫기」로 닫는다"
+    }
    },
    {
     "id": "yh",
     "name": "유희 결투",
     "kind": "만들고 숨김",
     "group": "창",
-    "made_at": "game/v2.9.0.js:147",
+    "made_at": "game/v2.9.0.js:122",
     "open": {
      "how": [
       "#nav button[data-p=\"yuhui\"]",
@@ -11629,11 +11824,22 @@
      "center": "#yh-log"
     },
     "close": "「나가기」(#yh-out) · 그만두기(#yh-quit) · 끝 카드",
-    "back": false,
-    "esc": false,
-    "z": "40",
+    "back": "stay",
+    "esc": "stay",
+    "z": "40+연 차례",
     "inline_z": null,
-    "note": "뒤로 가기 · Esc로 닫히지 않는다(뒤로를 누른 뒤 탭: yuhui) · 결투 중 유희는 뒤로 가기로 닫지 않는다(계획: 판이 시작돼도 결투 중 #yh는 남김). 처음 결투면 길잡이 시트(#yh-sheet)가 위에 떠서 열 때 fn:YHD.tut=1로 건너뛰었다"
+    "note": "뒤로 가기 · Esc로 닫히지 않는다(뒤로를 누른 뒤 탭: yuhui) · 결투 중 유희는 뒤로 가기로 닫지 않는다(계획: 판이 시작돼도 결투 중 #yh는 남김). 처음 결투면 길잡이 시트(#yh-sheet)가 위에 떠서 열 때 fn:YHD.tut=1로 건너뛰었다",
+    "was": {
+     "back": false,
+     "esc": false,
+     "z": "40"
+    },
+    "band": "screen",
+    "reg": {
+     "close": "결투가 끝났으면 나가기(친구 결투면 나간다고 알림 · yhClose)",
+     "back": "결투 중이면 닫지 않고 「그만두기를 누른다」 알림, 끝났으면 닫힌다",
+     "closeAll": "결투 중이면 남긴다(싸움이 시작되면 v2.9.0.js의 0.7초 엿보기가 접는다), 끝났으면 닫는다"
+    }
    },
    {
     "id": "chatv",
@@ -11657,10 +11863,21 @@
     },
     "close": "위 ✕(#cv-x) → chatSheet(false)",
     "back": true,
-    "esc": false,
-    "z": "45",
+    "esc": true,
+    "z": "50+연 차례",
     "inline_z": "12",
-    "note": "뒤로 가기로는 닫히지만 Esc로는 안 닫힌다: 열리면 입력 칸에 초점이 가고, Esc 처리(v1.3-1.5.js:247)는 입력 칸에서 누른 Esc를 받지 않는다 · 방 안(?bc 방 만들기 뒤)에서만"
+    "note": "뒤로 가기로는 닫히지만 Esc로는 안 닫힌다: 열리면 입력 칸에 초점이 가고, Esc 처리(v1.3-1.5.js:247)는 입력 칸에서 누른 Esc를 받지 않는다 · 방 안(?bc 방 만들기 뒤)에서만",
+    "was": {
+     "back": true,
+     "esc": false,
+     "z": "45"
+    },
+    "band": "sheet",
+    "reg": {
+     "close": "「✕」(#cv-x) = chatSheet(false)",
+     "back": "닫힌다(입력 칸에서 누른 Esc도)",
+     "closeAll": "「✕」로 닫는다"
+    }
    },
    {
     "id": "invv",
@@ -11682,16 +11899,27 @@
     "close": "「함께 하기」(#inv-ok) · 「나중에」(#inv-no) → 지움",
     "back": true,
     "esc": true,
-    "z": "48",
+    "z": "60+연 차례",
     "inline_z": "48",
-    "note": "친구가 초대를 보내야 뜬다 — 0단계는 frGot(가짜 초대)로 열었다"
+    "note": "친구가 초대를 보내야 뜬다 — 0단계는 frGot(가짜 초대)로 열었다",
+    "was": {
+     "back": true,
+     "esc": true,
+     "z": "48"
+    },
+    "band": "dialog",
+    "reg": {
+     "close": "「나중에」(#inv-no)",
+     "back": "닫힌다",
+     "closeAll": "「나중에」로 닫는다"
+    }
    },
    {
     "id": "yh-ask",
     "name": "결투 신청 받기",
     "kind": "열 때 만들고 지움",
     "group": "창",
-    "made_at": "game/v2.9.0.js:240",
+    "made_at": "game/v2.9.0.js:215",
     "open": {
      "how": [
       "fn:yhAskShow({id:\"t1\",name:\"벗\"})"
@@ -11704,18 +11932,29 @@
      "center": "#yh-ask"
     },
     "close": "받기 · 거절 → 지움",
-    "back": false,
-    "esc": false,
-    "z": "46",
+    "back": true,
+    "esc": true,
+    "z": "60+연 차례",
     "inline_z": null,
-    "note": "뒤로 가기 · Esc로 닫히지 않는다(뒤로를 누른 뒤 탭: play) · backStep 처리가 없다"
+    "note": "뒤로 가기 · Esc로 닫히지 않는다(뒤로를 누른 뒤 탭: play) · backStep 처리가 없다",
+    "was": {
+     "back": false,
+     "esc": false,
+     "z": "46"
+    },
+    "band": "dialog",
+    "reg": {
+     "close": "「나중에」([data-yans=0]: 받지 않는다고 알린다)",
+     "back": "닫힌다",
+     "closeAll": "「나중에」로 닫는다"
+    }
    },
    {
     "id": "renv",
     "name": "이름 바꾸기",
     "kind": "열 때 만들고 지움",
     "group": "창",
-    "made_at": "game/v1.7.1-1.8.3.js:94",
+    "made_at": "game/v1.7.1-1.8.3.js:82",
     "open": {
      "how": [
       "fn:renameScreen()"
@@ -11729,17 +11968,28 @@
     },
     "close": "「그만둔다」 · 「바꾼다」 → 지움",
     "back": true,
-    "esc": false,
-    "z": "46",
+    "esc": true,
+    "z": "60+연 차례",
     "inline_z": "46",
-    "note": "뒤로 가기로는 닫히지만 Esc로는 안 닫힌다: 열리면 입력 칸에 초점이 가고, Esc 처리(v1.3-1.5.js:247)는 입력 칸에서 누른 Esc를 받지 않는다 · 보상으로만 열린다(단추 없음) — fn:renameScreen()"
+    "note": "뒤로 가기로는 닫히지만 Esc로는 안 닫힌다: 열리면 입력 칸에 초점이 가고, Esc 처리(v1.3-1.5.js:247)는 입력 칸에서 누른 Esc를 받지 않는다 · 보상으로만 열린다(단추 없음) — fn:renameScreen()",
+    "was": {
+     "back": true,
+     "esc": false,
+     "z": "46"
+    },
+    "band": "dialog",
+    "reg": {
+     "close": "「그만둔다」(#rn-no)",
+     "back": "닫힌다(입력 칸에서 누른 Esc도)",
+     "closeAll": "「그만둔다」로 닫는다"
+    }
    },
    {
     "id": "build",
     "name": "조합 캐릭터 만들기",
     "kind": "늘 있음",
     "group": "설정에서 여는 넷",
-    "made_at": "index.html:514",
+    "made_at": "index.html:163",
     "open": {
      "how": [
       "#nav button[data-p=\"opts\"]",
@@ -11755,15 +12005,26 @@
     "close": "「닫기」(#bd-close)",
     "back": true,
     "esc": true,
-    "z": "7",
-    "inline_z": "7"
+    "z": "40+연 차례",
+    "inline_z": "7",
+    "was": {
+     "back": true,
+     "esc": true,
+     "z": "7"
+    },
+    "band": "screen",
+    "reg": {
+     "close": "「닫기」(#bd-close)",
+     "back": "닫힌다",
+     "closeAll": "「닫기」로 닫는다"
+    }
    },
    {
     "id": "forge",
     "name": "카드로 만들기",
     "kind": "늘 있음",
     "group": "설정에서 여는 넷",
-    "made_at": "index.html:521",
+    "made_at": "index.html:170",
     "open": {
      "how": [
       "#nav button[data-p=\"opts\"]",
@@ -11779,15 +12040,26 @@
     "close": "「닫기」(#f-close)",
     "back": true,
     "esc": true,
-    "z": "7",
-    "inline_z": "7"
+    "z": "40+연 차례",
+    "inline_z": "7",
+    "was": {
+     "back": true,
+     "esc": true,
+     "z": "7"
+    },
+    "band": "screen",
+    "reg": {
+     "close": "「닫기」(#f-close)",
+     "back": "닫힌다",
+     "closeAll": "「닫기」로 닫는다"
+    }
    },
    {
     "id": "bench",
     "name": "컴퓨터끼리 대전표",
     "kind": "늘 있음",
     "group": "설정에서 여는 넷",
-    "made_at": "index.html:540",
+    "made_at": "index.html:189",
     "open": {
      "how": [
       "#nav button[data-p=\"opts\"]",
@@ -11803,15 +12075,26 @@
     "close": "「닫기」(#b-close)",
     "back": true,
     "esc": true,
-    "z": "7",
-    "inline_z": "7"
+    "z": "40+연 차례",
+    "inline_z": "7",
+    "was": {
+     "back": true,
+     "esc": true,
+     "z": "7"
+    },
+    "band": "screen",
+    "reg": {
+     "close": "「닫기」(#b-close: 돌던 대전표도 멈춘다)",
+     "back": "닫힌다",
+     "closeAll": "「닫기」로 닫는다"
+    }
    },
    {
     "id": "welcome",
     "name": "조작법 도움말",
     "kind": "늘 있음",
     "group": "설정에서 여는 넷",
-    "made_at": "index.html:530",
+    "made_at": "index.html:179",
     "open": {
      "how": [
       "#nav button[data-p=\"opts\"]",
@@ -11827,10 +12110,29 @@
     "close": "「알겠다」(#w-close) · 「첫 판 안내로 시작」(#w-tut)",
     "back": true,
     "esc": true,
-    "z": "8",
-    "inline_z": "8"
+    "z": "40+연 차례",
+    "inline_z": "8",
+    "was": {
+     "back": true,
+     "esc": true,
+     "z": "8"
+    },
+    "band": "screen",
+    "reg": {
+     "close": "「알겠다 · 나중에」(#w-close)",
+     "back": "닫힌다",
+     "closeAll": "「알겠다」로 닫는다"
+    }
    }
-  ]
+  ],
+  "reg_at": {
+   "table": "ui/bridge.js:28",
+   "registry": "ui/base.js:136",
+   "closeAll_start": "game/v1.7.1-1.8.3.js:30",
+   "closeAll_begin": "ui/bridge.js:72",
+   "esc_pop": "ui/base.js:164"
+  },
+  "reg_note": "1단계: 25 id 모두 창 등록부에 올렸다(#sel은 바탕). back · esc는 고친 뒤 값(true = 맨 위 창 하나만 닫힘 · stay = 아무것도 바뀌지 않음), 3.4.1 값은 was에 남겼다. 뒤로/Esc는 ui/base.js가 head에서 잡아 둔 자리(옛 처리기보다 먼저)에서 ui/bridge.js가 맨 위 창 하나만 닫고, 열린 등록 창이 없으면 옛 사슬(backStep 12겹)로 넘긴다. 입력 칸이 열린 창 안이면 Esc도 그 창을 닫는다(메뉴 찾기 칸 · 싸움 채팅 칸은 옛 처리 그대로). 판이 시작되면(on(begin) · 손님 clientStart) UI.closeAll이 위에서부터 모두 닫는다"
  },
  "storage": {
   "savekeys": [
@@ -11850,15 +12152,16 @@
    "aetherSound",
    "aetherTab",
    "aetherTower",
+   "aetherUI",
    "aetherYuhui"
   ],
   "savekeys_at": [
-   "game/meta.js:70",
+   "game/meta.js:60",
    "game/v1.8.12.js:9",
    "game/v1.8.7.js:18",
    "game/v2.8.0.js:19",
    "game/v2.9.0.js:13",
-   "game/v2.9.4.js:44",
+   "game/v2.9.4.js:38",
    "game/v3.0.0.js:14"
   ],
   "note": "저장 가져오기는 SAVEKEYS 칸만 받는다(meta.js). 날글 칸(aetherName · aetherSeen · aetherTab)은 JSON.parse하지 않는다. 'AETHER1:'+base64 꼴. 새 칸은 aetherUI(SAVEKEYS) · aetherUiDev(기기 전용) 둘뿐",
@@ -11909,7 +12212,7 @@
     "key": "aetherSound",
     "saved": "SAVEKEYS에 있음",
     "format": "json",
-    "at": "game/v1.3-1.5.js:250",
+    "at": "game/v1.3-1.5.js:221",
     "note": "{m:소리 끔, b:음악 끔}"
    },
    {
@@ -11972,7 +12275,7 @@
     "key": "aetherTab",
     "saved": "SAVEKEYS에 있음",
     "format": "날글",
-    "at": "game/v2.9.4.js:45",
+    "at": "game/v2.9.4.js:39",
     "note": "마지막 탭 이름(/^[a-z]{2,8}$/, play · abyss는 이어 열지 않음). 가져오기도 날글로 받는다(3.4.1)"
    },
    {
@@ -12047,19 +12350,17 @@
    },
    {
     "key": "aetherUI",
-    "saved": "SAVEKEYS에 넣음(새로)",
+    "saved": "SAVEKEYS에 있음",
     "format": "json",
-    "at": null,
-    "note": "1단계: {v, seen:{ch,ach,tip,news}, log(30), pre(3), dh(30일), fr, title} · meta.js SAVEKEYS 배열에 · resetAll이 지움",
-    "new": true
+    "at": "ui/base.js:72",
+    "note": "화면이 쓰는 칸 {v, seen:{ch,ach,tip,news}, log(30), pre(3), dh(30일), fr, title}. 읽고 쓰기는 UI.store('ui')만(꼴 검사 · 깨지면 기본값 · 꼴에 없는 칸은 버린다). meta.js SAVEKEYS 배열에 있다 · 가져오기는 JSON 객체일 때만 받고 깨졌으면 그 칸만 건너뛴다 · resetAll(v1.9.11.js)이 지운다 · 기록을 지운 뒤(PFLOCK)에는 쓰지 않는다"
    },
    {
     "key": "aetherUiDev",
-    "saved": "기기 전용(새로)",
+    "saved": "기기 전용",
     "format": "json",
-    "at": null,
-    "note": "1단계: {pv 본 판, moved 어디로 갔나 본 것}",
-    "new": true
+    "at": "ui/base.js:72",
+    "note": "이 기기에만 두는 화면 칸 {pv 본 판, moved 어디로 갔나 본 것}. 읽고 쓰기는 UI.store('dev')만. SAVEKEYS에 넣지 않는다(가져오기로 덮이지 않게) · 기록 지우기에도 남는다"
    }
   ]
  }

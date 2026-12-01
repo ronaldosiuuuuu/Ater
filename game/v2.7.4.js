@@ -9,7 +9,7 @@ const CHATMAX=30;
 function chatWipe(why){ NET.chatLog.length=0; NET.unread=0; try{ if(window.chatHistClear) window.chatHistClear(); }catch(x){} if(why) NET.chatLog.push({name:'알림',text:why,team:(typeof myP==='function'&&myP()?myP().team:0),sys:true}); }
 { const cs=window.chatShow; window.chatShow=m=>{ if(m&&m.text&&NET.chatLog.length>=CHATMAX) chatWipe('채팅이 '+CHATMAX+'개가 되어 비웠다'); return cs(m); }; }
 /* 채팅 창: 개수 · 비우기 단추(한 번 더 눌러야 지운다) */
-{ const st=document.createElement('style'); st.textContent='#chatv #cv-cnt{margin-left:auto;font:600 12px var(--body);color:var(--muted);white-space:nowrap}#chatv #cv-cnt.full{color:var(--gold)}#chatv .cvh #cv-clr{margin-left:0;width:auto;padding:0 12px;font-size:13px}#chatv .cvh #cv-x{margin-left:0}'; document.head.appendChild(st);
+{ /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
   const sh=chatSheet; chatSheet=function(open){ const r=sh.apply(this,arguments); try{ const d=document.getElementById('chatv'); if(!d) return r; const x=d.querySelector('#cv-x');
       if(x&&!d.querySelector('#cv-clr')){ const c=document.createElement('span'); c.id='cv-cnt'; const b=document.createElement('button'); b.type='button'; b.id='cv-clr'; b.textContent='비우기'; x.before(c,b); }
       const c=d.querySelector('#cv-cnt'); if(c){ const n=NET.chatLog.length; c.textContent=n+' / '+CHATMAX; c.classList.toggle('full',NET.chatLog.length>=CHATMAX-3); } }catch(e){ console.error('채팅 창 2.7.4',e); } return r; };

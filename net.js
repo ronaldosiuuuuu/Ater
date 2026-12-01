@@ -216,10 +216,7 @@ function netLeave(quiet){ if(NET.tx){ if(!quiet){ try{ if(NET.host) sendAll({t:'
   netStat(''); }
 
 /* ───────── 채팅 (컴퓨터에서 T로 열고 Enter로 보낸다. 받는 것은 어느 기기에서나 보인다) ───────── */
-{ const st=document.createElement('style'); st.textContent='#chat{position:fixed;left:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:40;width:min(420px,70vw);pointer-events:none;display:flex;flex-direction:column;gap:3px}'
-   +'#chat .cl{align-self:flex-start;max-width:100%;padding:4px 9px;border-radius:8px;background:rgba(6,9,23,.78);font:500 13px/1.35 var(--body);color:#eef1ff;overflow-wrap:anywhere;transition:opacity .4s}#chat .cl b{font-weight:800;margin-right:6px}#chat .cl.old{opacity:0}'
-   +'#chat input{pointer-events:auto;height:36px;border:1px solid var(--aether);border-radius:8px;background:rgba(6,9,23,.92);color:var(--ink);font:14px var(--body);padding:0 10px;user-select:text;-webkit-user-select:text;outline:none;margin-top:4px}#chat input[hidden]{display:none}#chat .hint{font:11px var(--body);color:var(--muted);padding-left:2px}';
-  document.head.appendChild(st); const box=document.createElement('div'); box.id='chat'; box.innerHTML='<div id="chat-log"></div><input id="chat-in" type="text" maxlength="80" placeholder="Enter 보내기 · Esc 닫기" autocomplete="off" hidden>'; document.body.appendChild(box);
+{ /* 모양(CSS)은 ui/legacy.css로 옮겼다 */ const box=document.createElement('div'); box.id='chat'; box.innerHTML='<div id="chat-log"></div><input id="chat-in" type="text" maxlength="80" placeholder="Enter 보내기 · Esc 닫기" autocomplete="off" hidden>'; document.body.appendChild(box);
   const inp=box.querySelector('#chat-in'),log=box.querySelector('#chat-log'); log.style.cssText='display:flex;flex-direction:column;gap:3px';
   const hist=[]; window.chatHistClear=()=>{ hist.length=0; try{ log.innerHTML=''; }catch(x){} };   /* 2.8.1: 채팅을 비우면 싸움 중 기록도 비운다 */
   const line=(m,keep)=>{ const mine=NET.players.find(p=>NET.host?p.host:p.pid===NET.pid),same=mine?m.team===mine.team:m.team===0,el=document.createElement('div'); el.className='cl'+(keep?' keep':''); const b=document.createElement('b'); b.textContent=String(m.name||'').slice(0,13); b.style.color='rgb('+TC[same?0:1]+')'; el.appendChild(b); el.appendChild(document.createTextNode(String(m.text).slice(0,80))); return el; };
@@ -234,10 +231,7 @@ function netLeave(quiet){ if(NET.tx){ if(!quiet){ try{ if(NET.host) sendAll({t:'
 
 /* ───────── 누가 메뉴를 열었는지 알리기 ─────────
    방장이 메뉴를 열면 싸움이 실제로 멈추므로 모두의 화면 가운데에 크게 알린다. 손님이 열면 싸움은 계속되고, 위쪽에 작게 알린다. */
-{ const st=document.createElement('style'); st.textContent='#pzb{position:fixed;inset:0;z-index:30;pointer-events:none;display:none;align-items:center;justify-content:center;background:rgba(5,7,15,.55)}#pzb.on{display:flex}'
-   +'#pzb div{padding:18px 26px;border:1px solid var(--gold);border-radius:6px 18px 6px 18px;background:rgba(10,15,36,.94);text-align:center;box-shadow:0 0 40px rgba(227,195,119,.25)}#pzb b{display:block;font:700 19px/1.3 var(--display);color:#fff3cf}#pzb span{display:block;margin-top:6px;font:13px var(--body);color:var(--muted)}#pzb i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:8px;animation:tlblink 1.2s ease-in-out infinite}'
-   +'#pzs{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:30;pointer-events:none;display:flex;flex-direction:column;gap:4px;align-items:center}#pzs div{padding:5px 12px;border:1px solid var(--line);border-radius:20px;background:rgba(6,9,23,.85);font:600 12.5px var(--body);color:#d5dbf5;white-space:nowrap}';
-  document.head.appendChild(st); const big=document.createElement('div'); big.id='pzb'; big.innerHTML='<div><b></b><span>잠깐 멈춤 · 곧 이어진다</span></div>'; const small=document.createElement('div'); small.id='pzs'; document.body.appendChild(big); document.body.appendChild(small);
+{ /* 모양(CSS)은 ui/legacy.css로 옮겼다 */ const big=document.createElement('div'); big.id='pzb'; big.innerHTML='<div><b></b><span>잠깐 멈춤 · 곧 이어진다</span></div>'; const small=document.createElement('div'); small.id='pzs'; document.body.appendChild(big); document.body.appendChild(small);
   const open=new Map(); const draw=()=>{ const on=(NET.host||NET.client)&&running&&!over; const h=on&&[...open.values()].find(x=>x.host); NET.hp=!!h&&NET.client; big.classList.toggle('on',!!h); if(h) big.querySelector('b').innerHTML='<i></i>'+esc(h.name)+' 님이 메뉴를 보는 중이다'; small.innerHTML=on?[...open.values()].filter(x=>!x.host).map(x=>'<div>'+esc(x.name)+' 님이 메뉴를 보는 중</div>').join(''):''; };
   window.pzReset=()=>{ open.clear(); NET.hp=false; draw(); };
   window.pzShow=m=>{ if(!m) return; const k=m.who||'host'; if(m.on) open.set(k,{name:String(m.name||'').slice(0,13),host:!!m.host}); else open.delete(k); draw(); };

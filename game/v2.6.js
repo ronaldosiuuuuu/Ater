@@ -33,7 +33,7 @@ function presPaint(){ const box=$('frbox'); if(!box) return; for(const b of box.
     if(!s){ s=document.createElement('span'); s.className='prs'; const code=row.querySelector('span'); (code||row.firstChild).after(s); } const t=presText(c); s.className='prs'+(t[0]?' '+t[0]:''); s.textContent=t[1]; }
   /* 2.7.2: 접속 중인 친구를 위로(나머지 차례는 그대로) */
   try{ const rows=[...box.querySelectorAll('.pl')].filter(r=>r.querySelector('[data-inv]')); if(rows.length>1&&presOn()){ const on=r=>r.querySelector('.prs.on')?0:1,sorted=rows.slice().sort((x,y)=>on(x)-on(y)); if(sorted.some((r,i)=>r!==rows[i])){ const par=rows[0].parentNode,ref=rows[rows.length-1].nextSibling; for(const r of sorted) par.insertBefore(r,ref); } } }catch(x){} }
-{ const st=document.createElement('style'); st.textContent='#frbox .prs{flex:1 0 100%;order:9;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:-2px}#frbox .prs::before{content:"";width:8px;height:8px;border-radius:50%;background:#5b648f;flex:0 0 auto}#frbox .prs.on{color:#8ff0b0}#frbox .prs.on::before{background:#4be38a;box-shadow:0 0 8px #4be38a}'; document.head.appendChild(st); }
+/* 모양(CSS)은 ui/legacy.css로 옮겼다 */
 { const fd=frDraw; frDraw=function(){ const r=fd.apply(this,arguments); try{ presPaint(); }catch(x){} return r; }; }
 /* 알리기: 처음 · 10분마다 · 화면이 다시 보일 때 켰다고, 가려지거나 닫히면 껐다고 */
 function presBeat(){ if(!presOn()||!FRD.list.length) return; const vis=document.visibilityState!=='hidden',tab=!!document.querySelector('section[data-page="net"]:not([hidden])')&&!running;

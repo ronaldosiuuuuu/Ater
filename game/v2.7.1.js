@@ -4,7 +4,7 @@
    · 권능 칸(보상 · 상인 · 보유 창 · 고르는 창 · 손님 화면)의 오른쪽 위에 레벨 딱지를 단다.
    · 설명 글의 수치를 그 레벨의 값으로 바꿔 보이고 색을 입힌다. 레벨이 드는 수치만 바꾼다:
      바꾸지 않는 것 = 시간(초) · 거리(칸) · 횟수(회 · 번 · 개 · 명 · 층 · 단계 · 배) · 확률 · 조건(이하 · 이상 · 아래 · 미만) · 재사용 대기시간 · 최대 체력 증감 · 「+5」 같은 고정 능력치. */
-{ const st=document.createElement('style'); st.textContent='.bcard.pl-has{position:relative}.bcard.pl-has>b:first-child{display:block;padding-right:92px}.pl-corner{position:absolute;top:8px;right:10px;display:flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;background:rgba(227,195,119,.14);border:1px solid var(--gold);font:800 13px var(--body);line-height:1.5;color:var(--gold);white-space:nowrap;pointer-events:none}.pl-corner.max{background:var(--gold);color:#1a1405}.pl-corner.up{background:rgba(75,227,138,.14);border-color:#4be38a;color:#8ff0b0}.pl-corner i{font-style:normal;opacity:.7;font-weight:600}.pl-corner.flat{background:transparent;border-color:var(--line);color:var(--muted);font-weight:600;font-size:12px}.pl-num{color:var(--gold);font-weight:800}.pl-num.up{color:#8ff0b0}.pl-num.dn{color:#ffb38a}'; document.head.appendChild(st); }
+/* 모양(CSS)은 ui/legacy.css로 옮겼다 */
 const plFmt=(v,d)=>{ const q=d===2?100:10,r=Math.round(v*q)/q; return String(Math.abs(r-Math.round(r))<1e-9?Math.round(r):r); };
 /* 설명 글 → 그 레벨의 수치로 바꾼 HTML. cmp가 있으면 그 레벨과 견줘 오르면 초록, 내리면 주황 */
 function plTextHtml(text,L,cmp,P){ const k=plK(L),kc=cmp?plK(cmp):k,mul=!!(P&&typeof P.modDeal==='function');

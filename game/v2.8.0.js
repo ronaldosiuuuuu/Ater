@@ -20,10 +20,7 @@ if(typeof SAVEKEYS!=='undefined'&&!SAVEKEYS.includes('aetherQol')) SAVEKEYS.push
 const qolAgo=t=>{ const m=Math.floor(Math.max(0,Date.now()-t)/60000); if(m<1) return '방금'; if(m<60) return m+'분 전'; const h=Math.floor(m/60); if(h<24) return h+'시간 전'; const d=Math.floor(h/24); return d<30?d+'일 전':'오래전'; };
 const qolDur=s=>{ s=Math.round(s); return s<60?s+'초':Math.floor(s/60)+'분'+(s%60?' '+(s%60)+'초':''); };
 const qolName=k=>hasK(CH,k)?CH[k].name.split(', ')[1]||CH[k].name:'';
-{ const st=document.createElement('style'); st.textContent='.ch{grid-template-columns:1fr auto auto}.ch .favb{width:38px;height:46px;border:0;background:none;color:var(--muted);font-size:20px;line-height:1;padding:0}.ch .favb.on{color:var(--gold);text-shadow:0 0 10px rgba(227,195,119,.6)}'
-   +'#ping28{position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);right:max(8px,env(safe-area-inset-right));z-index:6;padding:0 6px;border-radius:6px;background:rgba(6,9,23,.7);font:600 10.5px/1.6 var(--body);color:#8ff0b0;pointer-events:none}#ping28.mid{color:var(--gold)}#ping28.bad{color:var(--foe)}'
-   +'#rec .h28{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-left:3px solid var(--line);border-radius:2px 10px 10px 2px;background:var(--deep);padding:7px 10px;margin:0 0 5px;font-size:13.5px}#rec .h28.w{border-left-color:#4be38a}#rec .h28.l{border-left-color:var(--foe)}#rec .h28 i{font-style:normal;font-weight:800;width:1.4em;flex:none}#rec .h28.w i{color:#8ff0b0}#rec .h28.l i{color:var(--foe)}#rec .h28 b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rec .h28 small{flex:none;color:var(--muted);font-size:11.5px;text-align:right}'
-   +'#r-ext28{margin:6px 0 0;font-size:12.5px;color:var(--muted);text-align:center}#r-ext28 b{color:var(--ink)}'; document.head.appendChild(st); }
+/* 모양(CSS)은 ui/legacy.css로 옮겼다 */
 
 /* ── 1) 즐겨찾기 ── */
 { const ds=drawSel; drawSel=function(){ const r=ds.apply(this,arguments); try{ const list=$('list'); if(!list) return r; const rows=[...list.querySelectorAll('.ch')]; let first=rows[0];
@@ -89,7 +86,7 @@ try{ cbApply(); drawOpts(); }catch(x){}
       if(!host){ const at=body.querySelector('.pl-slots'); if(!at) return r; host=document.createElement('div'); host.className='tw25-chips'; host.style.margin='4px 0'; at.after(host); } host.appendChild(sp); }catch(x){ console.error('보스까지',x); } return r; }; }
 
 /* ── 9) 탭의 알림 점: 받을 임무 보상이 있으면 「대전」 탭에 점 ── */
-{ const st=document.createElement('style'); st.textContent='#nav button{position:relative}#nav button .dot28{position:absolute;top:6px;left:calc(50% + 9px);width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}body.land #nav button .dot28{top:8px;left:auto;right:10px}'; document.head.appendChild(st);
+{ /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
   setInterval(()=>{ try{ const b=document.querySelector('#nav button[data-p="play"]'); if(!b||running) return; let n=0; try{ const M=msRoll(); n=(M.dl||[]).concat(M.wl||[]).filter(m=>m&&m.p>=m.n&&!m.c).length; }catch(x){} const d=b.querySelector('.dot28'); if(n&&!d){ const i=document.createElement('i'); i.className='dot28'; i.setAttribute('aria-label','받을 임무 보상이 있다'); b.appendChild(i); } else if(!n&&d) d.remove(); }catch(x){} },1500); }
 
 /* ── 10) 설정을 처음 값으로 ── */

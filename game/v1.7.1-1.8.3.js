@@ -9,7 +9,7 @@
 if(!PF.open&&typeof locked==='function'&&CH[kOf('me')]&&locked(kOf('me'))){ sel.me='ei'; sel.meR=false; try{ save(); drawSel(); }catch(x){} }
 /* 싸우기를 누르고 화면 방향 · 전체 화면을 기다리는 사이(최대 1.5초)에 다른 단추가 눌리지 않게 */
 { const la2=launch; launch=function(){ document.body.classList.add('starting'); let r; try{ r=la2(); } finally { Promise.resolve(r).finally(()=>document.body.classList.remove('starting')); } return r; };
-  const st=document.createElement('style'); st.textContent='body.starting #sel,body.starting #tower,body.starting #res{pointer-events:none}@media (max-width:340px){.hubg{grid-template-columns:1fr}}'; document.head.appendChild(st); }
+  /* 모양(CSS)은 ui/legacy.css로 옮겼다 */ }
 /* 뽑기: 눌러서 한꺼번에 뒤집은 뒤에는 남은 카드 소리 · 진동을 내지 않는다 */
 { let quietT=0; const sf0=sfx; sfx=function(k,a){ if(performance.now()<quietT&&(k==='ui'||k==='ult')) return; return sf0(k,a); }; const bz0=buzz; buzz=function(ms){ if(performance.now()<quietT) return; return bz0(ms); };
   document.addEventListener('click',e=>{ const g0=e.target.closest('.gst'); if(!g0) return; const n=g0.querySelectorAll('.gc').length; quietT=performance.now()+350+n*260+200; },true); }
@@ -25,9 +25,9 @@ if(!PF.open&&typeof locked==='function'&&CH[kOf('me')]&&locked(kOf('me'))){ sel.
 document.addEventListener('click',e=>{ if(e.target.closest('#n-qraid,#n-qtower')&&window.tagPrevReset) tagPrevReset(); },true);
 /* 손님이 스스로 편을 바꾸면 '함께 레이드 전 편' 기억을 지운다 */
 { onMsg('host',{pre(pid,d){ if(d&&NET.host&&d.t==='pick'&&(d.team===0||d.team===1)){ const p=NET.players.find(x=>x.pid===pid); if(p&&p.team!==d.team) p.prevTeam=null; } }}); }
-/* 손님: 방장이 보낸 짧은 안내 · 다시 이어지면 재접속 횟수를 되돌린다 · 판이 시작되면 열려 있던 창을 닫는다 */
+/* 손님: 방장이 보낸 짧은 안내 · 다시 이어지면 재접속 횟수를 되돌린다 · 판이 시작되면 열려 있던 창을 모두 닫는다(창 등록부 UI.closeAll: 결투 중 유희 · 제목 · 이름 창만 남긴다) */
 { onMsg('client',{pre(d){ if(d&&d.t==='note'&&NET.client){ toast(String(d.text||'').slice(0,60),1800); return true; } if(d&&d.t==='lobby') NET.retry=0; }});
-  const cs2=clientStart; clientStart=function(d){ ['bagv','achv','keysv','patchv','chatv'].forEach(id=>{ const x=document.getElementById(id); if(x) x.remove(); }); $('tower').hidden=true; return cs2(d); }; }
+  const cs2=clientStart; clientStart=function(d){ try{ if(window.UI&&typeof UI.closeAll==='function') UI.closeAll('start'); else { /* ui/base.js를 못 읽었을 때만: 3.4.1의 목록 */ ['bagv','achv','keysv','patchv','chatv'].forEach(id=>{ const x=document.getElementById(id); if(x) x.remove(); }); $('tower').hidden=true; } }catch(x){ console.error('창 닫기',x); } return cs2(d); }; }
 /* 레이드는 사람 모두가 한 편이다: 방 정보 띠에서도 한 편으로 보이고, 방장 '상대' 칸은 보스 그대로 */
 { const rd0=roomDraw; roomDraw=function(){ const hs=NET.host?roomHS():(NET.hs||{}); if(hs.m===6&&inRoom()){ const keep=NET.players.map(p=>p.team); NET.players.forEach(p=>{ p.team=0; }); try{ rd0(); } finally { NET.players.forEach((p,i)=>{ p.team=keep[i]; }); } } else rd0();
     /* 방장 '상대' 칸 · 다른 사람이 고른 캐릭터 이름표를 바로 고친다 */ if(!running) foeSlotFix(); }; }
@@ -64,19 +64,7 @@ function chatSheet(open){ let d=document.getElementById('chatv'); if(open===fals
 { const bs5=backStep; backStep=function(){ if(document.getElementById('chatv')){ chatSheet(false); return true; } return bs5(); }; }
 /* 싸움 중 빠른 채팅에 '직접 쓰기' */
 { const pop=document.getElementById('qcp'); if(pop){ pop.insertAdjacentHTML('beforeend','<button type="button" data-q="w">✏ 직접 쓰기</button>'); pop.addEventListener('click',e=>{ const q=e.target.closest('[data-q="w"]'); if(!q) return; e.stopPropagation(); pop.hidden=true; chatSheet(true); },true); } }
-{ const st=document.createElement('style'); st.textContent=[
-  '#roomc .rlog,#roomc .rqk,#roomc .rin{display:none}',
-  '#cbar{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;margin:0 0 6px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(6,9,23,.75);color:var(--ink);font:inherit;text-align:left}#cbar[hidden]{display:none}',
-  '#cbar .ci{flex:none;font-size:16px}#cbar .ct{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}#cbar .ct em{font-style:normal;color:var(--muted)}#cbar .ct b{margin-right:4px}',
-  '#cbar .cn{flex:none;font:800 11.5px var(--mono);color:#1b1404;background:var(--gold);border-radius:10px;padding:2px 8px;font-style:normal}#cbar .cg{flex:none;font-style:normal;font-size:12px;color:var(--aether)}#cbar.new{border-color:var(--gold);box-shadow:0 0 12px rgba(227,195,119,.35)}',
-  'body.land #cbar{min-height:34px;padding:4px 8px;margin-bottom:4px}body.land #cbar .ct{font-size:12px}',
-  '#chatv .cvw{display:flex;flex-direction:column;height:100%;max-height:100%;box-sizing:border-box;padding-bottom:calc(10px + env(safe-area-inset-bottom))}',
-  '#chatv .cvh{display:flex;align-items:center;gap:8px;flex:none}#chatv .cvh b{font:700 18px var(--display)}#chatv .cvh span{color:var(--muted);font-size:12px}#chatv .cvh button{margin-left:auto;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:16px}',
-  '#chatv .cvl{flex:1;min-height:120px;overflow:auto;margin:10px 0;padding:8px;border:1px solid var(--line);border-radius:10px;background:rgba(6,9,23,.6);display:flex;flex-direction:column;gap:6px}',
-  '#chatv .cm{align-self:flex-start;max-width:85%;padding:6px 10px;border-radius:4px 12px 12px 12px;background:var(--panel);font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}#chatv .cm b{display:block;font-size:11.5px;margin-bottom:1px}#chatv .cm.me{align-self:flex-end;border-radius:12px 4px 12px 12px;background:#1d3a5c}',
-  '#chatv .cvq{flex:none;display:flex;flex-wrap:wrap;gap:6px}#chatv .cvq button{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);font:600 13px var(--body);padding:7px 12px;min-height:38px}',
-  '#chatv .cvi{flex:none;display:flex;gap:8px;margin-top:8px}#chatv .cvi input{flex:1;min-width:0;height:46px;border:1px solid var(--aether);border-radius:10px;background:rgba(6,9,23,.9);color:var(--ink);font:15px var(--body);padding:0 12px}#chatv .cvi button{flex:none;padding:0 16px;border:1px solid var(--gold);border-radius:10px;background:linear-gradient(180deg,#f0d696,var(--gold));color:#1b1404;font-weight:800}'
- ].join(''); document.head.appendChild(st); }
+/* 모양(CSS)은 ui/legacy.css로 옮겼다 */
 
 /* ════ 1.7.2 별무리 뽑기 ════ 원하는 캐릭터를 골라 데려오던 것을 없애고, 값을 크게 올려 '그 등급 캐릭터 하나(무작위 · 아직 없는 것)'를 얻는다 */
 const SGG=['고화','서사','전설'],SDRAW={고화:30,서사:90,전설:240};
@@ -88,7 +76,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-sg]'); if
 { const lock=()=>{ let v=''; try{ v=localStorage.getItem('aetherName')||''; }catch(x){} const i=$('n-name'); if(!i) return; if(v){ i.value=v; i.readOnly=true; i.title='닉네임은 바꿀 수 없다'; i.classList.add('locked'); } };
   lock(); $('n-name').addEventListener('change',()=>setTimeout(lock,0)); document.addEventListener('click',e=>{ if(e.target.id==='n-name'&&e.target.readOnly) toast('닉네임은 한 번 정하면 바꿀 수 없다',1800); });
   new MutationObserver(lock).observe(document.body,{childList:true}); /* 닉네임 창이 닫히면 바로 잠근다 */
-  const st=document.createElement('style'); st.textContent='#n-name.locked{opacity:.75;cursor:not-allowed}'; document.head.appendChild(st); }
+  /* 모양(CSS)은 ui/legacy.css로 옮겼다 */ }
 
 /* ════ 1.8.2 닉네임 다시 정하기(보상 코드로 연다, 2~13자). 새 이름을 정해야 코드가 쓰인 것으로 친다 ════ */
 function renameScreen(){ const old=document.getElementById('renv'); if(old) old.remove(); const d=document.createElement('div'); d.className='overlay'; d.id='renv'; d.style.zIndex=46; const cur=nickOf();

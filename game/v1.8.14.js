@@ -6,19 +6,7 @@
   for(const [id,en] of H){ const w=document.querySelector('#'+id+' .wrap'); if(!w) continue; const t=w.querySelector(':scope>p.title'),s=w.querySelector(':scope>p.sub'); if(!t) continue;
     const box=document.createElement('div'); box.innerHTML=head(en,esc(t.textContent),s?esc(s.textContent):''); const hd=box.firstElementChild; hd.style.gridColumn='1 / -1';
     t.replaceWith(hd); if(s) s.remove(); }
-  /* 스킬 보기 창: 칭호는 작은 머리, 이름은 큰 제목 */
-  const st=document.createElement('style'); st.textContent=
-   '#info #i-ttl{text-align:center;font-size:11px;letter-spacing:.3em;color:var(--gold);margin:10px 0 0}#info #i-title{text-align:center;font-size:30px;margin:4px 0 2px}#info #i-sub{text-align:center;margin-bottom:6px}'
-  /* ── 2. 닫기는 모두 어두운 단추로(금색은 주요 행동에만) ── */
-  +'.go.shut{background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:none;font-weight:600;letter-spacing:0;min-height:48px;text-shadow:none}'
-  /* ── 5. 창 안 단추 줄은 늘 화면 아래쪽에(내용이 짧아도) ── */
-  +'.overlay:not(#sel):not(#pause)>.wrap{min-height:100%;display:flex;flex-direction:column}.overlay:not(#sel):not(#pause)>.wrap>.dock{margin-top:auto}'
-  /* ── 3. 알림은 작게, 단추 줄 바로 위에 ── */
-  +'#toast{font-size:12.5px;padding:7px 12px;max-width:min(420px,86vw);line-height:1.45;white-space:pre-line;text-align:center}'
-  /* 글자 크기(설정) */
-  +'body.uiS #sel .main,body.uiS .overlay:not(#sel)>.wrap{zoom:.92}body.uiL #sel .main,body.uiL .overlay:not(#sel)>.wrap{zoom:1.12}'
-  +'#res .re2{margin-top:8px}';
-  document.head.appendChild(st);
+  /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
   const SHUT=/^(닫기|닫 기|그만둔다|나중에)$/;
   const mark=root=>{ (root.querySelectorAll?root:document).querySelectorAll('.overlay .dock button.go').forEach(b=>{ if(SHUT.test(b.textContent.trim())) b.classList.add('shut'); }); };
   mark(document); new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes) if(n.nodeType===1&&(n.matches('.overlay')||n.querySelector&&n.querySelector('.dock'))) mark(n.parentNode||document); }).observe(document.body,{childList:true,subtree:true}); }

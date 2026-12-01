@@ -38,7 +38,7 @@
       d.votes=arr(d.votes,12).filter(Array.isArray).map(v=>[num(v[0],0,9,0)|0,cleanName(v[1])||'손님',pidOk(v[2])?v[2]:'']); } };
   onMsg('client',{pre(d){ if(!d||typeof d!=='object'||Array.isArray(d)||typeof d.t!=='string') return true; const f=hasK(fix,d.t)?fix[d.t]:null; if(f){ try{ f(d); }catch(x){ return true; } } }}); }
 /* 방장: 함께 탭 명단에서 사람을 내보낸다(두 번 눌러야 한다). 내보낸 사람은 그 자리 표로 이 방에 다시 들어오지 못한다 */
-{ const st=document.createElement('style'); st.textContent='#n-list .pl .kick{margin-left:auto;height:30px;min-height:30px;padding:0 10px;border:1px solid var(--foe);border-radius:8px;background:transparent;color:var(--foe);font-size:12px;flex:0 0 auto}'; document.head.appendChild(st);
+{ /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
   const dnK=drawNet; drawNet=function(){ dnK(); if(!NET.host) return; const L=$('n-list'); if(!L) return; L.querySelectorAll('.pl').forEach((el,i)=>{ const p=NET.players[i]; if(!p||p.host||el.querySelector('.kick')) return; el.insertAdjacentHTML('beforeend','<button type="button" class="kick" data-kick="'+esc(p.pid)+'">내보내기</button>'); }); };
   let armed={pid:'',t:0}; document.addEventListener('click',e=>{ const b=e.target&&e.target.closest&&e.target.closest('#n-list .kick'); if(!b) return; e.stopPropagation(); e.preventDefault(); if(!NET.host) return;
     const pid=b.dataset.kick,p=NET.players.find(x=>x.pid===pid&&!x.host); if(!p) return; const t=performance.now();
