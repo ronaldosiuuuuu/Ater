@@ -17,6 +17,7 @@ smoke.py의 serve · launch · SEED_JS · ROOT도 이 파일의 것을 그대로
   until(page, js, ms)       조건이 참이 될 때까지 기다린다
   dump_state(page)          PF · QOL · TW · 저장 칸 전부를 정렬된 JSON 글로
   layout_fp(page, sel)      보이는 요소의 위치 · 크기를 4px 격자로 반올림한 지문
+  struct_fp(page, sel)      보이는 요소의 깊이 · 태그 · id만 문서 차례로 적은 구조 지문(모양만 바꾼 판은 그대로)
   report(name, ok, lines)   결과 줄을 찍고 끝에 「통과」/「실패」 한 줄. json_path를 주면 기계가 읽을 결과도 쓴다
 """
 import datetime, functools, hashlib, http.server, json, os, re, threading
@@ -321,6 +322,20 @@ def layout_fp(page, sel='body', detail=False, grid=4):
             for(const c of el.children) walk(c); };
         for(const root of document.querySelectorAll(sel)) walk(root);
         return out; }""", [sel, grid])
+    fp = hashlib.sha256(json.dumps(items, separators=(',', ':')).encode()).hexdigest()[:16]
+    return (fp, items) if detail else fp
+
+
+def struct_fp(page, sel='body', detail=False):
+    """sel에 맞는 요소와 그 안의 보이는 요소를 문서 차례로 「깊이:태그#id」로 적은 구조 지문(16자). 자리 · 크기는 보지 않는다.
+    숨은 요소(layout_fp와 같은 셈: display none · visibility hidden · opacity 0 · 크기 0)와 그 속은 뺀다.
+    모양(색 · 글자 · 간격)만 바꾼 판은 이 지문이 그대로여야 한다(요소 수 · 차례 · 품는 관계가 같다). detail=True면 (지문, 목록)."""
+    items = page.evaluate("""(sel)=>{ const out=[];
+        const walk=(el,d)=>{ const cs=getComputedStyle(el); if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0) return;
+            const r=el.getBoundingClientRect(); if(r.width>0&&r.height>0) out.push(d+':'+el.tagName.toLowerCase()+(el.id?'#'+el.id:''));
+            for(const c of el.children) walk(c,d+1); };
+        for(const root of document.querySelectorAll(sel)) walk(root,0);
+        return out; }""", sel)
     fp = hashlib.sha256(json.dumps(items, separators=(',', ':')).encode()).hexdigest()[:16]
     return (fp, items) if detail else fp
 

@@ -12,9 +12,9 @@
   "math_random": 211,
   "set_interval": 30,
   "z_index": 32,
-  "inline_style": 292,
+  "inline_style": 290,
   "important": 9,
-  "color_lit": 211,
+  "color_lit": 180,
   "colormix_nofb": 12,
   "storage_dyn": 5,
   "doc_listen": 55
@@ -82,8 +82,7 @@
    "html_concat": 9,
    "html_raw": 12,
    "math_random": 9,
-   "inline_style": 30,
-   "color_lit": 3,
+   "inline_style": 28,
    "doc_listen": 2
   },
   "game/meta.js": {
@@ -385,7 +384,7 @@
   "ui/legacy.css": {
    "z_index": 14,
    "important": 9,
-   "color_lit": 191,
+   "color_lit": 163,
    "colormix_nofb": 12
   },
   "wkits1.js": {
@@ -417,6 +416,11 @@
    "when": "2026-12-02",
    "ver": "3.4.1",
    "what": "math_random 217→211, set_interval 31→30, z_index 34→32"
+  },
+  {
+   "when": "2026-12-02",
+   "ver": "3.4.1",
+   "what": "inline_style 292→290, color_lit 211→180"
   }
  ]
 }
