@@ -1,0 +1,168 @@
+/* 에테르 부품 옷(2단계 리빌딩): 단추 · 고르기 줄 · 켬끔 · 칩 · 딱지 · 배지 · 점 · 카드 · 고르는 카드 · 목록 줄 · 막대 · 작은 머리 · 행동 바.
+   위쪽 ae- 부품은 3단계부터 새 화면이 쓴다. 아래쪽 「옛 화면에 입히기」는 옛 class(.go · .ghost · .shut · 줄 단추 · .tool · .bcard · .pl …)에
+   같은 모양을 입힌다. 옛 DOM · class 이름 · id는 그대로 둔다.
+   색 · 크기 · 간격 · 모서리 · 그림자 · 움직임은 모두 ui/tokens.css의 토큰으로 쓴다. 글자는 calc(var(--tN)*var(--k)),
+   누르는 곳은 max(var(--tap),calc(var(--tap)/var(--zf)))로 잡는다(글자 크기 설정의 zoom 안팎 어디서나 맞는다).
+   index.html이 ui/legacy.css 바로 뒤에 읽으므로 선택자 세기가 같으면 이 파일이 이긴다. 금 채움은 화면마다 누를 단추 하나에만 둔다 */
+
+/* ───────── 단추 ae-btn ───────── */
+.ae-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:max(var(--tap),calc(var(--tap)/var(--zf)));padding:0 var(--s4);border:1px solid var(--line-2);border-radius:var(--r2);background:var(--bg-4);color:var(--ink-1);font:800 calc(var(--t3)*var(--k))/1.2 var(--font-body);white-space:nowrap;cursor:pointer;touch-action:manipulation;transition:transform var(--d-fast) var(--ease),filter var(--d-fast) var(--ease),background-color var(--d-mid) var(--ease),border-color var(--d-mid) var(--ease)}
+.ae-btn--main{min-height:max(var(--tap-main),calc(var(--tap-main)/var(--zf)));padding:0 var(--s6);border:0;border-radius:0;background:linear-gradient(180deg,var(--gold-hi) 0,var(--gold) 55%,var(--gold-2) 100%);color:var(--on-gold);font-size:calc(var(--t4)*var(--k));letter-spacing:.06em;clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.ae-btn--ghost{background:transparent;color:var(--ink-2)}
+.ae-btn--danger{background:transparent;border-color:var(--danger);color:var(--danger)}
+.ae-btn--icon{width:max(var(--tap),calc(var(--tap)/var(--zf)));padding:0;border-radius:var(--r-pill);background:var(--bg-3);border-color:var(--line-1);color:var(--ink-2)}
+.ae-btn:active:not([disabled]){transform:scale(.98);background-color:var(--bg-4)}
+.ae-btn[disabled]{opacity:.4;cursor:default}
+.ae-btn[aria-busy="true"]{color:transparent;position:relative}
+.ae-btn[aria-busy="true"]::after{content:"···";position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-2);letter-spacing:.2em}
+.ae-btn--main[aria-busy="true"]::after{color:var(--on-gold)}
+.ae-btn:focus-visible{outline:2px solid var(--aether);outline-offset:2px}
+.ae-btn--main:focus-visible{outline:0;box-shadow:inset 0 0 0 2px var(--on-gold)}
+/* 두 번 눌러 확인: 첫 누름 뒤 테 색이 바뀐다 */
+.ae-btn.is-armed{border-color:var(--danger);color:var(--danger);background:var(--danger-a)}
+
+/* ───────── 고르기 줄 ae-seg · 켬끔 ae-switch ───────── */
+.ae-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--s1);padding:3px;border-radius:var(--r2);background:var(--bg-2);border:1px solid var(--line-1)}
+.ae-seg>button{min-height:max(var(--tap),calc(var(--tap)/var(--zf)));border:0;border-radius:calc(var(--r2) - 3px);background:transparent;color:var(--ink-3);font:700 calc(var(--t2)*var(--k))/1.2 var(--font-body)}
+.ae-seg>button[aria-pressed="true"]{background:var(--aether-a);color:var(--aether);box-shadow:inset 0 0 0 2px var(--aether)}
+.ae-seg>button[aria-pressed="true"]::before{content:"✓";margin-right:var(--s1)}
+.ae-switch{position:relative;flex:none;width:52px;height:32px;border:1px solid var(--line-2);border-radius:var(--r-pill);background:var(--bg-2);cursor:pointer;transition:background-color var(--d-mid) var(--ease)}
+.ae-switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--ink-3);transition:transform var(--d-mid) var(--ease),background-color var(--d-mid) var(--ease)}
+.ae-switch[aria-checked="true"]{background:var(--aether-a);border-color:var(--aether)}
+.ae-switch[aria-checked="true"]::after{transform:translateX(20px);background:var(--aether)}
+
+/* ───────── 칩 · 딱지 · 배지 · 점 ───────── */
+.ae-chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;border-radius:var(--r-pill);border:1px solid var(--line-2);background:var(--bg-3);color:var(--ink-2);font:600 calc(var(--t2)*var(--k))/1 var(--font-body);white-space:nowrap;flex:none}
+.ae-chip.on,.ae-chip[aria-pressed="true"]{border-color:var(--aether);color:var(--aether);background:var(--aether-a)}
+.ae-chip.on::before,.ae-chip[aria-pressed="true"]::before{content:"✓";font-weight:800}
+.ae-tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--ink-2);font:800 calc(var(--t1)*var(--k))/1 var(--font-body);font-style:normal;letter-spacing:.02em;white-space:nowrap}
+.ae-tag--me{color:var(--aether);background:var(--aether-a);border-color:var(--aether-line)}
+.ae-tag--foe{color:var(--foe);background:var(--foe-a);border-color:var(--foe-line)}
+.ae-tag--new{color:var(--gold-hi);background:var(--gold-a);border-color:var(--gold-line)}
+.ae-badge{display:inline-block;min-width:18px;height:18px;padding:0 4px;border-radius:var(--r-pill);background:var(--gold);color:var(--on-gold);font:800 var(--t1)/18px var(--font-body);font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--bg-2)}
+.ae-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--bg-2)}
+.ae-dot--on{background:var(--ok)}
+/* 등급 딱지: 색 칸(--gc · --gca)만 정하고 모양은 .ae-tag를 쓴다 */
+.g-gong{--gc:var(--g-gong);--gca:var(--g-gong-a)} .g-goh{--gc:var(--g-goh);--gca:var(--g-goh-a)} .g-seol{--gc:var(--g-seol);--gca:var(--g-seol-a)}
+.g-seo{--gc:var(--g-seo);--gca:var(--g-seo-a)} .g-jeon{--gc:var(--g-jeon);--gca:var(--g-jeon-a)} .g-sin{--gc:var(--g-sin);--gca:var(--g-jeon-a)}
+.g-hid{--gc:var(--g-hid);--gca:var(--ok-a)} .g-jo{--gc:var(--g-jo);--gca:var(--warn-a)}
+.ae-tag.ae-g{color:var(--gc);background:var(--gca);border-color:var(--gc)}
+
+/* ───────── 카드 · 고르는 카드 · 목록 줄 ───────── */
+.ae-card{background:var(--bg-3);border:1px solid var(--line-1);border-radius:var(--r2);box-shadow:var(--e1);padding:var(--s3)}
+.ae-card--go{position:relative;padding-right:calc(var(--s3) + 18px);cursor:pointer}
+.ae-card--go::after{content:"›";position:absolute;right:var(--s3);top:50%;transform:translateY(-50%);color:var(--ink-3);font:800 var(--t5)/1 var(--font-body)}
+.ae-choice{display:block;width:100%;text-align:left;background:var(--bg-3);border:1px solid var(--line-1);border-left:4px solid var(--gc,var(--line-2));border-radius:4px var(--r2) var(--r2) 4px;box-shadow:var(--e1);padding:var(--s3) var(--s3) var(--s3) 14px;color:var(--ink-1);font:inherit}
+.ae-choice>b{display:block;font:800 calc(var(--t4)*var(--k))/1.3 var(--font-body)}
+.ae-choice[aria-pressed="true"]{border-color:var(--aether);background:linear-gradient(180deg,var(--aether-a),transparent 75%),var(--bg-3);box-shadow:var(--glow-aether)}
+.ae-row{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s3);border-top:1px solid var(--line-1)}
+.ae-row:first-child{border-top:0}
+
+/* ───────── 막대 ───────── */
+.ae-bar{display:block;height:8px;border-radius:var(--r-pill);background:var(--line-1);overflow:hidden;flex:none}
+.ae-bar>i{display:block;height:100%;width:var(--w,50%);border-radius:inherit;background:linear-gradient(90deg,var(--aether-lo),var(--aether))}
+.ae-bar--thin{height:4px} .ae-bar--thick{height:12px}
+.ae-bar--gold>i{background:linear-gradient(90deg,var(--gold-lo),var(--gold))}
+
+/* ───────── 작은 머리 · 행동 바 ───────── */
+.ae-head{display:flex;align-items:center;gap:var(--s2);min-height:56px;padding:0 var(--s1)}
+.ae-head h2,.ae-head h3{flex:1;min-width:0;margin:0;font:800 calc(var(--t5)*var(--k))/1.2 var(--font-display);color:var(--ink-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ae-head p{margin:2px 0 0;font-size:calc(var(--t2)*var(--k));color:var(--ink-3)}
+.ae-actbar{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom));background:var(--bg-2);border-top:1px solid var(--line-1);box-shadow:var(--e2)}
+
+/* ━━━━━━━━━━ 옛 화면에 입히기(같은 모양) ━━━━━━━━━━ */
+
+/* 주 단추: .go = 금 채움 · 깎은 모서리 · 높이 48 */
+.go{min-height:max(var(--tap-main),calc(var(--tap-main)/var(--zf)));padding:8px var(--s4);border:0;border-radius:0;background:linear-gradient(180deg,var(--gold-hi) 0,var(--gold) 55%,var(--gold-2) 100%);color:var(--on-gold);font:800 calc(var(--t4)*var(--k))/1.25 var(--font-body);letter-spacing:.06em;text-indent:0;text-shadow:none;box-shadow:none;clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));transition:transform var(--d-fast) var(--ease),filter var(--d-fast) var(--ease)}
+.go:active:not([disabled]){transform:scale(.98);filter:brightness(1.08)}
+.go:focus-visible{outline:0;box-shadow:inset 0 0 0 2px var(--on-gold)}
+.go[disabled]{opacity:.4}
+/* 시간이 얼마 남지 않음(유희 결투): 테 대신 안쪽 띠(깎은 모서리가 바깥 그림자를 자른다) */
+.yh-act .go.hurry{box-shadow:inset 0 0 0 3px var(--danger)}
+/* 위험 채움은 확인 창 안에서만(기록 지우기) */
+.go.danger{background:var(--danger);color:var(--on-gold)}
+
+/* 보조 단추: .ghost · 닫기(.go.shut) · 한 단추 줄에서 둘째 금 단추 */
+.ghost,.go.shut,.dock .go~.go:not(.shut):not(.danger),.rqa .go{min-height:max(var(--tap),calc(var(--tap)/var(--zf)));padding:8px var(--s3);border:1px solid var(--line-2);border-radius:var(--r2);background:var(--bg-4);background-image:none;color:var(--ink-1);font:800 calc(var(--t3)*var(--k))/1.25 var(--font-body);letter-spacing:0;text-indent:0;text-shadow:none;box-shadow:none;clip-path:none;transition:transform var(--d-fast) var(--ease),filter var(--d-fast) var(--ease),border-color var(--d-mid) var(--ease)}
+.ghost:active:not([disabled]),.go.shut:active:not([disabled]){transform:scale(.98);filter:brightness(1.12)}
+.ghost:focus-visible,.go.shut:focus-visible{outline:2px solid var(--aether);outline-offset:2px}
+/* 초대 링크 보내기: 싸우기 단추와 한 화면이라 금 테 보조로 */
+.rqa .go{border-color:var(--gold-line);background:var(--gold-a);color:var(--gold-hi)}
+/* 위험 행동: 멈춤의 그만두기(두 번 누르기) · 기록 지우기 확인. 「상대 색」 설정을 따라가지 않는다 */
+#pause .wrap>#p-quit{border-color:var(--danger);color:var(--danger);background:var(--danger-a)}
+
+/* 고르기 줄: 줄 단추 가운데 aria-pressed가 있는 것. 고른 칸은 에테르 테 2px + 옅은 바탕 + ✓(꽉 찬 청록 채움 없음) */
+.row button{border-color:var(--line-2);border-radius:var(--r2);background:var(--bg-4);background-image:none;box-shadow:none;color:var(--ink-1);font-weight:700}
+.row button[aria-pressed]{background:var(--bg-2);border-color:var(--line-2);color:var(--ink-2)}
+.row button[aria-pressed="true"]{background:var(--aether-a);background-image:none;border-color:var(--aether);color:var(--aether);box-shadow:inset 0 0 0 1px var(--aether);font-weight:800}
+.row:not(#gf) button[aria-pressed="true"]::before{content:"✓";margin-right:3px;font-weight:800}
+.row button:active:not([disabled]){transform:scale(.98)}
+/* 창 안 줄 단추는 가로 · PC에서도 손가락 크기(대전표 닫기 등) */
+.overlay:not(#sel) .row button{min-height:max(var(--tap),calc(var(--tap)/var(--zf)))}
+/* 거름 칩(캐릭터 고르기 줄): 고른 칩은 옅은 바탕 */
+.chip{border-color:var(--line-2);border-radius:var(--r-pill);background:var(--bg-3);background-image:none;box-shadow:none}
+.chip.on{background:var(--aether-a);color:var(--aether)}
+.rrow.foe .chip.on{background:var(--foe-a);color:var(--foe)}
+
+/* 입구 카드 .tool · 고르는 카드 .bcard · 목록 줄 .pl */
+.tool{border-color:var(--line-1);border-radius:var(--r2);background:var(--bg-3);background-image:none;box-shadow:var(--e1)}
+.tool b{font-weight:800}
+/* 모험 칸 작은 글: 좁은 폭에서 「…」로 자르지 않고 둘째 줄로 넘긴다(칸이 조금 높아진다) */
+.hubg .tool small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}
+.bcard{border:1px solid var(--line-1);border-left:4px solid var(--gold);border-radius:4px var(--r2) var(--r2) 4px;background:var(--bg-3);background-image:none;box-shadow:var(--e1);padding:10px var(--s3) 10px 14px}
+.bcard>b{font:800 calc(var(--t3)*var(--k))/1.3 var(--font-body)}
+button.bcard:active:not([disabled]){transform:scale(.99);filter:brightness(1.1)}
+.pl{min-height:52px;border-top-color:var(--line-1);border-right-color:var(--line-1);border-bottom-color:var(--line-1);border-left-width:3px;border-radius:4px var(--r2) var(--r2) 4px;background:var(--bg-3);background-image:none;box-shadow:none;padding:var(--s2) var(--s3)}
+
+/* 딱지: 모서리 6 · 굵은 작은 글(색은 뜻이 있어 그대로) */
+.pl-tag,.tw-gb,.yh-chip,.jw-chip,#p-st294 .who span,#tw-body .sum294 span{border-radius:6px}
+.pl-tag,.tw-gb{font-weight:800;letter-spacing:.02em}
+
+/* 막대: 줄어 사라지지 않게(flex-shrink 0) · 둥근 끝 · 같은 바탕 */
+.mbar,.yh-bar,.lvbar div,#tw-body .hp294{flex-shrink:0;border-radius:var(--r-pill);background:var(--line-1)}
+.mbar i,.yh-bar i,.lvbar i,#tw-body .hp294 i{border-radius:inherit}
+
+/* 알림 점 8px: 초록(접속 · 새 것) · 금(받을 것) */
+#nav button.dot::before{width:8px;height:8px;box-shadow:0 0 0 2px var(--bg-2)}
+#nav button .dot28{box-shadow:0 0 0 2px var(--bg-2)}
+
+/* 작은 머리: 옛 head()의 큰 가운데 머리를 낮게(움직임 없음). 결과의 큰 머리는 그대로. 움직임은 다 읽힌 뒤(body.ready)부터 끈다: 켤 때 막 아래 모습을 1단계와 같게 둔다(첫 그림 재기) */
+.brand{padding:6px 0 4px}
+.brand small{letter-spacing:.32em;text-indent:.32em}
+.brand h1,.pages .brand h1,body.land .brand h1{margin:2px 0;font:800 calc(var(--t5)*var(--k))/1.2 var(--font-display);letter-spacing:.06em;text-indent:.06em;text-shadow:none}body.ready .brand h1{animation:none}
+.overlay .wrap>.brand h1{text-shadow:none}
+.brand .rule{margin-top:8px;max-width:200px}
+.pages .brand{padding:6px 0 4px}
+@media (prefers-reduced-motion:no-preference){ #res .brand h1{animation:rise var(--d-moment) var(--ease) both} }
+
+/* 행동 바: 창 · 메뉴 아래 단추 줄은 단단한 바탕 + 위 그림자(내용이 비치지 않는다) */
+#sel .dock{background:var(--bg-2);border-top-color:var(--line-1);box-shadow:var(--e2)}
+.overlay:not(#pause) .wrap>.dock{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;background:var(--bg-2);border-top:1px solid var(--line-1);box-shadow:var(--e2)}
+
+/* ━━━━ 아이콘(ui/icons.js): 선 그림 · 글자 색을 따른다 ━━━━ */
+.ic-sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ic{display:inline-block;width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em}
+#nav button i .ic{width:1.1em;height:1.1em;vertical-align:top}
+.hubg .tool em .ic{width:1.1em;height:1.1em;vertical-align:top}
+.hubh span .ic,.cur294 .ic{width:1.2em;height:1.2em;margin-right:3px;color:var(--gold)}
+#cv-x .ic{width:20px;height:20px;vertical-align:middle}
+
+/* ━━━━ 장비 · 권능 등급 사다리(공설 ◇ · 고화 ◆ · 설화 ◆◆ · 서사 ◆◆◆ · 전설 ◆◆◆◆ · 신화 ✦) ━━━━
+   색은 game/core.js gBadge가 --gc로 준다(build.js GGC = 토큰 --g-*). 색을 가리기 어려워도 알 수 있게 ◆ 수를 꾸밈으로 붙인다.
+   딱지 글(등급 이름)은 그대로라 함께 등반 손님에게 가는 카드 글 · 꼬리표 찾기가 앞과 같다 */
+.tw-gb[data-g]::before{font-size:.8em;letter-spacing:-.04em;margin-right:4px;vertical-align:.06em}
+.tw-gb[data-g="공설"]::before{content:"◇"}
+.tw-gb[data-g="고화"]::before{content:"◆"}
+.tw-gb[data-g="설화"]::before{content:"◆◆"}
+.tw-gb[data-g="서사"]::before{content:"◆◆◆"}
+.tw-gb[data-g="전설"]::before{content:"◆◆◆◆"}
+.tw-gb[data-g="신화"]::before{content:"✦"}
+.tw-gb[data-g="신화"]{border-color:transparent;background:linear-gradient(var(--bg-3),var(--bg-3)) padding-box,linear-gradient(90deg,var(--g-seol),var(--g-seo),var(--g-jeon),var(--g-hid)) border-box}
+
+/* ━━━━ 움직임 줄이기(설정 「움직임 줄이기」 또는 기기 설정 → body.rm, game/v1.8.14.js) ━━━━
+   메뉴 · 창의 CSS 움직임만 끈다. 싸움의 셈(느려짐 · 멈춤 · 흔들림)은 그대로다.
+   켤 때 막(body:not(.ready)::before)의 12초 안전장치는 남긴다(빼면 오류 때 막이 걷히지 않는다).
+   옮겨 붙는 움직임(transition)은 ui/legacy.css의 body.rm * 한 줄이 끈다 */
+@media (prefers-reduced-motion:reduce){ :root{--d-fast:0s;--d-mid:0s;--d-slow:0s;--d-moment:0s} }
+body.rm{--d-fast:0s;--d-mid:0s;--d-slow:0s;--d-moment:0s}
+body.rm .brand h1,body.rm .overlay .brand h1,body.rm #res .brand h1,body.rm .overlay:not([hidden]),body.rm section[data-page]:not([hidden]),body.rm .yh-fx,body.rm .yh-pan.hit,body.rm .jw-box.fresh .ln,body.rm .sk.ready,body.rm #pzb i,body.rm .gc.hi.on .ft,body.rm #title .tl,body.rm #title .en,body.rm #title .sb,body.rm #title .pf,body.rm #title .go2,body.rm .coach-hi{animation:none}

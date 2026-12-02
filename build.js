@@ -77,7 +77,7 @@ function modHooks(m){ const H={mods:m,text:modText(m)};
 ].forEach((x,i,A)=>{ /* 번호는 한 번 정하면 바꾸지 않는다(저장해 둔 조합·등반이 가리킨다). 처음 51개와 맨 끝 셋은 옛 번호, 나머지는 이름으로 */ const id=i<51?'m'+i:i>=A.length-3?'m'+(51+i-(A.length-3)):'m:'+x[0]; POWERS[id]=Object.assign(modHooks(nerfBasic(x[2])),{name:x[0],lv:x[1],tier:String(x[1]),src:'시험장'}); });
 /* ───── 장비: 무기 · 방어구 · 장신구 한 칸씩. 등급은 공설 < 고화 < 설화 < 서사 < 전설 < 신화 ─────
    카드 무기는 '무기 피해량'만 옮겼다(카드의 무기 스킬은 아직 없다). 카드 단계 1~2 = 공설, 3 = 고화, 4 = 설화, 5 = 서사, 6~7 = 전설, 8~ = 신화로 놓았다. */
-const GGR=['공설','고화','설화','서사','전설','신화'],GGC={공설:'#9aa3b5',고화:'#8fd0a0',설화:'#7ec8ff',서사:'#b48cff',전설:'#ffb86b',신화:'#ff7d8c'},GSLOT={w:'무기',a:'방어구',t:'장신구'};
+const GGR=['공설','고화','설화','서사','전설','신화'],GGC={공설:'var(--g-gong)',고화:'var(--g-goh)',설화:'var(--g-seol)',서사:'var(--g-seo)',전설:'var(--g-jeon)',신화:'var(--g-sin)'},GSLOT={w:'무기',a:'방어구',t:'장신구'};
 const GEAR={};
 { const add=(slot,g,name,mods,src,note)=>{ if(src!=='카드') mods=nerfBasic(mods); const id='g'+Object.keys(GEAR).length; GEAR[id]={id,slot,grade:GGR[g],gi:g,name,mods,src:src||'시험장',note}; POWERS['@'+id]=Object.assign(modHooks(mods),{name,gear:true,lv:0,tier:GGR[g]}); };
   /* 카드 무기: [이름, 카드 단계, 무기 피해량] */

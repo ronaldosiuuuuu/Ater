@@ -146,7 +146,7 @@ const twPct=x=>{ const v=Math.round((x-1)*1000)/10; return (v%1?v.toFixed(1):Str
 const twStatTxt=f=>{ const S=twFoeStat(f),L=[]; if(S.hp>1) L.push('상대 체력 +'+twPct(S.hp)); if(S.skill>1) L.push('스킬 피해 +'+twPct(S.skill)); if(S.basic>1) L.push('기본 공격 +'+twPct(S.basic)); return L.join(' · '); };
 /* 등급: 장비는 GEAR의 grade(공설~신화). 권능은 단계를 비율대로 바꾼다(1~2 공설 · 3 고화 · 4~5 설화 · 6 서사 · 7~8 전설 · 9 신화) */
 const PGI=[0,0,0,1,2,2,3,4,4,5], pGi=lv=>PGI[Math.max(1,Math.min(9,lv|0))], pGrade=lv=>GGR[pGi(lv)];
-const gBadge=g=>'<span class="tw-gb" style="--gc:'+(GGC[g]||'var(--muted)')+'">'+esc(g)+'</span>';
+const gBadge=g=>'<span class="tw-gb"'+(GGC[g]?' data-g="'+esc(g)+'"':'')+' style="--gc:'+(GGC[g]||'var(--muted)')+'">'+esc(g)+'</span>';
 const BOONS={train:{name:'단련',text:'최대 체력 +'+TWB.boon.train+', 그만큼 회복한다.',price:TWB.shop.train},hone:{name:'연마',text:'기본 공격 +'+TWB.boon.hone+'.',price:TWB.shop.hone},rest:{name:'휴식',text:'체력을 모두 회복한다.',price:TWB.shop.rest}};
 const CURSES={frail:{name:'깨진 갑옷',text:'이 층에서는 받는 피해가 '+Math.round((TWB.curse.frail-1)*100)+'% 는다.'},swift:{name:'쫓기는 길',text:'이 층의 상대는 기동력이 '+Math.round(TWB.curse.swift*100)+'% 높다.'},dry:{name:'마른 샘',text:'이 층은 이겨도 체력이 돌아오지 않는다.'}};
 const TPOW=()=>Object.keys(POWERS).filter(id=>!POWERS[id].active&&!POWERS[id].gear);
@@ -344,16 +344,16 @@ function skillIcon(k){ if(k.ico&&SKICO[k.ico]) return k.ico; let s=''; try{ s=St
     const acc=(id,label,ids)=>{ const d=document.createElement('details'); d.className='acc'; d.id=id; d.innerHTML='<summary><span>'+label+'</span><b></b><i>›</i></summary><div class="accb"></div>'; for(const q of ids){ const el=q[0]==='.'?sec.querySelector(':scope > '+q):$(q); if(el) d.lastChild.appendChild(el); } return d; };
     const t=document.createElement('h2'); t.textContent='자유 대전'; t.id='freeh'; sec.appendChild(t);
     const A=[acc('acc-mode','방식',['size','mode','raid','monrow','modenote','popt']),acc('acc-map','맵',['maps','.mapbox']),acc('acc-diff','컴퓨터 실력',['diff'])]; A.forEach(d=>sec.appendChild(d));
-    A.forEach(d=>d.addEventListener('toggle',()=>{ if(d.open){ A.forEach(o=>{ if(o!==d) o.open=false; }); if(d.id==='acc-map'&&typeof drawMaps==='function') drawMaps(); setTimeout(()=>d.scrollIntoView({block:'nearest',behavior:'smooth'}),60); } }));
+    A.forEach(d=>d.addEventListener('toggle',()=>{ if(d.open){ A.forEach(o=>{ if(o!==d) o.open=false; }); if(d.id==='acc-map'&&typeof drawMaps==='function') drawMaps(); setTimeout(()=>d.scrollIntoView({block:'nearest',behavior:document.body.classList.contains('rm')?'auto':'smooth'}),60); } }));
     const sum=()=>{ const T=practice?1:teamN,m=practice?'연습':mode===6?'레이드 '+T+'명'+(CH[OPT.mon]?' · '+CH[OPT.mon].name.split(', ')[1]:''):mode===5?'대돌격 · '+(OPT.raid==='boss'?'내가 마왕':'내가 용사'):mode===7?'3대3 태그매치':T+'대'+T+' · '+(mode===4?'점령전':mode===3?(T>1?3*T+'킬 선취':'5판 3선승'):(T>1?'섬멸전':'단판'));
       $('acc-mode').querySelector('summary b').textContent=m; $('acc-map').querySelector('summary b').textContent=OPT.map==='random'?'무작위':(MAPS[OPT.map]||MAPS.basic).name; $('acc-diff').querySelector('summary b').textContent=['쉬움','보통','어려움'][diff]||''; $('acc-diff').style.display=practice?'none':''; };
     const ds0=drawSum; drawSum=function(){ ds0(); try{ sum(); }catch(x){} }; sum(); } }
 /* 모험 칸: 큰 칸 넷 */
-hubCard=function(){ const el=$('twcard'); if(!el) return; const s=twLoad(),d=PF.daily.d===today(),st=STORY.reduce((a,x)=>a+x.ch.reduce((b,_,j)=>b+stStar(x,j),0),0),sm=STORY.reduce((a,x)=>a+x.ch.length*2,0),own=Object.keys(CH).filter(k=>!CH[k].re&&PF.own[k]).length;
-  el.className='hub'; el.removeAttribute('style'); el.innerHTML='<div class="hubh"><b>모험</b><span>코인 '+PF.coin.toLocaleString()+' · 별무리 '+PF.star+'</span></div><div class="hubg">'
-   +'<button type="button" class="tool" id="hub-tw"><em>▲</em><b>등반</b><small>'+(s?'이어서 '+s.floor+'층':'최고 '+PF.tw.best+'층')+'</small></button>'
-   +'<button type="button" class="tool" id="hub-st"><em>✦</em><b>이야기</b><small>★ '+st+' / '+sm+'</small></button>'
-   +'<button type="button" class="tool" id="hub-dy"><em>☀</em><b>오늘의 도전</b><small>'+(d?(PF.daily.win?'이겼다 '+PF.daily.rank:'졌다'):'아직 안 했다')+'</small></button>'
-   +'<button type="button" class="tool" id="hub-ga"><em>◈</em><b>가방</b><small>캐릭터 '+own+'명'+(PF.coin>=PULL?' · 뽑을 수 있다':'')+'</small></button></div>'; };
+hubCard=function(){ const el=$('twcard'); if(!el) return; const ic=(n,g)=>typeof UI!=='undefined'&&UI.icon?String(UI.icon(n)):g,s=twLoad(),d=PF.daily.d===today(),st=STORY.reduce((a,x)=>a+x.ch.reduce((b,_,j)=>b+stStar(x,j),0),0),sm=STORY.reduce((a,x)=>a+x.ch.length*2,0),own=Object.keys(CH).filter(k=>!CH[k].re&&PF.own[k]).length;
+  el.className='hub'; el.removeAttribute('style'); el.innerHTML='<div class="hubh"><b>모험</b><span>'+ic('coin','')+'코인 '+PF.coin.toLocaleString()+' · '+ic('spark','')+'별무리 '+PF.star+'</span></div><div class="hubg">'
+   +'<button type="button" class="tool" id="hub-tw"><em>'+ic('tower','▲')+'</em><b>등반</b><small>'+(s?'이어서 '+s.floor+'층':'최고 '+PF.tw.best+'층')+'</small></button>'
+   +'<button type="button" class="tool" id="hub-st"><em>'+ic('book','✦')+'</em><b>이야기</b><small>★ '+st+' / '+sm+'</small></button>'
+   +'<button type="button" class="tool" id="hub-dy"><em>'+ic('target','☀')+'</em><b>오늘의 도전</b><small>'+(d?(PF.daily.win?'이겼다 '+PF.daily.rank:'졌다'):'아직 안 했다')+'</small></button>'
+   +'<button type="button" class="tool" id="hub-ga"><em>'+ic('bag','◈')+'</em><b>가방</b><small>캐릭터 '+own+'명'+(PF.coin>=PULL?' · 뽑을 수 있다':'')+'</small></button></div>'; };
 hubCard();
 

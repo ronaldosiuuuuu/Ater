@@ -9971,7 +9971,7 @@
    "by": "v2.9.4 밀어 넘기기 · v2.9.0 탭 CSS",
    "at": [
     "game/v2.9.4.js:48",
-    "ui/legacy.css:558"
+    "ui/legacy.css:549"
    ]
   },
   {
@@ -11028,20 +11028,26 @@
    "css_in_index_html": 0,
    "css_in_js": 0,
    "read_at": [
-    "ui/legacy.css:616",
-    "ui/legacy.css:677",
+    "ui/legacy.css:607",
+    "ui/legacy.css:668",
     "game/meta.js:102",
     "game/v1.0-1.2.js:108"
    ]
   },
   {
    "cls": "rm",
-   "what": "새로(2단계): 움직임 줄이기(셈에는 닿지 않음)",
-   "set_at": [],
+   "what": "2단계: 움직임 줄이기(설정 OPT.rm 또는 기기의 prefers-reduced-motion. CSS · DOM 움직임만 끈다. 셈에는 닿지 않음)",
+   "set_at": [
+    "game/v1.8.14.js:56"
+   ],
    "css_in_index_html": 0,
    "css_in_js": 0,
-   "read_at": [],
-   "new": true
+   "read_at": [
+    "ui/legacy.css:344",
+    "ui/kit.css:165",
+    "ui/kit.css:166",
+    "game/core.js:347"
+   ]
   }
  ],
  "timers": {
@@ -11443,85 +11449,85 @@
    {
     "sel": ".overlay",
     "z": "5",
-    "at": "ui/legacy.css:48",
+    "at": "ui/legacy.css:45",
     "src": "ui/legacy.css"
    },
    {
     "sel": "body.kb .sk::before",
     "z": "2",
-    "at": "ui/legacy.css:118",
+    "at": "ui/legacy.css:114",
     "src": "ui/legacy.css"
    },
    {
     "sel": "body.land #hud",
     "z": "2",
-    "at": "ui/legacy.css:137",
+    "at": "ui/legacy.css:131",
     "src": "ui/legacy.css"
    },
    {
     "sel": "body.land #pad",
     "z": "2",
-    "at": "ui/legacy.css:142",
+    "at": "ui/legacy.css:136",
     "src": "ui/legacy.css"
    },
    {
     "sel": "#pad",
     "z": "2",
-    "at": "ui/legacy.css:160",
+    "at": "ui/legacy.css:152",
     "src": "ui/legacy.css"
    },
    {
     "sel": "#szone",
     "z": "1",
-    "at": "ui/legacy.css:161",
+    "at": "ui/legacy.css:153",
     "src": "ui/legacy.css"
    },
    {
     "sel": ".stickbar",
     "z": "2",
-    "at": "ui/legacy.css:200",
+    "at": "ui/legacy.css:192",
     "src": "ui/legacy.css"
    },
    {
     "sel": ".sk .tg",
     "z": "1",
-    "at": "ui/legacy.css:312",
+    "at": "ui/legacy.css:303",
     "src": "ui/legacy.css"
    },
    {
     "sel": ".sk .nm",
     "z": "1",
-    "at": "ui/legacy.css:313",
+    "at": "ui/legacy.css:304",
     "src": "ui/legacy.css"
    },
    {
     "sel": ".sk small.kind",
     "z": "1",
-    "at": "ui/legacy.css:316",
+    "at": "ui/legacy.css:307",
     "src": "ui/legacy.css"
    },
    {
     "sel": ".sk small.need",
     "z": "1",
-    "at": "ui/legacy.css:317",
+    "at": "ui/legacy.css:308",
     "src": "ui/legacy.css"
    },
    {
     "sel": ".sk .cd",
     "z": "2",
-    "at": "ui/legacy.css:319",
+    "at": "ui/legacy.css:310",
     "src": "ui/legacy.css"
    },
    {
     "sel": ".sk .ic",
     "z": "0",
-    "at": "ui/legacy.css:340",
+    "at": "ui/legacy.css:331",
     "src": "ui/legacy.css"
    },
    {
     "sel": "층 표(41칸)",
     "z": "var(--zo,var(--zb))!important",
-    "at": "ui/legacy.css:678",
+    "at": "ui/legacy.css:669",
     "src": "ui/legacy.css"
    },
    {
@@ -11776,7 +11782,7 @@
   ],
   "note": "3.4.1 값: #sel 5(.overlay 규칙) · 설정 창 넷 7~8(인라인 style) · #tower 6(인라인) · #toast 59 · #revealv 60 · #resetv 58 · #chatv 12(유희 중 45!important). 1단계에 이 표로 바꿨다. 싸움 위 칸(float 20 · float-hi 25)은 띠 안에서 3.4.1의 위아래를 지키려고 기준을 한두 칸 올렸다(actual). 띠에서 벗어난 것 하나: #ping28은 띠로는 float지만 휴대폰 세로에서 ≡ · 💬 단추 위쪽에 겹쳐 그려지므로, 3.4.1처럼 지연 글이 단추 위에 보이도록 27(float-hi 끝)에 둔다(pointer-events:none이라 누르기는 지나간다). 띠가 바뀌어 달라진 것(뜻한 것): 물약 · 시너지 · 시련 · 빠른 채팅 · 지연 · 채팅 줄 · 편성 띠가 멈춤 · 창 · 메뉴 밑으로, 빠른 채팅 · ≡ · 교대 줄 · 물약이 편성 띠 위로, 손님 가림 #pzb(28)이 #pzs · #chat · #revealv 위로(3.4.1은 #pzb 30 < #chat 40 · #revealv 60, #pzs는 같은 30에 나중), 알림 #toast가 제목 밑으로(3.4.1은 59 > 제목 50). 부팅 막(body:not(.ready)::before)도 이 표에 있다(제목과 같은 80 · body 맨 앞이라 제목 밑, 알림 위). 오류로 ready가 붙지 않아도 12초 뒤 저절로 걷힌다(CSS 움직임 지연). 결투 화면 #yh는 시트 띠(50)에 둔다: 친구 결투가 받아들여져 열리면 먼저 열어 둔 시트(#info · #keysv · #twinv · #jwv) 위에 오도록(3.4.1은 #yh 40 > 그 창들 7 · 9 · 9 · 30). 3.4.1과 위아래가 바뀐 곳(8단계에서 정함): 알림 #toast(70)가 편성 띠 #revealv(24) 위다(3.4.1은 #revealv 60 > #toast 59). 판 시작 몇 초 동안 싸움 중 알림이 편성 띠를 덮을 수 있다.",
   "source": "plan.tokens --z-*(층 표) · plan.architecture 「창 등록부」 · 1단계 ⑥",
-  "at": "ui/legacy.css:678",
+  "at": "ui/legacy.css:669",
   "actual": {
    "#dcb": 20,
    "#sybar": 21,

@@ -55,5 +55,9 @@
  "ui_keys": [
   "aetherUI",
   "aetherUiDev"
- ]
+ ],
+ "ui_opts": [
+  "rm"
+ ],
+ "ui_opts_설명": "화면만 쓰는 설정(aether1의 OPT 안 칸). 상태를 견줄 때 뺀다. rm = 2단계 「움직임 줄이기」(CSS 움직임만 끈다)"
 }

@@ -21,7 +21,7 @@ function resetAsk(){ const old=$('resetv'); if(old) old.remove(); let nm=''; try
    +'<p class="sub" id="reset-who" style="margin-top:14px"></p>'
    +'<input id="reset-name" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="24" aria-label="확인 글" style="flex:0 0 auto;height:auto;min-height:0;box-sizing:border-box;width:100%;font:inherit;font-size:17px;line-height:1.4;padding:12px 14px;border-radius:10px;border:2px solid var(--foe);background:var(--deep);color:var(--ink);margin:6px 0 4px">'
    +'<p class="note" id="reset-hint"></p>'
-   +'<div class="dock"><button class="go" id="reset-go" type="button" disabled style="background:var(--foe);color:#fff;border-color:var(--foe)">모두 지우기</button><button class="go shut" id="reset-no" type="button">그만둔다</button></div></div>';
+   +'<div class="dock"><button class="go danger" id="reset-go" type="button" disabled>모두 지우기</button><button class="go shut" id="reset-no" type="button">그만둔다</button></div></div>';
   document.body.appendChild(v);
   $('reset-who').textContent=nm?'확인: 내 닉네임 「'+nm+'」 그대로 적는다':'확인: 「모두 지우기」 그대로 적는다';
   const inp=$('reset-name'),go=$('reset-go'),hint=$('reset-hint');

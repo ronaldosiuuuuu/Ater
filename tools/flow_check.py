@@ -38,7 +38,7 @@
 판정: 상태 장면은 앞 판과 같아야 한다. 흐름 장면은 흐름이 같거나, 다른 곳이 tools/flow_known.json의 알려진 문제(고쳐짐) ·
 바꾸기로 한 흐름(changes)으로 설명되어야 한다. 검사 장면은 검사가 모두 통과해야 한다(앞 판과 다른 값은 참고로 적는다).
 지금 판에 스크립트 오류가 나도 실패다. 알려진 문제가 그대로면 「알려진 문제」로 적고 실패로 치지 않는다(--strict면 실패).
-화면만 쓰는 저장 칸(flow_known.json의 ui_keys: aetherUI · aetherUiDev)은 상태를 견줄 때 뺀다.
+화면만 쓰는 저장 칸(flow_known.json의 ui_keys: aetherUI · aetherUiDev)과 화면만 쓰는 설정(ui_opts: aether1의 OPT.rm)은 상태를 견줄 때 뺀다.
 상태 장면에는 둘을 더 본다.
   - 판 열기 난수(core): begin에 들어갈 때 그 장면에서 부른 난수 수. 판을 여는 겹(무작위 다시 뽑기 · 편성 고침)이나 새 화면이
     싸움 전에 Math.random을 더 · 덜 부르면, begin 안의 무작위 정렬이 수열을 다시 맞춰 끝 상태가 같아져도 여기서 보인다
@@ -1219,20 +1219,44 @@ def load_known():
     try:
         with open(KNOWN_PATH, encoding='utf-8') as f:
             d = json.load(f)
-        return d.get('known', []), d.get('changes', []), d.get('ui_keys', [])
+        ui = list(d.get('ui_keys', []))
+        ui += ['aether1.OPT.' + k for k in d.get('ui_opts', [])]
+        return d.get('known', []), d.get('changes', []), ui
     except FileNotFoundError:
         return [], [], []
 
 
 def drop_ui(st, ui_keys):
-    """상태에서 화면만 쓰는 저장 칸을 뺀다(앞 판과 견주지 않는다). (뺀 상태, 지금 판에만 있는 칸 이름)."""
+    """상태에서 화면만 쓰는 저장 칸을 뺀다(앞 판과 견주지 않는다). (뺀 상태, 지금 판에만 있는 칸 이름).
+    'aether1.OPT.rm'처럼 점으로 이은 이름은 그 저장 칸 안의 설정 하나만 뺀다(flow_known.json의 ui_opts)."""
     if not st or not ui_keys:
         return st, []
     st = dict(st)
     store = dict(st.get('store') or {})
-    gone = [k for k in ui_keys if k in store]
+    gone = [k for k in ui_keys if '.' not in k and k in store]
     for k in gone:
         store.pop(k)
+    for k in ui_keys:
+        if '.' not in k:
+            continue
+        top, rest = k.split('.', 1)
+        v = store.get(top)
+        raw = isinstance(v, str)
+        if raw:
+            try:
+                v = json.loads(v)
+            except Exception:
+                continue
+        if not isinstance(v, dict):
+            continue
+        v = json.loads(json.dumps(v))
+        cur, parts = v, rest.split('.')
+        for q in parts[:-1]:
+            cur = cur.get(q) if isinstance(cur, dict) else None
+        if isinstance(cur, dict) and parts[-1] in cur:
+            cur.pop(parts[-1])
+            gone.append(k)
+            store[top] = json.dumps(v, ensure_ascii=False) if raw else v
     st['store'] = store
     return st, gone
 
