@@ -206,9 +206,10 @@ def main():
               if KNOWN_LEFT else '판 시작 때 손님이 열어 둔 창(%d개)이 모두 닫히고 가운데가 경기장이다' % len(opened),
               not extra and (st['stage'] or bool(st['left'])),
               '남은 창 ' + (', '.join('#%s(%s)' % (x, names.get(x, '')) for x in extra) or '없음') + ' · 가운데 ' + st['center'])
-        note('판 시작 때 손님이 열어 둔 창이 닫히고 가운데가 경기장이다', st['stage'] and not st['left'],
-             '가운데 ' + st['center'] + ' · 남은 창 ' + (', '.join('#%s(%s)' % (x, names.get(x, '')) for x in st['left']) or '없음')
-             + ' · 열어 둔 창 ' + ', '.join('#' + x for x in opened))
+        if KNOWN_LEFT:   # 남아도 되는 창이 없으면 위 검사와 같으므로 알려진 문제로 따로 찍지 않는다
+            note('판 시작 때 손님이 열어 둔 창이 닫히고 가운데가 경기장이다', st['stage'] and not st['left'],
+                 '가운데 ' + st['center'] + ' · 남은 창 ' + (', '.join('#%s(%s)' % (x, names.get(x, '')) for x in st['left']) or '없음')
+                 + ' · 열어 둔 창 ' + ', '.join('#' + x for x in opened))
         G.evaluate("""(ids)=>{ for(const id of ids){ const x=document.getElementById(id); if(x) x.hidden=true; } }""", opened)
 
         # 재접속 3: 판 중에 끊겼다 다시. 손님이 먼저 다시 잇는 길(옛 연결이 늦게 닫힘)과 방장 쪽이 먼저 닫히는 길

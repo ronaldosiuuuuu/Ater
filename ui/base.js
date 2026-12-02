@@ -1,5 +1,5 @@
 /* 화면 바탕(UI): 새 화면 코드(ui/)가 함께 쓰는 작은 도구 모음. 전역은 UI 하나만 만든다(window.UI).
-   index.html이 boot.js 바로 다음에 읽는다. 다른 파일에 기대지 않으므로, 뒤에 읽히는 어느 파일이든(엔진 · 함께 하기 · game/의 판 덩어리)
+   index.html이 boot.js 다음 스크립트로 읽는다(body 끝 스크립트 줄 맨 앞). 다른 파일에 기대지 않으므로, 뒤에 읽히는 어느 파일이든(엔진 · 함께 하기 · game/의 판 덩어리)
    읽는 동안에도 UI를 부를 수 있다. 파일 전체를 즉시 실행 함수로 감싸 맨 위 선언을 두지 않는다(전역 이름과 부딪히면 파일이 통째로 안 읽힌다).
 
    UI.esc(글)            옛 esc(engine.js)와 같은 바꿈: & < > " '
@@ -158,7 +158,7 @@
     fresh(); return n; };
 
   /* ── 뒤로 · Esc 맨 바깥 자리 ──
-     이 파일은 head에서 읽히므로 여기서 건 처리기가 옛 처리기(engine.js의 휴대폰 뒤로 가기 · net.js의 싸움 채팅 칸 · game/v1.3-1.5.js의 Esc)보다 먼저 듣는다.
+     이 파일은 엔진 · 게임 파일보다 먼저 읽히므로 여기서 건 처리기가 옛 처리기(engine.js의 휴대폰 뒤로 가기 · net.js의 싸움 채팅 칸 · game/v1.3-1.5.js의 Esc)보다 먼저 듣는다.
      무엇을 할지는 ui/bridge.js가 UI.hooks.esc(Esc keydown) · UI.hooks.pop(popstate)에 넣는다. 비어 있으면 아무것도 하지 않아 옛 처리기가 그대로 돈다 */
   U.hooks={esc:null,pop:null};
   addEventListener('keydown',ev=>{ const f=U.hooks.esc; if(typeof f==='function'&&ev.key==='Escape') f(ev); },true);

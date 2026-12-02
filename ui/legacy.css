@@ -654,10 +654,10 @@ body.land #toast{bottom:auto}
    창과 싸움 위 칸이 쌓이는 차례를 이 한 곳에서 정한다(tools/ui_contract.json layer_plan). 아래 칸의 z-index는 여기 말고 쓰지 않는다.
    띠: 싸움 위 표시 20 · 싸움 위 누르는 것 25 · 손님 가림 28 · 고르는 화면(메뉴) 30 · 멈춤 35 · 쌓는 화면 40 · 시트 50 · 확인 · 묻는 창 60 ·
    위 띠 카드 65 · 알림 70 · 제목 · 부팅 막 80. 그래서 멈춤 위에 물약 · 시너지 · 시련 칸이 뜨지 않고, 설정에서 여는 창 넷은 메뉴 위에 열리며,
-   빠른 채팅은 편성 띠(이번 판) 위에 온다.
+   빠른 채팅은 편성 띠(이번 판) 위에 온다. 결투 화면 #yh는 시트 띠라 결투가 열리면 먼저 열어 둔 시트 위에 온다(3.4.1처럼).
    --zb는 그 칸의 기준값이다. 싸움 위 칸끼리는 3.4.1의 위아래를 지키려고 띠 안에서 기준을 한두 칸 올렸다(지연 #ping28은 ≡ · 💬 단추 위에
    글이 보이도록 27). --zo는 창 등록부가 연 창 노드에 쓰는 값이다: 같은 띠 안에서는 나중에 연 창이 위(기준 + 0~9).
-   !important는 인라인 z(style.zIndex · style="z-index:…")를 이기려고 이 덩어리에만 쓴다.
+   !important는 인라인 z(style.zIndex · style="z-index:…")를 이기려고 이 덩어리에만 쓴다. 3.4.1과 위아래가 바뀐 곳 하나: 알림 #toast(70)가 편성 띠 #revealv(24) 위다(3.4.1은 편성 띠 60 > 알림 59). 판 시작 몇 초 동안 알림이 편성 띠를 덮을 수 있고, 어느 쪽으로 둘지는 8단계(싸움 HUD · 시작과 끝)에서 정한다.
    새 창이나 싸움 위 칸을 만들면 여기에 --zb를 주고 맨 아래 목록에도 넣는다(창이면 ui/bridge.js 창 표에도 올린다) */
 #dcb{--zb:20}
 #sybar{--zb:21}
@@ -670,8 +670,8 @@ body.land #toast{bottom:auto}
 #pzb{--zb:28}
 #sel{--zb:30}
 #pause{--zb:35}
-#tower,#res,#yh,#build,#forge,#bench,#welcome{--zb:40}
-#info,#twinv,#sywin,#achv,#bagv,#keysv,#jwv,#yh-sheet,#chatv{--zb:50}
+#tower,#res,#build,#forge,#bench,#welcome{--zb:40}
+#info,#twinv,#sywin,#achv,#bagv,#keysv,#jwv,#yh,#yh-sheet,#chatv{--zb:50}
 #invv,#yh-ask,#renv,#resetv,#nickv,#patchv{--zb:60}
 #toast{--zb:70}
 #title,body:not(.ready)::before{--zb:80}

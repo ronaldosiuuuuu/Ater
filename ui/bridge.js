@@ -42,8 +42,8 @@
     ['bagv',    'sheet',  {name:'가방 세부', made:true, close:press('#bag-out','bagv',true)}],
     ['keysv',   'sheet',  {name:'조작키', made:true, close:press('#kv-out','keysv',true)}],
     ['yh-sheet','sheet',  {name:'유희 덱 고치기 · 규칙 · 도감', close:press('#yh-sheet [data-yclose]','yh-sheet')}],
-    ['yh',      'screen', {name:'유희 결투', keep:duel, close:duelEnd,
-                           back:()=>{ if(duel()){ if(typeof toast==='function') toast('결투 중이다 · 나가려면 위의 「그만두기」를 누른다',2200); return; } duelEnd(); }}],   /* 결투 중에는 지킨다 */
+    ['yh',      'sheet',  {name:'유희 결투', keep:duel, close:duelEnd,
+                           back:()=>{ if(duel()){ if(typeof toast==='function') toast('결투 중이다 · 나가려면 위의 「그만두기」를 누른다',2200); return; } duelEnd(); }}],   /* 결투 중에는 지킨다. 띠는 시트(50): 친구 결투가 받아들여져 열리면 먼저 열어 둔 시트(캐릭터 상세 · 조작키 · 보유 · 주시 도감) 위에 온다(3.4.1처럼 결투가 위) */
     ['chatv',   'sheet',  {name:'채팅', made:true, close:press('#cv-x','chatv',true)}],
     ['invv',    'dialog', {name:'친구 초대 받기', made:true, close:press('#inv-no','invv',true)}],          /* 「나중에」 */
     ['yh-ask',  'dialog', {name:'결투 신청 받기', made:true, close:press('#yh-ask [data-yans="0"]','yh-ask',true)}],   /* 「나중에」: 받지 않는다고 알린다 */
@@ -57,7 +57,7 @@
   for(const [id,band,o] of T) UI.reg(id,Object.assign({band,drop:!!o.made},o));
   UI.reg.watch();
 
-  /* ── 뒤로 · Esc 맨 바깥 한 겹 ── ui/base.js가 head에서 잡아 둔 자리(옛 처리기보다 먼저 듣는다)에 넣는다.
+  /* ── 뒤로 · Esc 맨 바깥 한 겹 ── ui/base.js가 먼저 잡아 둔 자리(옛 처리기보다 먼저 듣는다)에 넣는다.
      Esc: 입력 칸에 초점이 있어도 그 칸이 열린 창 안이면 맨 위 창을 닫는다. 메뉴의 찾기 칸 · 싸움 채팅 칸처럼 창 밖의 입력 칸이면 옛 처리기에 맡긴다.
      휴대폰 뒤로 가기: 옛 규칙과 같다 — 무엇을 닫았으면 기록을 하나 다시 쌓아(pushState) 다음 뒤로 가기도 받고, 닫을 것이 없으면 옛 사슬로 넘긴다
      (거기서도 없으면 「한 번 더 누르면 닫힌다」). 처리했으면 그 사건을 여기서 멈춰 한 번 누름에 두 겹이 함께 돌지 않게 한다 */

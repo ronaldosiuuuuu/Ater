@@ -11,3 +11,24 @@ function josa(w,p){ var a=p.split('/'),s=String(w==null?'':w).replace(/[^가-힣
 (function(){ try{ if(localStorage.getItem('aetherWipe')!=='1.8.0'){ ['aetherProfile','aetherTower','aetherGuide','aetherName','aetherSeen'].forEach(function(k){ localStorage.removeItem(k); });
   var d=JSON.parse(localStorage.getItem('aether1')||'null'); if(d&&d.sel){ d.sel.me='ei'; d.sel.meR=false; d.sel.foe='vira'; d.sel.al=[null,null,null,null]; d.recent=[]; localStorage.setItem('aether1',JSON.stringify(d)); }
   localStorage.setItem('aetherWipe','1.8.0'); } }catch(x){} })();
+/* 다 읽힌 뒤 살피기: 새 판 파일 몇 개를 못 받아 모양(ui/tokens.css · ui/legacy.css)이나 바탕(ui/base.js)이 빠졌으면, 망이 있을 때 한 번만 새 워커를 다시 받게 하고 다시 연다.
+   다시 연 뒤에도(또는 망이 없어) 모양이 빠졌으면 쉬운 글과 「다시 열기」를 맨 위에 띄우고, 망이 다시 이어지면 저절로 다시 연다.
+   바탕만 빠졌으면 글은 띄우지 않는다(게임은 바탕 없이도 돈다). 초대 링크 · 시험 열기면 저절로 다시 열지 않는다(초대 코드를 잃지 않게) */
+(function(){ var href=''; try{ href=String(location.href); }catch(x){}
+  addEventListener('load',function(){ var css=true,nt='',bg='',nv=null,d,p,k,go=function(){ try{ if(BOOTQ.room&&href) location.replace(href); else location.reload(); }catch(x){} };
+    try{ bg=getComputedStyle(document.body).backgroundColor; css=!!bg&&bg!=='transparent'&&bg!=='rgba(0, 0, 0, 0)'; }catch(x){}
+    if(css&&window.UI) return;
+    try{ nv=performance.getEntriesByType('navigation')[0]; nt=nv?String(nv.type):''; }catch(x){}
+    if(nt==='navigate'&&navigator.onLine!==false&&!BOOTQ.room&&!BOOTQ.bc&&!BOOTQ.auto){
+      try{ navigator.serviceWorker.getRegistration().then(function(r){ if(r) r.update(); }).catch(function(){}); }catch(x){}
+      setTimeout(function(){ location.reload(); },800); return; }
+    if(css) return;
+    d=document.createElement('dialog'); d.setAttribute('role','alert');
+    p=document.createElement('p'); p.textContent='새 판 파일을 다 받지 못했다. 인터넷에 이어지면 저절로 다시 연다.';
+    k=document.createElement('button'); k.type='button'; k.textContent='다시 열기'; k.addEventListener('click',go);
+    d.appendChild(p); d.appendChild(k); document.body.appendChild(d);
+    try{ d.showModal(); }catch(x){ d.setAttribute('open',''); document.body.insertBefore(d,document.body.firstChild); try{ scrollTo(0,0); }catch(y){} }
+    addEventListener('online',go); }); })();
+/* 초대 링크(?room=코드)로 열었으면 주소에서 room만 곧바로 지운다(다른 값은 남긴다). 엔진이 뒤로 가기 기록을 쌓기 전에 지워야
+   뒤로 가기 · 다시 열기로 초대 흐름이 다시 돌지 않는다. 코드는 위의 BOOTQ에 잡아 두었다 */
+if(BOOTQ.room) try{ history.replaceState(history.state,'',location.pathname+String(location.search).replace(/([?&])room=[^&]*(&|$)/,function(m,a,b){ return b?a:''; }).replace(/[?&]$/,'')+location.hash); }catch(x){}
