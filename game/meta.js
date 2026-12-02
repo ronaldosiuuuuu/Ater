@@ -79,13 +79,27 @@ function tempRoll(){ const un=g=>gachaPool(g).filter(k=>!PF.own[k]); let pool=un
     const el=$('n-list'); if(on&&el&&NET.temp&&NET.temp.length) el.insertAdjacentHTML('afterend','<p class="note" id="n-temp">이번 방에서 빌려 쓰는 캐릭터: '+NET.temp.map(k=>CH[k].name.split(', ')[1]+' ('+CH[k].grade+' '+CH[k].cls+')').join(' · ')+'\n캐릭터 화면에서 고를 수 있다. 방을 나가면 사라진다.</p>'); const old=document.querySelectorAll('#n-temp'); if(old.length>1||(!on&&old.length)) old.forEach((x,i)=>{ if(!on||i<old.length-1) x.remove(); }); };
   const ln0=lockNote; lockNote=function(tab,qq){ const base=ln0(tab,qq); return (NET.host||NET.client)&&NET.temp&&NET.temp.length&&slot==='me'?'<p class="note" style="margin-top:10px;border-left-color:var(--ok)">이번 방에서 빌려 쓰는 캐릭터: '+NET.temp.map(k=>CH[k].name.split(', ')[1]).join(' · ')+'</p>'+base:base; }; }
 
-/* ═════ 시작 화면 ═════ */
+/* ═════ 시작 화면 ═════
+   다 읽히면(start.js가 body에 ready를 단다 · 글꼴은 1초까지 기다린다) 1초 보이고 저절로 넘어간다. 누르면(Enter · Space도) 바로 넘어간다.
+   다 읽히기 전에는 「불러오는 중」이고, 그때 누른 것은 받아 두었다가 다 읽히면 넘긴다. 손을 대고 있는 동안에는 넘기지 않는다(떼면 넘어간다).
+   초대 링크 · 자동 시험 · ?bc에서는 띄우지 않는다(boot.js의 BOOTQ). 다 넘어가 지우면 UI 사건 'title:gone'을 낸다(game/v1.0-1.2.js의 들어올 때 흐름이 받는다).
+   별 그림은 셈 난수(Math.random)의 차례를 건드리지 않게 UI.rand로 그리고, 다 읽힌 뒤부터 그린다 */
 { /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
-  if(!/[?&]room=/.test(location.search)&&!/[?&]bc\b/.test(location.search)&&!navigator.webdriver){   /* 초대 링크로 들어올 때와 자동 시험에서는 건너뛴다 */ const L=lvInfo(),own=Object.keys(CH).filter(k=>!CH[k].re&&PF.own[k]).length,sv=twLoad(),el=document.createElement('div'); el.id='title';
-    el.innerHTML='<canvas></canvas><div class="en">AETHER</div><div class="tl">에테르</div><div class="rl"></div><div class="sb">오래도록 꿈꿔온 여정의 시작.</div><div class="pf"><span>Lv '+L.lv+'</span><span>캐릭터 '+own+'명</span><span>'+PF.w+'승</span>'+(sv?'<span>등반 '+sv.floor+'층 진행 중</span>':'')+'</div><div class="go2">'+(matchMedia('(pointer:fine)').matches?'눌러서 시작':'화면을 눌러 시작')+'</div><div class="vr">v'+VER+'<br>© 2026 ronaldosiuuuuu. All rights reserved.</div>';
-    document.body.appendChild(el); const cv=el.querySelector('canvas'),c=cv.getContext('2d'); let run=true,S=[]; const rz=()=>{ cv.width=innerWidth; cv.height=innerHeight; S=Array.from({length:Math.min(110,Math.round(innerWidth*innerHeight/9000))},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.4+.3,v:Math.random()*.25+.05,p:Math.random()*6.28})); }; rz(); addEventListener('resize',rz);
-    const tick=t=>{ if(!run) return; c.clearRect(0,0,cv.width,cv.height); for(const s of S){ s.y-=s.v; if(s.y<-4){ s.y=cv.height+4; s.x=Math.random()*cv.width; } c.globalAlpha=.35+.45*Math.sin(t/900+s.p); c.fillStyle=s.r>1.2?'#e3c377':'#9fe9ff'; c.beginPath(); c.arc(s.x,s.y,s.r,0,7); c.fill(); } requestAnimationFrame(tick); }; requestAnimationFrame(tick);
-    const go=()=>{ if(el.classList.contains('out')) return; el.classList.add('out'); try{ if(typeof audioOn==='function') audioOn(); sfx('ui'); }catch(x){} setTimeout(()=>{ run=false; el.remove(); removeEventListener('resize',rz); },560); }; el.addEventListener('pointerup',go); addEventListener('keydown',function kd(e){ if(e.key==='Enter'||e.key===' '){ go(); removeEventListener('keydown',kd); } }); } }
+  if(!BOOTQ.room&&!BOOTQ.bc&&!BOOTQ.auto){ const L=lvInfo(),own=Object.keys(CH).filter(k=>!CH[k].re&&PF.own[k]).length,sv=twLoad(),el=document.createElement('div'); el.id='title';
+    el.innerHTML='<canvas></canvas><div class="en">AETHER</div><div class="tl">에테르</div><div class="rl"></div><div class="sb">오래도록 꿈꿔온 여정의 시작.</div><div class="pf"><span>Lv '+L.lv+'</span><span>캐릭터 '+own+'명</span><span>'+PF.w+'승</span>'+(sv?'<span>등반 '+sv.floor+'층 진행 중</span>':'')+'</div><div class="go2">불러오는 중</div><div class="vr">v'+VER+'<br>© 2026 ronaldosiuuuuu. All rights reserved.</div>';
+    document.body.appendChild(el); const cv=el.querySelector('canvas'),c=cv.getContext('2d'),g2=el.querySelector('.go2'); let run=false,S=[]; const rz=()=>{ cv.width=innerWidth; cv.height=innerHeight; S=Array.from({length:Math.min(110,Math.round(innerWidth*innerHeight/9000))},()=>({x:UI.rand()*cv.width,y:UI.rand()*cv.height,r:UI.rand()*1.4+.3,v:UI.rand()*.25+.05,p:UI.rand()*6.28})); };
+    const tick=t=>{ if(!run) return; c.clearRect(0,0,cv.width,cv.height); for(const s of S){ s.y-=s.v; if(s.y<-4){ s.y=cv.height+4; s.x=UI.rand()*cv.width; } c.globalAlpha=.35+.45*Math.sin(t/900+s.p); c.fillStyle=s.r>1.2?'#e3c377':'#9fe9ff'; c.beginPath(); c.arc(s.x,s.y,s.r,0,7); c.fill(); } requestAnimationFrame(tick); };
+    let ready=false,want=false,hold=false,due=false,tm=0;
+    const go=tap=>{ if(el.classList.contains('out')) return; el.classList.add('out'); clearTimeout(tm); removeEventListener('keydown',kd); if(tap){ try{ if(typeof audioOn==='function') audioOn(); sfx('ui'); }catch(x){} }
+      setTimeout(()=>{ run=false; el.remove(); removeEventListener('resize',rz); UI.emit('title:gone'); },560); };
+    const press=()=>{ if(ready) go(true); else want=true; }, kd=e=>{ if(e.key==='Enter'||e.key===' ') press(); };
+    el.addEventListener('pointerdown',()=>{ hold=true; }); el.addEventListener('pointerup',()=>{ hold=false; press(); }); const free=()=>{ if(!hold) return; hold=false; if(due) go(false); }; el.addEventListener('pointercancel',free); el.addEventListener('pointerleave',free); addEventListener('keydown',kd);
+    /* 다 읽혔다: 별을 그리고, 받아 둔 누름이 있으면 바로 넘긴다. 없으면 글꼴을 1초까지 기다린 뒤 1초 보이고 넘긴다(화면이 가려져 있으면 보일 때부터 센다) */
+    const show=()=>{ if(ready) return; ready=true; g2.textContent=matchMedia('(pointer:fine)').matches?'눌러서 시작':'화면을 눌러 시작'; run=true; rz(); addEventListener('resize',rz); requestAnimationFrame(tick);
+      if(want){ go(false); return; }
+      const count=()=>{ if(document.hidden){ document.addEventListener('visibilitychange',count,{once:true}); return; } tm=setTimeout(()=>{ due=true; if(!hold) go(false); },1000); };
+      Promise.race([(document.fonts&&document.fonts.ready)||0,new Promise(r=>setTimeout(r,1000))]).then(count,count); };
+    if(document.body.classList.contains('ready')) show(); else { UI.on('ready',show); setTimeout(show,12000); } } }   /* 오류로 다 읽히지 않아도 12초 뒤에는 넘어갈 수 있다(부팅 막과 같은 때) */
 
 /* 내 캐릭터 무작위: 가진 캐릭터(와 방에서 빌린 캐릭터) 안에서만 고른다. 연습에서는 모두 나온다 */
 $('randme').onclick=()=>{ let k=randPool(new Set([sel.foe])); if(!practice){ const mine=k.filter(x=>!locked(x)); k=mine.length?mine:Object.keys(CH).filter(x=>!CH[x].re&&!locked(x)); } if(!k.length) return; if(k.length>1) k=k.filter(x=>x!==sel.me); sel.meR=false; sel.me=k[Math.floor(Math.random()*k.length)]; tab=CH[sel.me].cls; slot='me'; drawSel(); save(); toast('내 캐릭터 · '+CH[sel.me].name.split(', ')[1]); };

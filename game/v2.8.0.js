@@ -15,7 +15,7 @@ function qolLoad(){ let d=null; try{ d=JSON.parse(localStorage.getItem('aetherQo
   return { fav:(Array.isArray(d.fav)?d.fav:[]).filter(k=>typeof k==='string'&&hasK(CH,k)).slice(0,QOLMAX.fav),
     hist:(Array.isArray(d.hist)?d.hist:[]).filter(x=>x&&typeof x==='object').slice(0,QOLMAX.hist).map(x=>({t:N(x.t,0,9e15),w:x.w?1:0,me:hasK(CH,x.me)?x.me:'',foe:S(x.foe,24),how:S(x.how,40),d:N(x.d,0,99999)})),
     tw:(Array.isArray(d.tw)?d.tw:[]).filter(x=>x&&typeof x==='object').slice(0,QOLMAX.tw).map(x=>({t:N(x.t,0,9e15),key:hasK(CH,x.key)?x.key:'',f:N(x.f,0,9999)|0,pw:N(x.pw,0,999)|0,d:N(x.d,0,999999),co:x.co?1:0})) }; }
-let QOL=qolLoad(); const qolSave=()=>{ try{ localStorage.setItem('aetherQol',JSON.stringify(QOL)); }catch(x){} };
+let QOL=qolLoad(); const qolSave=()=>{ try{ localStorage.setItem('aetherQol',JSON.stringify(QOL)); }catch(x){} if(window.UI) UI.emit('qol'); };
 if(typeof SAVEKEYS!=='undefined'&&!SAVEKEYS.includes('aetherQol')) SAVEKEYS.push('aetherQol');
 const qolAgo=t=>{ const m=Math.floor(Math.max(0,Date.now()-t)/60000); if(m<1) return '방금'; if(m<60) return m+'분 전'; const h=Math.floor(m/60); if(h<24) return h+'시간 전'; const d=Math.floor(h/24); return d<30?d+'일 전':'오래전'; };
 const qolDur=s=>{ s=Math.round(s); return s<60?s+'초':Math.floor(s/60)+'분'+(s%60?' '+(s%60)+'초':''); };

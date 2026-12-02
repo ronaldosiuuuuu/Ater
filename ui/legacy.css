@@ -609,6 +609,47 @@ body.land #yh .yh-in{max-width:none;display:grid;grid-template-columns:1fr 1fr;g
 #jw-tick{position:fixed;right:max(8px,env(safe-area-inset-right,0px));top:120px;pointer-events:none;width:min(58vw,400px);display:flex;flex-direction:column;align-items:flex-end;gap:3px;border:0;background:none;padding:0;margin:0}#jw-tick{contain:layout style}#jw-tick .ln{background:rgba(8,12,28,.8);border-radius:0 8px 8px 0;padding:3px 8px;margin:0;font-size:12px;line-height:1.45;color:var(--ink);max-width:100%;animation:none;transition:opacity .4s}#jw-tick [class*="jf"]{font-family:var(--body);font-size:1em;font-weight:700;letter-spacing:0;line-height:inherit;text-shadow:none}#jw-tick .ln.out{opacity:0}#jw-tick .ln.al{opacity:.86;border-left-style:dashed}#jw-tick .ln.q{font-size:12.5px;padding-left:12px;text-shadow:none}#jw-tick .ln.iv{background:rgba(8,12,28,.86);border-left-width:4px}
 #jw-hud{position:fixed;right:max(8px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 64px);pointer-events:none;font:600 12.5px/1.4 var(--body);padding:3px 12px;border-radius:999px;border:1px solid var(--warn,#f0b062);color:var(--warn,#f0b062);background:rgba(8,12,28,.78);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}#jw-hud.bad{border-color:var(--line);color:var(--muted)}
 
+/* ━━━━ 켤 때 (1단계 · 부팅 막 · 닉네임 · 초대 링크) ━━━━
+   부팅 막: 다 읽히기 전(start.js가 body에 ready를 달기 전)에는 덜 된 메뉴(두 줄로 깨진 탭 줄 등)를 덮어 가리고 누름도 받지 않는다.
+   ready가 붙으면 바로 걷혀 누름이 지나간다. 오류로 ready가 붙지 않아도 12초 뒤에는 저절로 걷힌다(움직임이 아니라 때를 재는 것이다:
+   움직임 줄이기 규칙을 더할 때도 이 막은 빼 둔다). 층은 제목과 같은 띠(80)이고 body의 맨 앞이라 제목(#title) 밑에 깔린다(아래 「층 표」) */
+body:not(.ready)::before{content:"";position:fixed;inset:0;background:var(--night);animation:bootoff 0s 12s forwards}
+@keyframes bootoff{to{visibility:hidden}}
+/* 닉네임 창의 검사 글(2자가 안 될 때): 알림 대신 창 안의 한 줄 */
+#nk-err{border-left-color:var(--foe);color:var(--ink)}
+/* 초대 링크로 들어왔을 때 방 코드가 채워진 「들어가기」(함께 탭): 금빛으로 눈에 띄게. 누르면 걷힌다 */
+#n-join.inv{background:var(--gold);border-color:var(--gold);color:var(--night);font-weight:800}
+
+/* ━━━━ 알림 위쪽 (1단계) ━━━━
+   메뉴 · 창에서 알림(#toast)은 위쪽(안전 영역 아래)에 뜬다. 3.4.1은 아래 단추(싸우기 · 확인 · 닫기) 바로 위에 떠 단추와 카드를 가렸다.
+   자리는 game/v1.3-1.5.js layoutTop이 정한다: 싸우는 중에는 체력 줄 아래(top을 px로), 메뉴의 탭 줄이 위에 있으면(컴퓨터 화면) 그 아래(top을 px로),
+   그 밖에는 여기 값 그대로다 */
+#toast{top:calc(10px + env(safe-area-inset-top));bottom:auto}
+body.land #toast{bottom:auto}
+
+/* ━━━━ 확인된 버그 (1단계) ━━━━ */
+/* 기록 탭 업적 칸(#ach-open)의 진행 막대: 세로로 쌓는 칸(.tool) 안에서 flex-basis:100%가 높이로 읽혀 0이 되던 것을 제 높이(5px)로 */
+.tool .mbar{flex:none}
+/* 대전 탭 모험 칸(#twcard .hubg): 좁은 화면(360px · 글자 크게 · 화면 방식 컴퓨터)에서 칸 안의 한 줄 글이 줄지 않아 카드 밖으로 넘치던 것.
+   칸이 줄어들 수 있게 하고(칸 너비가 고르게 된다), 넘치는 한 줄 글은 원래 규칙대로 줄임표(…)로 끝난다.
+   화면 방식을 컴퓨터로 둔 좁은 화면은 네 칸이 한 줄에 들어가지 않으므로 휴대폰처럼 두 칸씩 놓는다 */
+.hubg>.tool{min-width:0}
+@media (max-width:600px){body.pc .hubg{grid-template-columns:1fr 1fr}}
+
+/* ━━━━ 등반 고를 것 먼저 (1단계 · 임시: 6단계에 등반 화면을 새로 그리면 걷는다) ━━━━
+   등반 창(#tw-body, 세로 flex)에서 고를 것(보상 · 길 · 상인 카드와 그 곁 단추)을 머리 바로 밑으로 올린다. 보이는 차례만 바꾸고 DOM 차례는 그대로다:
+   손님에게 보내는 카드 목록(game/v1.3-1.5.js tvChoices)과 앞 판 덩어리들이 자리를 찾는 일은 DOM 차례를 쓴다.
+   차례: 머리(header.brand) -3 · 방금 싸움 요약(.sum294) -2 · 고를 것 -1 · 나머지(상태 · 주시 · 함께하는 사람 · 가진 것) 0 · 아래 단추 줄(.dock)은 맨 끝.
+   고를 것: 보상 [data-rw] · 길 [data-path] · 상인 [data-buy] 카드, 카드 곁의 「스킬 설명」 [data-syct], 다시 뽑기 칸 #co-host, 권능 레벨 올리기 #tw-lv.
+   함께 등반 손님은 고를 것이 내 것 칸(#co-mine) 안에 있다. 고를 것이 있을 때(.pick: game/v2.1.js coMine이 단다) 그 칸을 풀어(display:contents) 안의 고를 것만 올린다:
+   두 번째 제목(「내 보상을 하나 고른다」 · 「내 상인」) · 다시 뽑기 #co-rr · 카드 [data-crw] · [data-cbuy] · 「스킬 설명」 · #co-lv · 「다 봤다」 #co-done.
+   내 상태(체력 · 권능 칸 · 시너지)는 그 아래에 남는다(풀린 칸 안의 줄 사이는 방장 화면의 같은 줄과 같아진다). 고를 것이 없을 때(길 · 기다림)는 칸 그대로다 */
+#tw-body>header.brand{order:-3}
+#tw-body>.sum294{order:-2}
+#tw-body>[data-rw],#tw-body>[data-path],#tw-body>[data-buy],#tw-body>[data-syct],#tw-body>#co-host,#tw-body>#tw-lv{order:-1}
+#tw-body>#co-mine.pick{display:contents}
+#co-mine.pick>h2~h2,#co-mine.pick>#co-rr,#co-mine.pick>[data-crw],#co-mine.pick>[data-cbuy],#co-mine.pick>[data-syct],#co-mine.pick>#co-lv,#co-mine.pick>#co-done{order:-1}
+
 /* ━━━━ 층 표 (1단계 · ui/base.js 창 등록부와 짝) ━━━━
    창과 싸움 위 칸이 쌓이는 차례를 이 한 곳에서 정한다(tools/ui_contract.json layer_plan). 아래 칸의 z-index는 여기 말고 쓰지 않는다.
    띠: 싸움 위 표시 20 · 싸움 위 누르는 것 25 · 손님 가림 28 · 고르는 화면(메뉴) 30 · 멈춤 35 · 쌓는 화면 40 · 시트 50 · 확인 · 묻는 창 60 ·
@@ -633,5 +674,5 @@ body.land #yh .yh-in{max-width:none;display:grid;grid-template-columns:1fr 1fr;g
 #info,#twinv,#sywin,#achv,#bagv,#keysv,#jwv,#yh-sheet,#chatv{--zb:50}
 #invv,#yh-ask,#renv,#resetv,#nickv,#patchv{--zb:60}
 #toast{--zb:70}
-#title{--zb:80}
-#dcb,#sybar,#jw-tick,#jw-hud,#pzs,#chat,#revealv,#menu,#qcb,#tagbar,#coach,#qcp,#potb,#ping28,#pzb,#sel,#pause,#tower,#res,#yh,#build,#forge,#bench,#welcome,#info,#twinv,#sywin,#achv,#bagv,#keysv,#jwv,#yh-sheet,#chatv,#invv,#yh-ask,#renv,#resetv,#nickv,#patchv,#toast,#title{z-index:var(--zo,var(--zb))!important}
+#title,body:not(.ready)::before{--zb:80}
+#dcb,#sybar,#jw-tick,#jw-hud,#pzs,#chat,#revealv,#menu,#qcb,#tagbar,#coach,#qcp,#potb,#ping28,#pzb,#sel,#pause,#tower,#res,#yh,#build,#forge,#bench,#welcome,#info,#twinv,#sywin,#achv,#bagv,#keysv,#jwv,#yh-sheet,#chatv,#invv,#yh-ask,#renv,#resetv,#nickv,#patchv,#toast,#title,body:not(.ready)::before{z-index:var(--zo,var(--zb))!important}

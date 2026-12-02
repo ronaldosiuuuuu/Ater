@@ -4,7 +4,7 @@
    · 연결: PeerJS(peerjs.min.js, WebRTC). 방 코드가 곧 방장의 주소다. 주소 뒤에 ?bc 를 붙여 열면 같은 브라우저의 탭끼리 붙는다(시험용, 인터넷 없이).
    · 엔진 쪽 자리: index.html의 NET.afterSpawn(사람이 모는 캐릭터 꽂기) · NET.start · NET.cast · NET.frame · step의 e.net 입력.
    주고받는 말 — 들어온 쪽→방장: hello · pick · in(이동·기본기 누름·조준) · cast · bye / 방장→들어온 쪽: lobby · start · s(화면 상태) · bye */
-Object.assign(NET,{ bc:/[?&]bc\b/.test(location.search)&&(location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)), code:'', pid:'', tx:null, players:[], em:new Map(), you:0, flip:false, playing:false, live:false, acc:0, n:0, lastIn:0, lastC:{}, ev:{h:[],k:[],c:[]}, orig:null, HZ:12 });
+Object.assign(NET,{ bc:BOOTQ.bc&&(location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)), code:'', pid:'', tx:null, players:[], em:new Map(), you:0, flip:false, playing:false, live:false, acc:0, n:0, lastIn:0, lastC:{}, ev:{h:[],k:[],c:[]}, orig:null, HZ:12 });
 const r2=v=>Math.round(v*100)/100, tf=t=>NET.flip?1-t:t;
 const isEnt=v=>!!(v&&typeof v==='object'&&v.c&&v.st&&v.id);
 /* 보낼 수 있는 꼴로: 숫자·글자·참거짓만 남기고, 캐릭터를 가리키는 칸은 '@이름': 번호로 바꾼다 */
@@ -182,7 +182,7 @@ NET.name=()=>cleanName($('n-name').value)||(NET.host?'방장':'손님');
 
 /* ───────── 화면 ───────── */
 function netStat(t){ $('n-stat').textContent=t||''; $('n-stat').style.display=t?'block':'none'; if(t&&(page!=='net'||$('sel').hidden)) toast(t,2800); }
-function drawNet(){ const on=NET.host||NET.client; $('nav').querySelector('[data-p="net"]').classList.toggle('dot',on); $('n-off').hidden=on; $('n-on').hidden=!on; const bar=$('netbar'); bar.hidden=!on; $('start').textContent=NET.client?'방장을 기다리는 중':(practice?'연습 시작':'싸우기'); $('again').textContent=NET.client?'방장을 기다리는 중':'다시'; if(!on) return;
+function drawNet(){ if(window.UI) UI.emit('room');   /* 방 상태를 다시 그린다고 화면 쪽(UI 사건)에 알린다. 방 밖이면 아래에서 일찍 돌아가므로 맨 앞에 둔다 */ const on=NET.host||NET.client; $('nav').querySelector('[data-p="net"]').classList.toggle('dot',on); $('n-off').hidden=on; $('n-on').hidden=!on; const bar=$('netbar'); bar.hidden=!on; $('start').textContent=NET.client?'방장을 기다리는 중':(practice?'연습 시작':'싸우기'); $('again').textContent=NET.client?'방장을 기다리는 중':'다시'; if(!on) return;
   $('n-role').textContent=NET.host?'내가 방장 · 이 코드를 알려 준다':'들어온 방'; $('n-code').textContent=NET.code; bar.textContent='방 '+NET.code+' · '+NET.players.length+'명'+(NET.host?' · 내가 방장':'')+(NET.client&&NET.rtt?' · '+NET.rtt+'ms':'')+(NET.client&&NET.kind?' · '+NET.kind:'');
   const mine=NET.players.find(p=>NET.host?p.host:p.pid===NET.pid); $('n-team').style.display=NET.host?'none':'flex'; $('n-team').previousElementSibling.style.display=NET.host?'none':'block'; $('n-team').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',!!mine&&+b.dataset.v===mine.team));
   $('n-list').innerHTML=NET.players.map(p=>{ const c=CH[p.re&&CH[p.key+'_r']?p.key+'_r':p.key]||CH.ei; return '<div class="pl t'+(p.team?1:0)+'"><b>'+esc(p.name||'손님')+(p.host?' (방장)':'')+(p===mine?' · 나':'')+'</b><span>'+c.name.split(', ')[1]+(c.re?' 재림':'')+'</span><span style="color:var(--muted)">'+(p.team?'상대 편':'방장 편')+'</span></div>'; }).join(''); }
@@ -211,7 +211,10 @@ function netLeave(quiet){ if(NET.tx){ if(!quiet){ try{ if(NET.host) sendAll({t:'
   if(/[#&][rt]=/.test(location.hash)) try{ history.replaceState(null,'',location.pathname+location.search); }catch(x){}
   relayGet();
   $('n-share').onclick=async()=>{ if(!NET.code) return; const text=web?link():NET.code; try{ if(web&&navigator.share){ await navigator.share({title:'에테르',text:'에테르 방 '+NET.code,url:link()}); return; } }catch(x){ if(x&&x.name==='AbortError') return; } try{ await navigator.clipboard.writeText(text); toast(web?'초대 링크를 복사했다':'방 코드를 복사했다'); }catch(x){ toast('방 코드 '+NET.code+' · 직접 알려 준다'); } };
-  { const m=/[?&]room=([A-Za-z0-9]{4,6})/.exec(location.search); if(m){ $('n-join-code').value=m[1].toUpperCase(); try{ history.replaceState(null,'',location.pathname); }catch(x){} setTimeout(()=>{ goPage('net'); if(!NET.host&&!NET.client){ netStat('초대받은 방 '+m[1].toUpperCase()+' · 「들어가기」를 누르면 들어간다.'); toast('초대받은 방이다 · 「들어가기」를 누른다',3200); try{ $('n-join').focus(); }catch(x){} } },600); } }   /* 링크를 연 것만으로는 잇지 않는다(모르는 방에 저절로 붙지 않게) */
+  /* 초대 링크로 연 방 코드(boot.js의 BOOTQ.room)는 바로 칸에 넣고 주소에서 지운다(다시 열어도 또 뜨지 않게). 함께 탭으로 가서 「들어가기」를 금빛으로 보이는 일은
+     들어올 때 흐름(game/v1.0-1.2.js)이 정한 때 — 다 읽힌 뒤, 닉네임이 없으면 정한 뒤 — UI 사건 'room:invite'로 한다. 링크를 연 것만으로는 잇지 않는다(모르는 방에 저절로 붙지 않게) */
+  if(BOOTQ.room){ const code=BOOTQ.room,jb=$('n-join'); $('n-join-code').value=code; try{ history.replaceState(null,'',location.pathname); }catch(x){} jb.addEventListener('click',()=>jb.classList.remove('inv'));
+    if(window.UI) UI.on('room:invite',()=>{ goPage('net'); if(NET.host||NET.client) return; jb.classList.add('inv'); netStat('초대받은 방 '+code+' · 「들어가기」를 누르면 들어간다.'); try{ jb.focus(); }catch(x){} }); }
   if(!web) $('n-web').hidden=false;
   netStat(''); }
 

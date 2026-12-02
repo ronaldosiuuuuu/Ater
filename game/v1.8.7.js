@@ -14,7 +14,7 @@ function frLoad(){ let d=null; try{ d=JSON.parse(localStorage.getItem('aetherFri
   if(!frOk(d.id)){ const r=new Uint8Array(10); try{ crypto.getRandomValues(r); }catch(x){ for(let i=0;i<10;i++) r[i]=Math.random()*256; } d.id=[...r].map(b=>FRA[b&31]).join(''); }
   const o={id:d.id,list:L(d.list).slice(0,50),recent:L(d.recent).slice(0,12)}; if(typeof d.k==='string'&&/^[A-Za-z0-9_-]{16,64}$/.test(d.k)) o.k=d.k;   /* 2.7.2: 접속 상태의 기기 확인값(game/v2.6.js)을 잃지 않게 함께 읽는다 */
   return o; }
-let FRD=frLoad(); function frSave(){ try{ localStorage.setItem('aetherFriends',JSON.stringify(FRD)); }catch(x){} }
+let FRD=frLoad(); function frSave(){ try{ localStorage.setItem('aetherFriends',JSON.stringify(FRD)); }catch(x){} if(window.UI) UI.emit('friends'); }
 frSave(); if(typeof SAVEKEYS!=='undefined'&&!SAVEKEYS.includes('aetherFriends')) SAVEKEYS.push('aetherFriends');
 function myFriendCode(){ return FRD.id; }
 const frShow=c=>c.slice(0,5)+'-'+c.slice(5);
@@ -52,15 +52,15 @@ function frGot(d,from){ if(!d||typeof d!=='object'||d.t!=='inv') return; const c
   document.body.appendChild(v); sfx('win');
   v.querySelector('#inv-no').onclick=()=>v.remove();
   v.querySelector('#inv-ok').onclick=()=>{ v.remove(); if(NET.host||NET.client){ try{ netLeave(); }catch(x){} } if(yh) yhAuto(room); goPage('net'); $('n-join-code').value=room; setTimeout(()=>$('n-join').click(),150); }; }
-/* 친구에게 지금 있는 방으로 초대를 보낸다 */
+/* 친구에게 지금 있는 방으로 초대를 보낸다. 알림은 사실대로 한다(4.0): 보냈으면 「친구도 나를 친구로 더해 두었으면 받는다」(받는 쪽 frGot은 친구로 등록한 사람의 초대만 띄운다). 보내지 못했으면 아무것도 가지 않았으므로 초대 링크(파일로 연 때는 방 코드)를 복사해 주고 친구에게 직접 보내라고 한다(복사가 안 되면 함께 탭 「초대 링크 보내기」로) */
 function friendInvite(c,yh){ if(!(NET.host||NET.client)||!NET.code) return toast('먼저 방을 만들거나 방에 들어간다',2200); if(!frIs(c)) return;
-  const f=FRD.list.find(x=>x.c===c),msg={t:'inv',room:NET.code,fc:FRD.id,name:NET.name()}; if(yh) msg.yh=1;
-  if(NET.bc){ const ch=new BroadcastChannel(FRID(c)); ch.postMessage(msg); setTimeout(()=>ch.close(),500); toast((f?f.n:'친구')+' 님에게 초대를 보냈다',2000); return; }
-  if(!FR.peer||FR.peer.destroyed) return toast('지금은 바로 초대할 수 없다 · 초대 링크를 대신 보낸다',3200);
+  const f=FRD.list.find(x=>x.c===c),msg={t:'inv',room:NET.code,fc:FRD.id,name:NET.name()}; if(yh) msg.yh=1; const who=f?f.n:'친구',sent=()=>toast(who+' 님에게 '+(yh?'결투 신청을':'초대를')+' 보냈다 · 친구도 나를 친구로 더해 두었으면 받는다',3600),copy=why=>{ const room=msg.room,web=/^https?:$/.test(location.protocol),no=()=>toast(why+' · 함께 탭 「초대 링크 보내기」로 친구에게 직접 보낸다',3800); if(NET.code!==room) return toast(why,3200); try{ navigator.clipboard.writeText(web?location.origin+location.pathname+'?room='+room:room).then(()=>toast(why+' · '+(web?'초대 링크':'방 코드')+'를 복사했다 · 친구에게 직접 보낸다',3800),no); }catch(x){ no(); } };
+  if(NET.bc){ const ch=new BroadcastChannel(FRID(c)); ch.postMessage(msg); setTimeout(()=>ch.close(),500); sent(); return; }
+  if(!FR.peer||FR.peer.destroyed) return copy('지금은 바로 초대할 수 없다');
   const conn=FR.peer.connect(FRID(c),{reliable:true,serialization:'json'}); let done=false;
-  const t=setTimeout(()=>{ if(!done){ done=true; try{ conn.close(); }catch(x){} toast((f?f.n:'친구')+' 님은 지금 게임을 켜 두지 않은 것 같다 · 초대 링크를 보낸다',3200); } },9000);
-  conn.on('open',()=>{ conn.send(msg); done=true; clearTimeout(t); toast((f?f.n:'친구')+' 님에게 초대를 보냈다',2000); setTimeout(()=>{ try{ conn.close(); }catch(x){} },1500); });
-  conn.on('error',()=>{ if(!done){ done=true; clearTimeout(t); toast((f?f.n:'친구')+' 님은 지금 게임을 켜 두지 않았다 · 초대 링크를 보낸다',3200); } }); }
+  const t=setTimeout(()=>{ if(!done){ done=true; try{ conn.close(); }catch(x){} copy(who+' 님은 지금 게임을 켜 두지 않은 것 같다'); } },9000);
+  conn.on('open',()=>{ conn.send(msg); done=true; clearTimeout(t); sent(); setTimeout(()=>{ try{ conn.close(); }catch(x){} },1500); });
+  conn.on('error',()=>{ if(!done){ done=true; clearTimeout(t); copy(who+' 님은 지금 게임을 켜 두지 않은 것 같다'); } }); }
 
 /* 함께 탭: 친구 칸 */
 function frDraw(){ const sec=document.querySelector('section[data-page="net"]'); if(!sec) return; let box=$('frbox'); if(!box){ box=document.createElement('div'); box.id='frbox'; const note=[...sec.children].filter(x=>x.matches('p.note')).pop(); sec.insertBefore(box,note||null); }

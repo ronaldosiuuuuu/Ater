@@ -2,7 +2,7 @@
  "v": 1,
  "base": "3.4.1",
  "made": "2026-12-01",
- "about": "UI 리빌딩(새 화면은 4.0.0 한 번에 낸다) 동안 지킬 것 목록. 0단계(준비)에 3.4.1 코드로 만들었다. 다른 점검 도구(ui_check · ui_lint)와 뒤 단계 작업자가 읽는다. 파일:줄은 3.4.1 기준이고, 코드가 바뀌면 줄이 밀리니 이름과 뜻으로 찾는다. 1단계(ui/ 뼈대 · CSS 옮기기)에 index.html <style>과 JS가 넣던 <style>을 ui/legacy.css로 옮기며, 고친 파일의 파일:줄은 옮긴 뒤 자리로 고쳐 적었다. 1단계 ⑤ ⑥ ⑦에 창 등록부(ui/base.js UI.reg · ui/bridge.js 창 표) · 층 표(ui/legacy.css 끝) · 뒤로/Esc 맨 바깥 한 겹 · 판 시작 때 UI.closeAll을 넣고 timers · layer_plan · layers · overlays를 그에 맞게 고쳤다(overlays의 back · esc는 고친 뒤 값, 3.4.1 값은 was).",
+ "about": "UI 리빌딩(새 화면은 4.0.0 한 번에 낸다) 동안 지킬 것 목록. 0단계(준비)에 3.4.1 코드로 만들었다. 다른 점검 도구(ui_check · ui_lint)와 뒤 단계 작업자가 읽는다. 파일:줄은 3.4.1 기준이고, 코드가 바뀌면 줄이 밀리니 이름과 뜻으로 찾는다. 1단계(ui/ 뼈대 · CSS 옮기기)에 index.html <style>과 JS가 넣던 <style>을 ui/legacy.css로 옮기며, 고친 파일의 파일:줄은 옮긴 뒤 자리로 고쳐 적었다. 1단계 ⑤ ⑥ ⑦에 창 등록부(ui/base.js UI.reg · ui/bridge.js 창 표) · 층 표(ui/legacy.css 끝) · 뒤로/Esc 맨 바깥 한 겹 · 판 시작 때 UI.closeAll을 넣고 timers · layer_plan · layers · overlays를 그에 맞게 고쳤다(overlays의 back · esc는 고친 뒤 값, 3.4.1 값은 was). 1단계(켤 때 흐름)에 boot.js의 BOOTQ(boot.js:4)가 켤 때 주소의 room · bc와 자동 시험을 잡아 두고, 제목 · 패치 · 마지막 탭 · 함께 하기가 이것을 본다. 다 읽힘은 body.ready(start.js)와 UI 사건 ready다.",
  "how": {
   "auto": "required_at_load · required_selectors · load_lookups 는 python tools/ui_contract_scan.py(전부 돌리기)가 만든다. --write로 이 파일의 그 칸만 고쳐 쓰고, --check로 지금 코드와 견준다",
   "hand": "나머지 칸은 계획(plan.architecture · plan.keepStable · plan.tokens)을 옮겨 적고 코드에서 찾은 파일:줄을 붙였다",
@@ -293,7 +293,7 @@
     "error": "Cannot read properties of null (reading 'addEventListener')",
     "lookups_at": [
      "engine.js:627",
-     "game/v1.0-1.2.js:190",
+     "game/v1.0-1.2.js:202",
      "game/v1.3-1.5.js:149",
      "game/v1.8.7.js:95",
      "game/v2.9.4.js:34",
@@ -747,7 +747,7 @@
     "lookups_at": [
      "engine.js:577",
      "engine.js:587",
-     "game/meta.js:142",
+     "game/meta.js:156",
      "game/v1.7.1-1.8.3.js:107"
     ]
    },
@@ -913,7 +913,7 @@
     "error": "Cannot set properties of null (setting 'onclick')",
     "lookups_at": [
      "engine.js:606",
-     "game/meta.js:91",
+     "game/meta.js:105",
      "game/v1.8.11.js:12",
      "game/v1.8.12.js:11"
     ]
@@ -976,7 +976,7 @@
     ],
     "error": "Cannot read properties of null (reading 'addEventListener')",
     "lookups_at": [
-     "game/v1.0-1.2.js:93",
+     "game/v1.0-1.2.js:97",
      "game/v1.7.1-1.8.3.js:76",
      "game/v1.7.1-1.8.3.js:77",
      "net.js:193"
@@ -1574,7 +1574,7 @@
     "error": "Cannot set properties of null (setting 'onclick')",
     "lookups_at": [
      "engine.js:654",
-     "game/meta.js:98"
+     "game/meta.js:112"
     ]
    },
    {
@@ -2886,7 +2886,7 @@
     "found": 1,
     "calls": 8,
     "at": [
-     "game/v1.0-1.2.js:195"
+     "game/v1.0-1.2.js:207"
     ],
     "scen": [
      "back",
@@ -3143,8 +3143,8 @@
     "found": 1,
     "calls": 10,
     "at": [
-     "game/meta.js:139",
-     "game/v1.0-1.2.js:114"
+     "game/meta.js:153",
+     "game/v1.0-1.2.js:126"
     ],
     "scen": [
      "back",
@@ -3833,7 +3833,7 @@
     "found": 1,
     "calls": 201,
     "at": [
-     "game/v1.0-1.2.js:93",
+     "game/v1.0-1.2.js:97",
      "game/v1.7.1-1.8.3.js:76",
      "game/v1.7.1-1.8.3.js:77",
      "net.js:193"
@@ -3893,7 +3893,7 @@
     "found": 1,
     "calls": 4,
     "at": [
-     "game/meta.js:103"
+     "game/meta.js:117"
     ],
     "scen": [
      "back",
@@ -4251,7 +4251,7 @@
     "calls": 8,
     "at": [
      "engine.js:654",
-     "game/meta.js:98"
+     "game/meta.js:112"
     ],
     "scen": [
      "back",
@@ -4430,7 +4430,7 @@
     "at": [
      "engine.js:577",
      "engine.js:587",
-     "game/meta.js:142",
+     "game/meta.js:156",
      "game/v1.7.1-1.8.3.js:107"
     ],
     "scen": [
@@ -4540,7 +4540,7 @@
     "calls": 20,
     "at": [
      "engine.js:606",
-     "game/meta.js:91",
+     "game/meta.js:105",
      "game/v1.8.11.js:12",
      "game/v1.8.12.js:11"
     ],
@@ -4604,8 +4604,8 @@
     "at": [
      "game/core.js:297",
      "game/meta.js:56",
-     "game/v1.0-1.2.js:112",
-     "game/v1.0-1.2.js:140",
+     "game/v1.0-1.2.js:124",
+     "game/v1.0-1.2.js:152",
      "game/v2.8.0.js:54",
      "game/v3.0.0.js:324"
     ],
@@ -4626,7 +4626,7 @@
     "found": 1,
     "calls": 5,
     "at": [
-     "game/v1.0-1.2.js:140"
+     "game/v1.0-1.2.js:152"
     ],
     "scen": [
      "back",
@@ -4646,7 +4646,7 @@
     "calls": 10,
     "at": [
      "game/meta.js:58",
-     "game/meta.js:139"
+     "game/meta.js:153"
     ],
     "scen": [
      "back",
@@ -4895,7 +4895,7 @@
     "calls": 308,
     "at": [
      "engine.js:627",
-     "game/v1.0-1.2.js:190",
+     "game/v1.0-1.2.js:202",
      "game/v1.3-1.5.js:149",
      "game/v1.8.7.js:95",
      "game/v2.9.4.js:34",
@@ -5194,7 +5194,7 @@
     "found": 1,
     "calls": 28,
     "at": [
-     "game/v1.0-1.2.js:96"
+     "game/v1.0-1.2.js:107"
     ],
     "scen": [
      "back_h",
@@ -5246,7 +5246,7 @@
     "calls": 28,
     "at": [
      "game/core.js:315",
-     "game/meta.js:99",
+     "game/meta.js:113",
      "game/v1.6-1.7.0.js:100"
     ],
     "scen": [
@@ -5391,7 +5391,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/v1.0-1.2.js:115"
+     "game/v1.0-1.2.js:127"
     ],
     "scen": [
      "back",
@@ -5681,7 +5681,7 @@
     "found": 1,
     "calls": 4,
     "at": [
-     "net.js:220"
+     "net.js:223"
     ],
     "scen": [
      "back",
@@ -5702,7 +5702,7 @@
     "found": 1,
     "calls": 4,
     "at": [
-     "net.js:220"
+     "net.js:223"
     ],
     "scen": [
      "back",
@@ -5816,7 +5816,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/meta.js:140"
+     "game/meta.js:154"
     ],
     "scen": [
      "back",
@@ -6219,7 +6219,7 @@
     "found": 0,
     "calls": 72,
     "at": [
-     "game/meta.js:104",
+     "game/meta.js:118",
      "game/v1.7.1-1.8.3.js:25"
     ],
     "scen": [
@@ -6361,7 +6361,7 @@
     "found": 1,
     "calls": 1,
     "at": [
-     "game/v1.0-1.2.js:93"
+     "game/v1.0-1.2.js:97"
     ],
     "scen": [
      "fresh_h"
@@ -6379,7 +6379,7 @@
     "found": 1,
     "calls": 1,
     "at": [
-     "game/v1.0-1.2.js:93"
+     "game/v1.0-1.2.js:97"
     ],
     "scen": [
      "fresh_h"
@@ -6428,7 +6428,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/meta.js:100"
+     "game/meta.js:114"
     ],
     "scen": [
      "back",
@@ -6548,7 +6548,7 @@
     "found": 1,
     "calls": 2,
     "at": [
-     "game/v1.0-1.2.js:91"
+     "game/v1.0-1.2.js:92"
     ],
     "scen": [
      "back_h",
@@ -7058,7 +7058,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/v1.0-1.2.js:138"
+     "game/v1.0-1.2.js:150"
     ],
     "scen": [
      "back",
@@ -7622,7 +7622,7 @@
     "found": 1,
     "calls": 10,
     "at": [
-     "game/v1.0-1.2.js:114",
+     "game/v1.0-1.2.js:126",
      "game/v1.8.5.js:26"
     ],
     "scen": [
@@ -7800,7 +7800,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/v1.0-1.2.js:214"
+     "game/v1.0-1.2.js:226"
     ],
     "scen": [
      "back",
@@ -7954,7 +7954,7 @@
     "found": 0,
     "calls": 36,
     "at": [
-     "game/meta.js:132"
+     "game/meta.js:146"
     ],
     "scen": [
      "back",
@@ -8285,7 +8285,7 @@
     "found": 1,
     "calls": 2,
     "at": [
-     "game/meta.js:86"
+     "game/meta.js:90"
     ],
     "scen": [
      "back_h",
@@ -8326,8 +8326,8 @@
     "found": 1,
     "calls": 24,
     "at": [
-     "game/v1.0-1.2.js:113",
-     "game/v1.0-1.2.js:141",
+     "game/v1.0-1.2.js:125",
+     "game/v1.0-1.2.js:153",
      "game/v2.8.0.js:56",
      "game/v3.0.0.js:324"
     ],
@@ -9251,10 +9251,11 @@
   },
   {
    "sel": "#n-stat",
-   "what": "함께 하기 상태 글. 함께 탭이 보이면 netStat이 여기에만 쓰고(알림 없음), 아니면 알림도 띄운다",
+   "what": "함께 하기 상태 글. 함께 탭이 보이면 netStat이 여기에만 쓰고(알림 없음), 아니면 알림도 띄운다. 초대 링크(BOOTQ.room)로 오면 「초대받은 방 코드 · 「들어가기」를 누르면 들어간다」를 여기에 쓰고 #n-join에 .inv(금빛)를 단다(UI 사건 room:invite)",
    "by": "netStat",
    "at": [
-    "net.js:184"
+    "net.js:184",
+    "net.js:216"
    ]
   },
   {
@@ -9271,7 +9272,7 @@
    "by": "v2.9.4 · meta.js · v1.9.9",
    "at": [
     "game/v2.9.4.js:10",
-    "game/meta.js:98",
+    "game/meta.js:112",
     "game/v1.9.9.js:47"
    ]
   },
@@ -9281,7 +9282,7 @@
    "by": "core.js · meta.js · v1.6-1.7.0",
    "at": [
     "game/core.js:314",
-    "game/meta.js:99",
+    "game/meta.js:113",
     "game/v1.6-1.7.0.js:100"
    ]
   },
@@ -9306,7 +9307,7 @@
     "game/hoisted.js:13",
     "game/v1.3-1.5.js:112",
     "game/v1.8.7.js:99",
-    "game/meta.js:105"
+    "game/meta.js:119"
    ]
   },
   {
@@ -9433,7 +9434,7 @@
    "state": "자유 대전 접이 줄. summary b 글이 지금 고른 방식 · 맵 · 실력 요약이고, 함께 레이드면 #acc-mode를 펼친다",
    "at": [
     "game/core.js:349",
-    "game/meta.js:105"
+    "game/meta.js:119"
    ]
   },
   {
@@ -9448,14 +9449,14 @@
    "sel": "#pause[hidden]",
    "state": "멈춤 여부. 함께 하기에서 0.2초마다 hidden을 엿봐 pz를 보낸다(scraped 참고)",
    "at": [
-    "net.js:238"
+    "net.js:241"
    ]
   },
   {
    "sel": "#sel[hidden] · #sel[data-pg]",
    "state": "메뉴가 보이는지(=싸우는 중이 아님)와 지금 탭. 여러 파일 · 점검 도구가 hidden을 직접 바꾸고 data-pg로 칸을 숨긴다",
    "at": [
-    "game/v1.0-1.2.js:190"
+    "game/v1.0-1.2.js:202"
    ]
   }
  ],
@@ -9494,7 +9495,7 @@
    "goes": "{t:'pz',on} 멈춤 알림(방장은 who:'host' · name)",
    "rule": "#pause를 hidden으로 여닫는 방식을 지킨다(멈춤 시트를 새로 만들어도 #pause hidden이 바뀌어야 한다)",
    "at": [
-    "net.js:238"
+    "net.js:241"
    ]
   }
  ],
@@ -9537,7 +9538,7 @@
     "game/core.js:302"
    ],
    "matched_at": [
-    "game/v1.0-1.2.js:113",
+    "game/v1.0-1.2.js:125",
     "game/v2.8.0.js:56",
     "game/v3.0.0.js:324"
    ]
@@ -9549,7 +9550,7 @@
     "game/core.js:256"
    ],
    "matched_at": [
-    "game/v1.0-1.2.js:146"
+    "game/v1.0-1.2.js:158"
    ]
   },
   {
@@ -9962,7 +9963,7 @@
    "knob": "index.html:33",
    "btns": "index.html:34",
    "menu": "index.html:43",
-   "chat-in": "net.js:219",
+   "chat-in": "net.js:222",
    "tabs": "index.html:78",
    "recent": "index.html:80",
    "q": "index.html:76",
@@ -10032,15 +10033,15 @@
    "jwv": "game/v3.0.0.js:313",
    "twinv": "game/v1.9.9.js:33",
    "sywin": "game/v2.0.js:270",
-   "title": "game/meta.js:84",
-   "nickv": "game/v1.0-1.2.js:92",
-   "patchv": "game/v1.0-1.2.js:91",
+   "title": "game/meta.js:88",
+   "nickv": "game/v1.0-1.2.js:96",
+   "patchv": "game/v1.0-1.2.js:92",
    "renv": "game/v1.7.1-1.8.3.js:82",
    "build": "index.html:163",
    "forge": "index.html:170",
    "bench": "index.html:189",
    "welcome": "index.html:179",
-   "keysv": "game/meta.js:97",
+   "keysv": "game/meta.js:111",
    "n-host": "index.html:90",
    "n-join": "index.html:91",
    "n-join-code": "index.html:91",
@@ -10061,8 +10062,8 @@
    "sv-file": "game/v1.8.5.js:26",
    "sv-load": "game/v1.8.5.js:26",
    "rec-reset": "game/core.js:303",
-   "code-in": "game/meta.js:139",
-   "code-go": "game/meta.js:139",
+   "code-in": "game/meta.js:153",
+   "code-go": "game/meta.js:153",
    "size": "index.html:59",
    "mode": "index.html:60",
    "raid": "index.html:61",
@@ -10236,12 +10237,17 @@
   },
   {
    "cls": "ready",
-   "what": "새로(1단계): 다 읽힘(start.js) · 부팅 막을 걷는다",
-   "set_at": [],
+   "what": "1단계: 다 읽힘(start.js 끝). 부팅 막(body:not(.ready)::before)을 걷고 UI 사건 ready를 낸다(제목 · 들어올 때 흐름이 기다린다)",
+   "set_at": [
+    "start.js:14"
+   ],
    "css_in_index_html": 0,
    "css_in_js": 0,
-   "read_at": [],
-   "new": true
+   "read_at": [
+    "ui/legacy.css:616",
+    "game/meta.js:88",
+    "game/v1.0-1.2.js:103"
+   ]
   },
   {
    "cls": "rm",
@@ -10254,24 +10260,23 @@
   }
  ],
  "timers": {
-  "count": 43,
-  "setInterval": 31,
+  "count": 42,
+  "setInterval": 30,
   "by_kind": {
    "음악": 1,
    "망": 11,
-   "화면엿보기": 20,
+   "화면엿보기": 19,
    "셈": 4,
    "그림": 7
   },
   "by_removeAt": {
-   "None": 24,
+   "None": 25,
    "8단계": 9,
-   "1단계": 2,
    "7단계": 3,
    "5단계": 1,
    "3단계": 4
   },
-  "note": "setInterval 31곳 전부 + requestAnimationFrame 고리 · 장면 고리 안에서 되풀이하는 DOM 쓰기 · 스스로 다시 거는 setTimeout · MutationObserver. removeAt은 계획 architecture의 타이머 전수표 기준(없으면 null = 남기는 셈 · 망 · 그림). 9단계 기준: 화면엿보기 0곳 + 셈 · 망만. 한 번만 도는 setTimeout(0~1.5초 뒤 한 번 · fitSk 같은 requestAnimationFrame 한 번)은 넣지 않았다. peerjs.min.js는 바깥 라이브러리라 뺐다",
+  "note": "setInterval 31곳 전부 + requestAnimationFrame 고리 · 장면 고리 안에서 되풀이하는 DOM 쓰기 · 스스로 다시 거는 setTimeout · MutationObserver. removeAt은 계획 architecture의 타이머 전수표 기준(없으면 null = 남기는 셈 · 망 · 그림). 9단계 기준: 화면엿보기 0곳 + 셈 · 망만. 한 번만 도는 setTimeout(0~1.5초 뒤 한 번 · fitSk 같은 requestAnimationFrame 한 번)은 넣지 않았다. peerjs.min.js는 바깥 라이브러리라 뺐다 1단계에 제목이 닫히기를 0.2초마다 엿보던 타이머(v1.0-1.2.js)를 걷고 UI 사건(title:gone · ready)으로 바꿨다.",
   "list": [
    {
     "at": "engine.js:138",
@@ -10290,7 +10295,7 @@
     "removeAt": null
    },
    {
-    "at": "net.js:238",
+    "at": "net.js:241",
     "how": "setInterval",
     "every": "0.2초",
     "does": "함께 하기 싸움 중: #pause가 열렸는지 엿봐 pz를 보내고 멈춘 사람 표시(#pzb · #pzs)를 다시 그린다",
@@ -10305,15 +10310,6 @@
     "does": "레이드 데스카운트 칸 #dcb 글과 자리(#hud 아래)",
     "kind": "화면엿보기",
     "removeAt": "8단계"
-   },
-   {
-    "at": "game/v1.0-1.2.js:96",
-    "how": "setInterval",
-    "every": "0.2초",
-    "does": "제목 화면이 없어지기를 기다렸다가 닉네임 · 패치 흐름(flow)을 부르고 멈춘다(자동 시험 · ?bc면 돌지 않음)",
-    "kind": "화면엿보기",
-    "removeAt": "1단계",
-    "note": "계획에는 v1.0-1.2.js:95로 적혔다(실제 96)"
    },
    {
     "at": "game/v1.3-1.5.js:163",
@@ -10547,13 +10543,13 @@
     "note": "engine.js 고리와 같은 loop"
    },
    {
-    "at": "game/meta.js:87",
+    "at": "game/meta.js:91",
     "how": "raf",
     "every": "장면마다",
-    "does": "제목 화면 별 그림(제목이 떠 있는 동안만 · Math.random)",
+    "does": "제목 화면 별 그림(다 읽힌 뒤부터 제목이 떠 있는 동안만 · UI.rand)",
     "kind": "그림",
-    "removeAt": "1단계",
-    "note": "별 그림은 UI.rand로, 제목은 다 읽히면 1초 뒤 저절로 넘어감(결정 2)"
+    "removeAt": null,
+    "note": "1단계에 별 그림을 UI.rand로 바꿨다(셈 난수 Math.random의 차례를 건드리지 않는다). 제목은 다 읽히면 1초 뒤 저절로 넘어간다(결정 2). 제목이 사라지면 고리도 멈춘다"
    },
    {
     "at": "engine.js:507",
@@ -10637,11 +10633,11 @@
   ]
  },
  "layers": {
-  "count": 34,
+  "count": 32,
   "by_src": {
    "ui/legacy.css": 14,
    "index.html 인라인 style": 6,
-   "JS style.zIndex": 11,
+   "JS style.zIndex": 9,
    "JS cssText": 3
   },
   "note": "z-index를 쓰는 모든 곳: ui/legacy.css(옛 index.html <style>과 옛 JS가 넣던 <style>) · index.html 인라인 style · JS 인라인(style.zIndex · cssText). 1단계에 「층 표」(ui/legacy.css 끝)를 두고, 층 표가 덮어 쓰는 칸의 옛 CSS z-index 19곳은 지웠다. 인라인 · JS의 z(note에 「층 표가 덮어 쓴다」)는 효과가 없고 9단계에 걷는다. 층 표 밖의 z(.overlay 5 · 싸움 화면 안 #pad · #hud · 스킬 단추 속)는 그대로",
@@ -10727,7 +10723,7 @@
    {
     "sel": "층 표(41칸)",
     "z": "var(--zo,var(--zb))!important",
-    "at": "ui/legacy.css:637",
+    "at": "ui/legacy.css:648",
     "src": "ui/legacy.css"
    },
    {
@@ -10775,35 +10771,21 @@
    {
     "sel": "#keysv",
     "z": "9",
-    "at": "game/meta.js:97",
-    "src": "JS style.zIndex",
-    "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
-   },
-   {
-    "sel": "#patchv",
-    "z": "44",
-    "at": "game/v1.0-1.2.js:91",
-    "src": "JS style.zIndex",
-    "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
-   },
-   {
-    "sel": "#nickv",
-    "z": "46",
-    "at": "game/v1.0-1.2.js:92",
+    "at": "game/meta.js:111",
     "src": "JS style.zIndex",
     "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
    },
    {
     "sel": "#achv",
     "z": "9",
-    "at": "game/v1.0-1.2.js:179",
+    "at": "game/v1.0-1.2.js:191",
     "src": "JS style.zIndex",
     "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
    },
    {
     "sel": "#bagv",
     "z": "9",
-    "at": "game/v1.0-1.2.js:204",
+    "at": "game/v1.0-1.2.js:216",
     "src": "JS style.zIndex",
     "note": "층 표가 덮어 쓴다(효과 없음 · 9단계에 걷는다)"
    },
@@ -10987,15 +10969,16 @@
    {
     "name": "boot",
     "z": 80,
-    "what": "제목 · 부팅 막",
+    "what": "제목 · 부팅 막(body:not(.ready)::before: 다 읽히기 전 덮개 · 같은 80이라도 body 맨 앞이라 제목 밑)",
     "ids": [
-     "#title"
+     "#title",
+     "body:not(.ready)::before"
     ]
    }
   ],
-  "note": "3.4.1 값: #sel 5(.overlay 규칙) · 설정 창 넷 7~8(인라인 style) · #tower 6(인라인) · #toast 59 · #revealv 60 · #resetv 58 · #chatv 12(유희 중 45!important). 1단계에 이 표로 바꿨다. 싸움 위 칸(float 20 · float-hi 25)은 띠 안에서 3.4.1의 위아래를 지키려고 기준을 한두 칸 올렸다(actual). 띠에서 벗어난 것 하나: #ping28은 띠로는 float지만 휴대폰 세로에서 ≡ · 💬 단추 위쪽에 겹쳐 그려지므로, 3.4.1처럼 지연 글이 단추 위에 보이도록 27(float-hi 끝)에 둔다(pointer-events:none이라 누르기는 지나간다). 띠가 바뀌어 달라진 것(뜻한 것): 물약 · 시너지 · 시련 · 빠른 채팅 · 지연 · 채팅 줄 · 편성 띠가 멈춤 · 창 · 메뉴 밑으로, 빠른 채팅 · ≡ · 교대 줄 · 물약이 편성 띠 위로, 손님 가림 #pzb(28)이 #pzs · #chat · #revealv 위로(3.4.1은 #pzb 30 < #chat 40 · #revealv 60, #pzs는 같은 30에 나중), 알림 #toast가 제목 밑으로(3.4.1은 59 > 제목 50).",
+  "note": "3.4.1 값: #sel 5(.overlay 규칙) · 설정 창 넷 7~8(인라인 style) · #tower 6(인라인) · #toast 59 · #revealv 60 · #resetv 58 · #chatv 12(유희 중 45!important). 1단계에 이 표로 바꿨다. 싸움 위 칸(float 20 · float-hi 25)은 띠 안에서 3.4.1의 위아래를 지키려고 기준을 한두 칸 올렸다(actual). 띠에서 벗어난 것 하나: #ping28은 띠로는 float지만 휴대폰 세로에서 ≡ · 💬 단추 위쪽에 겹쳐 그려지므로, 3.4.1처럼 지연 글이 단추 위에 보이도록 27(float-hi 끝)에 둔다(pointer-events:none이라 누르기는 지나간다). 띠가 바뀌어 달라진 것(뜻한 것): 물약 · 시너지 · 시련 · 빠른 채팅 · 지연 · 채팅 줄 · 편성 띠가 멈춤 · 창 · 메뉴 밑으로, 빠른 채팅 · ≡ · 교대 줄 · 물약이 편성 띠 위로, 손님 가림 #pzb(28)이 #pzs · #chat · #revealv 위로(3.4.1은 #pzb 30 < #chat 40 · #revealv 60, #pzs는 같은 30에 나중), 알림 #toast가 제목 밑으로(3.4.1은 59 > 제목 50). 부팅 막(body:not(.ready)::before)도 이 표에 있다(제목과 같은 80 · body 맨 앞이라 제목 밑, 알림 위). 오류로 ready가 붙지 않아도 12초 뒤 저절로 걷힌다(CSS 움직임 지연).",
   "source": "plan.tokens --z-*(층 표) · plan.architecture 「창 등록부」 · 1단계 ⑥",
-  "at": "ui/legacy.css:637",
+  "at": "ui/legacy.css:648",
   "actual": {
    "#dcb": 20,
    "#sybar": 21,
@@ -11037,7 +11020,8 @@
    "#resetv": 60,
    "#yh-ask": 60,
    "#toast": 70,
-   "#title": 80
+   "#title": 80,
+   "body:not(.ready)::before": 80
   }
  },
  "overlays": {
@@ -11096,22 +11080,22 @@
     "name": "제목 화면",
     "kind": "열 때 만들고 지움",
     "group": "창",
-    "made_at": "game/meta.js:84",
+    "made_at": "game/meta.js:88",
     "open": {
      "how": [],
-     "from": "켤 때(webdriver 숨김 · ?room · ?bc 아님)",
+     "from": "켤 때(BOOTQ: 초대 링크 · 자동 시험 · ?bc 아님)",
      "scen": "back_h",
      "query": "",
      "checked": "눌러서 열림",
      "top": true,
      "center": "#title"
     },
-    "close": "아무 데나 누르기(pointerup) · Enter · Space → 0.56초 뒤 지움",
+    "close": "다 읽히면(body.ready · 글꼴 1초까지) 1초 보이고 저절로 · 누르기(pointerup) · Enter · Space → 0.56초 뒤 지우고 UI 사건 title:gone. 다 읽히기 전 누름은 받아 두었다가 다 읽히면 넘긴다. 손을 대고 있는 동안은 넘기지 않는다",
     "back": "stay",
     "esc": "stay",
     "z": "80",
     "inline_z": null,
-    "note": "뒤로 가기 · Esc로 닫히지 않는다(뒤로를 누른 뒤 탭: rec) · 일부러 누르기로만 넘긴다(계획 결정 2: 다 읽히면 1초 뒤 저절로)",
+    "note": "뒤로 가기 · Esc로 닫히지 않는다(뒤로를 누른 뒤 탭: rec) · 1단계부터 다 읽히면 1초 뒤 저절로 넘어간다(결정 2). 다 읽히기 전에는 「불러오는 중」. 오류로 다 읽히지 않아도 12초 뒤에는 넘어갈 수 있다",
     "was": {
      "back": false,
      "esc": false,
@@ -11119,7 +11103,7 @@
     },
     "band": "boot",
     "reg": {
-     "close": "누르기 · Enter · Space로만 넘긴다",
+     "close": "저절로(1초) · 누르기 · Enter · Space로 넘어간다(뒤로 · Esc로는 닫지 않는다)",
      "back": "닫지 않는다(아무것도 바뀌지 않음)",
      "closeAll": "남긴다"
     }
@@ -11129,24 +11113,24 @@
     "name": "닉네임 정하기",
     "kind": "열 때 만들고 지움",
     "group": "창",
-    "made_at": "game/v1.0-1.2.js:92",
+    "made_at": "game/v1.0-1.2.js:96",
     "open": {
      "how": [
       "#title",
       "wait:900"
      ],
-     "from": "켤 때(처음 온 사람 · 제목 뒤)",
+     "from": "켤 때(처음 온 사람 · 제목 뒤 · 초대 링크면 제목 없이)",
      "scen": "fresh_h",
      "query": "",
      "checked": "눌러서 열림",
      "top": true,
      "center": "#nickv"
     },
-    "close": "「정했다」(#nk-ok, 2~8자) → 지움. 닫기 단추 없음",
+    "close": "「정했다」(#nk-ok, 2~8자) → 지움. 2자가 안 되면 창 안의 한 줄(#nk-err)로 알린다. 닫기 단추 없음. 정하면 처음 온 사람은 첫 판 안내(tutStart), 초대 링크면 함께 탭(room:invite)",
     "back": "stay",
     "esc": "stay",
     "z": "60+연 차례",
-    "inline_z": "46",
+    "inline_z": null,
     "note": "뒤로 가기 · Esc로 닫히지 않는다(뒤로를 누른 뒤 탭: play) · 이름을 정해야 닫힌다(일부러)",
     "was": {
      "back": false,
@@ -11165,24 +11149,24 @@
     "name": "패치 내역",
     "kind": "열 때 만들고 지움",
     "group": "창",
-    "made_at": "game/v1.0-1.2.js:91",
+    "made_at": "game/v1.0-1.2.js:92",
     "open": {
      "how": [
       "#title",
       "wait:900"
      ],
-     "from": "켤 때(돌아온 사람 · 제목 뒤)",
+     "from": "켤 때(돌아온 사람 · 새 판일 때만: 이 기기에서 본 판 aetherUiDev.pv ≠ VER · 제목 뒤)",
      "scen": "back_h",
      "query": "",
      "checked": "눌러서 열림",
      "top": true,
      "center": "#patchv"
     },
-    "close": "「확인」(#pv-ok) → 지움",
+    "close": "「확인」(#pv-ok) → 본 판을 적고(aetherUiDev.pv = VER) 지움. 맨 위 판만 펼치고 지난 판(셋)은 접어 둔다(details#pv-old)",
     "back": true,
     "esc": true,
     "z": "60+연 차례",
-    "inline_z": "44",
+    "inline_z": null,
     "was": {
      "back": true,
      "esc": true,
@@ -11193,7 +11177,8 @@
      "close": "「확인」(#pv-ok)을 누른다",
      "back": "닫힌다",
      "closeAll": "「확인」으로 닫는다"
-    }
+    },
+    "note": "처음 온 사람에게는 띄우지 않고 본 판만 적는다. 초대 링크로 열면 띄우지 않는다"
    },
    {
     "id": "pause",
@@ -11633,7 +11618,7 @@
     "name": "업적",
     "kind": "열 때 만들고 지움",
     "group": "창",
-    "made_at": "game/v1.0-1.2.js:179",
+    "made_at": "game/v1.0-1.2.js:191",
     "open": {
      "how": [
       "#nav button[data-p=\"rec\"]",
@@ -11704,7 +11689,7 @@
     "name": "가방 세부(파편)",
     "kind": "열 때 만들고 지움",
     "group": "창",
-    "made_at": "game/v1.0-1.2.js:204",
+    "made_at": "game/v1.0-1.2.js:216",
     "open": {
      "how": [
       "#nav button[data-p=\"bag\"]",
@@ -11739,7 +11724,7 @@
     "name": "조작키",
     "kind": "열 때 만들고 지움",
     "group": "창",
-    "made_at": "game/meta.js:97",
+    "made_at": "game/meta.js:111",
     "open": {
      "how": [
       "#nav button[data-p=\"opts\"]",
@@ -12100,7 +12085,7 @@
       "#nav button[data-p=\"opts\"]",
       "#helpb"
      ],
-     "from": "설정 탭 도구 칸 · 처음 온 사람은 저절로",
+     "from": "설정 탭 도구 칸(#helpb) · 1단계부터 처음 온 사람에게 저절로 띄우지 않는다",
      "scen": "back",
      "query": "",
      "checked": "눌러서 열림",
@@ -12126,10 +12111,10 @@
    }
   ],
   "reg_at": {
-   "table": "ui/bridge.js:28",
+   "table": "ui/bridge.js:29",
    "registry": "ui/base.js:136",
    "closeAll_start": "game/v1.7.1-1.8.3.js:30",
-   "closeAll_begin": "ui/bridge.js:72",
+   "closeAll_begin": "ui/bridge.js:73",
    "esc_pop": "ui/base.js:164"
   },
   "reg_note": "1단계: 25 id 모두 창 등록부에 올렸다(#sel은 바탕). back · esc는 고친 뒤 값(true = 맨 위 창 하나만 닫힘 · stay = 아무것도 바뀌지 않음), 3.4.1 값은 was에 남겼다. 뒤로/Esc는 ui/base.js가 head에서 잡아 둔 자리(옛 처리기보다 먼저)에서 ui/bridge.js가 맨 위 창 하나만 닫고, 열린 등록 창이 없으면 옛 사슬(backStep 12겹)로 넘긴다. 입력 칸이 열린 창 안이면 Esc도 그 창을 닫는다(메뉴 찾기 칸 · 싸움 채팅 칸은 옛 처리 그대로). 판이 시작되면(on(begin) · 손님 clientStart) UI.closeAll이 위에서부터 모두 닫는다"
@@ -12198,7 +12183,7 @@
     "key": "aetherName",
     "saved": "SAVEKEYS에 있음",
     "format": "날글",
-    "at": "game/v1.0-1.2.js:93",
+    "at": "game/v1.0-1.2.js:97",
     "note": "닉네임(한 번 정하면 못 바꿈 · 보상 예외)"
    },
    {
@@ -12303,7 +12288,7 @@
     "key": "aetherWipe",
     "saved": "기기 전용",
     "format": "날글",
-    "at": "boot.js:8",
+    "at": "boot.js:13",
     "note": "1.8.0 기록 초기화를 했음('1.8.0')"
    },
    {
@@ -12360,7 +12345,7 @@
     "saved": "기기 전용",
     "format": "json",
     "at": "ui/base.js:72",
-    "note": "이 기기에만 두는 화면 칸 {pv 본 판, moved 어디로 갔나 본 것}. 읽고 쓰기는 UI.store('dev')만. SAVEKEYS에 넣지 않는다(가져오기로 덮이지 않게) · 기록 지우기에도 남는다"
+    "note": "이 기기에만 두는 화면 칸 {pv 본 판, moved 어디로 갔나 본 것}. 읽고 쓰기는 UI.store('dev')만. SAVEKEYS에 넣지 않는다(가져오기로 덮이지 않게) · 기록 지우기에도 남는다. pv: 1단계부터 패치 내역은 pv ≠ VER일 때만 띄우고 「확인」에서 적는다(처음 온 사람은 띄우지 않고 적기만) — game/v1.0-1.2.js:103"
    }
   ]
  }

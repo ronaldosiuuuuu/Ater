@@ -88,12 +88,24 @@ const PATCH=[
  ['1.8.11','2026-11',['[개선] 연습 · 함께 하기에서도 캐릭터를 고를 때 가진 캐릭터만 보입니다. 함께 하기에서 다른 사람이 고른 캐릭터는 그대로 보입니다.','[개선] 패치 노트를 새로 정리했습니다.']],
  ['1.8.10','2026-11',['[버그 수정] 자유 대전에서 상대 · 팀원을 고를 때 아직 얻지 않은 캐릭터까지 목록에 보이던 현상이 수정되었습니다. 이제 가진 캐릭터만 보입니다(연습 · 함께 하기는 그대로).']],
 ];
-function patchScreen(){ const d=document.createElement('div'); d.className='overlay'; d.style.zIndex=44; d.id='patchv'; d.innerHTML='<div class="wrap">'+head('PATCH NOTES','버전 '+VER,'바뀐 것')+PATCH.slice(0,4).map(p=>'<h2>'+p[0]+' <small style="color:var(--muted);font-weight:400">'+p[1]+'</small></h2>'+p[2].map(l=>'<p class="note" style="margin:6px 0">'+esc(l)+'</p>').join('')).join('')+'<div class="dock"><button class="go" id="pv-ok" type="button">확인</button></div></div>'; document.body.appendChild(d); d.querySelector('#pv-ok').onclick=()=>d.remove(); }
-function nickScreen(done){ const d=document.createElement('div'); d.className='overlay'; d.id='nickv'; d.style.zIndex=46; d.innerHTML='<div class="wrap">'+head('WELCOME','닉네임을 정한다','싸움 중 내 캐릭터 위에 뜨고, 친구와 함께 할 때 보인다')+'<div class="row"><input type="text" id="nk-in" maxlength="8" placeholder="닉네임 (8자까지)" autocomplete="off" style="flex:1;height:52px;font-size:17px;text-align:center"></div><p class="note">한 번 정하면 바꿀 수 없다. 2~8자로 신중히 정한다.</p><div class="dock"><button class="go" id="nk-ok" type="button">정했다</button></div></div>'; document.body.appendChild(d);
-  const inp=d.querySelector('#nk-in'),ok=()=>{ const v=cleanName(inp.value).slice(0,8); if(v.length<2) return toast('닉네임은 2자 이상'); try{ localStorage.setItem('aetherName',v); }catch(x){} if($('n-name')) $('n-name').value=v; d.remove(); toast(v+' · 반갑다'); done&&done(); }; d.querySelector('#nk-ok').onclick=ok; inp.addEventListener('keydown',e=>{ if(e.key==='Enter') ok(); e.stopPropagation(); }); setTimeout(()=>inp.focus(),300); }
-/* 들어올 때: (제목 화면) → 닉네임이 없으면 정하기 → 버전과 패치 내역 */
-{ const room=/[?&]room=/.test(location.search),flow=()=>{ let has=false; try{ has=!!localStorage.getItem('aetherName'); }catch(x){} if(!has) nickScreen(room?null:patchScreen); else if(!room) patchScreen(); };
-  if(!navigator.webdriver&&!/[?&]bc\b/.test(location.search)){ if(document.getElementById('title')){ const iv=setInterval(()=>{ if(!document.getElementById('title')){ clearInterval(iv); flow(); } },200); } else flow(); } }
+/* 패치 내역: 맨 위 판을 펼쳐 보이고 지난 판(셋)은 접어 둔다(누르면 펼친다). 「확인」(뒤로 · Esc도 이 단추를 누른다)을 누르면 이 판을 본 것으로 적는다(이 기기 칸 aetherUiDev.pv) */
+function patchScreen(){ const d=document.createElement('div'); d.className='overlay'; d.id='patchv'; const one=p=>'<h2>'+p[0]+' <small style="color:var(--muted);font-weight:400">'+p[1]+'</small></h2>'+p[2].map(l=>'<p class="note" style="margin:6px 0">'+esc(l)+'</p>').join(''),old=PATCH.slice(1,4);
+  d.innerHTML='<div class="wrap">'+head('PATCH NOTES','버전 '+VER,'바뀐 것')+one(PATCH[0])+(old.length?'<details class="opt" id="pv-old"><summary>지난 판 · '+old.map(p=>p[0]).join(' · ')+'</summary>'+old.map(one).join('')+'</details>':'')+'<div class="dock"><button class="go" id="pv-ok" type="button">확인</button></div></div>'; document.body.appendChild(d);
+  d.querySelector('#pv-ok').onclick=()=>{ try{ UI.store.put('dev',o=>{ o.pv=VER; }); }catch(x){} d.remove(); }; }
+/* 닉네임 정하기: 꼭 거칠 창(뒤로 · Esc로 닫히지 않는다). 2자가 안 되면 알림 대신 창 안의 한 줄로 알린다 */
+function nickScreen(done){ const d=document.createElement('div'); d.className='overlay'; d.id='nickv'; d.innerHTML='<div class="wrap">'+head('WELCOME','닉네임을 정한다','싸움 중 내 캐릭터 위에 뜨고, 친구와 함께 할 때 보인다')+'<div class="row"><input type="text" id="nk-in" maxlength="8" placeholder="닉네임 (8자까지)" autocomplete="off" style="flex:1;height:52px;font-size:17px;text-align:center"></div><p class="note" id="nk-err" role="alert" hidden></p><p class="note">한 번 정하면 바꿀 수 없다. 2~8자로 신중히 정한다.</p><div class="dock"><button class="go" id="nk-ok" type="button">정했다</button></div></div>'; document.body.appendChild(d);
+  const inp=d.querySelector('#nk-in'),er=d.querySelector('#nk-err'),ok=()=>{ const v=cleanName(inp.value).slice(0,8); if(v.length<2){ er.textContent='닉네임은 2자 이상으로 정한다 · 지금 '+v.length+'자'; er.hidden=false; try{ inp.focus(); }catch(x){} return; } try{ localStorage.setItem('aetherName',v); }catch(x){} if($('n-name')) $('n-name').value=v; d.remove(); toast(v+' · 반갑다'); done&&done(); };
+  d.querySelector('#nk-ok').onclick=ok; inp.addEventListener('keydown',e=>{ if(e.key==='Enter') ok(); e.stopPropagation(); }); inp.addEventListener('input',()=>{ er.hidden=true; }); setTimeout(()=>inp.focus(),300); }
+/* 들어올 때(다 읽히고 제목이 넘어간 뒤): 처음 온 사람(닉네임 없음)은 닉네임을 정하면 바로 첫 판 안내를 시작한다(패치 내역은 띄우지 않고 이 판을 본 것으로만 적는다).
+   돌아온 사람은 새 판일 때만 패치 내역을 띄운다(이 기기에서 본 판 aetherUiDev.pv가 VER과 다를 때). 초대 링크(boot.js의 BOOTQ.room)로 오면 패치 내역 · 첫 판 안내 없이
+   (닉네임이 없으면 정한 뒤) 함께 탭의 「들어가기」로 간다(UI 사건 'room:invite' · net.js). 자동 시험 · ?bc에서는 창을 띄우지 않는다.
+   조작법 창(#welcome)은 저절로 띄우지 않는다(설정 › 도움말에서 연다) */
+{ const flow=()=>{ let has=false; try{ has=!!localStorage.getItem('aetherName'); }catch(x){}
+    if(BOOTQ.auto||BOOTQ.bc){ if(BOOTQ.room) UI.emit('room:invite'); return; }
+    if(!has){ UI.store.put('dev',o=>{ o.pv=VER; }); nickScreen(BOOTQ.room?()=>UI.emit('room:invite'):()=>{ if(typeof tutStart==='function') tutStart(); }); return; }
+    if(BOOTQ.room) UI.emit('room:invite'); else if(UI.store.get('dev').pv!==VER) patchScreen(); };
+  let began=false; const start=()=>{ if(began) return; began=true; if(document.getElementById('title')){ const off=UI.on('title:gone',()=>{ off(); flow(); }); } else flow(); };
+  if(document.body.classList.contains('ready')) start(); else { UI.on('ready',start); setTimeout(start,12000); } }   /* 오류로 다 읽히지 않아도 12초 뒤에는 이어 간다(부팅 막과 같은 때) */
 
 /* ── 캐릭터 아래 막대: 정신 집중(캐스팅)이 차는 모습과, 그 캐릭터만의 자원(n/m) ── */
 on('step',()=>{ for(const e of ents){ if(e.chant>now){ if(!e._c1||Math.abs(e._c1-e.chant)>.02){ e._c0=now; e._c1=e.chant; } } else e._c1=0; } });

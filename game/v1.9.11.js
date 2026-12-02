@@ -37,7 +37,7 @@ function resetAll(){ const own={}; for(const k of (typeof START!=='undefined'?ST
 
 /* ── 게임 창 둘: 다른 창이 기록을 저장하면 이 창은 저장을 멈추고 다시 불러온다(싸우는 중이면 판이 끝난 뒤) ──
    함께 하기 방 안(같은 기기에서 방장 · 손님 시험)과 ?bc 시험 모드에서는 하지 않는다 */
-{ const bc=/[?&]bc\b/.test(location.search); let stale=false;
+{ const bc=BOOTQ.bc; let stale=false;   /* 켤 때 주소의 ?bc(boot.js BOOTQ: 초대 링크면 주소가 이미 지워져 있다) */
   const again=()=>{ toast('다른 창에서 진행이 바뀌어 다시 불러온다',2400); setTimeout(()=>location.reload(),1200); };
   addEventListener('storage',e=>{ if(bc||stale||(e.key!=='aetherProfile'&&e.key!=='aetherTower')) return; if(typeof NET!=='undefined'&&(NET.host||NET.client)) return;
     stale=true; PFLOCK=true; if(!running) again(); });

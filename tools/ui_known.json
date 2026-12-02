@@ -33,15 +33,6 @@
    "fix": "1단계 확인된 버그(roomDraw가 방 밖이면 roomCard를 부르기 전에 돌아간다)"
   },
   {
-   "id": "room-link-title",
-   "seven": 1,
-   "name": "초대 링크(?room=코드)로 열어도 제목 화면과 패치 내역이 뜬다",
-   "check": "first",
-   "cp": "first:room",
-   "since": "3.4.1",
-   "fix": "1단계: boot.js BOOTQ(주소의 room을 net.js가 지우기 전에 잡는다)"
-  },
-  {
    "id": "yh-quit-small",
    "name": "유희 결투의 「그만두기」 단추가 32px로 손가락으로 누르기 작다",
    "check": "small",
