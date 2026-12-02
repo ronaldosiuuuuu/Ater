@@ -24,7 +24,9 @@
          임무 받기 · 모두 받기 · 즐겨찾기 · 무작위 고르기 뒤 한 판
   첫 실행 처음 온 사람 · 돌아온 사람 · 판 번호가 바뀐 뒤 · 초대 링크(?room=ABCD, navigator.webdriver를 false로 덮어 사람처럼) ·
          자동 시험 / ?bc — 상태는 견주지 않고 어떤 창이 어떤 차례로 맨 위에 뜨는지(흐름)만 견준다(제목 별 그림 난수 때문).
-         이름 창에 1글자를 넣으면 안내가 보이는지, 이름 칸에 칠 때 단축키가 먹지 않는지도 본다
+         이름 창에 1글자를 넣으면 안내가 보이는지, 이름 칸에 칠 때 단축키가 먹지 않는지도 본다.
+         사람처럼 연 장면은 연 뒤 시계를 짧게(HUMAN_BOOT_MS) 흘린다: 제목이 다 읽힌 뒤 1초면 저절로 넘어가므로(4.0) 흐름에 제목이 잡히게.
+         제목이 누르지 않아도 1초쯤 뒤 저절로 넘어가는지는 검사 장면(first_title)이 따로 본다
   입력   캐릭터 찾기 · 방 코드 · 보상 코드 칸에 칠 때 단축키가 먹지 않는지(탭 · 창 · 고른 캐릭터가 그대로)
   미끼   저장 칸(aetherFriends · aetherQol.hist · aetherYuhui · aetherForge · aetherBuilds · aetherProfile 임무 글 · aetherTower) ·
          가져오기 글 · ?bc 가짜 방장(lobby 이름 · 방 요약 · chat · note) · 가짜 손님(hello 이름 · chat · 싸움 중 chat)에
@@ -47,8 +49,8 @@
 앞 판 견주기를 건너뛰고 그렇다고 적는다(검사만 판정한다). --prev를 줬는데 없으면 실패다.
 
 쓰는 법(저장소 맨 위에서):
-  python tools/flow_check.py --quick            # 2~3분(25장면). 앞 판(기본 git:main · AETHER_PREV로 바꾼다)과 견준다
-  python tools/flow_check.py                    # 3~4분(32장면)
+  python tools/flow_check.py --quick            # 2~3분(26장면). 앞 판(기본 git:main · AETHER_PREV로 바꾼다)과 견준다
+  python tools/flow_check.py                    # 3~4분(33장면)
   python tools/flow_check.py --prev ../사본 --root . --json 결과.json
   python tools/flow_check.py --prev git:8090cfa # git의 그 커밋을 임시 폴더에 풀어 앞 판으로 쓴다
   python tools/flow_check.py --no-prev          # 앞 판 없이 지금 판만(검사만 판정)
@@ -71,6 +73,7 @@ FIX340 = os.path.join(HERE, 'fixtures', 'save_340.txt')
 T0 = 1796094000          # 가짜 시계의 시작: 2026-12-01 12:00 서울(초)
 SIZE = '1280x800'        # 상태를 견주는 장면의 창 크기(마우스 · 화면 방식 자동)
 BOOT_MS = 1000           # 연 뒤 시계를 흘리는 시간(여는 동안 건 타이머가 돈다)
+HUMAN_BOOT_MS = 300      # 사람처럼(webdriver 숨김) 연 장면: 제목이 다 읽힌 뒤 1초면 저절로 넘어가므로 그보다 짧게 흘리고 흐름을 적는다
 END_MS = 2500            # 판이 끝난 뒤 흘리는 시간(0.9초 결과 화면 · 등반 정리 · 결과 단추)
 DT = 1 / 40              # 싸움 한 걸음(대전표와 같다)
 STEP_CAP = 60000         # 한 판 걸음 상한(1,500초)
@@ -278,7 +281,7 @@ class Side:
         watch(pg, g.errors, ignore=('Failed to load resource', 'net::ERR', 'ERR_FAILED', 'peer', 'Peer'))
         boot(pg, self.srv.url, query=query, fresh=fresh, name=name, webdriver=webdriver, store=store, settle=0)
         g.js(GAIN_JS)        # 시계가 멈춘 채 다 읽힌 때에 건다(여는 동안 미뤄 둔 보상 · 알림도 잡는다)
-        g.tick(BOOT_MS)
+        g.tick(HUMAN_BOOT_MS if webdriver is False else BOOT_MS)
         if not self.ver:
             self.ver = g.js("()=>typeof VER!=='undefined'?VER:''")
         if seed is not None:
@@ -737,7 +740,7 @@ def record_flow(g, on_layer=None, steps=12):
 
 
 FINAL_JS = r"""()=>({page:typeof page!=='undefined'?page:'',client:!!(NET&&NET.client),host:!!(NET&&NET.host),code:(document.getElementById('n-join-code')||{}).value||'',
-  name:localStorage.getItem('aetherName')||'',seen:localStorage.getItem('aetherSeen')||''})"""
+  name:localStorage.getItem('aetherName')||'',seen:localStorage.getItem('aetherSeen')||'',tut:typeof TUT!=='undefined'&&!!TUT.on})"""
 
 
 def first_new_scene(size=SIZE):
@@ -759,7 +762,9 @@ def first_new(side, size=SIZE):
         seq, how = record_flow(g, on)
         fin = g.js(FINAL_JS)
         checks.append(('이름 창이 뜬다', 'nickv' in seq, ' → '.join(map(ko_layer, seq))))
-        checks.append(('끝에 메뉴에 닿는다', seq[-1].startswith('menu:'), ko_layer(seq[-1])))
+        # 4.0부터 처음 온 사람은 이름을 정하면 바로 첫 판 안내가 시작된다(TUT.on). 앞 판은 패치 · 조작법을 지나 메뉴에 닿는다
+        checks.append(('끝에 메뉴에 닿거나 첫 판 안내가 시작된다', seq[-1].startswith('menu:') or bool(fin.get('tut')),
+                       ko_layer(seq[-1]) + (' · 첫 판 안내' if fin.get('tut') else '')))
         return {'flow': seq, 'how': how, 'final': fin, 'checks': checks, 'errors': g.errors}
     finally:
         g.close()
@@ -784,13 +789,33 @@ def first_back(side):
             with g.page.expect_navigation():
                 g.page.reload()
             g.page.wait_for_function("()=>typeof CH==='object'&&typeof goPage==='function'")
-            g.tick(BOOT_MS)
+            g.tick(HUMAN_BOOT_MS)
             seq, how = record_flow(g)
             fin = g.js(FINAL_JS)
             checks = [('이름 창이 다시 뜨지 않는다', 'nickv' not in seq, ' → '.join(map(ko_layer, seq))),
                       ('끝에 메뉴에 닿는다', seq[-1].startswith('menu:'), ko_layer(seq[-1]))]
             out[key] = {'flow': seq, 'how': how, 'final': fin, 'checks': checks, 'errors': list(g.errors), 'note': ('판 번호를 바꾼 칸: ' + ', '.join(ch)) if ch else ''}
         return {'items': out}
+    finally:
+        g.close()
+
+
+def first_title(side):
+    """제목: 다 읽히면 1초 보이고 누르지 않아도 저절로 넘어간다(4.0). 돌아온 사람(본 판 없음)이면 그 뒤 패치 내역이 뜬다.
+    앞 판(3.4.1)은 누를 때까지 제목이 남는다(앞 판 쪽 검사가 틀리는 것이 맞다)."""
+    g = side.open(store=store_rich(), name='시험', webdriver=False, seed=seed_of('first_title'))
+    try:
+        vis = "id=>__fc.vis(document.getElementById(id))"
+        t0 = g.js(vis, 'title')
+        g.tick(400)
+        t1 = g.js(vis, 'title')
+        g.tick(3300)
+        t2 = g.js(vis, 'title')
+        top = g.js('()=>__fc.top()')
+        checks = [('연 뒤(0.3초) 제목이 보인다', bool(t0), '보임' if t0 else '안 보임'),
+                  ('0.7초에도 제목이 남아 있다(1초는 보인다)', bool(t1), '보임' if t1 else '벌써 넘어감'),
+                  ('누르지 않아도 4초 안에 넘어가고 다음 창이 뜬다', not t2 and top != 'title', '맨 위 %s' % ko_layer(top))]
+        return {'checks': checks, 'core': {'맨 위': top}, 'errors': g.errors}
     finally:
         g.close()
 
@@ -1153,6 +1178,7 @@ SCENES = [
     ('first_new_m', '첫 실행 · 처음 온 사람(휴대폰 390×844)', 'flow', False, first_new_scene('390x844')),
     ('first_room_m', '첫 실행 · 초대 링크(휴대폰 390×844)', 'flow', False, first_room_scene('390x844')),
     ('first_auto', '첫 실행 · 자동 시험 / ?bc', 'flow', True, first_auto),
+    ('first_title', '첫 실행 · 제목이 1초 뒤 저절로 넘어간다', 'check', True, first_title),
     ('keys', '입력 · 입력 칸 단축키', 'check', True, keys_scene),
     ('bait_store', '미끼 · 저장 칸', 'check', True, bait_store_scene),
     ('bait_import', '미끼 · 가져오기 글', 'check', True, bait_import_scene),

@@ -24,7 +24,7 @@
   겹침   지금 있는 길로 겹쳐 연다: 캐릭터 목록 → 상세 · 방 안 → 채팅 · 등반 → 보유 · 등반 → 상대 스킬 ·
          멈춤 → 상세 · 조작키 · 보유 · 결과 → 상세 · 임무 → 업적(지금 판에 길이 없으면 「길 없음」으로 적고 건너뛴다)
   싸움   1대1 · 3대3 · 등반(멈춤 포함) · 결과
-  처음   처음 온 사람(제목 → 이름 → 패치 → 조작법) · 돌아온 사람(제목 → 패치) · 초대 링크(?room=코드)
+  처음   처음 온 사람(제목 → 이름 → 첫 판 안내) · 돌아온 사람(제목 → 패치: 이 기기에서 본 판이 없는 저장) · 초대 링크(?room=코드)
   방     ?bc 방장과 손님(같은 브라우저 문맥 · 방 코드로): 방 정보 · 채팅 칸 · 준비 · 상태 글 · 판 중 빠른 채팅 · 나간 뒤
 처음 화면 장면만 navigator.webdriver를 숨겨 사람처럼 연다. 나머지는 자동 시험 표시 그대로다(제목 · 패치가 뜨지 않는다).
 돌아온 사람 저장은 tools/fixtures/ui_store.json(3.4.1 코드로 만든 것: 이름 · 코인 · 캐릭터 14 · 하던 등반과 물약 · 친구 · 전적)이다.
@@ -210,6 +210,8 @@ UC_JS = r"""
 WHY_JS = r"""s=>{ const el=document.querySelector(s); if(!el) return '없다'; if(!__uc.shown(el)) return '보이지 않는다';
   const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2; if(x<0||y<0||x>innerWidth||y>innerHeight) return '화면 밖이다';
   const e=document.elementFromPoint(x,y); return e&&!el.contains(e)?'가려져 있다(← '+__uc.nm(e)+')':'누를 수 없다'; }"""
+# 제목에 손을 댄 채로 둔다(4.0 제목은 다 읽힌 뒤 1초면 저절로 넘어가지만 손을 대고 있는 동안은 남는다). 다음 click:#title이 손을 뗀다
+TITLE_HOLD = "js:const t=document.getElementById('title'); if(t) t.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))"
 JS_CLICK = r"""s=>{ const b=document.querySelector(s); if(!b) return false; try{ b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true})); }catch(e){} b.click(); return true; }"""
 FIGHT_JS = "()=>typeof running!=='undefined'&&running&&typeof now==='number'&&now>=2.2&&typeof me!=='undefined'&&!!me"
 # 판이 열렸으면 3·2·1(게임 시간 2.2초)을 엔진 걸음으로 바로 넘긴다. 손님(NET.client)은 걸음을 돌리지 않는다
@@ -345,17 +347,16 @@ def flows(contract):
                       steps=st, quick=fid in QUICK_WINS, var=True))
 
     # 8) 처음 화면(webdriver를 숨겨 사람처럼)
-    st = ['show:title', cp('first:title', '처음 온 사람 · 제목', top='title', roots=['#title'], fp='#title', be='stay', covers='title|' + names.get('title', '')),
+    #    4.0부터 제목은 다 읽힌 뒤 1초면 저절로 넘어간다. 잴 동안 남아 있게 제목에 손을 댄 채로 둔다(pointerdown: 손을 대고 있는 동안은
+    #    넘어가지 않는다 · 떼면 넘어간다). 처음 온 사람은 이름을 정하면 바로 첫 판 안내(싸움)가 시작되고 패치 내역 · 조작법은 뜨지 않는다.
+    #    돌아온 사람 저장(fixtures)에는 이 기기에서 본 판(aetherUiDev.pv)이 없어 패치 내역이 뜬다(새 판을 처음 연 사람)
+    st = ['show:title', TITLE_HOLD, cp('first:title', '처음 온 사람 · 제목', top='title', roots=['#title'], fp='#title', be='stay', covers='title|' + names.get('title', '')),
           'click:#title', 'show:nickv',
           cp('first:nickv', '처음 온 사람 · 이름 정하기', top='nickv', roots=['#nickv'], fp='#nickv', be='stay', covers='nickv|' + names.get('nickv', '')),
-          'type:#nk-in=시험이', 'click:#nk-ok', 'show:patchv',
-          cp('first:patchv', '처음 온 사람 · 패치 내역', top='patchv', roots=['#patchv'], fp='#patchv', be='close'),
-          'click:#pv-ok', 'hide:patchv', 'show:welcome',
-          cp('first:welcome', '처음 온 사람 · 조작법', top='welcome', roots=['#welcome'], fp='#welcome', be='close'),
-          'click:#w-close', 'hide:welcome', 'wait:200',
-          cp('first:menu', '처음 온 사람 · 첫 메뉴', top='sel', roots=['#sel'], fp='#sel')]
+          'type:#nk-in=시험이', 'click:#nk-ok', 'fight',
+          cp('first:tut', '처음 온 사람 · 이름 뒤 첫 판 안내', roots=['#pad', '#menu'], fp='#btns, #menu')]
     F.append(dict(id='first:fresh', ko='처음 온 사람', group='처음', scen='fresh_h', steps=st, quick=False))
-    st = ['show:title', cp('first:title.back', '돌아온 사람 · 제목', top='title', roots=['#title'], fp='#title', be='stay'),
+    st = ['show:title', TITLE_HOLD, cp('first:title.back', '돌아온 사람 · 제목', top='title', roots=['#title'], fp='#title', be='stay'),
           'click:#title', 'show:patchv',
           cp('first:patchv.back', '돌아온 사람 · 패치 내역', top='patchv', roots=['#patchv'], fp='#patchv', be='close', covers='patchv|' + names.get('patchv', '')),
           'click:#pv-ok', 'hide:patchv', 'wait:300',

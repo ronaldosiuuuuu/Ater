@@ -605,7 +605,7 @@ function drawRg(){ const ok=new Set(OPT.rg.split(',')); $('rg').innerHTML=RGS.ma
 $('rg').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const ok=new Set(OPT.rg.split(',').filter(Boolean)); if(ok.has(b.dataset.g)) ok.delete(b.dataset.g); else ok.add(b.dataset.g); OPT.rg=RGS.filter(x=>ok.has(x)).join(','); drawRg(); save(); };
 $('randme').onclick=()=>{ const k=randPool(new Set([sel.foe])); sel.meR=false; sel.me=k[Math.floor(Math.random()*k.length)]; tab=CH[sel.me].cls; slot='me'; drawSel(); save(); };
 $('rand').onclick=()=>{ const k=randPool(new Set([sel.me])); sel.foeR=false; sel.foe=k[Math.floor(Math.random()*k.length)]; tab=CH[sel.foe].cls; slot='foe'; drawSel(); save(); };
-function save(){ try{ localStorage.setItem('aether1',JSON.stringify({v:3,sel,diff,m:practice?0:mode,CFG,sandHp,sandInf,sandAct,teamN,gf,OPT,recent})); drawSum();; }catch(x){} }
+function save(){ try{ localStorage.setItem('aether1',JSON.stringify({v:3,sel,diff,m:practice?0:mode,CFG,sandHp,sandInf,sandAct,teamN,gf,OPT,recent})); drawSum();; }catch(x){} if(window.UI) UI.emit('sel'); }
 $('diff').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; diff=+b.dataset.d; $('diff').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); save(); };
 function bind(id,out,key,unit){ const i=$(id),o=$(out),f=()=>{ CFG[key]=+i.value; o.textContent=i.value+unit; }; i.addEventListener('input',f); f(); }
 /* 1.9.11: 저장된 설정을 엔진이 처음 저장하기(save) 전에 읽어 둔다. 뒤에 더한 설정(익명 통계 · 친구 초대 · 글자 크기 · 카드 캐릭터)은 이것을 읽는다 */
@@ -668,7 +668,7 @@ $('maps').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; OPT.ma
 addEventListener('resize',()=>{ if(!running) drawMaps(); });
 /* ───── 앱 꼴의 살림: 쪽 넘기기 · 알림 · 단추 크기 · 뒤로 가기 · 화면 켜 두기 ───── */
 let page='play';
-function goPage(p){ if(!document.querySelector('section[data-page="'+p+'"]')) return; page=p; document.querySelectorAll('section[data-page]').forEach(x=>x.hidden=x.dataset.page!==p); $('nav').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p)); $('pages').scrollTop=0; if(p==='net'&&typeof drawNet==='function') drawNet(); if(p==='chars') drawSel(); }
+function goPage(p){ if(!document.querySelector('section[data-page="'+p+'"]')) return; page=p; document.querySelectorAll('section[data-page]').forEach(x=>x.hidden=x.dataset.page!==p); $('nav').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p)); $('pages').scrollTop=0; if(p==='net'&&typeof drawNet==='function') drawNet(); if(p==='chars') drawSel(); if(window.UI) UI.emit('page',p); }
 $('nav').onclick=e=>{ const b=e.target.closest('button'); if(b) goPage(b.dataset.p); };
 let toastT=0; function toast(t,ms){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('on'),ms||2200); }
 function uiApply(){ document.documentElement.style.setProperty('--ui',OPT.ui); document.body.classList.toggle('lefty',!!OPT.lefty); if(running){ fit(); draw(); } }

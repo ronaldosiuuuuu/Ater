@@ -5,6 +5,7 @@
    1. 창 표: 창 24종 + 설정에서 여는 넷(#build · #forge · #bench · #welcome)을 창 등록부(UI.reg)에 올린다 — 띠 · 닫는 법 · 뒤로로 닫는지 · 판 시작 때 남기는지
    2. 뒤로 가기 · Esc 맨 바깥 한 겹: 열린 등록 창이 있으면 맨 위 하나만 닫고 끝낸다(밑의 창 · 탭은 그대로). 없으면 옛 사슬(backStep)이 그대로 돈다
    3. 판이 시작되면(on('begin')) 열린 창을 모두 닫는다. 손님 판 시작(clientStart)은 game/v1.7.1-1.8.3.js에서 UI.closeAll을 부른다
+   4. 소리 켜기: 손을 뗄 때 · click · 자판에서 엔진의 audioOn을 다시 불러, 손가락 기기에서도 첫 누름 뒤 소리가 난다
    옛 함수를 감싸지 않는다(ui/ 규칙). 즉시 실행 함수 안에만 두고 밖에는 UI.*만 낸다 */
 (()=>{ 'use strict';
   if(!window.UI||typeof UI.reg!=='function') return;   /* ui/base.js가 없으면 아무것도 하지 않는다(옛 사슬 그대로) */
@@ -27,7 +28,7 @@
      all = 판이 시작될 때 쓰는 조용한 닫는 법(소리 · 음악 · 탭 바뀜 없이 숨기기만) */
   const T=[
     ['sel',     'menu',   {name:'고르는 화면(메뉴)', base:true}],
-    ['title',   'boot',   {name:'제목 화면', made:true, back:false, keep:true}],             /* 누르기 · Enter로만 넘긴다 */
+    ['title',   'boot',   {name:'제목 화면', made:true, back:false, keep:true}],             /* 다 읽히면 1초 뒤 저절로 · 누르기 · Enter로 넘어간다(game/meta.js) */
     ['nickv',   'dialog', {name:'닉네임 정하기', made:true, back:false, keep:true}],        /* 이름을 정해야 닫힌다(꼭 거칠 창) */
     ['patchv',  'dialog', {name:'패치 내역', made:true, close:press('#pv-ok','patchv',true)}],
     ['pause',   'pause',  {name:'멈춤', close:press('#p-resume','pause'), all:hide('pause')}],   /* 뒤로 = 「계속」 */
@@ -70,4 +71,18 @@
 
   /* ── 판이 시작되면 열린 창을 모두 닫는다(결투 중 유희 · 제목 · 이름 창은 남긴다) ── */
   if(typeof on==='function') on('begin',()=>{ UI.closeAll('begin'); });
+
+  /* ── 소리 켜기 ── 휴대폰(특히 아이폰)은 손가락이 닿는 순간(pointerdown)을 사람이 누른 것으로 치지 않아, 그때 만든 소리(AudioContext)가 잠긴 채 남는다.
+     그래서 손을 뗄 때(pointerup) · click · 자판을 누를 때마다 엔진의 소리 켜기(audioOn)를 다시 부르고, 소리가 켜지면(running) 이 처리기를 뗀다.
+     사람이 한 누름(isTrusted)만 본다. Esc · 누르고 있는 키는 사람이 누른 것으로 치지 않는 브라우저가 있어 넘긴다 */
+  { const EV=['pointerup','click','keydown'];
+    const ac=()=>{ try{ return typeof AC!=='undefined'?AC:null; }catch(x){ return null; } };
+    const off=()=>{ for(const t of EV) removeEventListener(t,wake,true); };
+    const done=a=>{ if(a&&a.state==='running') off(); };
+    const wake=ev=>{ if(!ev.isTrusted||(ev.type==='keydown'&&(ev.key==='Escape'||ev.repeat))) return;
+      if(typeof audioOn!=='function'){ off(); return; }
+      try{ audioOn(); }catch(x){}
+      const a=ac(); if(!a) return; if(a.state==='running'){ off(); return; }
+      try{ const p=a.resume(); if(p&&typeof p.then==='function') p.then(()=>done(a),()=>{}); }catch(x){} };   /* 아이폰의 'interrupted'도 다시 켠다 */
+    for(const t of EV) addEventListener(t,wake,true); }
 })();

@@ -21,6 +21,5 @@ on('draw:screen',()=>{ if(!GD.on||!practice||!me) return; if(GD.doneT&&now-GD.do
   g.textAlign='left'; g.font='700 .36px "Gothic A1",sans-serif'; g.fillStyle='#e3c377'; g.fillText('길잡이 · 하나씩 해 본다',x+.2,y0+.46);
   T.forEach((q,i)=>{ const y=y0+.95+i*lh; g.font=(q===nx?'700':'500')+' .34px "Gothic A1",sans-serif'; g.fillStyle=q.ok?'#7fe3b5':q===nx?'#ffffff':'#97a1cf'; let s=(q.ok?'✔ ':q===nx?'▶ ':'○ ')+q.t; while(g.measureText(s).width>w-.35&&s.length>6) s=s.slice(0,-2)+'…'; g.fillText(s,x+.2,y); });
   if(nx&&nx.id==='ult'){ g.font='500 .3px "Gothic A1",sans-serif'; g.fillStyle='#f0b458'; g.fillText('≡ 메뉴 → 궁극기 조건 무시를 켜면 바로 써 볼 수 있다',x+.2,y0+1+T.length*lh); } });
-/* 처음 켰을 때: 조작법 한 장 */
-{ const open=()=>{ $('welcome').hidden=false; $('welcome').scrollTop=0; }; $('w-close').onclick=()=>{ $('welcome').hidden=true; try{ localStorage.setItem('aetherSeen','1'); }catch(x){} }; $('helpb').onclick=open;
-  let seen=true; try{ seen=!!localStorage.getItem('aetherSeen')||!!localStorage.getItem('aether1'); }catch(x){} if(!seen) open(); }
+/* 조작법 한 장: 설정 › 도움말에서 연다. 처음 온 사람에게 저절로 띄우지 않는다(닉네임을 정하면 첫 판 안내가 바로 시작된다 · game/v1.0-1.2.js) */
+{ const open=()=>{ $('welcome').hidden=false; $('welcome').scrollTop=0; }; $('w-close').onclick=()=>{ $('welcome').hidden=true; try{ localStorage.setItem('aetherSeen','1'); }catch(x){} }; $('helpb').onclick=open; }

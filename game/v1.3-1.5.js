@@ -144,7 +144,7 @@ function netQuit(){ try{ if(NET.host&&NET.live){ snap(); NET.live=false; sendAll
 
 /* ════════════════ 1.5.1 화면 배치: 겹침 막기 ════════════════
    싸우는 중: 체력 줄 바로 아래 가운데에 [메뉴 알림 → 데스카운트 → 교대 단추 → 알림(토스트)] 차례로 쌓고, 왼쪽 기록 줄은 그 아래에서 시작한다.
-   고르는 화면 · 창: 알림은 그 화면의 아래 단추(싸우기 · 닫기) 바로 위에 뜬다. */
+   고르는 화면 · 창: 알림은 위쪽(안전 영역 아래)에 뜬다. 아래 단추(싸우기 · 확인 · 닫기)를 가리지 않게(4.0). 메뉴의 탭 줄이 위에 있으면(컴퓨터 화면) 그 아래에 뜬다. */
 let HUDY=0,HUDLIM=0;
 function layoutTop(){ const tst=$('toast'),onT=tst.classList.contains('on'),game=$('sel').hidden&&running||$('sel').hidden&&!!over&&$('res').hidden;
   const vis=el=>{ if(!el||el.hidden) return false; const s=getComputedStyle(el); return s.display!=='none'&&s.visibility!=='hidden'&&el.offsetHeight>0; };
@@ -154,12 +154,12 @@ function layoutTop(){ const tst=$('toast'),onT=tst.classList.contains('on'),game
     tst.classList.add('ingame'); tst.style.top=y+'px'; tst.style.bottom='auto'; if(onT) y+=tst.offsetHeight+5;
     HUDY=y>hr.bottom+8?(y-cvr.top)/cell+.55:0;
     /* 기록 줄이 내려갈 수 있는 끝: 가로 화면은 왼쪽 아래 이동 스틱 위까지, 세로 화면은 아래 점수 줄 위까지 */ let lim=VH-2.1; for(const el of [$('stick'),$('btns')]){ const r=el.getBoundingClientRect(); if(r.width&&r.left<innerWidth*.4&&r.top>cvr.top&&r.top<cvr.bottom) lim=Math.min(lim,(r.top-cvr.top)/cell-.35); } HUDLIM=lim; return; }
-  HUDY=0; tst.style.top='auto';
-  /* 맨 위에 떠 있는 창을 찾아 그 아래 단추 줄 위에 띄운다 */
-  const L=['#title','#nickv','#patchv','#keysv','#achv','#bagv','#welcome','#info','#bench','#build','#forge','#tower','#res','#pause','#sel'].map(q=>document.querySelector(q)).filter(vis); const top=L[0]; let bot=16;
-  if(top){ const docks=[...top.querySelectorAll('.dock')].filter(d=>vis(d)&&d.getBoundingClientRect().top<innerHeight&&d.getBoundingClientRect().bottom>0); const d=docks[docks.length-1];
-    const dr=d&&d.getBoundingClientRect(); if(d&&dr.top>innerHeight*.5&&(dr.bottom>=innerHeight-24||top.id==='sel')) bot=innerHeight-dr.top+8; else if(top.id==='sel'){ const nv=$('nav').getBoundingClientRect(); if(!document.body.classList.contains('land')&&nv.top>innerHeight/2) bot=innerHeight-nv.top+8; } }
-  tst.classList.remove('ingame'); tst.style.bottom=bot>16?Math.round(bot)+'px':'calc(16px + env(safe-area-inset-bottom))'; }
+  HUDY=0; tst.style.bottom='';
+  /* 메뉴 · 창: 위쪽. 기본 자리(안전 영역 아래)는 ui/legacy.css 「알림 위쪽」의 top이고, 여기서는 그 값을 덮어 쓴 것(싸우는 중의 자리)만 걷는다.
+     맨 위 창은 창 등록부가 안다(ui/base.js UI.reg.top: 열린 창 가운데 맨 위 id, 없으면 빈 글 = 메뉴). 창이 없고 메뉴의 탭 줄이 위쪽 가로줄이면 그 아래에 띄운다 */
+  const T=window.UI&&UI.reg&&typeof UI.reg.top==='function'?UI.reg.top():''; let y=0;
+  if(!T&&vis($('sel'))){ const nv=$('nav').getBoundingClientRect(); if(nv.height>0&&nv.width>nv.height&&nv.bottom<innerHeight/2) y=nv.bottom+8; }
+  tst.classList.remove('ingame'); tst.style.top=y>0?Math.round(y)+'px':''; }
 setInterval(layoutTop,150); addEventListener('resize',layoutTop);
 { const t0=toast; toast=function(t,ms){ t0(t,ms); layoutTop(); }; }
 

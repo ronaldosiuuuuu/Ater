@@ -27,7 +27,7 @@ const PF=(()=>{ let d; try{ d=JSON.parse(localStorage.getItem('aetherProfile')||
 for(const k of ['ei','vira']) PF.own[k]=PF.own[k]||1;
 /* 1.9.11: 기록을 지우는 중이거나 다른 창이 더 새 진행을 저장했으면 이 창은 저장하지 않는다(game/v1.9.11.js) */
 let PFLOCK=false;
-const pfSave=()=>{ if(PFLOCK) return; for(const k of ['coin','star']) if(!Number.isFinite(PF[k])||PF[k]<0) PF[k]=0; try{ localStorage.setItem('aetherProfile',JSON.stringify(PF)); }catch(x){} };   /* 코인 · 별무리가 수가 아니거나 0보다 작으면 0으로 */
+const pfSave=()=>{ if(PFLOCK) return; for(const k of ['coin','star']) if(!Number.isFinite(PF[k])||PF[k]<0) PF[k]=0; try{ localStorage.setItem('aetherProfile',JSON.stringify(PF)); }catch(x){} if(window.UI) UI.emit('pf'); };   /* 코인 · 별무리가 수가 아니거나 0보다 작으면 0으로 */
 const baseKey=k=>CH[k]&&CH[k].re?CH[k].base:k;
 const stars=k=>{ const w=(PF.ch[k]||{}).w||0; return w>=15?3:w>=5?2:w>=1?1:0; };
 function mastery(k){ const n=stars(k); return n?' <span style="color:#e3c377;letter-spacing:1px" title="숙련">'+'★'.repeat(n)+'</span>':''; }
@@ -169,7 +169,7 @@ const twLoad=()=>{ try{ const d=JSON.parse(localStorage.getItem('aetherTower')||
   d.pw=(Array.isArray(d.pw)?d.pw:[]).filter(id=>typeof id==='string'&&hasK(POWERS,id)); d.picks=(Array.isArray(d.picks)?d.picks:[]).map(x=>String(x).slice(0,60)); if(d.gear&&typeof d.gear!=='object') d.gear={};
   if(Array.isArray(d.shop)) d.shop=d.shop.filter(x=>x&&typeof x==='object').map(x=>Object.assign(x,{price:N(x.price)})); else if(d.shop) d.shop=null;
   delete d.fin; delete d.lostView; return Object.assign({gold:0,rewN:0,gear:{}},d,{on:false}); }catch(x){ return null; } };
-const twStore=()=>{ try{ if(TW) localStorage.setItem('aetherTower',JSON.stringify(TW)); else localStorage.removeItem('aetherTower'); }catch(x){} };
+const twStore=()=>{ try{ if(TW) localStorage.setItem('aetherTower',JSON.stringify(TW)); else localStorage.removeItem('aetherTower'); }catch(x){} if(window.UI) UI.emit('tower'); };
 const isBoss=f=>f%5===0, twMax=()=>CH[TW.key].hp+TW.hpB+statOf(twIds()).hp+(typeof isDone==='function'&&isDone(TW.key)&&canDone(TW.key)?50:0), rnd=a=>a[Math.floor(Math.random()*a.length)];
 function twPool(gr){ return Object.keys(CH).filter(k=>{ const c=CH[k]; return !c.re&&!c.built&&!c.custom&&!c.mon&&gr.includes(c.grade)&&k!==TW.key&&k!==(TW.last||''); }); }
 /* 상대 등급: 정예(up)는 두 층 위 등급. 그 층이 보스 층이면 제 층 등급 */

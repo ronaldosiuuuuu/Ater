@@ -37,8 +37,8 @@ function tw294Chip(box,L){ const d=document.createElement('div'); d.className='s
 /* ── 7) 마지막에 보던 탭 기억 ── */
 if(typeof SAVEKEYS!=='undefined'&&!SAVEKEYS.includes('aetherTab')) SAVEKEYS.push('aetherTab');
 { const gp=goPage; goPage=function(p){ const r=gp.apply(this,arguments); try{ if(page===p) localStorage.setItem('aetherTab',p); }catch(x){} return r; };
-  /* 초대 링크로 들어올 때 · 자동 시험에서는 건너뛴다 */
-  try{ const t=localStorage.getItem('aetherTab'); if(t&&t!=='play'&&t!=='abyss'&&/^[a-z]{2,8}$/.test(t)&&!/[?&](room|bc)\b/.test(location.search)&&!navigator.webdriver&&document.querySelector('section[data-page="'+t+'"]')) setTimeout(()=>{ try{ if(page==='play'&&!running&&!(NET.host||NET.client)) gp(t), $('sel').dataset.pg=page; }catch(x){} },0); }catch(x){} }
+  /* 초대 링크로 들어올 때 · 자동 시험 · ?bc에서는 건너뛴다(boot.js의 BOOTQ: 이 파일이 읽힐 때는 주소의 room이 이미 지워져 있다) */
+  try{ const t=localStorage.getItem('aetherTab'); if(t&&t!=='play'&&t!=='abyss'&&/^[a-z]{2,8}$/.test(t)&&!BOOTQ.room&&!BOOTQ.bc&&!BOOTQ.auto&&document.querySelector('section[data-page="'+t+'"]')) setTimeout(()=>{ try{ if(page==='play'&&!running&&!(NET.host||NET.client)) gp(t), $('sel').dataset.pg=page; }catch(x){} },0); }catch(x){} }
 
 /* ── 8) 탭 밀어 넘기기: 고르는 화면에서 좌우로 밀면 옆 탭으로. 옆으로 미는 칸 · 입력 칸 · 그림 위에서는 넘기지 않는다 ── */
 { const pg=$('pages'); let s=null;
