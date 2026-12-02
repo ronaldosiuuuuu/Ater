@@ -4,10 +4,10 @@
 
 ## 파일 구조
 
-- `index.html`: 화면 뼈대와 스타일, 스크립트 읽는 순서, 보안 정책(CSP). 안에 스크립트를 직접 쓰지 않는다
-- `boot.js`: 맨 먼저 읽는다(예전 기록 지우기 같은 것 · 조사 고르기 `josa(낱말,'이/가')`). 이름 뒤 조사는 「(이)가」로 쓰지 말고 `josa`로 고른다
+- `index.html`: 화면 뼈대, 스크립트 · CSS 읽는 순서, 보안 정책(CSP). 안에 스크립트를 직접 쓰지 않는다(`<style>`도 없다. 모양은 `ui/`의 CSS)
+- `boot.js`: 맨 먼저 읽는다(예전 기록 지우기 같은 것 · 조사 고르기 `josa(낱말,'이/가')` · 켤 때 주소 `BOOTQ`: 초대 방 코드 `room` · `bc` · 자동 시험 `auto`). 이름 뒤 조사는 「(이)가」로 쓰지 말고 `josa`로 고른다
 - `engine.js`: 엔진(경기장 · 캐릭터 · 스킬 · 판 진행 · 고르는 화면). 1.8.3까지 `index.html` 안에 있던 것
-- `start.js`: 맨 나중에 읽는다(서비스 워커 걸기 · 새 판 알림)
+- `start.js`: 맨 나중에 읽는다(서비스 워커 걸기 · 새 판 알림 · 다 읽힘 표시 `body.ready`와 UI 사건 `ready`)
 - `cardtext*.js`, `chars.js`, `seosa*.js`, `jeon*.js`, `sinhwa.js`, `rebirth.js`, `igril.js`(1.9.6 이그릴 · 카드 원문 포함): 카드 원문과 캐릭터
 - `brain*.js`: 컴퓨터 조작, `kits.js` · `wkits*.js` · `pkits.js` · `build.js`: 스킬 꾸러미
 - `net.js`: 함께 하기(PeerJS · 방장 기기에서 판이 돈다)
@@ -15,17 +15,23 @@
   - `hoisted.js`: 앞 파일이 뒤 파일의 함수를 부르는 경우 그 함수만 모아 먼저 읽는다
   - `core.js` → `meta.js` → `v1.0-1.2.js` → `v1.3-1.5.js` → `v1.6-1.7.0.js` → `v1.7.1-1.8.3.js` → `v1.8.4.js`(함께 하기 손질) → `v1.8.5.js`(저장 지키기 · 태그매치 끝 · 화면 방식) → `v1.8.6.js`(무작위는 가진 캐릭터만) → `v1.8.7.js`(친구 · 초대 · 무작위 안내) → `v1.8.10.js`(상대 · 팀원 칸도 가진 캐릭터만) → `v1.8.11.js`(연습 · 함께 하기에서도 가진 캐릭터만) → `v1.8.12.js`(무작위로 고르면 이름을 가린다) → `v1.8.13.js`(판 시작 때 편성 보여 주기) → `v1.8.14.js`(화면 다듬기 · 함께 하기 무작위 표시 · 익명 통계 · 글자 크기) → `v1.9.5.js`(등반 손질) → `v1.9.8.js`(등반 처치 회복) → `v1.9.9.js`(보유 권능 및 장비 창) → `v1.9.10.js`(등반 보정 걸기 · 등급 딱지 · 꼬리표 · 시너지 자리) → `v1.9.11.js`(등반 결과 바로 확정 · 기록 지우기 확인 창 · 창 둘 막기) → `v2.0.js`(등반 시너지 30종 · 겹침 상한 · 스킬 고르기) → `v2.0-items.js`(새 권능 · 시너지 문장 · 인장 · 세트 · 물약 · 고유 시너지) → `v2.1.js`(함께 등반: 사람마다 따로 고르기 · 보상 다시 뽑기) → `v2.2.3.js`(화면 방향 고정 손질) → `v2.3.js`(등반 권능 · 장비 · 시너지 스킬 보완 · 시너지 줄 · 도감) → `v2.4.js`(세계관에 맞춘 이름 · 서사 글) → `v2.5.js`(등반 화면 다듬기: 고를 것 위로 · 가진 것 접기 · 딱지 · 줄 목록) → `v2.6.js`(친구 접속 상태 · 마지막 접속 시간) → `v2.7.js`(등반 권능 레벨 Lv.1~5 · 권능 칸 한도 · 버릴 권능 고르기 · 주는 피해 합적용의 권능 몫) → `v2.7.1.js`(권능 레벨 딱지 · 레벨에 따른 설명 수치 `plTextHtml` · 레벨 없는 권능 `PLFLAT`) → `v2.7.4.js`(채팅 한도에서 비우기 · 채팅 줄 세워 보내기) → `v2.7.5.js`(등반 싸움 그만두기 = 패배 · 함께 등반 「함께하는 사람」 칸 · 고르는 동안 채팅) → `v2.7.6.js`(화면 높이가 어긋나면 다시 맞추기) → `v2.7.8.js`(함께 등반 팀 정보: 체력 · 증표 · 권능 보기 · 상인 「다 봤다」) → `v2.8.0.js`(편의 · 가시성: 즐겨찾기 · 최근 전적 · 임무 모두 받기 · 결과 덧줄 · 스킬 준비 알림 · 소리 크기 · 상대 색 · 지연 시간 · 지난 등반 · 설정 되돌리기. 저장 칸 `aetherQol`) → `yuhui.js`(유희 카드 결투 엔진: 카드 `YH.C` · 무기 `YH.W` · 효과 `YH.FX` · 추천 덱 `YH.PRE` · 컴퓨터 `YH.ai`. 화면과 떨어진 순수 계산이라 node로도 돈다) → `v2.9.0.js`(유희 탭 · 덱 고치기 · 결투 화면 · 친구 결투. 저장 칸 `aetherYuhui`. 주고받는 말은 `t:'yh'` 하나이고, 손님이 보낸 것은 이 파일의 방장 쪽 앞 처리가, 방장이 보낸 것은 `yhFix`가 거른다) → `v2.9.4.js`(대전 · 등반 · 메뉴 편의: 멈춤 화면의 걸린 상태 · 등반 체력 막대와 싸움 요약 · 재화 줄 · 마지막 탭 기억 · 탭 밀어 넘기기 · 설정 찾기. 저장 칸 `aetherTab`) → `v2.9.5.js`(함께 등반 손님의 끝 화면 요약 · 상인에서 증표가 모자란 물건 흐리게) → `v2.9.6.js`(같은 권능을 다시 집으면 처음 한 번은 시너지 +1: 표시 `TW.sy2` · 셈은 `synCount`를 감싼다) → `juwi.js`(주시하는 존재 224개 명단 `JW.B`(화면에는 칭호만 띄운다 · 이름은 정체 칸 `w`에 두고 드러내지 않는다) · 가호 틀 `JW.GT` · 문턱과 확률 `JW.N` · 대사 표 `JW.SIT`(상황) · `JW.MOOD`(진영 반응) · `JW.FULL` · `JW.FQ` · 개입 표 `JW.IV`(글은 `JW.IVT` · 존재마다의 것은 `JW.BIV` · 낱말로 종류 정하기 `JW.IVKEY`) · 위업 재현의 시련 표 `JW.TR`(존재마다의 시련은 조건 표가 붙고 `JW.BTR`로 건다) · 시너지 연계 `JW.SYX`(수치 `JW.BV`) — 주시 · 가호 · 개입 밸런스와 대사는 이 파일의 표만 고친다. node로도 읽힌다) → `v3.0.0.js`(등반의 주시 · 초대 · 부름(가호) · 시련 · 반목 · 3.1.0부터 싸움 중 주시(`jwScan` · `jwLive`)와 개입(`jwIvDo`) · 끝난 뒤 종합 · 3.2.0 · 3.3.0부터 파일 끝에 새 시너지 여덟(주시 · 위업 · 후원 · 혼돈 · 이계 · 희망 · 절망 · 가중)과 새 권능 서른다섯. 사람마다의 표시는 `TW.jw` 하나 · 손님에게는 `twme.jw`(`jwFix`가 거른다) · 손님이 고른 것은 `twc a:'jw'`. 저장 칸 `aetherJuwi` = 도감)
 - 등반 숫자(실력 구간 · 상대 등급 · 능력치 보정 · 보상 코인 · 등급 확률 · 회복 · 증표 · 상인 값)는 `game/core.js`의 등반 수치표 `TWB` 한 곳에 있다. 등반 밸런스는 이 표만 고친다(권능 칸 `pwSlots` · 권능 레벨 배율 `plK` · 주는 피해 계산식 `dealSoft` · 받는 피해 감소 상한 `drMax`도 여기 있다). 꼬리표(`TAGRULE` · `TAGX`)는 `game/v1.9.10.js`, 시너지(표 `SYDEF` · 캐릭터 배정 `TWSYN` · 장비 소속 `GSY` · 효과 `synLayer`)는 `game/v2.0.js`
+- `ui/`: 새 화면(4.0.0 리빌딩) 바탕. 읽는 차례는 `boot.js` → `ui/tokens.css` → `ui/legacy.css`(여기까지 `<head>`) → `ui/base.js`(body 끝 스크립트 줄 맨 앞. head에 두면 첫 그림이 늦다) → 카드 · 엔진 · `net.js` … → `game/` 줄 → `ui/bridge.js` → `story2.js` → `start.js`
+  - `base.js`: 전역 `UI` 하나. 글 넣기 `UI.h` · `UI.raw` · 사건 `UI.on` · `UI.emit` · 난수 `UI.rand` · 저장 `UI.store`(`'ui'` = `aetherUI` · `'dev'` = `aetherUiDev`) · 창 등록부 `UI.reg` · `UI.back` · `UI.closeAll`. 사건은 `ready`(다 읽힘) · `title:gone` · `room:invite`와, 자료가 바뀔 때 내는 `pf` · `tower` · `qol` · `sel` · `page` · `room` · `chat` · `friends`
+  - `tokens.css`: 색 · 글꼴 · 조작 크기 변수(`:root`)
+  - `legacy.css`: 옛 `index.html`의 `<style>`과 JS가 넣던 `<style>`을 옮긴 것. 끝에 층 표(창 띠마다의 z-index)
+  - `bridge.js`: 옛 화면과 잇는 한 겹(창 표 · 뒤로 · Esc는 맨 위 창 하나만 · 판 시작 때 창 모두 닫기 · 소리 켜기). 모든 `game/` 덩어리 뒤에 읽는다
 - `sw.js`: 서비스 워커(오프라인 · 새 판 받기)
 - `tools/smoke.py`: 자동 점검(대전표 지문 · 저장 파일), `tools/mp_check.py`: 함께 하기 점검, `tools/yuhui_check.js`: 유희 카드 효과 점검(`node tools/yuhui_check.js`) — 모두 GitHub에 올릴 때마다 돈다
 - `tools/layers.py`: 겹 지도(`docs/겹지도.md`), `tools/perf.py`: 성능 기록(`docs/성능.md`), `tools/balance.py`: 밸런스 보고(`docs/밸런스.md`). `--json docs/밸런스.json`으로 짝마다 승패까지 남긴 것이 캐릭터 손보기의 기준선이고, 손본 뒤 `--base docs/밸런스.json`으로 돌리면 달라진 캐릭터가 보고에 함께 적힌다(기준선 파일은 손보기 한 묶음이 끝났을 때만 새로 쓴다)
+- 4.0.0 리빌딩 점검(앞 판은 `git:main` · 환경 변수 `AETHER_PREV`로 바꾼다): `tools/ui_lint.py`(정적 점검 · 톱니 기준 `ui_lint_base.json`), `tools/ui_check.py`(화면 크기마다 넘침 · 손가락 크기 · 창 겹침 · 뒤로/Esc · 기준 `ui_base.json`), `tools/flow_check.py` · `fight_check.py` · `tower_check.py`(흐름 · 싸움 · 등반의 셈이 앞 판과 같은지), `tools/ui_contract_scan.py`(여는 동안 꼭 있어야 하는 노드 찾기), `tools/tlib.py`(함께 쓰는 도우미). `ui_contract_scan` 말고는 GitHub에서도 알림용으로 돈다(실패해도 판 내기를 막지 않는다). 지킬 것 목록은 `tools/ui_contract.json`, 알려진 문제는 `tools/*_known.json`(고치면 지운다). 톱니가 줄면 `ui_lint.py --update`로 낮추고 올리지 않는다(다시 정의가 줄면 `layers.py --update-base`)
 
 ## 새 판을 낼 때
 
-1. 고친 내용은 새 덩어리 파일 `game/vX.Y.Z.js`에 쓰거나 해당 파일에서 고친다. 새 파일은 `index.html`의 `game/` 스크립트 줄 맨 뒤에 넣는다.
+1. 고친 내용은 새 덩어리 파일 `game/vX.Y.Z.js`에 쓰거나 해당 파일에서 고친다. 새 파일은 `index.html`의 `game/` 스크립트 줄 맨 뒤(`ui/bridge.js` 앞)에 넣는다.
 2. 새 파일에서 정의한 함수를 앞 파일이 읽는 즉시(파일을 읽는 동안) 부르면 안 된다. 그래야 하면 그 함수를 `game/hoisted.js`로 옮긴다.
 3. 판 번호: `game/core.js`의 `VER`, `net.js`의 `APPV`(함께 하기에서 같은 판인지 보는 숫자), `game/v1.0-1.2.js`의 `PATCH` 맨 위, `CHANGELOG.md`, `README.md` 배지, `sw.js`의 `V`.
 4. 파일을 더하거나 빼면 `sw.js`의 `FILES`도 고친다.
-5. 점검: `python tools/smoke.py`. 동작을 바꾸지 않는 정리라면 `--chars 134`의 지문이 그대로여야 한다(1.9.6부터 134명).
+5. 점검: `python tools/smoke.py`. 동작을 바꾸지 않는 정리라면 `--chars 134`의 지문이 그대로여야 한다(1.9.6부터 134명). 4.0.0 리빌딩 동안에는 관문 묶음이 모두 통과해야 한다: 지문 셋(`smoke.py --expect 10afdd215413dd98` · `--chars 40 --n 1 --expect fdd3f966c9b69e25` · `--chars 134 --expect 810aff4e96b3ce39`, 3.4.1 그대로) · `node tools/yuhui_check.js` · `layers.py --check` · `ui_lint.py` · `mp_check.py` · `ui_check.py --quick` · `flow_check.py --quick` · `fight_check.py --quick` · `tower_check.py --quick` · `ui_contract_scan.py --quick --check`. 브라우저를 여는 무거운 도구는 하나씩 돌린다.
 
 ## 지킬 규칙 (요청에 없어도 늘 지킨다)
 
@@ -34,10 +40,16 @@
 3. 함께 하기: 메시지 처리는 감싸지 말고 `onMsg('host'|'client',{pre,post})`로 등록한다(net.js의 처리기 모음). 손님이 보낸 것은 방장이(`net.js`의 `hostIn` · `hostBase`), 방장이 보낸 것은 손님이(`game/v1.8.4.js`의 `fix`) 거른다. 새 메시지 종류를 만들면 양쪽 검사도 더한다. 이름은 `cleanName`, 글은 `cleanText`, 캐릭터 · 맵 이름은 `hasK` · `okKey`로 확인한다.
 4. 보상 코드: 원문을 저장소에 두지 않는다(`CODEH`처럼). 패치 내역 · CHANGELOG · README · 커밋 메시지에도 코드 이름을 적지 않는다.
 5. 비밀값(계정 · 비밀번호 · 열쇠 · 토큰)은 저장소에도 화면 쪽 코드에도 두지 않는다. `relay.json`에는 주소만 둔다.
-6. 저장 가져오기는 `SAVEKEYS`(game/meta.js)에 있는 칸만 받는다. 새 저장 칸(localStorage 열쇠)을 만들면 거기에 더한다.
+6. 저장 가져오기는 `SAVEKEYS`(game/meta.js)에 있는 칸만 받는다. 새 저장 칸(localStorage 열쇠)을 만들면 거기에 더한다. 이 기기에만 둘 칸은 넣지 않고 `tools/ui_contract.json`의 storage에 「기기 전용」으로 적는다(화면 칸 `aetherUI`는 SAVEKEYS에 있고, `aetherUiDev`는 기기 전용이다).
 7. 저작권 표기는 `ronaldosiuuuuu`로 한다.
 8. 공개되는 글(패치 내역 · CHANGELOG · README · 커밋 메시지 · PR · GitHub 자동 점검 이름 · 주석 · `docs/`)에는 보안 · 중계 서버 · 계정 설정에 대한 작업을 자세히 적지 않는다. 「[안정성] 접속 안정성이 개선되었습니다」 정도로만 적는다. 관리 기록과 할 일은 저장소 밖(관리 페이지)에 둔다.
 9. 개인 정보(이메일 · 실명 · 계정 이름)는 저장소 · 사이트 · 주소(예: workers.dev 이름)에 드러나지 않게 한다.
+10. 새 화면(`ui/`):
+    - `ui/`의 `.js`는 파일 전체를 즉시 실행 함수로 감싸고 맨 위 선언을 두지 않는다. 새 전역은 `UI`(ui/base.js) · `BOOTQ`(boot.js) 둘뿐이다.
+    - 화면 글은 `` UI.h`…` ``(끼운 값을 저절로 esc한다) · `UI.raw`(우리가 만든 HTML만)로 넣고, 난수는 `UI.rand`를 쓴다(`Math.random`은 셈 난수라 부르는 곳을 늘리지 않는다).
+    - JS로 `<style>`을 새로 넣지 않는다. `ui/legacy.css`는 줄이기만 하고, 새 CSS는 `ui/`의 새 파일에 둔다.
+    - 창은 `UI.reg`에 등록하고(`ui/bridge.js`의 창 표) z-index는 층 표(`ui/legacy.css` 끝)의 띠를 따른다. 판이 시작되면 열린 창은 `UI.closeAll`로 닫는다(남길 창은 `keep`).
+    - 초대 링크(`?room=`) · `?bc` · 자동 시험은 주소나 `navigator.webdriver`를 다시 보지 말고 `BOOTQ`로 가른다.
 
 ## 요청을 받을 때 (만드는 사람은 개발자가 아니다)
 

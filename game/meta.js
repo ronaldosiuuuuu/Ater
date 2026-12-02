@@ -87,11 +87,11 @@ function tempRoll(){ const un=g=>gachaPool(g).filter(k=>!PF.own[k]); let pool=un
 { /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
   if(!BOOTQ.room&&!BOOTQ.bc&&!BOOTQ.auto){ const L=lvInfo(),own=Object.keys(CH).filter(k=>!CH[k].re&&PF.own[k]).length,sv=twLoad(),el=document.createElement('div'); el.id='title';
     el.innerHTML='<canvas></canvas><div class="en">AETHER</div><div class="tl">에테르</div><div class="rl"></div><div class="sb">오래도록 꿈꿔온 여정의 시작.</div><div class="pf"><span>Lv '+L.lv+'</span><span>캐릭터 '+own+'명</span><span>'+PF.w+'승</span>'+(sv?'<span>등반 '+sv.floor+'층 진행 중</span>':'')+'</div><div class="go2">불러오는 중</div><div class="vr">v'+VER+'<br>© 2026 ronaldosiuuuuu. All rights reserved.</div>';
-    document.body.appendChild(el); const cv=el.querySelector('canvas'),c=cv.getContext('2d'),g2=el.querySelector('.go2'); let run=false,S=[]; const rz=()=>{ cv.width=innerWidth; cv.height=innerHeight; S=Array.from({length:Math.min(110,Math.round(innerWidth*innerHeight/9000))},()=>({x:UI.rand()*cv.width,y:UI.rand()*cv.height,r:UI.rand()*1.4+.3,v:UI.rand()*.25+.05,p:UI.rand()*6.28})); };
+    document.body.appendChild(el); const cv=el.querySelector('canvas'),c=cv.getContext('2d'),g2=el.querySelector('.go2'); let run=false,S=[]; const rz=()=>{ cv.width=innerWidth; cv.height=innerHeight; S=window.UI?Array.from({length:Math.min(110,Math.round(innerWidth*innerHeight/9000))},()=>({x:UI.rand()*cv.width,y:UI.rand()*cv.height,r:UI.rand()*1.4+.3,v:UI.rand()*.25+.05,p:UI.rand()*6.28})):[]; };
     const tick=t=>{ if(!run) return; c.clearRect(0,0,cv.width,cv.height); for(const s of S){ s.y-=s.v; if(s.y<-4){ s.y=cv.height+4; s.x=UI.rand()*cv.width; } c.globalAlpha=.35+.45*Math.sin(t/900+s.p); c.fillStyle=s.r>1.2?'#e3c377':'#9fe9ff'; c.beginPath(); c.arc(s.x,s.y,s.r,0,7); c.fill(); } requestAnimationFrame(tick); };
     let ready=false,want=false,hold=false,due=false,tm=0;
     const go=tap=>{ if(el.classList.contains('out')) return; el.classList.add('out'); clearTimeout(tm); removeEventListener('keydown',kd); if(tap){ try{ if(typeof audioOn==='function') audioOn(); sfx('ui'); }catch(x){} }
-      setTimeout(()=>{ run=false; el.remove(); removeEventListener('resize',rz); UI.emit('title:gone'); },560); };
+      setTimeout(()=>{ run=false; el.remove(); removeEventListener('resize',rz); if(window.UI) UI.emit('title:gone'); },560); };
     const press=()=>{ if(ready) go(true); else want=true; }, kd=e=>{ if(e.key==='Enter'||e.key===' ') press(); };
     el.addEventListener('pointerdown',()=>{ hold=true; }); el.addEventListener('pointerup',()=>{ hold=false; press(); }); const free=()=>{ if(!hold) return; hold=false; if(due) go(false); }; el.addEventListener('pointercancel',free); el.addEventListener('pointerleave',free); addEventListener('keydown',kd);
     /* 다 읽혔다: 별을 그리고, 받아 둔 누름이 있으면 바로 넘긴다. 없으면 글꼴을 1초까지 기다린 뒤 1초 보이고 넘긴다(화면이 가려져 있으면 보일 때부터 센다) */
@@ -99,7 +99,7 @@ function tempRoll(){ const un=g=>gachaPool(g).filter(k=>!PF.own[k]); let pool=un
       if(want){ go(false); return; }
       const count=()=>{ if(document.hidden){ document.addEventListener('visibilitychange',count,{once:true}); return; } tm=setTimeout(()=>{ due=true; if(!hold) go(false); },1000); };
       Promise.race([(document.fonts&&document.fonts.ready)||0,new Promise(r=>setTimeout(r,1000))]).then(count,count); };
-    if(document.body.classList.contains('ready')) show(); else { UI.on('ready',show); setTimeout(show,12000); } } }   /* 오류로 다 읽히지 않아도 12초 뒤에는 넘어갈 수 있다(부팅 막과 같은 때) */
+    if(document.body.classList.contains('ready')) show(); else { setTimeout(show,12000); if(window.UI) UI.on('ready',show); else addEventListener('load',show); } } }   /* 오류로 다 읽히지 않아도 12초 뒤에는 넘어갈 수 있다(부팅 막과 같은 때). ui/base.js를 못 받았으면(UI 없음) 별 없이 다 읽힌 때(load) 넘어간다 */
 
 /* 내 캐릭터 무작위: 가진 캐릭터(와 방에서 빌린 캐릭터) 안에서만 고른다. 연습에서는 모두 나온다 */
 $('randme').onclick=()=>{ let k=randPool(new Set([sel.foe])); if(!practice){ const mine=k.filter(x=>!locked(x)); k=mine.length?mine:Object.keys(CH).filter(x=>!CH[x].re&&!locked(x)); } if(!k.length) return; if(k.length>1) k=k.filter(x=>x!==sel.me); sel.meR=false; sel.me=k[Math.floor(Math.random()*k.length)]; tab=CH[sel.me].cls; slot='me'; drawSel(); save(); toast('내 캐릭터 · '+CH[sel.me].name.split(', ')[1]); };

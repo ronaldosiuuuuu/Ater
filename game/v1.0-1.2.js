@@ -101,11 +101,11 @@ function nickScreen(done){ const d=document.createElement('div'); d.className='o
    (닉네임이 없으면 정한 뒤) 함께 탭의 「들어가기」로 간다(UI 사건 'room:invite' · net.js). 자동 시험 · ?bc에서는 창을 띄우지 않는다.
    조작법 창(#welcome)은 저절로 띄우지 않는다(설정 › 도움말에서 연다) */
 { const flow=()=>{ let has=false; try{ has=!!localStorage.getItem('aetherName'); }catch(x){}
-    if(BOOTQ.auto||BOOTQ.bc){ if(BOOTQ.room) UI.emit('room:invite'); return; }
-    if(!has){ UI.store.put('dev',o=>{ o.pv=VER; }); nickScreen(BOOTQ.room?()=>UI.emit('room:invite'):()=>{ if(typeof tutStart==='function') tutStart(); }); return; }
-    if(BOOTQ.room) UI.emit('room:invite'); else if(UI.store.get('dev').pv!==VER) patchScreen(); };
-  let began=false; const start=()=>{ if(began) return; began=true; if(document.getElementById('title')){ const off=UI.on('title:gone',()=>{ off(); flow(); }); } else flow(); };
-  if(document.body.classList.contains('ready')) start(); else { UI.on('ready',start); setTimeout(start,12000); } }   /* 오류로 다 읽히지 않아도 12초 뒤에는 이어 간다(부팅 막과 같은 때) */
+    if(BOOTQ.auto||BOOTQ.bc){ if(BOOTQ.room&&window.UI) UI.emit('room:invite'); return; }
+    if(!has){ if(window.UI) UI.store.put('dev',o=>{ o.pv=VER; }); nickScreen(BOOTQ.room?()=>{ if(window.UI) UI.emit('room:invite'); }:()=>{ if(typeof tutStart==='function') tutStart(); }); return; }
+    if(!window.UI) return; if(BOOTQ.room) UI.emit('room:invite'); else if(UI.store.get('dev').pv!==VER) patchScreen(); };   /* ui/base.js를 못 받았으면(UI 없음) 초대 · 패치 내역은 건너뛴다 */
+  let began=false; const start=()=>{ if(began) return; began=true; if(document.getElementById('title')&&window.UI){ const off=UI.on('title:gone',()=>{ off(); flow(); }); } else flow(); };
+  if(document.body.classList.contains('ready')) start(); else { setTimeout(start,12000); if(window.UI) UI.on('ready',start); else addEventListener('load',start); } }   /* 오류로 다 읽히지 않아도 12초 뒤에는 이어 간다(부팅 막과 같은 때) */
 
 /* ── 캐릭터 아래 막대: 정신 집중(캐스팅)이 차는 모습과, 그 캐릭터만의 자원(n/m) ── */
 on('step',()=>{ for(const e of ents){ if(e.chant>now){ if(!e._c1||Math.abs(e._c1-e.chant)>.02){ e._c0=now; e._c1=e.chant; } } else e._c1=0; } });

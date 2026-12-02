@@ -15,10 +15,10 @@
 { let lastT=0,lastS=''; const t0=toast; toast=function(t,ms){ const n=performance.now(),el=$('toast');
     if(el&&el.classList.contains('on')&&n-lastT<1600&&lastS&&t&&t!==lastS&&!lastS.includes('\n')){ lastS=lastS+'\n'+t; lastT=n; return t0(lastS,Math.max(ms||2200,2600)); }
     lastT=n; lastS=t||''; place(); return t0(t,ms); };
-  /* 알림 자리: 맨 위에 보이는 창의 단추 줄 바로 위(없으면 원래 자리) */
-  const place=()=>{ const el=$('toast'); if(!el||running) return; el.style.bottom=''; let best=null;
-    for(const d of document.querySelectorAll('.overlay:not([hidden]) .dock')){ const r=d.getBoundingClientRect(); if(r.height>0&&r.top<innerHeight&&r.bottom>0) best=r; }
-    if(best) el.style.bottom=Math.max(16,Math.round(innerHeight-best.top+8))+'px'; };
+  /* 알림 자리: 4.0부터 메뉴 · 창의 알림은 위쪽에 뜬다(game/v1.3-1.5.js layoutTop · ui/legacy.css 「알림 위쪽」). 여기서는 남은 아래 자리(bottom)만 걷는다 */
+  const place=()=>{ const el=$('toast'); if(!el||running) return; el.style.bottom=''; };
+  /* 3.4.1은 여기서 맨 위에 보이는 창의 단추 줄(.overlay .dock) 바로 위로 옮겼다(bottom). 위쪽 자리(top)와 함께 걸리면 알림 칸이 위에서 단추 줄까지 늘어나
+     다음 layoutTop(0.15초)까지 카드와 단추를 덮으므로 이제는 옮기지 않는다 */
   const t1=toast; toast=function(t,ms){ const r=t1(t,ms); place(); return r; }; }
 
 /* ── 함께 하기: 다른 사람이 「무작위」로 골랐으면 방 목록 · 준비 칸 · 알림 · 판 시작 편성에 「무작위」로 ── */

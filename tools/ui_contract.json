@@ -2,7 +2,7 @@
  "v": 1,
  "base": "3.4.1",
  "made": "2026-12-01",
- "about": "UI 리빌딩(새 화면은 4.0.0 한 번에 낸다) 동안 지킬 것 목록. 0단계(준비)에 3.4.1 코드로 만들었다. 다른 점검 도구(ui_check · ui_lint)와 뒤 단계 작업자가 읽는다. 파일:줄은 3.4.1 기준이고, 코드가 바뀌면 줄이 밀리니 이름과 뜻으로 찾는다. 1단계(ui/ 뼈대 · CSS 옮기기)에 index.html <style>과 JS가 넣던 <style>을 ui/legacy.css로 옮기며, 고친 파일의 파일:줄은 옮긴 뒤 자리로 고쳐 적었다. 1단계 ⑤ ⑥ ⑦에 창 등록부(ui/base.js UI.reg · ui/bridge.js 창 표) · 층 표(ui/legacy.css 끝) · 뒤로/Esc 맨 바깥 한 겹 · 판 시작 때 UI.closeAll을 넣고 timers · layer_plan · layers · overlays를 그에 맞게 고쳤다(overlays의 back · esc는 고친 뒤 값, 3.4.1 값은 was). 1단계(켤 때 흐름)에 boot.js의 BOOTQ(boot.js:4)가 켤 때 주소의 room · bc와 자동 시험을 잡아 두고, 제목 · 패치 · 마지막 탭 · 함께 하기가 이것을 본다. 다 읽힘은 body.ready(start.js)와 UI 사건 ready다.",
+ "about": "UI 리빌딩(새 화면은 4.0.0 한 번에 낸다) 동안 지킬 것 목록. 0단계(준비)에 3.4.1 코드로 만들었다. 다른 점검 도구(ui_check · ui_lint)와 뒤 단계 작업자가 읽는다. 파일:줄은 3.4.1 기준이고, 코드가 바뀌면 줄이 밀리니 이름과 뜻으로 찾는다. 1단계(ui/ 뼈대 · CSS 옮기기)에 index.html <style>과 JS가 넣던 <style>을 ui/legacy.css로 옮기며, 고친 파일의 파일:줄은 옮긴 뒤 자리로 고쳐 적었다. 1단계 ⑤ ⑥ ⑦에 창 등록부(ui/base.js UI.reg · ui/bridge.js 창 표) · 층 표(ui/legacy.css 끝) · 뒤로/Esc 맨 바깥 한 겹 · 판 시작 때 UI.closeAll을 넣고 timers · layer_plan · layers · overlays를 그에 맞게 고쳤다(overlays의 back · esc는 고친 뒤 값, 3.4.1 값은 was). 1단계(켤 때 흐름)에 boot.js의 BOOTQ(boot.js:4)가 켤 때 주소의 room · bc와 자동 시험을 잡아 두고, 제목 · 패치 · 마지막 탭 · 함께 하기가 이것을 본다. 다 읽힘은 body.ready(start.js)와 UI 사건 ready다. 1단계(알림 위쪽 · 버그 · 등반 고를 것 먼저 · 알림 한 줄)에 메뉴 · 창의 알림을 위쪽으로 옮기고(layoutTop), 등반 창은 CSS order로 고를 것을 먼저 보이며(DOM 차례 그대로), 자료를 저장 · 그리는 함수 여덟(pfSave · twStore · qolSave · save · goPage · drawNet · chatShow · frSave)이 UI 사건(pf · tower · qol · sel · page · room · chat · friends)을 낸다(처리기는 아직 없다). 1단계 마무리(⑬)에 storage(uses) · timers(removed) · layers · body_classes · insert_points의 파일:줄과 설명을 지금 코드에 맞추고, ui_contract_scan을 전부 돌려(--write) required_at_load · required_selectors · load_lookups를 1단계 켤 때 흐름으로 새로 썼다.",
  "how": {
   "auto": "required_at_load · required_selectors · load_lookups 는 python tools/ui_contract_scan.py(전부 돌리기)가 만든다. --write로 이 파일의 그 칸만 고쳐 쓰고, --check로 지금 코드와 견준다",
   "hand": "나머지 칸은 계획(plan.architecture · plan.keepStable · plan.tokens)을 옮겨 적고 코드에서 찾은 파일:줄을 붙였다",
@@ -15,19 +15,23 @@
   "test_ids": "{ids:[id], selectors:[sel], tabs:[page], list:[{sel, tools:[파일:줄], use}]}",
   "insert_points · state_nodes · scraped": "[{sel|name, …, at:[파일:줄]}]",
   "keep_ids": "{ids:[id], groups:{묶음:[id]}, where:{id:파일:줄|없음}}",
-  "timers": "{count, list:[{at, every, does, kind(화면엿보기|셈|망|음악|그림), removeAt(단계|null), how(setInterval|raf|step|timeout|observer)}]}",
+  "timers": "{count, list:[{at, every, does, kind(화면엿보기|셈|망|음악|그림), removeAt(단계|null), how(setInterval|raf|step|timeout|observer)}], removed:[{…, removed(걷은 단계), instead(대신 하는 것)}]}",
   "layers": "{count, list:[{sel, z, at, src}]}",
   "layer_plan": "{rule, bands:[{name, z, what, ids}]}",
   "overlays": "{list:[{id, name, kind, open:{how:[선택자|fn:식|wait:ms], from, scen, query, checked}, close, back, esc, z}]}",
-  "storage": "{list:[{key, saved, format, at, note}]}"
+  "storage": "{list:[{key, saved, format, at, note, uses(새 칸만: 읽고 쓰는 곳 파일:줄)}]}"
  },
  "required_at_load": {
-  "count": 99,
+  "count": 105,
   "ids": [
+   "hud",
+   "hb-foe",
+   "hb-me",
    "stage",
    "cv",
    "szone",
    "stick",
+   "btns",
    "menu",
    "sel",
    "nav",
@@ -41,6 +45,7 @@
    "mon",
    "monhp",
    "modenote",
+   "popt",
    "o-sand",
    "s-sand",
    "sinf",
@@ -113,7 +118,6 @@
    "f-copy",
    "f-list",
    "f-close",
-   "welcome",
    "w-close",
    "b-pool",
    "b-n",
@@ -121,10 +125,12 @@
    "b-csv",
    "b-close",
    "b-tbl",
+   "tower",
+   "res",
    "again",
    "back"
   ],
-  "made": "2026-12-01",
+  "made": "2026-12-02",
   "how": "python tools/ui_contract_scan.py",
   "scen": {
    "fresh": "처음 온 사람",
@@ -135,7 +141,7 @@
   "tested": {
    "ids": 149,
    "of": 149,
-   "runs": 674,
+   "runs": 684,
    "sel": [
     "a.data-d",
     "a.data-g",
@@ -163,6 +169,7 @@
     "a.data-v",
     "c.brand",
     "c.dock",
+    "c.fill",
     "c.go",
     "c.main",
     "c.mapbox",
@@ -170,8 +177,12 @@
     "c.note",
     "c.optbox",
     "c.overlay",
+    "c.ponly",
     "c.row",
+    "c.rs",
+    "c.sh",
     "c.sk",
+    "c.stt",
     "c.sub",
     "c.title",
     "c.vs",
@@ -179,8 +190,58 @@
    ]
   },
   "plan_estimate": 117,
-  "note": "경험으로 뽑았다: index.html의 id 속성 하나를 지운 사본(/index.html만 바꿔 줌)으로 네 갈래를 열고 탭 8개를 눌러, 바탕(지우지 않은 판)에 없던 pageerror · console.error가 나면 필수. when=open은 여는 동안(제목 · 닉네임 · 패치 · 조작법 흐름 포함), tab:…은 그 탭을 처음 누를 때 깨진다. 계획의 117은 여는 동안 getElementById로 찾은 수(load_lookups)를 어림한 것이다",
+  "note": "경험으로 뽑았다: index.html의 id 속성 하나를 지운 사본(/index.html만 바꿔 줌)으로 네 갈래를 열고 탭 8개를 눌러, 바탕(지우지 않은 판)에 없던 pageerror · console.error가 나면 필수. when=open은 여는 동안(제목 · 닉네임 · 패치 · 조작법 흐름 포함), tab:…은 그 탭을 처음 누를 때 깨진다. 계획의 117은 여는 동안 getElementById로 찾은 수(load_lookups)를 어림한 것이다. 1단계 흐름(전부 돌리기 2026-12-02): 처음 온 사람(webdriver 숨김)은 제목 → 닉네임 → 첫 판 안내(연습 판이 바로 시작된다)라서 싸움 노드 일곱(first_fight)이 여는 동안 필수(fresh_h · nick)로 들었다. 돌아온 사람(webdriver 숨김)은 제목 → 패치 내역(이 기기에서 본 판이 다를 때) → 마지막 탭. 자동 시험 표시 그대로(fresh · back)는 제목 · 닉네임 · 패치 없이 메뉴다. #welcome은 1단계부터 저절로 뜨지 않아 빠졌다(keep_ids · test_ids에는 그대로 있다). --quick은 돌아온 사람(webdriver 숨김)에서 여는 동안 찾은 id만 지워 보므로 94개를 견준다(전부는 98개)",
   "list": [
+   {
+    "id": "hud",
+    "line": "index.html:26",
+    "when": "open",
+    "phase": "nick",
+    "scen": [
+     "fresh_h"
+    ],
+    "breaks_at": [
+     "game/v1.3-1.5.js:151"
+    ],
+    "error": "Cannot read properties of null (reading 'getBoundingClientRect')",
+    "lookups_at": [
+     "game/v1.3-1.5.js:151"
+    ]
+   },
+   {
+    "id": "hb-foe",
+    "line": "index.html:27",
+    "when": "open",
+    "phase": "nick",
+    "scen": [
+     "fresh_h"
+    ],
+    "breaks_at": [
+     "engine.js:327"
+    ],
+    "error": "Cannot read properties of null (reading 'querySelector')",
+    "lookups_at": [
+     "engine.js:327",
+     "engine.js:507"
+    ]
+   },
+   {
+    "id": "hb-me",
+    "line": "index.html:28",
+    "when": "open",
+    "phase": "nick",
+    "scen": [
+     "fresh_h"
+    ],
+    "breaks_at": [
+     "engine.js:327"
+    ],
+    "error": "Cannot read properties of null (reading 'querySelector')",
+    "lookups_at": [
+     "engine.js:327",
+     "engine.js:507"
+    ]
+   },
    {
     "id": "stage",
     "line": "index.html:30",
@@ -197,7 +258,9 @@
     ],
     "error": "Cannot read properties of null (reading 'addEventListener')",
     "lookups_at": [
-     "engine.js:552"
+     "engine.js:423",
+     "engine.js:552",
+     "game/v2.7.6.js:15"
     ]
    },
    {
@@ -216,7 +279,9 @@
     ],
     "error": "Cannot read properties of null (reading 'getContext')",
     "lookups_at": [
-     "engine.js:420"
+     "engine.js:420",
+     "game/v2.3.js:75",
+     "game/v2.7.6.js:15"
     ]
    },
    {
@@ -254,7 +319,24 @@
     ],
     "error": "Cannot read properties of null (reading 'addEventListener')",
     "lookups_at": [
-     "engine.js:525"
+     "engine.js:525",
+     "game/v1.3-1.5.js:156"
+    ]
+   },
+   {
+    "id": "btns",
+    "line": "index.html:34",
+    "when": "open",
+    "phase": "nick",
+    "scen": [
+     "fresh_h"
+    ],
+    "breaks_at": [
+     "game/v1.3-1.5.js:156"
+    ],
+    "error": "Cannot read properties of null (reading 'getBoundingClientRect')",
+    "lookups_at": [
+     "game/v1.3-1.5.js:156"
     ]
    },
    {
@@ -273,6 +355,7 @@
     ],
     "error": "Cannot set properties of null (setting 'onclick')",
     "lookups_at": [
+     "engine.js:322",
      "engine.js:630"
     ]
    },
@@ -292,12 +375,15 @@
     ],
     "error": "Cannot read properties of null (reading 'addEventListener')",
     "lookups_at": [
+     "engine.js:322",
      "engine.js:627",
      "game/v1.0-1.2.js:202",
      "game/v1.3-1.5.js:149",
+     "game/v1.3-1.5.js:161",
      "game/v1.8.7.js:95",
      "game/v2.9.4.js:34",
-     "game/v2.9.4.js:41"
+     "game/v2.9.4.js:41",
+     "ui/base.js:108"
     ]
    },
    {
@@ -527,6 +613,23 @@
     "error": "Cannot set properties of null (setting 'textContent')",
     "lookups_at": [
      "engine.js:594",
+     "game/core.js:344"
+    ]
+   },
+   {
+    "id": "popt",
+    "line": "index.html:64",
+    "when": "open",
+    "phase": "nick",
+    "scen": [
+     "fresh_h"
+    ],
+    "breaks_at": [
+     "engine.js:597"
+    ],
+    "error": "Cannot set properties of null (setting 'hidden')",
+    "lookups_at": [
+     "engine.js:597",
      "game/core.js:344"
     ]
    },
@@ -1534,8 +1637,10 @@
     ],
     "error": "Failed to execute 'observe' on 'MutationObserver': parameter 1 is not of type 'Node'.",
     "lookups_at": [
+     "game/v1.3-1.5.js:151",
      "game/v1.9.9.js:49",
-     "game/v2.9.4.js:10"
+     "game/v2.9.4.js:10",
+     "ui/base.js:108"
     ]
    },
    {
@@ -1632,6 +1737,7 @@
     ],
     "error": "Cannot set properties of null (setting 'onclick')",
     "lookups_at": [
+     "engine.js:317",
      "engine.js:634"
     ]
    },
@@ -1961,23 +2067,6 @@
     ]
    },
    {
-    "id": "welcome",
-    "line": "index.html:179",
-    "when": "open",
-    "phase": "load",
-    "scen": [
-     "fresh",
-     "fresh_h"
-    ],
-    "breaks_at": [
-     "guide.js:25"
-    ],
-    "error": "Cannot set properties of null (setting 'hidden')",
-    "lookups_at": [
-     "guide.js:25"
-    ]
-   },
-   {
     "id": "w-close",
     "line": "index.html:187",
     "when": "open",
@@ -2112,6 +2201,42 @@
     ]
    },
    {
+    "id": "tower",
+    "line": "index.html:198",
+    "when": "open",
+    "phase": "nick",
+    "scen": [
+     "fresh_h"
+    ],
+    "breaks_at": [
+     "game/v1.6-1.7.0.js:75"
+    ],
+    "error": "Cannot set properties of null (setting 'hidden')",
+    "lookups_at": [
+     "game/v1.6-1.7.0.js:75",
+     "ui/base.js:108"
+    ]
+   },
+   {
+    "id": "res",
+    "line": "index.html:199",
+    "when": "open",
+    "phase": "nick",
+    "scen": [
+     "fresh_h"
+    ],
+    "breaks_at": [
+     "engine.js:322"
+    ],
+    "error": "Cannot set properties of null (setting 'hidden')",
+    "lookups_at": [
+     "engine.js:322",
+     "engine.js:684",
+     "game/v1.8.14.js:62",
+     "ui/base.js:108"
+    ]
+   },
+   {
     "id": "again",
     "line": "index.html:205",
     "when": "open",
@@ -2157,7 +2282,7 @@
    }
   ],
   "first_fight": {
-   "note": "0단계 첫 전체 돌리기에서는 처음 온 사람(webdriver 숨김)이 조작법 창의 첫 단추 「첫 판 안내로 시작」(#w-tut)을 눌러 연습 판이 시작됐다. 그때 깨진 것이다(여는 동안 필수에는 넣지 않았다 — 지금 도구는 「알겠다」를 누른다). 싸움이 처음 시작될 때 필요한 노드이니 8단계 · fight_check가 함께 본다",
+   "note": "0단계 첫 전체 돌리기에서는 처음 온 사람(webdriver 숨김)이 조작법 창의 첫 단추 「첫 판 안내로 시작」(#w-tut)을 눌러 연습 판이 시작됐다. 그때 깨진 것이다(여는 동안 필수에는 넣지 않았다 — 지금 도구는 「알겠다」를 누른다). 싸움이 처음 시작될 때 필요한 노드이니 8단계 · fight_check가 함께 본다. 1단계부터는 처음 온 사람이 이름을 정하면 바로 첫 판 안내가 시작되어, 이 일곱이 여는 동안 필수(fresh_h · nick)에도 들었다(required_at_load · 체력 줄 칸 class .fill · .nm · .rs · .sh · .stt는 required_selectors)",
    "ids": [
     {
      "id": "hud",
@@ -2282,7 +2407,7 @@
   }
  },
  "required_selectors": {
-  "how": "python tools/ui_contract_scan.py (class · data- 속성을 지운 사본, webdriver 숨긴 두 갈래)",
+  "how": "python tools/ui_contract_scan.py",
   "list": [
    {
     "sel": "[data-m]",
@@ -2296,6 +2421,66 @@
      "engine.js:593"
     ],
     "error": "Cannot set properties of null (setting 'textContent')"
+   },
+   {
+    "sel": ".fill",
+    "test": "class를 지움",
+    "phase": "nick",
+    "scen": [
+     "fresh_h"
+    ],
+    "breaks_at": [
+     "engine.js:518"
+    ],
+    "error": "TypeError: Cannot read properties of null (reading '_swidth')\n    at setS (engine.js:506:155)\n    at hud (engine.js:510:73)\n    at draw (engine.js:505:41)\n    at loop (engine.js:518:84)"
+   },
+   {
+    "sel": ".nm",
+    "test": "class를 지움",
+    "phase": "nick",
+    "scen": [
+     "fresh_h"
+    ],
+    "breaks_at": [
+     "engine.js:327"
+    ],
+    "error": "Cannot set properties of null (setting 'textContent')"
+   },
+   {
+    "sel": ".rs",
+    "test": "class를 지움",
+    "phase": "nick",
+    "scen": [
+     "fresh_h"
+    ],
+    "breaks_at": [
+     "engine.js:518"
+    ],
+    "error": "TypeError: Cannot read properties of null (reading '_t')\n    at setT (engine.js:506:77)\n    at hud (engine.js:507:115)\n    at draw (engine.js:505:41)\n    at loop (engine.js:518:84)"
+   },
+   {
+    "sel": ".sh",
+    "test": "class를 지움",
+    "phase": "nick",
+    "scen": [
+     "fresh_h"
+    ],
+    "breaks_at": [
+     "engine.js:518"
+    ],
+    "error": "TypeError: Cannot read properties of null (reading '_sleft')\n    at setS (engine.js:506:155)\n    at hud (engine.js:510:117)\n    at draw (engine.js:505:41)\n    at loop (engine.js:518:84)"
+   },
+   {
+    "sel": ".stt",
+    "test": "class를 지움",
+    "phase": "nick",
+    "scen": [
+     "fresh_h"
+    ],
+    "breaks_at": [
+     "engine.js:518"
+    ],
+    "error": "TypeError: Cannot read properties of null (reading '_h')\n    at hud (engine.js:508:204)\n    at draw (engine.js:505:41)\n    at loop (engine.js:518:84)"
    }
   ],
   "quiet_breaks": [
@@ -2306,6 +2491,10 @@
      "fresh_h"
     ],
     "changed": {
+     "#list": [
+      23,
+      24
+     ],
      "#net": [
       65,
       63
@@ -2314,6 +2503,10 @@
       48,
       47
      ],
+     "section 1": [
+      70,
+      71
+     ],
      "section 2": [
       65,
       63
@@ -2321,6 +2514,22 @@
      "section 6": [
       54,
       53
+     ]
+    }
+   },
+   {
+    "what": "[data-p=\"chars\"]",
+    "scen": [
+     "fresh_h"
+    ],
+    "changed": {
+     "#list": [
+      23,
+      24
+     ],
+     "section 1": [
+      70,
+      71
      ]
     }
    },
@@ -2613,27 +2822,12 @@
     ],
     "changed": {
      "#rec": [
-      43,
+      48,
       0
      ],
      "section 6": [
-      49,
+      54,
       6
-     ]
-    }
-   },
-   {
-    "what": "#res",
-    "scen": [
-     "back",
-     "back_h",
-     "fresh",
-     "fresh_h"
-    ],
-    "changed": {
-     "#res": [
-      18,
-      17
      ]
     }
    },
@@ -2679,7 +2873,7 @@
    {
     "id": "acc-diff",
     "found": 1,
-    "calls": 8,
+    "calls": 12,
     "at": [
      "game/core.js:349"
     ],
@@ -2690,14 +2884,15 @@
      "fresh_h"
     ],
     "phase": [
-     "load"
+     "load",
+     "nick"
     ],
     "open": true
    },
    {
     "id": "acc-map",
     "found": 1,
-    "calls": 4,
+    "calls": 6,
     "at": [
      "game/core.js:349"
     ],
@@ -2708,14 +2903,15 @@
      "fresh_h"
     ],
     "phase": [
-     "load"
+     "load",
+     "nick"
     ],
     "open": true
    },
    {
     "id": "acc-mode",
     "found": 1,
-    "calls": 4,
+    "calls": 6,
     "at": [
      "game/core.js:349"
     ],
@@ -2726,7 +2922,38 @@
      "fresh_h"
     ],
     "phase": [
-     "load"
+     "load",
+     "nick"
+    ],
+    "open": true
+   },
+   {
+    "id": "achv",
+    "found": 0,
+    "calls": 110,
+    "at": [
+     "ui/base.js:108"
+    ],
+    "scen": [
+     "back",
+     "back_h",
+     "fresh",
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "load",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "title"
     ],
     "open": true
    },
@@ -2749,6 +2976,25 @@
     "phase": [
      "load",
      "tab:net"
+    ],
+    "open": true
+   },
+   {
+    "id": "app",
+    "found": 1,
+    "calls": 6,
+    "at": [
+     "game/v2.7.6.js:7"
+    ],
+    "scen": [
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "nick",
+     "patch",
+     "tab:chars",
+     "tab:rec"
     ],
     "open": true
    },
@@ -2901,6 +3147,36 @@
     "open": true
    },
    {
+    "id": "bagv",
+    "found": 0,
+    "calls": 110,
+    "at": [
+     "ui/base.js:108"
+    ],
+    "scen": [
+     "back",
+     "back_h",
+     "fresh",
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "load",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "title"
+    ],
+    "open": true
+   },
+   {
     "id": "bd-close",
     "found": 1,
     "calls": 4,
@@ -2991,6 +3267,36 @@
     "open": true
    },
    {
+    "id": "bench",
+    "found": 1,
+    "calls": 110,
+    "at": [
+     "ui/base.js:108"
+    ],
+    "scen": [
+     "back",
+     "back_h",
+     "fresh",
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "load",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "title"
+    ],
+    "open": true
+   },
+   {
     "id": "benchb",
     "found": 1,
     "calls": 8,
@@ -3025,6 +3331,59 @@
     ],
     "phase": [
      "load"
+    ],
+    "open": true
+   },
+   {
+    "id": "btns",
+    "found": 1,
+    "calls": 11,
+    "at": [
+     "game/v1.3-1.5.js:156"
+    ],
+    "scen": [
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "nick",
+     "patch",
+     "tab:bag",
+     "tab:chars",
+     "tab:opts",
+     "tab:play",
+     "tab:yuhui",
+     "welcome"
+    ],
+    "open": true
+   },
+   {
+    "id": "build",
+    "found": 1,
+    "calls": 110,
+    "at": [
+     "ui/base.js:108"
+    ],
+    "scen": [
+     "back",
+     "back_h",
+     "fresh",
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "load",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "title"
     ],
     "open": true
    },
@@ -3094,10 +3453,11 @@
    {
     "id": "chatv",
     "found": 0,
-    "calls": 74,
+    "calls": 184,
     "at": [
      "game/v1.7.1-1.8.3.js:49",
-     "game/v2.7.4.js:13"
+     "game/v2.7.4.js:13",
+     "ui/base.js:108"
     ],
     "scen": [
      "back",
@@ -3106,7 +3466,10 @@
      "fresh_h"
     ],
     "phase": [
+     "idle",
      "load",
+     "nick",
+     "patch",
      "tab:abyss",
      "tab:bag",
      "tab:chars",
@@ -3114,7 +3477,8 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui"
+     "tab:yuhui",
+     "title"
     ],
     "open": true
    },
@@ -3134,7 +3498,32 @@
     ],
     "phase": [
      "load",
+     "nick",
      "tab:chars"
+    ],
+    "open": true
+   },
+   {
+    "id": "coach",
+    "found": 1,
+    "calls": 22,
+    "at": [
+     "game/v1.3-1.5.js:152",
+     "game/v1.6-1.7.0.js:79"
+    ],
+    "scen": [
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "nick",
+     "patch",
+     "tab:bag",
+     "tab:chars",
+     "tab:opts",
+     "tab:play",
+     "tab:yuhui",
+     "welcome"
     ],
     "open": true
    },
@@ -3161,9 +3550,11 @@
    {
     "id": "cv",
     "found": 1,
-    "calls": 4,
+    "calls": 12,
     "at": [
-     "engine.js:420"
+     "engine.js:420",
+     "game/v2.3.js:75",
+     "game/v2.7.6.js:15"
     ],
     "scen": [
      "back",
@@ -3172,7 +3563,36 @@
      "fresh_h"
     ],
     "phase": [
-     "load"
+     "idle",
+     "load",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:chars",
+     "tab:rec"
+    ],
+    "open": true
+   },
+   {
+    "id": "dcb",
+    "found": 1,
+    "calls": 11,
+    "at": [
+     "game/v1.3-1.5.js:153"
+    ],
+    "scen": [
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "nick",
+     "patch",
+     "tab:bag",
+     "tab:chars",
+     "tab:opts",
+     "tab:play",
+     "tab:yuhui",
+     "welcome"
     ],
     "open": true
    },
@@ -3305,6 +3725,36 @@
     "open": true
    },
    {
+    "id": "forge",
+    "found": 1,
+    "calls": 110,
+    "at": [
+     "ui/base.js:108"
+    ],
+    "scen": [
+     "back",
+     "back_h",
+     "fresh",
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "load",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "title"
+    ],
+    "open": true
+   },
+   {
     "id": "forgeb",
     "found": 1,
     "calls": 8,
@@ -3325,11 +3775,10 @@
    },
    {
     "id": "frbox",
-    "found": 1,
-    "calls": 6,
+    "found": 0,
+    "calls": 4,
     "at": [
-     "game/v1.8.7.js:66",
-     "game/v2.6.js:32"
+     "game/v1.8.7.js:66"
     ],
     "scen": [
      "back",
@@ -3338,8 +3787,7 @@
      "fresh_h"
     ],
     "phase": [
-     "load",
-     "tab:net"
+     "load"
     ],
     "open": true
    },
@@ -3360,7 +3808,62 @@
     ],
     "phase": [
      "load",
+     "nick",
      "tab:chars"
+    ],
+    "open": true
+   },
+   {
+    "id": "hb-foe",
+    "found": 1,
+    "calls": 99,
+    "at": [
+     "engine.js:327",
+     "engine.js:507"
+    ],
+    "scen": [
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "welcome"
+    ],
+    "open": true
+   },
+   {
+    "id": "hb-me",
+    "found": 1,
+    "calls": 99,
+    "at": [
+     "engine.js:327",
+     "engine.js:507"
+    ],
+    "scen": [
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "welcome"
     ],
     "open": true
    },
@@ -3386,7 +3889,7 @@
    {
     "id": "hint",
     "found": 1,
-    "calls": 78,
+    "calls": 79,
     "at": [
      "engine.js:574",
      "engine.js:594"
@@ -3399,7 +3902,31 @@
     ],
     "phase": [
      "load",
+     "nick",
      "tab:chars"
+    ],
+    "open": true
+   },
+   {
+    "id": "hud",
+    "found": 1,
+    "calls": 11,
+    "at": [
+     "game/v1.3-1.5.js:151"
+    ],
+    "scen": [
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "nick",
+     "patch",
+     "tab:bag",
+     "tab:chars",
+     "tab:opts",
+     "tab:play",
+     "tab:yuhui",
+     "welcome"
     ],
     "open": true
    },
@@ -3440,6 +3967,36 @@
     "open": true
    },
    {
+    "id": "info",
+    "found": 1,
+    "calls": 110,
+    "at": [
+     "ui/base.js:108"
+    ],
+    "scen": [
+     "back",
+     "back_h",
+     "fresh",
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "load",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "title"
+    ],
+    "open": true
+   },
+   {
     "id": "instb",
     "found": 1,
     "calls": 8,
@@ -3459,9 +4016,39 @@
     "open": true
    },
    {
+    "id": "invv",
+    "found": 0,
+    "calls": 110,
+    "at": [
+     "ui/base.js:108"
+    ],
+    "scen": [
+     "back",
+     "back_h",
+     "fresh",
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "load",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "title"
+    ],
+    "open": true
+   },
+   {
     "id": "jw-hud",
     "found": 0,
-    "calls": 57,
+    "calls": 56,
     "at": [
      "game/v3.0.0.js:249"
     ],
@@ -3476,18 +4063,20 @@
      "load",
      "nick",
      "patch",
-     "tab:abyss",
      "tab:bag",
      "tab:net",
-     "tab:opts",
-     "title"
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "title",
+     "welcome"
     ],
     "open": true
    },
    {
     "id": "jw-tick",
     "found": 0,
-    "calls": 57,
+    "calls": 56,
     "at": [
      "game/v3.0.0.js:265"
     ],
@@ -3502,10 +4091,72 @@
      "load",
      "nick",
      "patch",
-     "tab:abyss",
      "tab:bag",
      "tab:net",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "title",
+     "welcome"
+    ],
+    "open": true
+   },
+   {
+    "id": "jwv",
+    "found": 0,
+    "calls": 110,
+    "at": [
+     "ui/base.js:108"
+    ],
+    "scen": [
+     "back",
+     "back_h",
+     "fresh",
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "load",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
      "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "title"
+    ],
+    "open": true
+   },
+   {
+    "id": "keysv",
+    "found": 0,
+    "calls": 110,
+    "at": [
+     "ui/base.js:108"
+    ],
+    "scen": [
+     "back",
+     "back_h",
+     "fresh",
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "load",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
      "title"
     ],
     "open": true
@@ -3545,6 +4196,7 @@
     ],
     "phase": [
      "load",
+     "nick",
      "tab:chars"
     ],
     "open": true
@@ -3608,8 +4260,9 @@
    {
     "id": "menu",
     "found": 1,
-    "calls": 4,
+    "calls": 5,
     "at": [
+     "engine.js:322",
      "engine.js:630"
     ],
     "scen": [
@@ -3619,14 +4272,15 @@
      "fresh_h"
     ],
     "phase": [
-     "load"
+     "load",
+     "nick"
     ],
     "open": true
    },
    {
     "id": "mode",
     "found": 1,
-    "calls": 54,
+    "calls": 57,
     "at": [
      "engine.js:593",
      "engine.js:597",
@@ -3640,14 +4294,15 @@
      "fresh_h"
     ],
     "phase": [
-     "load"
+     "load",
+     "nick"
     ],
     "open": true
    },
    {
     "id": "modenote",
     "found": 1,
-    "calls": 26,
+    "calls": 27,
     "at": [
      "engine.js:594",
      "game/core.js:344"
@@ -3659,7 +4314,8 @@
      "fresh_h"
     ],
     "phase": [
-     "load"
+     "load",
+     "nick"
     ],
     "open": true
    },
@@ -3702,7 +4358,7 @@
    {
     "id": "monrow",
     "found": 1,
-    "calls": 26,
+    "calls": 27,
     "at": [
      "engine.js:593",
      "game/core.js:344"
@@ -3714,7 +4370,8 @@
      "fresh_h"
     ],
     "phase": [
-     "load"
+     "load",
+     "nick"
     ],
     "open": true
    },
@@ -3831,7 +4488,7 @@
    {
     "id": "n-name",
     "found": 1,
-    "calls": 201,
+    "calls": 203,
     "at": [
      "game/v1.0-1.2.js:97",
      "game/v1.7.1-1.8.3.js:76",
@@ -3999,7 +4656,7 @@
    {
     "id": "nav",
     "found": 1,
-    "calls": 51,
+    "calls": 98,
     "at": [
      "engine.js:671",
      "engine.js:672",
@@ -4013,7 +4670,9 @@
      "fresh_h"
     ],
     "phase": [
+     "idle",
      "load",
+     "nick",
      "patch",
      "tab:abyss",
      "tab:bag",
@@ -4022,8 +4681,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "title"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -4044,6 +4702,36 @@
      "tab:net"
     ],
     "open": false
+   },
+   {
+    "id": "nickv",
+    "found": 1,
+    "calls": 117,
+    "at": [
+     "ui/base.js:108"
+    ],
+    "scen": [
+     "back",
+     "back_h",
+     "fresh",
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "load",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "title"
+    ],
+    "open": true
    },
    {
     "id": "o-atk",
@@ -4212,8 +4900,9 @@
    {
     "id": "p-free",
     "found": 1,
-    "calls": 4,
+    "calls": 5,
     "at": [
+     "engine.js:317",
      "engine.js:634"
     ],
     "scen": [
@@ -4223,7 +4912,8 @@
      "fresh_h"
     ],
     "phase": [
-     "load"
+     "load",
+     "nick"
     ],
     "open": true
    },
@@ -4286,7 +4976,7 @@
    {
     "id": "p-quit",
     "found": 1,
-    "calls": 54,
+    "calls": 50,
     "at": [
      "engine.js:639",
      "game/v2.7.5.js:15"
@@ -4300,16 +4990,14 @@
     "phase": [
      "idle",
      "load",
-     "nick",
      "patch",
-     "tab:abyss",
      "tab:bag",
      "tab:chars",
      "tab:net",
-     "tab:opts",
      "tab:play",
-     "title",
-     "welcome"
+     "tab:rec",
+     "tab:yuhui",
+     "title"
     ],
     "open": true
    },
@@ -4350,6 +5038,22 @@
     "open": true
    },
    {
+    "id": "pad",
+    "found": 1,
+    "calls": 2,
+    "at": [
+     "game/v2.3.js:73"
+    ],
+    "scen": [
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "tab:abyss"
+    ],
+    "open": false
+   },
+   {
     "id": "pages",
     "found": 1,
     "calls": 37,
@@ -4377,80 +5081,11 @@
     "open": true
    },
    {
-    "id": "pause",
+    "id": "patchv",
     "found": 1,
-    "calls": 32,
+    "calls": 120,
     "at": [
-     "game/v1.9.9.js:49",
-     "game/v2.9.4.js:10"
-    ],
-    "scen": [
-     "back",
-     "back_h",
-     "fresh",
-     "fresh_h"
-    ],
-    "phase": [
-     "idle",
-     "load",
-     "nick",
-     "tab:abyss",
-     "tab:bag",
-     "tab:chars",
-     "tab:net",
-     "tab:opts",
-     "tab:rec",
-     "title"
-    ],
-    "open": true
-   },
-   {
-    "id": "popt",
-    "found": 1,
-    "calls": 6,
-    "at": [
-     "engine.js:597",
-     "game/core.js:344"
-    ],
-    "scen": [
-     "back",
-     "back_h",
-     "fresh",
-     "fresh_h"
-    ],
-    "phase": [
-     "load"
-    ],
-    "open": true
-   },
-   {
-    "id": "q",
-    "found": 1,
-    "calls": 68,
-    "at": [
-     "engine.js:577",
-     "engine.js:587",
-     "game/meta.js:156",
-     "game/v1.7.1-1.8.3.js:107"
-    ],
-    "scen": [
-     "back",
-     "back_h",
-     "fresh",
-     "fresh_h"
-    ],
-    "phase": [
-     "load",
-     "tab:chars"
-    ],
-    "open": true
-   },
-   {
-    "id": "qcb",
-    "found": 1,
-    "calls": 52,
-    "at": [
-     "game/v1.6-1.7.0.js:184"
+     "ui/base.js:108"
     ],
     "scen": [
      "back",
@@ -4476,6 +5111,135 @@
     "open": true
    },
    {
+    "id": "pause",
+    "found": 1,
+    "calls": 153,
+    "at": [
+     "game/v1.3-1.5.js:151",
+     "game/v1.9.9.js:49",
+     "game/v2.9.4.js:10",
+     "ui/base.js:108"
+    ],
+    "scen": [
+     "back",
+     "back_h",
+     "fresh",
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "load",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "title",
+     "welcome"
+    ],
+    "open": true
+   },
+   {
+    "id": "popt",
+    "found": 1,
+    "calls": 7,
+    "at": [
+     "engine.js:597",
+     "game/core.js:344"
+    ],
+    "scen": [
+     "back",
+     "back_h",
+     "fresh",
+     "fresh_h"
+    ],
+    "phase": [
+     "load",
+     "nick"
+    ],
+    "open": true
+   },
+   {
+    "id": "pzs",
+    "found": 1,
+    "calls": 11,
+    "at": [
+     "game/v1.3-1.5.js:153"
+    ],
+    "scen": [
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "nick",
+     "patch",
+     "tab:bag",
+     "tab:chars",
+     "tab:opts",
+     "tab:play",
+     "tab:yuhui",
+     "welcome"
+    ],
+    "open": true
+   },
+   {
+    "id": "q",
+    "found": 1,
+    "calls": 68,
+    "at": [
+     "engine.js:577",
+     "engine.js:587",
+     "game/meta.js:156",
+     "game/v1.7.1-1.8.3.js:107"
+    ],
+    "scen": [
+     "back",
+     "back_h",
+     "fresh",
+     "fresh_h"
+    ],
+    "phase": [
+     "load",
+     "nick",
+     "tab:chars"
+    ],
+    "open": true
+   },
+   {
+    "id": "qcb",
+    "found": 1,
+    "calls": 48,
+    "at": [
+     "game/v1.6-1.7.0.js:184"
+    ],
+    "scen": [
+     "back",
+     "back_h",
+     "fresh",
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "load",
+     "nick",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:yuhui",
+     "title",
+     "welcome"
+    ],
+    "open": true
+   },
+   {
     "id": "qcp",
     "found": 1,
     "calls": 4,
@@ -4496,7 +5260,7 @@
    {
     "id": "raid",
     "found": 1,
-    "calls": 30,
+    "calls": 31,
     "at": [
      "engine.js:593",
      "engine.js:666",
@@ -4509,7 +5273,8 @@
      "fresh_h"
     ],
     "phase": [
-     "load"
+     "load",
+     "nick"
     ],
     "open": true
    },
@@ -4573,6 +5338,7 @@
     ],
     "phase": [
      "load",
+     "nick",
      "tab:chars"
     ],
     "open": true
@@ -4593,6 +5359,7 @@
     ],
     "phase": [
      "load",
+     "nick",
      "tab:chars"
     ],
     "open": true
@@ -4676,16 +5443,17 @@
     ],
     "phase": [
      "load",
+     "nick",
      "tab:chars"
     ],
     "open": true
    },
    {
-    "id": "res",
-    "found": 1,
-    "calls": 36,
+    "id": "renv",
+    "found": 0,
+    "calls": 110,
     "at": [
-     "game/v1.8.14.js:62"
+     "ui/base.js:108"
     ],
     "scen": [
      "back",
@@ -4698,10 +5466,93 @@
      "load",
      "nick",
      "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
      "tab:net",
+     "tab:opts",
+     "tab:play",
      "tab:rec",
      "tab:yuhui",
      "title"
+    ],
+    "open": true
+   },
+   {
+    "id": "res",
+    "found": 1,
+    "calls": 154,
+    "at": [
+     "engine.js:322",
+     "engine.js:684",
+     "game/v1.8.14.js:62",
+     "ui/base.js:108"
+    ],
+    "scen": [
+     "back",
+     "back_h",
+     "fresh",
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "load",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "title"
+    ],
+    "open": true
+   },
+   {
+    "id": "resetv",
+    "found": 0,
+    "calls": 110,
+    "at": [
+     "ui/base.js:108"
+    ],
+    "scen": [
+     "back",
+     "back_h",
+     "fresh",
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "load",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "title"
+    ],
+    "open": true
+   },
+   {
+    "id": "revealv",
+    "found": 0,
+    "calls": 1,
+    "at": [
+     "game/v1.8.13.js:12"
+    ],
+    "scen": [
+     "fresh_h"
+    ],
+    "phase": [
+     "patch"
     ],
     "open": true
    },
@@ -4752,6 +5603,32 @@
     "open": true
    },
    {
+    "id": "roomc",
+    "found": 0,
+    "calls": 41,
+    "at": [
+     "game/v1.6-1.7.0.js:120"
+    ],
+    "scen": [
+     "back",
+     "back_h",
+     "fresh",
+     "fresh_h"
+    ],
+    "phase": [
+     "load",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui"
+    ],
+    "open": true
+   },
+   {
     "id": "roster",
     "found": 1,
     "calls": 60,
@@ -4767,6 +5644,7 @@
     ],
     "phase": [
      "load",
+     "nick",
      "tab:chars"
     ],
     "open": true
@@ -4892,14 +5770,17 @@
    {
     "id": "sel",
     "found": 1,
-    "calls": 308,
+    "calls": 555,
     "at": [
+     "engine.js:322",
      "engine.js:627",
      "game/v1.0-1.2.js:202",
      "game/v1.3-1.5.js:149",
+     "game/v1.3-1.5.js:161",
      "game/v1.8.7.js:95",
      "game/v2.9.4.js:34",
-     "game/v2.9.4.js:41"
+     "game/v2.9.4.js:41",
+     "ui/base.js:108"
     ],
     "scen": [
      "back",
@@ -4928,7 +5809,7 @@
    {
     "id": "shortv",
     "found": 0,
-    "calls": 22,
+    "calls": 16,
     "at": [
      "game/v1.8.7.js:96"
     ],
@@ -4941,11 +5822,9 @@
     "phase": [
      "idle",
      "load",
-     "nick",
-     "tab:abyss",
+     "patch",
      "tab:bag",
-     "tab:net",
-     "tab:yuhui",
+     "tab:opts",
      "title"
     ],
     "open": true
@@ -4972,7 +5851,7 @@
    {
     "id": "size",
     "found": 1,
-    "calls": 58,
+    "calls": 61,
     "at": [
      "engine.js:593",
      "engine.js:595",
@@ -4987,7 +5866,8 @@
      "fresh_h"
     ],
     "phase": [
-     "load"
+     "load",
+     "nick"
     ],
     "open": true
    },
@@ -5010,6 +5890,7 @@
     ],
     "phase": [
      "load",
+     "nick",
      "tab:chars"
     ],
     "open": true
@@ -5031,6 +5912,7 @@
     ],
     "phase": [
      "load",
+     "nick",
      "tab:chars"
     ],
     "open": true
@@ -5038,9 +5920,11 @@
    {
     "id": "stage",
     "found": 1,
-    "calls": 4,
+    "calls": 11,
     "at": [
-     "engine.js:552"
+     "engine.js:423",
+     "engine.js:552",
+     "game/v2.7.6.js:15"
     ],
     "scen": [
      "back",
@@ -5049,14 +5933,19 @@
      "fresh_h"
     ],
     "phase": [
-     "load"
+     "idle",
+     "load",
+     "nick",
+     "patch",
+     "tab:chars",
+     "tab:rec"
     ],
     "open": true
    },
    {
     "id": "start",
     "found": 1,
-    "calls": 22,
+    "calls": 23,
     "at": [
      "engine.js:597",
      "engine.js:625",
@@ -5072,6 +5961,7 @@
     ],
     "phase": [
      "load",
+     "nick",
      "tab:net"
     ],
     "open": true
@@ -5079,9 +5969,10 @@
    {
     "id": "stick",
     "found": 1,
-    "calls": 4,
+    "calls": 15,
     "at": [
-     "engine.js:525"
+     "engine.js:525",
+     "game/v1.3-1.5.js:156"
     ],
     "scen": [
      "back",
@@ -5090,14 +5981,23 @@
      "fresh_h"
     ],
     "phase": [
-     "load"
+     "idle",
+     "load",
+     "nick",
+     "patch",
+     "tab:bag",
+     "tab:chars",
+     "tab:opts",
+     "tab:play",
+     "tab:yuhui",
+     "welcome"
     ],
     "open": true
    },
    {
     "id": "sumline",
     "found": 1,
-    "calls": 18,
+    "calls": 20,
     "at": [
      "engine.js:675"
     ],
@@ -5108,7 +6008,8 @@
      "fresh_h"
     ],
     "phase": [
-     "load"
+     "load",
+     "nick"
     ],
     "open": true
    },
@@ -5151,6 +6052,36 @@
     "open": true
    },
    {
+    "id": "sywin",
+    "found": 1,
+    "calls": 110,
+    "at": [
+     "ui/base.js:108"
+    ],
+    "scen": [
+     "back",
+     "back_h",
+     "fresh",
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "load",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "title"
+    ],
+    "open": true
+   },
+   {
     "id": "szone",
     "found": 1,
     "calls": 4,
@@ -5185,23 +6116,62 @@
     ],
     "phase": [
      "load",
+     "nick",
      "tab:chars"
+    ],
+    "open": true
+   },
+   {
+    "id": "tagbar",
+    "found": 0,
+    "calls": 12,
+    "at": [
+     "game/v1.3-1.5.js:153",
+     "game/v1.6-1.7.0.js:41"
+    ],
+    "scen": [
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "nick",
+     "patch",
+     "tab:bag",
+     "tab:chars",
+     "tab:opts",
+     "tab:play",
+     "tab:yuhui",
+     "welcome"
     ],
     "open": true
    },
    {
     "id": "title",
     "found": 1,
-    "calls": 28,
+    "calls": 148,
     "at": [
-     "game/v1.0-1.2.js:107"
+     "game/v1.0-1.2.js:107",
+     "ui/base.js:108"
     ],
     "scen": [
+     "back",
      "back_h",
+     "fresh",
      "fresh_h"
     ],
     "phase": [
+     "idle",
      "load",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
      "title"
     ],
     "open": true
@@ -5209,7 +6179,7 @@
    {
     "id": "toast",
     "found": 1,
-    "calls": 129,
+    "calls": 121,
     "at": [
      "engine.js:673",
      "game/v1.3-1.5.js:149",
@@ -5261,6 +6231,37 @@
     "open": true
    },
    {
+    "id": "tower",
+    "found": 1,
+    "calls": 111,
+    "at": [
+     "game/v1.6-1.7.0.js:75",
+     "ui/base.js:108"
+    ],
+    "scen": [
+     "back",
+     "back_h",
+     "fresh",
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "load",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "title"
+    ],
+    "open": true
+   },
+   {
     "id": "twcard",
     "found": 1,
     "calls": 88,
@@ -5280,6 +6281,36 @@
     "phase": [
      "load",
      "tab:play"
+    ],
+    "open": true
+   },
+   {
+    "id": "twinv",
+    "found": 1,
+    "calls": 110,
+    "at": [
+     "ui/base.js:108"
+    ],
+    "scen": [
+     "back",
+     "back_h",
+     "fresh",
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "load",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "title"
     ],
     "open": true
    },
@@ -5323,26 +6354,9 @@
    {
     "id": "welcome",
     "found": 1,
-    "calls": 5,
+    "calls": 110,
     "at": [
-     "guide.js:25"
-    ],
-    "scen": [
-     "fresh",
-     "fresh_h"
-    ],
-    "phase": [
-     "load",
-     "welcome"
-    ],
-    "open": true
-   },
-   {
-    "id": "yh-ask",
-    "found": 0,
-    "calls": 20,
-    "at": [
-     "game/v2.9.0.js:278"
+     "ui/base.js:108"
     ],
     "scen": [
      "back",
@@ -5353,12 +6367,109 @@
     "phase": [
      "idle",
      "load",
+     "nick",
      "patch",
+     "tab:abyss",
      "tab:bag",
+     "tab:chars",
+     "tab:net",
      "tab:opts",
+     "tab:play",
      "tab:rec",
+     "tab:yuhui",
+     "title"
+    ],
+    "open": true
+   },
+   {
+    "id": "yh",
+    "found": 0,
+    "calls": 110,
+    "at": [
+     "ui/base.js:108"
+    ],
+    "scen": [
+     "back",
+     "back_h",
+     "fresh",
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "load",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "title"
+    ],
+    "open": true
+   },
+   {
+    "id": "yh-ask",
+    "found": 0,
+    "calls": 128,
+    "at": [
+     "game/v2.9.0.js:278",
+     "ui/base.js:108"
+    ],
+    "scen": [
+     "back",
+     "back_h",
+     "fresh",
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "load",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
      "title",
      "welcome"
+    ],
+    "open": true
+   },
+   {
+    "id": "yh-sheet",
+    "found": 0,
+    "calls": 110,
+    "at": [
+     "ui/base.js:108"
+    ],
+    "scen": [
+     "back",
+     "back_h",
+     "fresh",
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "load",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "title"
     ],
     "open": true
    },
@@ -5389,7 +6500,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v1.0-1.2.js:127"
     ],
@@ -5409,110 +6520,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
-    ],
-    "open": true
-   },
-   {
-    "sel": "#achv",
-    "api": [
-     "querySelector"
-    ],
-    "found": 0,
-    "calls": 111,
-    "at": [
-     "game/v1.3-1.5.js:159"
-    ],
-    "scen": [
-     "back",
-     "back_h",
-     "fresh",
-     "fresh_h"
-    ],
-    "phase": [
-     "idle",
-     "load",
-     "nick",
-     "patch",
-     "tab:abyss",
-     "tab:bag",
-     "tab:chars",
-     "tab:net",
-     "tab:opts",
-     "tab:play",
-     "tab:rec",
-     "tab:yuhui",
-     "title",
-     "welcome"
-    ],
-    "open": true
-   },
-   {
-    "sel": "#bagv",
-    "api": [
-     "querySelector"
-    ],
-    "found": 0,
-    "calls": 111,
-    "at": [
-     "game/v1.3-1.5.js:159"
-    ],
-    "scen": [
-     "back",
-     "back_h",
-     "fresh",
-     "fresh_h"
-    ],
-    "phase": [
-     "idle",
-     "load",
-     "nick",
-     "patch",
-     "tab:abyss",
-     "tab:bag",
-     "tab:chars",
-     "tab:net",
-     "tab:opts",
-     "tab:play",
-     "tab:rec",
-     "tab:yuhui",
-     "title",
-     "welcome"
-    ],
-    "open": true
-   },
-   {
-    "sel": "#bench",
-    "api": [
-     "querySelector"
-    ],
-    "found": 1,
-    "calls": 111,
-    "at": [
-     "game/v1.3-1.5.js:159"
-    ],
-    "scen": [
-     "back",
-     "back_h",
-     "fresh",
-     "fresh_h"
-    ],
-    "phase": [
-     "idle",
-     "load",
-     "nick",
-     "patch",
-     "tab:abyss",
-     "tab:bag",
-     "tab:chars",
-     "tab:net",
-     "tab:opts",
-     "tab:play",
-     "tab:rec",
-     "tab:yuhui",
-     "title",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -5563,8 +6571,8 @@
     "api": [
      "querySelector"
     ],
-    "found": 0,
-    "calls": 21,
+    "found": 1,
+    "calls": 19,
     "at": [
      "game/v1.3-1.5.js:212"
     ],
@@ -5584,7 +6592,8 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui"
+     "tab:yuhui",
+     "title"
     ],
     "open": true
    },
@@ -5593,8 +6602,8 @@
     "api": [
      "querySelector"
     ],
-    "found": 0,
-    "calls": 21,
+    "found": 1,
+    "calls": 19,
     "at": [
      "game/v1.3-1.5.js:210"
     ],
@@ -5614,41 +6623,8 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui"
-    ],
-    "open": true
-   },
-   {
-    "sel": "#build",
-    "api": [
-     "querySelector"
-    ],
-    "found": 1,
-    "calls": 111,
-    "at": [
-     "game/v1.3-1.5.js:159"
-    ],
-    "scen": [
-     "back",
-     "back_h",
-     "fresh",
-     "fresh_h"
-    ],
-    "phase": [
-     "idle",
-     "load",
-     "nick",
-     "patch",
-     "tab:abyss",
-     "tab:bag",
-     "tab:chars",
-     "tab:net",
-     "tab:opts",
-     "tab:play",
-     "tab:rec",
      "tab:yuhui",
-     "title",
-     "welcome"
+     "title"
     ],
     "open": true
    },
@@ -5721,7 +6697,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v2.7.5.js:41"
     ],
@@ -5741,8 +6717,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -5752,7 +6727,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v2.7.8.js:48"
     ],
@@ -5772,8 +6747,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -5783,7 +6757,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v2.7.8.js:30"
     ],
@@ -5803,8 +6777,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -5814,7 +6787,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/meta.js:154"
     ],
@@ -5834,8 +6807,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -5845,7 +6817,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v2.7.4.js:17"
     ],
@@ -5865,42 +6837,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
-    ],
-    "open": true
-   },
-   {
-    "sel": "#forge",
-    "api": [
-     "querySelector"
-    ],
-    "found": 1,
-    "calls": 111,
-    "at": [
-     "game/v1.3-1.5.js:159"
-    ],
-    "scen": [
-     "back",
-     "back_h",
-     "fresh",
-     "fresh_h"
-    ],
-    "phase": [
-     "idle",
-     "load",
-     "nick",
-     "patch",
-     "tab:abyss",
-     "tab:bag",
-     "tab:chars",
-     "tab:net",
-     "tab:opts",
-     "tab:play",
-     "tab:rec",
-     "tab:yuhui",
-     "title",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -5931,7 +6868,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v1.8.7.js:76"
     ],
@@ -5951,8 +6888,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -5984,7 +6920,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/meta.js:21"
     ],
@@ -6004,8 +6940,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -6035,7 +6970,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v1.6-1.7.0.js:101"
     ],
@@ -6055,42 +6990,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
-    ],
-    "open": true
-   },
-   {
-    "sel": "#info",
-    "api": [
-     "querySelector"
-    ],
-    "found": 1,
-    "calls": 111,
-    "at": [
-     "game/v1.3-1.5.js:159"
-    ],
-    "scen": [
-     "back",
-     "back_h",
-     "fresh",
-     "fresh_h"
-    ],
-    "phase": [
-     "idle",
-     "load",
-     "nick",
-     "patch",
-     "tab:abyss",
-     "tab:bag",
-     "tab:chars",
-     "tab:net",
-     "tab:opts",
-     "tab:play",
-     "tab:rec",
-     "tab:yuhui",
-     "title",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -6116,26 +7016,19 @@
     "open": false
    },
    {
-    "sel": "#keysv",
+    "sel": "#menu",
     "api": [
-     "querySelector"
+     "closest/matches"
     ],
     "found": 0,
-    "calls": 111,
+    "calls": 8,
     "at": [
-     "game/v1.3-1.5.js:159"
+     "game/v1.6-1.7.0.js:92"
     ],
     "scen": [
-     "back",
-     "back_h",
-     "fresh",
      "fresh_h"
     ],
     "phase": [
-     "idle",
-     "load",
-     "nick",
-     "patch",
      "tab:abyss",
      "tab:bag",
      "tab:chars",
@@ -6143,11 +7036,9 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "title",
-     "welcome"
+     "tab:yuhui"
     ],
-    "open": true
+    "open": false
    },
    {
     "sel": "#ms-all",
@@ -6155,7 +7046,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v2.8.0.js:35"
     ],
@@ -6175,8 +7066,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -6186,7 +7076,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v1.8.4.js:43"
     ],
@@ -6206,8 +7096,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -6217,7 +7106,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 72,
+    "calls": 68,
     "at": [
      "game/meta.js:118",
      "game/v1.7.1-1.8.3.js:25"
@@ -6238,8 +7127,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -6249,7 +7137,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v1.3-1.5.js:11"
     ],
@@ -6269,8 +7157,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -6315,41 +7202,25 @@
      "idle",
      "load",
      "tab:chars",
-     "welcome"
+     "tab:net"
     ],
     "open": true
    },
    {
-    "sel": "#nickv",
+    "sel": "#nk-err",
     "api": [
      "querySelector"
     ],
     "found": 1,
-    "calls": 111,
+    "calls": 1,
     "at": [
-     "game/v1.3-1.5.js:159"
+     "game/v1.0-1.2.js:97"
     ],
     "scen": [
-     "back",
-     "back_h",
-     "fresh",
      "fresh_h"
     ],
     "phase": [
-     "idle",
-     "load",
-     "nick",
-     "patch",
-     "tab:abyss",
-     "tab:bag",
-     "tab:chars",
-     "tab:net",
-     "tab:opts",
-     "tab:play",
-     "tab:rec",
-     "tab:yuhui",
-     "title",
-     "welcome"
+     "title"
     ],
     "open": true
    },
@@ -6379,7 +7250,7 @@
     "found": 1,
     "calls": 1,
     "at": [
-     "game/v1.0-1.2.js:97"
+     "game/v1.0-1.2.js:98"
     ],
     "scen": [
      "fresh_h"
@@ -6395,7 +7266,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v2.8.0.js:95"
     ],
@@ -6415,8 +7286,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -6426,7 +7296,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/meta.js:114"
     ],
@@ -6446,32 +7316,25 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
    {
-    "sel": "#patchv",
+    "sel": "#p-resume",
     "api": [
-     "querySelector"
+     "closest/matches"
     ],
-    "found": 1,
-    "calls": 111,
+    "found": 0,
+    "calls": 9,
     "at": [
-     "game/v1.3-1.5.js:159"
+     "game/v1.6-1.7.0.js:94"
     ],
     "scen": [
-     "back",
-     "back_h",
-     "fresh",
      "fresh_h"
     ],
     "phase": [
-     "idle",
-     "load",
      "nick",
-     "patch",
      "tab:abyss",
      "tab:bag",
      "tab:chars",
@@ -6479,43 +7342,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "title",
-     "welcome"
-    ],
-    "open": true
-   },
-   {
-    "sel": "#pause",
-    "api": [
-     "querySelector"
-    ],
-    "found": 1,
-    "calls": 111,
-    "at": [
-     "game/v1.3-1.5.js:159"
-    ],
-    "scen": [
-     "back",
-     "back_h",
-     "fresh",
-     "fresh_h"
-    ],
-    "phase": [
-     "idle",
-     "load",
-     "nick",
-     "patch",
-     "tab:abyss",
-     "tab:bag",
-     "tab:chars",
-     "tab:net",
-     "tab:opts",
-     "tab:play",
-     "tab:rec",
-     "tab:yuhui",
-     "title",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -6546,16 +7373,14 @@
      "querySelector"
     ],
     "found": 1,
-    "calls": 2,
+    "calls": 1,
     "at": [
-     "game/v1.0-1.2.js:92"
+     "game/v1.0-1.2.js:94"
     ],
     "scen": [
-     "back_h",
-     "fresh_h"
+     "back_h"
     ],
     "phase": [
-     "nick",
      "title"
     ],
     "open": true
@@ -6566,7 +7391,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/core.js:304"
     ],
@@ -6586,42 +7411,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
-    ],
-    "open": true
-   },
-   {
-    "sel": "#res",
-    "api": [
-     "querySelector"
-    ],
-    "found": 1,
-    "calls": 111,
-    "at": [
-     "game/v1.3-1.5.js:159"
-    ],
-    "scen": [
-     "back",
-     "back_h",
-     "fresh",
-     "fresh_h"
-    ],
-    "phase": [
-     "idle",
-     "load",
-     "nick",
-     "patch",
-     "tab:abyss",
-     "tab:bag",
-     "tab:chars",
-     "tab:net",
-     "tab:opts",
-     "tab:play",
-     "tab:rec",
-     "tab:yuhui",
-     "title",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -6643,40 +7433,6 @@
     ],
     "phase": [
      "load"
-    ],
-    "open": true
-   },
-   {
-    "sel": "#sel",
-    "api": [
-     "querySelector"
-    ],
-    "found": 1,
-    "calls": 111,
-    "at": [
-     "game/v1.3-1.5.js:159"
-    ],
-    "scen": [
-     "back",
-     "back_h",
-     "fresh",
-     "fresh_h"
-    ],
-    "phase": [
-     "idle",
-     "load",
-     "nick",
-     "patch",
-     "tab:abyss",
-     "tab:bag",
-     "tab:chars",
-     "tab:net",
-     "tab:opts",
-     "tab:play",
-     "tab:rec",
-     "tab:yuhui",
-     "title",
-     "welcome"
     ],
     "open": true
    },
@@ -6707,7 +7463,7 @@
      "querySelector"
     ],
     "found": 1,
-    "calls": 59,
+    "calls": 56,
     "at": [
      "game/v1.7.1-1.8.3.js:44",
      "game/v1.8.7.js:95"
@@ -6721,7 +7477,7 @@
     "phase": [
      "idle",
      "load",
-     "nick",
+     "patch",
      "tab:abyss",
      "tab:bag",
      "tab:chars",
@@ -6740,7 +7496,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v1.6-1.7.0.js:167"
     ],
@@ -6760,8 +7516,31 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
+    ],
+    "open": true
+   },
+   {
+    "sel": "#stick",
+    "api": [
+     "querySelector"
+    ],
+    "found": 1,
+    "calls": 11,
+    "at": [
+     "game/v1.6-1.7.0.js:83"
+    ],
+    "scen": [
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "nick",
+     "patch",
+     "tab:bag",
+     "tab:chars",
+     "tab:opts",
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -6771,7 +7550,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v1.8.5.js:21"
     ],
@@ -6791,8 +7570,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -6802,7 +7580,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/meta.js:66"
     ],
@@ -6822,8 +7600,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -6833,7 +7610,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v2.3.js:97"
     ],
@@ -6853,8 +7630,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -6864,7 +7640,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v2.0.js:278"
     ],
@@ -6884,8 +7660,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -6895,7 +7670,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v1.3-1.5.js:202"
     ],
@@ -6915,8 +7690,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -6926,7 +7700,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v1.6-1.7.0.js:48"
     ],
@@ -6946,76 +7720,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
-    ],
-    "open": true
-   },
-   {
-    "sel": "#title",
-    "api": [
-     "querySelector"
-    ],
-    "found": 1,
-    "calls": 111,
-    "at": [
-     "game/v1.3-1.5.js:159"
-    ],
-    "scen": [
-     "back",
-     "back_h",
-     "fresh",
-     "fresh_h"
-    ],
-    "phase": [
-     "idle",
-     "load",
-     "nick",
-     "patch",
-     "tab:abyss",
-     "tab:bag",
-     "tab:chars",
-     "tab:net",
-     "tab:opts",
-     "tab:play",
-     "tab:rec",
-     "tab:yuhui",
-     "title",
-     "welcome"
-    ],
-    "open": true
-   },
-   {
-    "sel": "#tower",
-    "api": [
-     "querySelector"
-    ],
-    "found": 1,
-    "calls": 111,
-    "at": [
-     "game/v1.3-1.5.js:159"
-    ],
-    "scen": [
-     "back",
-     "back_h",
-     "fresh",
-     "fresh_h"
-    ],
-    "phase": [
-     "idle",
-     "load",
-     "nick",
-     "patch",
-     "tab:abyss",
-     "tab:bag",
-     "tab:chars",
-     "tab:net",
-     "tab:opts",
-     "tab:play",
-     "tab:rec",
-     "tab:yuhui",
-     "title",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -7025,7 +7730,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v1.9.9.js:45"
     ],
@@ -7045,8 +7750,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -7056,7 +7760,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v1.0-1.2.js:150"
     ],
@@ -7076,42 +7780,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
-    ],
-    "open": true
-   },
-   {
-    "sel": "#welcome",
-    "api": [
-     "querySelector"
-    ],
-    "found": 1,
-    "calls": 111,
-    "at": [
-     "game/v1.3-1.5.js:159"
-    ],
-    "scen": [
-     "back",
-     "back_h",
-     "fresh",
-     "fresh_h"
-    ],
-    "phase": [
-     "idle",
-     "load",
-     "nick",
-     "patch",
-     "tab:abyss",
-     "tab:bag",
-     "tab:chars",
-     "tab:net",
-     "tab:opts",
-     "tab:play",
-     "tab:rec",
-     "tab:yuhui",
-     "title",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -7121,7 +7790,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v2.9.0.js:246"
     ],
@@ -7141,8 +7810,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -7152,7 +7820,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v2.9.0.js:235"
     ],
@@ -7172,8 +7840,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -7183,7 +7850,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v2.9.0.js:232"
     ],
@@ -7203,8 +7870,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -7226,7 +7892,32 @@
     ],
     "phase": [
      "load",
+     "nick",
      "tab:chars"
+    ],
+    "open": true
+   },
+   {
+    "sel": ".coach-hi",
+    "api": [
+     "querySelector"
+    ],
+    "found": 1,
+    "calls": 11,
+    "at": [
+     "game/v1.6-1.7.0.js:81"
+    ],
+    "scen": [
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "nick",
+     "patch",
+     "tab:bag",
+     "tab:chars",
+     "tab:opts",
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -7236,7 +7927,7 @@
      "querySelector"
     ],
     "found": 1,
-    "calls": 22,
+    "calls": 17,
     "at": [
      "game/v2.9.4.js:34"
     ],
@@ -7251,8 +7942,6 @@
      "load",
      "tab:abyss",
      "tab:chars",
-     "tab:play",
-     "tab:yuhui",
      "title"
     ],
     "open": true
@@ -7262,10 +7951,9 @@
     "api": [
      "querySelector"
     ],
-    "found": 1,
-    "calls": 1925,
+    "found": 0,
+    "calls": 1866,
     "at": [
-     "game/v1.3-1.5.js:160",
      "game/v1.8.14.js:12"
     ],
     "scen": [
@@ -7275,20 +7963,14 @@
      "fresh_h"
     ],
     "phase": [
-     "idle",
      "load",
      "nick",
-     "patch",
-     "tab:abyss",
      "tab:bag",
      "tab:chars",
      "tab:net",
-     "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "title",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -7298,7 +7980,7 @@
      "querySelector"
     ],
     "found": 0,
-    "calls": 8,
+    "calls": 7,
     "at": [
      "game/v2.8.0.js:90"
     ],
@@ -7311,8 +7993,7 @@
     "phase": [
      "idle",
      "load",
-     "tab:chars",
-     "welcome"
+     "tab:net"
     ],
     "open": true
    },
@@ -7323,7 +8004,7 @@
      "querySelector"
     ],
     "found": 0,
-    "calls": 84,
+    "calls": 82,
     "at": [
      "game/v2.8.0.js:27",
      "game/v2.8.0.js:29"
@@ -7345,8 +8026,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -7368,7 +8048,56 @@
     ],
     "phase": [
      "load",
+     "nick",
      "tab:chars"
+    ],
+    "open": true
+   },
+   {
+    "sel": ".fill",
+    "api": [
+     "querySelector"
+    ],
+    "found": 1,
+    "calls": 196,
+    "at": [
+     "engine.js:510"
+    ],
+    "scen": [
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "welcome"
+    ],
+    "open": true
+   },
+   {
+    "sel": ".go2",
+    "api": [
+     "querySelector"
+    ],
+    "found": 1,
+    "calls": 2,
+    "at": [
+     "game/meta.js:90"
+    ],
+    "scen": [
+     "back_h",
+     "fresh_h"
+    ],
+    "phase": [
+     "load"
     ],
     "open": true
    },
@@ -7378,7 +8107,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v1.7.1-1.8.3.js:15"
     ],
@@ -7398,8 +8127,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -7444,7 +8172,26 @@
     ],
     "phase": [
      "load",
+     "nick",
      "tab:chars"
+    ],
+    "open": true
+   },
+   {
+    "sel": ".nm",
+    "api": [
+     "querySelector"
+    ],
+    "found": 1,
+    "calls": 2,
+    "at": [
+     "engine.js:327"
+    ],
+    "scen": [
+     "fresh_h"
+    ],
+    "phase": [
+     "nick"
     ],
     "open": true
    },
@@ -7478,7 +8225,7 @@
      "closest/matches"
     ],
     "found": 1,
-    "calls": 1825,
+    "calls": 1876,
     "at": [
      "game/v1.8.14.js:12"
     ],
@@ -7507,7 +8254,7 @@
      "querySelector"
     ],
     "found": 1,
-    "calls": 15,
+    "calls": 14,
     "at": [
      "game/v1.8.14.js:11"
     ],
@@ -7519,30 +8266,6 @@
     ],
     "phase": [
      "load",
-     "nick",
-     "title"
-    ],
-    "open": true
-   },
-   {
-    "sel": ".overlay:not([hidden]) .dock",
-    "api": [
-     "querySelector"
-    ],
-    "found": 1,
-    "calls": 8,
-    "at": [
-     "game/v1.8.14.js:20"
-    ],
-    "scen": [
-     "back",
-     "back_h",
-     "fresh_h"
-    ],
-    "phase": [
-     "load",
-     "nick",
-     "tab:abyss",
      "title"
     ],
     "open": true
@@ -7565,6 +8288,7 @@
     ],
     "phase": [
      "load",
+     "nick",
      "tab:chars"
     ],
     "open": true
@@ -7572,16 +8296,13 @@
    {
     "sel": ".pl",
     "api": [
-     "closest/matches",
      "querySelector"
     ],
     "found": 1,
-    "calls": 11,
+    "calls": 9,
     "at": [
      "game/meta.js:57",
-     "game/v1.8.14.js:33",
-     "game/v2.6.js:32",
-     "game/v2.6.js:35"
+     "game/v1.8.14.js:33"
     ],
     "scen": [
      "back",
@@ -7597,22 +8318,22 @@
     "open": true
    },
    {
-    "sel": ".prs",
+    "sel": ".ponly",
     "api": [
      "querySelector"
     ],
-    "found": 0,
+    "found": 1,
     "calls": 1,
     "at": [
-     "game/v2.6.js:32"
+     "engine.js:326"
     ],
     "scen": [
-     "back"
+     "fresh_h"
     ],
     "phase": [
-     "tab:net"
+     "nick"
     ],
-    "open": false
+    "open": true
    },
    {
     "sel": ".row",
@@ -7638,16 +8359,77 @@
     "open": true
    },
    {
+    "sel": ".rs",
+    "api": [
+     "querySelector"
+    ],
+    "found": 1,
+    "calls": 196,
+    "at": [
+     "engine.js:507"
+    ],
+    "scen": [
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "welcome"
+    ],
+    "open": true
+   },
+   {
+    "sel": ".sh",
+    "api": [
+     "querySelector"
+    ],
+    "found": 1,
+    "calls": 196,
+    "at": [
+     "engine.js:510"
+    ],
+    "scen": [
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "welcome"
+    ],
+    "open": true
+   },
+   {
     "sel": ".sk",
     "api": [
      "querySelector"
     ],
     "found": 1,
-    "calls": 12,
+    "calls": 27,
     "at": [
+     "engine.js:328",
      "engine.js:506",
      "engine.js:535",
-     "engine.js:557"
+     "engine.js:557",
+     "game/core.js:339",
+     "game/v2.8.0.js:60"
     ],
     "scen": [
      "back",
@@ -7656,7 +8438,45 @@
      "fresh_h"
     ],
     "phase": [
-     "load"
+     "idle",
+     "load",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:chars",
+     "tab:opts",
+     "tab:rec",
+     "tab:yuhui",
+     "welcome"
+    ],
+    "open": true
+   },
+   {
+    "sel": ".stt",
+    "api": [
+     "querySelector"
+    ],
+    "found": 1,
+    "calls": 196,
+    "at": [
+     "engine.js:508"
+    ],
+    "scen": [
+     "fresh_h"
+    ],
+    "phase": [
+     "idle",
+     "nick",
+     "patch",
+     "tab:abyss",
+     "tab:bag",
+     "tab:chars",
+     "tab:net",
+     "tab:opts",
+     "tab:play",
+     "tab:rec",
+     "tab:yuhui",
+     "welcome"
     ],
     "open": true
    },
@@ -7687,7 +8507,7 @@
      "querySelector"
     ],
     "found": 1,
-    "calls": 132,
+    "calls": 102,
     "at": [
      "game/v2.9.4.js:33"
     ],
@@ -7702,8 +8522,6 @@
      "load",
      "tab:abyss",
      "tab:chars",
-     "tab:play",
-     "tab:yuhui",
      "title"
     ],
     "open": true
@@ -7798,7 +8616,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v1.0-1.2.js:226"
     ],
@@ -7818,8 +8636,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -7829,7 +8646,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v1.3-1.5.js:57"
     ],
@@ -7849,29 +8666,9 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
-   },
-   {
-    "sel": "[data-inv]",
-    "api": [
-     "querySelector"
-    ],
-    "found": 1,
-    "calls": 3,
-    "at": [
-     "game/v2.6.js:32",
-     "game/v2.6.js:35"
-    ],
-    "scen": [
-     "back"
-    ],
-    "phase": [
-     "tab:net"
-    ],
-    "open": false
    },
    {
     "sel": "[data-jw]",
@@ -7879,7 +8676,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v3.0.0.js:325"
     ],
@@ -7899,8 +8696,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -7910,7 +8706,7 @@
      "querySelector"
     ],
     "found": 1,
-    "calls": 22,
+    "calls": 23,
     "at": [
      "engine.js:593"
     ],
@@ -7921,7 +8717,8 @@
      "fresh_h"
     ],
     "phase": [
-     "load"
+     "load",
+     "nick"
     ],
     "open": true
    },
@@ -7931,7 +8728,7 @@
      "querySelector"
     ],
     "found": 1,
-    "calls": 22,
+    "calls": 23,
     "at": [
      "engine.js:593"
     ],
@@ -7942,7 +8739,8 @@
      "fresh_h"
     ],
     "phase": [
-     "load"
+     "load",
+     "nick"
     ],
     "open": true
    },
@@ -7952,7 +8750,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/meta.js:146"
     ],
@@ -7972,8 +8770,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -8004,7 +8801,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v1.0-1.2.js:25"
     ],
@@ -8024,8 +8821,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -8035,7 +8831,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/core.js:287"
     ],
@@ -8055,8 +8851,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -8066,7 +8861,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v2.7.js:97"
     ],
@@ -8086,8 +8881,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -8097,7 +8891,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v1.7.1-1.8.3.js:71"
     ],
@@ -8117,8 +8911,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -8128,7 +8921,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v2.0.js:278"
     ],
@@ -8148,8 +8941,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -8159,7 +8951,7 @@
      "closest/matches"
     ],
     "found": 0,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v1.3-1.5.js:27"
     ],
@@ -8179,8 +8971,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -8203,6 +8994,7 @@
     ],
     "phase": [
      "load",
+     "nick",
      "tab:chars",
      "tab:rec"
     ],
@@ -8215,7 +9007,7 @@
      "querySelector"
     ],
     "found": 1,
-    "calls": 113,
+    "calls": 112,
     "at": [
      "engine.js:597",
      "engine.js:615",
@@ -8241,8 +9033,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -8252,7 +9043,7 @@
      "closest/matches"
     ],
     "found": 1,
-    "calls": 36,
+    "calls": 34,
     "at": [
      "game/v2.9.0.js:230"
     ],
@@ -8272,8 +9063,7 @@
      "tab:opts",
      "tab:play",
      "tab:rec",
-     "tab:yuhui",
-     "welcome"
+     "tab:yuhui"
     ],
     "open": true
    },
@@ -8314,6 +9104,7 @@
     ],
     "phase": [
      "load",
+     "nick",
      "tab:chars"
     ],
     "open": true
@@ -8370,7 +9161,7 @@
      "querySelector"
     ],
     "found": 1,
-    "calls": 26,
+    "calls": 21,
     "at": [
      "engine.js:671",
      "game/v2.9.4.js:33"
@@ -8386,8 +9177,6 @@
      "load",
      "tab:abyss",
      "tab:chars",
-     "tab:play",
-     "tab:yuhui",
      "title"
     ],
     "open": true
@@ -8419,7 +9208,7 @@
      "querySelector"
     ],
     "found": 1,
-    "calls": 26,
+    "calls": 21,
     "at": [
      "engine.js:671",
      "game/v2.9.4.js:33"
@@ -8435,8 +9224,6 @@
      "load",
      "tab:abyss",
      "tab:chars",
-     "tab:play",
-     "tab:yuhui",
      "title"
     ],
     "open": true
@@ -8447,7 +9234,7 @@
      "querySelector"
     ],
     "found": 1,
-    "calls": 53,
+    "calls": 44,
     "at": [
      "engine.js:671",
      "game/v1.8.7.js:66",
@@ -8463,13 +9250,13 @@
     "phase": [
      "idle",
      "load",
-     "nick",
+     "patch",
      "tab:abyss",
      "tab:bag",
      "tab:chars",
      "tab:net",
-     "tab:play",
-     "tab:yuhui",
+     "tab:opts",
+     "tab:rec",
      "title"
     ],
     "open": true
@@ -8480,7 +9267,7 @@
      "querySelector"
     ],
     "found": 1,
-    "calls": 34,
+    "calls": 29,
     "at": [
      "engine.js:671",
      "game/core.js:314",
@@ -8499,8 +9286,6 @@
      "tab:abyss",
      "tab:chars",
      "tab:opts",
-     "tab:play",
-     "tab:yuhui",
      "title"
     ],
     "open": true
@@ -8555,7 +9340,7 @@
      "querySelector"
     ],
     "found": 1,
-    "calls": 28,
+    "calls": 23,
     "at": [
      "engine.js:671",
      "game/v2.9.4.js:33",
@@ -8572,9 +9357,7 @@
      "load",
      "tab:abyss",
      "tab:chars",
-     "tab:play",
      "tab:rec",
-     "tab:yuhui",
      "title"
     ],
     "open": true
@@ -8585,7 +9368,7 @@
      "querySelector"
     ],
     "found": 1,
-    "calls": 26,
+    "calls": 21,
     "at": [
      "engine.js:671",
      "game/v2.9.4.js:33"
@@ -8601,7 +9384,6 @@
      "load",
      "tab:abyss",
      "tab:chars",
-     "tab:play",
      "tab:yuhui",
      "title"
     ],
@@ -8655,6 +9437,7 @@
     ],
     "phase": [
      "load",
+     "nick",
      "tab:chars"
     ],
     "open": true
@@ -8665,7 +9448,7 @@
      "querySelector"
     ],
     "found": 1,
-    "calls": 12,
+    "calls": 18,
     "at": [
      "game/core.js:349"
     ],
@@ -8676,7 +9459,8 @@
      "fresh_h"
     ],
     "phase": [
-     "load"
+     "load",
+     "nick"
     ],
     "open": true
    }
@@ -9255,7 +10039,7 @@
    "by": "netStat",
    "at": [
     "net.js:184",
-    "net.js:216"
+    "net.js:217"
    ]
   },
   {
@@ -9487,7 +10271,8 @@
    "at": [
     "game/v1.3-1.5.js:17",
     "game/v1.3-1.5.js:19"
-   ]
+   ],
+   "note": "1단계에 등반 창의 보이는 차례만 CSS order로 바꿨다(ui/legacy.css 「등반 고를 것 먼저」: 머리 · 방금 싸움 요약 · 고를 것이 먼저). DOM 차례는 그대로라 이 목록 · sig는 앞 판과 같다(tower_check 녹화). 손님의 내 것 칸(#co-mine)은 고를 것이 있을 때 .pick(game/v2.1.js coMine)이 붙어 풀린다"
   },
   {
    "name": "pz",
@@ -10107,7 +10892,6 @@
    "read_at": [
     "engine.js:423",
     "game/v1.3-1.5.js:152",
-    "game/v1.3-1.5.js:161",
     "game/v1.6-1.7.0.js:71",
     "game/v2.3.js:76"
    ]
@@ -10245,8 +11029,9 @@
    "css_in_js": 0,
    "read_at": [
     "ui/legacy.css:616",
-    "game/meta.js:88",
-    "game/v1.0-1.2.js:103"
+    "ui/legacy.css:677",
+    "game/meta.js:102",
+    "game/v1.0-1.2.js:108"
    ]
   },
   {
@@ -10276,7 +11061,7 @@
    "5단계": 1,
    "3단계": 4
   },
-  "note": "setInterval 31곳 전부 + requestAnimationFrame 고리 · 장면 고리 안에서 되풀이하는 DOM 쓰기 · 스스로 다시 거는 setTimeout · MutationObserver. removeAt은 계획 architecture의 타이머 전수표 기준(없으면 null = 남기는 셈 · 망 · 그림). 9단계 기준: 화면엿보기 0곳 + 셈 · 망만. 한 번만 도는 setTimeout(0~1.5초 뒤 한 번 · fitSk 같은 requestAnimationFrame 한 번)은 넣지 않았다. peerjs.min.js는 바깥 라이브러리라 뺐다 1단계에 제목이 닫히기를 0.2초마다 엿보던 타이머(v1.0-1.2.js)를 걷고 UI 사건(title:gone · ready)으로 바꿨다.",
+  "note": "setInterval 전부(3.4.1 31곳 · 1단계에 하나를 걷어 30곳) + requestAnimationFrame 고리 · 장면 고리 안에서 되풀이하는 DOM 쓰기 · 스스로 다시 거는 setTimeout · MutationObserver. removeAt은 계획 architecture의 타이머 전수표 기준(없으면 null = 남기는 셈 · 망 · 그림). 9단계 기준: 화면엿보기 0곳 + 셈 · 망만. 한 번만 도는 setTimeout(0~1.5초 뒤 한 번 · fitSk 같은 requestAnimationFrame 한 번)은 넣지 않았다. peerjs.min.js는 바깥 라이브러리라 뺐다. 1단계에 제목이 닫히기를 0.2초마다 엿보던 타이머(v1.0-1.2.js)를 걷고 UI 사건(title:gone · ready)으로 바꿨다(걷은 것은 removed에 둔다). 제목 별 그림(meta.js raf)은 1단계에 걷기로 했으나 제목을 1초 보이기로 해서(결정 2) 남기고 UI.rand로 바꿨다(removeAt null). 창 등록부의 MutationObserver(ui/base.js)를 더했다",
   "list": [
    {
     "at": "engine.js:138",
@@ -10318,7 +11103,7 @@
     "does": "layoutTop: 떠 있는 칸(#pzs · #dcb · #tagbar · #coach · 알림) 자리를 다시 잡고 HUDY · HUDLIM을 정한다. 메뉴에서는 알림 자리",
     "kind": "화면엿보기",
     "removeAt": "8단계",
-    "note": "1단계에 알림 자리(위쪽)만 그 파일에서 직접 고친다"
+    "note": "1단계에 메뉴 · 창의 알림 자리만 그 파일에서 직접 고쳤다: 위쪽(안전 영역 아래 · ui/legacy.css 「알림 위쪽」의 top), 창이 없고 메뉴의 탭 줄이 위쪽 가로줄이면 그 아래. 맨 위 창은 UI.reg.top()으로 안다. 싸우는 중의 자리 · HUDY · HUDLIM은 그대로. game/v1.8.14.js의 알림 자리 place()는 아래 자리(bottom)를 걷기만 한다(단추 줄 위로 옮기던 bottom이 위쪽 top과 함께 걸려 알림 칸이 늘어나던 것)"
    },
    {
     "at": "game/v1.6-1.7.0.js:174",
@@ -10630,6 +11415,19 @@
     "removeAt": null,
     "note": "새 화면 바탕(1단계 ⑤ ⑥). 싸움 중에도 켜 둔다. style(--zo)만 쓰고 hidden만 보므로 스스로 다시 돌지 않는다. 싸움 중 매 장면 바뀌는 HUD 노드는 보지 않는다(body 자식 목록만, 하위 트리 아님)"
    }
+  ],
+  "removed": [
+   {
+    "at": "game/v1.0-1.2.js:96",
+    "how": "setInterval",
+    "every": "0.2초",
+    "does": "제목 화면이 없어지기를 기다렸다가 닉네임 · 패치 흐름(flow)을 부르고 멈춘다(자동 시험 · ?bc면 돌지 않음)",
+    "kind": "화면엿보기",
+    "removeAt": "1단계",
+    "removed": "1단계",
+    "instead": "UI 사건 title:gone(game/meta.js) · ready(start.js)를 켤 때 흐름(game/v1.0-1.2.js 끝)이 받는다. 자동 시험 · ?bc는 BOOTQ(boot.js)로 가른다",
+    "note": "파일:줄은 3.4.1 자리다(지금은 없다)"
+   }
   ]
  },
  "layers": {
@@ -10640,7 +11438,7 @@
    "JS style.zIndex": 9,
    "JS cssText": 3
   },
-  "note": "z-index를 쓰는 모든 곳: ui/legacy.css(옛 index.html <style>과 옛 JS가 넣던 <style>) · index.html 인라인 style · JS 인라인(style.zIndex · cssText). 1단계에 「층 표」(ui/legacy.css 끝)를 두고, 층 표가 덮어 쓰는 칸의 옛 CSS z-index 19곳은 지웠다. 인라인 · JS의 z(note에 「층 표가 덮어 쓴다」)는 효과가 없고 9단계에 걷는다. 층 표 밖의 z(.overlay 5 · 싸움 화면 안 #pad · #hud · 스킬 단추 속)는 그대로",
+  "note": "z-index를 쓰는 모든 곳: ui/legacy.css(옛 index.html <style>과 옛 JS가 넣던 <style>) · index.html 인라인 style · JS 인라인(style.zIndex · cssText). 1단계에 「층 표」(ui/legacy.css 끝)를 두고, 층 표가 덮어 쓰는 칸의 옛 CSS z-index 19곳은 지웠다. 켤 때 흐름을 고치며 #patchv · #nickv의 JS z(44 · 46)도 걷었다(3.4.1 52곳 − 21 + 층 표 한 줄 = 32). 인라인 · JS의 z(note에 「층 표가 덮어 쓴다」)는 효과가 없고 9단계에 걷는다. 층 표 밖의 z(.overlay 5 · 싸움 화면 안 #pad · #hud · 스킬 단추 속)는 그대로",
   "list": [
    {
     "sel": ".overlay",
@@ -10723,7 +11521,7 @@
    {
     "sel": "층 표(41칸)",
     "z": "var(--zo,var(--zb))!important",
-    "at": "ui/legacy.css:648",
+    "at": "ui/legacy.css:678",
     "src": "ui/legacy.css"
    },
    {
@@ -10916,7 +11714,6 @@
     "ids": [
      "#tower",
      "#res",
-     "#yh",
      "#build",
      "#forge",
      "#bench",
@@ -10935,6 +11732,7 @@
      "#bagv",
      "#keysv",
      "#jwv",
+     "#yh",
      "#yh-sheet",
      "#chatv"
     ]
@@ -10976,9 +11774,9 @@
     ]
    }
   ],
-  "note": "3.4.1 값: #sel 5(.overlay 규칙) · 설정 창 넷 7~8(인라인 style) · #tower 6(인라인) · #toast 59 · #revealv 60 · #resetv 58 · #chatv 12(유희 중 45!important). 1단계에 이 표로 바꿨다. 싸움 위 칸(float 20 · float-hi 25)은 띠 안에서 3.4.1의 위아래를 지키려고 기준을 한두 칸 올렸다(actual). 띠에서 벗어난 것 하나: #ping28은 띠로는 float지만 휴대폰 세로에서 ≡ · 💬 단추 위쪽에 겹쳐 그려지므로, 3.4.1처럼 지연 글이 단추 위에 보이도록 27(float-hi 끝)에 둔다(pointer-events:none이라 누르기는 지나간다). 띠가 바뀌어 달라진 것(뜻한 것): 물약 · 시너지 · 시련 · 빠른 채팅 · 지연 · 채팅 줄 · 편성 띠가 멈춤 · 창 · 메뉴 밑으로, 빠른 채팅 · ≡ · 교대 줄 · 물약이 편성 띠 위로, 손님 가림 #pzb(28)이 #pzs · #chat · #revealv 위로(3.4.1은 #pzb 30 < #chat 40 · #revealv 60, #pzs는 같은 30에 나중), 알림 #toast가 제목 밑으로(3.4.1은 59 > 제목 50). 부팅 막(body:not(.ready)::before)도 이 표에 있다(제목과 같은 80 · body 맨 앞이라 제목 밑, 알림 위). 오류로 ready가 붙지 않아도 12초 뒤 저절로 걷힌다(CSS 움직임 지연).",
+  "note": "3.4.1 값: #sel 5(.overlay 규칙) · 설정 창 넷 7~8(인라인 style) · #tower 6(인라인) · #toast 59 · #revealv 60 · #resetv 58 · #chatv 12(유희 중 45!important). 1단계에 이 표로 바꿨다. 싸움 위 칸(float 20 · float-hi 25)은 띠 안에서 3.4.1의 위아래를 지키려고 기준을 한두 칸 올렸다(actual). 띠에서 벗어난 것 하나: #ping28은 띠로는 float지만 휴대폰 세로에서 ≡ · 💬 단추 위쪽에 겹쳐 그려지므로, 3.4.1처럼 지연 글이 단추 위에 보이도록 27(float-hi 끝)에 둔다(pointer-events:none이라 누르기는 지나간다). 띠가 바뀌어 달라진 것(뜻한 것): 물약 · 시너지 · 시련 · 빠른 채팅 · 지연 · 채팅 줄 · 편성 띠가 멈춤 · 창 · 메뉴 밑으로, 빠른 채팅 · ≡ · 교대 줄 · 물약이 편성 띠 위로, 손님 가림 #pzb(28)이 #pzs · #chat · #revealv 위로(3.4.1은 #pzb 30 < #chat 40 · #revealv 60, #pzs는 같은 30에 나중), 알림 #toast가 제목 밑으로(3.4.1은 59 > 제목 50). 부팅 막(body:not(.ready)::before)도 이 표에 있다(제목과 같은 80 · body 맨 앞이라 제목 밑, 알림 위). 오류로 ready가 붙지 않아도 12초 뒤 저절로 걷힌다(CSS 움직임 지연). 결투 화면 #yh는 시트 띠(50)에 둔다: 친구 결투가 받아들여져 열리면 먼저 열어 둔 시트(#info · #keysv · #twinv · #jwv) 위에 오도록(3.4.1은 #yh 40 > 그 창들 7 · 9 · 9 · 30). 3.4.1과 위아래가 바뀐 곳(8단계에서 정함): 알림 #toast(70)가 편성 띠 #revealv(24) 위다(3.4.1은 #revealv 60 > #toast 59). 판 시작 몇 초 동안 싸움 중 알림이 편성 띠를 덮을 수 있다.",
   "source": "plan.tokens --z-*(층 표) · plan.architecture 「창 등록부」 · 1단계 ⑥",
-  "at": "ui/legacy.css:648",
+  "at": "ui/legacy.css:678",
   "actual": {
    "#dcb": 20,
    "#sybar": 21,
@@ -11003,7 +11801,7 @@
    "#res": 40,
    "#tower": 40,
    "#welcome": 40,
-   "#yh": 40,
+   "#yh": 50,
    "#achv": 50,
    "#bagv": 50,
    "#chatv": 50,
@@ -11811,15 +12609,15 @@
     "close": "「나가기」(#yh-out) · 그만두기(#yh-quit) · 끝 카드",
     "back": "stay",
     "esc": "stay",
-    "z": "40+연 차례",
+    "z": "50+연 차례",
     "inline_z": null,
-    "note": "뒤로 가기 · Esc로 닫히지 않는다(뒤로를 누른 뒤 탭: yuhui) · 결투 중 유희는 뒤로 가기로 닫지 않는다(계획: 판이 시작돼도 결투 중 #yh는 남김). 처음 결투면 길잡이 시트(#yh-sheet)가 위에 떠서 열 때 fn:YHD.tut=1로 건너뛰었다",
+    "note": "뒤로 가기 · Esc로 닫히지 않는다(뒤로를 누른 뒤 탭: yuhui) · 결투 중 유희는 뒤로 가기로 닫지 않는다(계획: 판이 시작돼도 결투 중 #yh는 남김). 처음 결투면 길잡이 시트(#yh-sheet)가 위에 떠서 열 때 fn:YHD.tut=1로 건너뛰었다 · 띠는 시트(1단계 손질): 친구 결투가 열리면 먼저 열어 둔 시트 위에 온다(3.4.1처럼 결투가 위)",
     "was": {
      "back": false,
      "esc": false,
      "z": "40"
     },
-    "band": "screen",
+    "band": "sheet",
     "reg": {
      "close": "결투가 끝났으면 나가기(친구 결투면 나간다고 알림 · yhClose)",
      "back": "결투 중이면 닫지 않고 「그만두기를 누른다」 알림, 끝났으면 닫힌다",
@@ -12117,7 +12915,7 @@
    "closeAll_begin": "ui/bridge.js:73",
    "esc_pop": "ui/base.js:164"
   },
-  "reg_note": "1단계: 25 id 모두 창 등록부에 올렸다(#sel은 바탕). back · esc는 고친 뒤 값(true = 맨 위 창 하나만 닫힘 · stay = 아무것도 바뀌지 않음), 3.4.1 값은 was에 남겼다. 뒤로/Esc는 ui/base.js가 head에서 잡아 둔 자리(옛 처리기보다 먼저)에서 ui/bridge.js가 맨 위 창 하나만 닫고, 열린 등록 창이 없으면 옛 사슬(backStep 12겹)로 넘긴다. 입력 칸이 열린 창 안이면 Esc도 그 창을 닫는다(메뉴 찾기 칸 · 싸움 채팅 칸은 옛 처리 그대로). 판이 시작되면(on(begin) · 손님 clientStart) UI.closeAll이 위에서부터 모두 닫는다"
+  "reg_note": "1단계: 25 id 모두 창 등록부에 올렸다(#sel은 바탕). back · esc는 고친 뒤 값(true = 맨 위 창 하나만 닫힘 · stay = 아무것도 바뀌지 않음), 3.4.1 값은 was에 남겼다. 뒤로/Esc는 ui/base.js가 먼저 잡아 둔 자리(옛 처리기보다 먼저)에서 ui/bridge.js가 맨 위 창 하나만 닫고, 열린 등록 창이 없으면 옛 사슬(backStep 12겹)로 넘긴다. 입력 칸이 열린 창 안이면 Esc도 그 창을 닫는다(메뉴 찾기 칸 · 싸움 채팅 칸은 옛 처리 그대로). 판이 시작되면(on(begin) · 손님 clientStart) UI.closeAll이 위에서부터 모두 닫는다"
  },
  "storage": {
   "savekeys": [
@@ -12338,14 +13136,26 @@
     "saved": "SAVEKEYS에 있음",
     "format": "json",
     "at": "ui/base.js:72",
-    "note": "화면이 쓰는 칸 {v, seen:{ch,ach,tip,news}, log(30), pre(3), dh(30일), fr, title}. 읽고 쓰기는 UI.store('ui')만(꼴 검사 · 깨지면 기본값 · 꼴에 없는 칸은 버린다). meta.js SAVEKEYS 배열에 있다 · 가져오기는 JSON 객체일 때만 받고 깨졌으면 그 칸만 건너뛴다 · resetAll(v1.9.11.js)이 지운다 · 기록을 지운 뒤(PFLOCK)에는 쓰지 않는다"
+    "note": "화면이 쓰는 칸 {v, seen:{ch,ach,tip,news}, log(30), pre(3), dh(30일), fr, title}. 읽고 쓰기는 UI.store('ui')만(꼴 검사 · 깨지면 기본값 · 꼴에 없는 칸은 버린다). meta.js SAVEKEYS 배열에 있다 · 가져오기는 JSON 객체일 때만 받고 깨졌으면 그 칸만 건너뛴다 · resetAll(v1.9.11.js)이 지운다 · 기록을 지운 뒤(PFLOCK)에는 쓰지 않는다. 1단계 끝에 이 칸을 읽고 쓰는 화면은 아직 없다(뒤 단계의 새 화면이 쓴다)",
+    "uses": [
+     "ui/base.js:72 읽기 · :73 쓰기 · :83 지우기(UI.store('ui')만 쓴다)",
+     "game/meta.js:60 SAVEKEYS",
+     "game/meta.js:64 가져오기(JSON 객체일 때만 받는다)",
+     "game/v1.9.11.js:35 기록 지우기(resetAll)"
+    ]
    },
    {
     "key": "aetherUiDev",
     "saved": "기기 전용",
     "format": "json",
     "at": "ui/base.js:72",
-    "note": "이 기기에만 두는 화면 칸 {pv 본 판, moved 어디로 갔나 본 것}. 읽고 쓰기는 UI.store('dev')만. SAVEKEYS에 넣지 않는다(가져오기로 덮이지 않게) · 기록 지우기에도 남는다. pv: 1단계부터 패치 내역은 pv ≠ VER일 때만 띄우고 「확인」에서 적는다(처음 온 사람은 띄우지 않고 적기만) — game/v1.0-1.2.js:103"
+    "note": "이 기기에만 두는 화면 칸 {pv 본 판, moved 어디로 갔나 본 것}. 읽고 쓰기는 UI.store('dev')만. SAVEKEYS에 넣지 않는다(가져오기로 덮이지 않게) · 기록 지우기에도 남는다. pv: 1단계부터 패치 내역은 pv ≠ VER일 때만 띄우고 「확인」에서 적는다(처음 온 사람은 띄우지 않고 적기만) — 자리는 uses. moved는 아직 쓰는 곳이 없다(뒤 단계에서 쓴다)",
+    "uses": [
+     "ui/base.js:72 읽기 · :73 쓰기 · :83 지우기(UI.store('dev')만 쓴다)",
+     "game/v1.0-1.2.js:94 패치 내역 「확인」 → pv=VER",
+     "game/v1.0-1.2.js:105 처음 온 사람 → 패치 내역 없이 pv=VER만 적는다",
+     "game/v1.0-1.2.js:106 돌아온 사람 → pv가 VER과 다를 때만 패치 내역"
+    ]
    }
   ]
  }

@@ -8,7 +8,7 @@ index.html의 id를 하나씩 지운 사본으로 게임을 열어 본다. 사�
 열기는 네 갈래다.
   fresh    처음 온 사람(빈 저장) · 자동 시험 표시(navigator.webdriver) 그대로
   back     돌아온 사람(이름 · 진행 · 하던 등반 · 친구 · 전적 · 마지막 탭 rec) · webdriver 그대로
-  fresh_h  처음 온 사람 · webdriver를 숨긴다 → 제목 → 닉네임 → 패치 내역 → 조작법 창 닫기
+  fresh_h  처음 온 사람 · webdriver를 숨긴다 → 제목 → 닉네임 → 첫 판 안내(연습 싸움). 패치 내역 · 조작법 창 단계는 그 창이 없으면 그냥 지나간다
   back_h   돌아온 사람 · webdriver를 숨긴다 → 제목 → 패치 내역 → 마지막 탭 기억(rec)
 id 말고도 class(.optbox 같은 것)와 data- 속성을 지운 사본도 연다(required_selectors).
 덧붙여 원래 index.html로 열면서 getElementById · querySelector(All) · closest · matches를 엿보아
