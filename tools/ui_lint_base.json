@@ -12,9 +12,9 @@
   "math_random": 211,
   "set_interval": 30,
   "z_index": 32,
-  "inline_style": 290,
+  "inline_style": 288,
   "important": 9,
-  "color_lit": 180,
+  "color_lit": 176,
   "colormix_nofb": 12,
   "storage_dyn": 5,
   "doc_listen": 55
@@ -195,8 +195,8 @@
    "html_concat": 1,
    "html_raw": 1,
    "z_index": 1,
-   "inline_style": 6,
-   "color_lit": 2
+   "inline_style": 5,
+   "color_lit": 1
   },
   "game/v1.9.8.js": {
    "wrap": 1
@@ -330,7 +330,7 @@
   },
   "index.html": {
    "z_index": 6,
-   "inline_style": 37
+   "inline_style": 36
   },
   "jeon1.js": {
    "math_random": 2
@@ -384,7 +384,7 @@
   "ui/legacy.css": {
    "z_index": 14,
    "important": 9,
-   "color_lit": 163,
+   "color_lit": 160,
    "colormix_nofb": 12
   },
   "wkits1.js": {
@@ -421,6 +421,16 @@
    "when": "2026-12-02",
    "ver": "3.4.1",
    "what": "inline_style 292→290, color_lit 211→180"
+  },
+  {
+   "when": "2026-12-02",
+   "ver": "3.4.1",
+   "what": "inline_style 290→288, color_lit 180→177"
+  },
+  {
+   "when": "2026-12-02",
+   "ver": "3.4.1",
+   "what": "color_lit 177→176"
   }
  ]
 }
