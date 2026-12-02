@@ -48,7 +48,9 @@ ui_base.json의 배치 지문도 그 글꼴로 잰 것이다. 글꼴을 못 받�
   python tools/ui_check.py                         # 크기 아홉 · 장면 전부(--jobs 3로 8분쯤. --update-base는 다시 재느라 10분쯤)
   python tools/ui_check.py --strict                # 알려진 실패도 실패로 친다(--strict-layout: 배치 지문이 바뀌어도 실패)
   python tools/ui_check.py --no-var --no-be        # 글자 크기 · 움직임 줄이기 판 / 뒤로 · Esc를 건너뛴다
-  python tools/ui_check.py --shots 폴더             # 확인점 × 크기마다 사진
+  python tools/ui_check.py --shots 폴더             # 확인점 × 크기마다 사진(--shots-var면 글자 크기 · 움직임 줄이기 판도 「크기·판」 폴더에)
+  python tools/ui_check.py --vars uiS,uiL --var-sizes 390x844,844x390   # 판과 그 판을 볼 크기를 고른다
+  python tools/ui_check.py --var-flows fight:1v1,tower,first:back      # 판(글자 크기 · 움직임 줄이기)을 싸움 · 등반 · 처음 화면 흐름에도 돌린다
   python tools/ui_check.py --root ../사본           # 다른 사본(앞 판 등)을 띄워 본다
   python tools/ui_check.py --update-base           # 배치 지문 · 계약 id 자리 · 작은 글 허용 목록을 tools/ui_base.json에 새로 쓴다(주인 「좋아」 뒤에만)
   python tools/ui_check.py --update-font           # 작은 글 허용 목록(font)만 새로 쓴다(전부 돌리면 바꾸고, 좁게 돌리면 본 것만 고친다)
@@ -57,13 +59,18 @@ ui_base.json의 배치 지문도 그 글꼴로 잰 것이다. 글꼴을 못 받�
   python tools/ui_check.py --json 결과.json         # 기계가 읽을 결과
   python tools/ui_check.py --list                  # 흐름 · 확인점 목록
   python tools/ui_check.py --make-store            # 돌아온 사람 저장(tools/fixtures/ui_store.json)을 지금 코드로 다시 만든다
+  python tools/ui_check.py --root ../앞 --struct-out 구조.json   # 앞 사본의 구조 지문을 쓴다
+  python tools/ui_check.py --struct 구조.json --struct-allow svg,use   # 지금 판이 그 구조와 같은지 본다(모양만 바꾼 판)
+구조 지문: 배치 지문은 색 · 글자 · 간격만 바꿔도 바뀐다. 모양만 바꾸는 판은 대신 tlib.struct_fp(보이는 요소의 깊이 · 태그 · id를
+  문서 차례로 적은 것)로 요소 수 · 차례 · 품는 관계가 그대로인지 본다. 기준과 지금 판을 같은 기계 · 같은 크기 · 같은 확인점으로 재어야 한다.
+  --struct-allow에 준 무늬의 요소(와 그 속)만 다르면 「허용한 바뀜」이다(아이콘을 더한 것 같은 일부러 한 바뀜).
 화면을 옮겨 입구 단추가 바뀌면: 창은 tools/ui_contract.json의 overlays[].open.how를, 손으로 쓴 흐름은 이 파일의 flows()를 고친다.
 """
 import argparse, fnmatch, json, multiprocessing as mp, os, re, sys, time, traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from tlib import ROOT, SIZES, serve, launch, boot, new_context, clock_js, until, layout_fp, report  # noqa: E402
+from tlib import ROOT, SIZES, serve, launch, boot, new_context, clock_js, until, layout_fp, struct_fp, report  # noqa: E402
 
 CONTRACT = os.path.join(HERE, 'ui_contract.json')
 BASE = os.path.join(HERE, 'ui_base.json')
@@ -105,7 +112,7 @@ CHECK_KO = {
     'overflow': '① 넘침', 'card': '① 칸 넘침', 'font': '① 글자 크기', 'small': '② 44px', 'cover': '② 가림', 'top': '③ 맨 위',
     'float': '③ 창 위에 뜬 것', 'stack': '④ 겹쳐 열기', 'back': '⑤ 뒤로 가기', 'esc': '⑤ Esc', 'dupid': '⑥ 같은 id', 'error': '⑦ 스크립트 오류',
     'csp': '⑦ 보안 정책', 'ids': '⑧ 계약 id', 'room': '⑨ 끼워 넣는 자리', 'bar': '막대 높이', 'first': '처음 화면 겹',
-    'qchat': '빠른 채팅 가림', 'left': '방 나간 뒤', 'entry': '입구 단추', 'open': '창이 열리지 않음', 'tool': '도구',
+    'qchat': '빠른 채팅 가림', 'left': '방 나간 뒤', 'entry': '입구 단추', 'open': '창이 열리지 않음', 'struct': '구조', 'tool': '도구',
 }
 CHECK_ORDER = list(CHECK_KO)
 
@@ -529,7 +536,7 @@ class Job:
             try:
                 fp = layout_fp(pg, c['fp'])
                 want = self.opt.get('base_fp', {}).get('%s|%s' % (self.size, label))
-                if self.opt.get('update') or (want and fp != want):
+                if not self.opt.get('struct') and (self.opt.get('update') or (want and fp != want)):
                     for _ in range(2):   # 엿보기 타이머가 덧붙이는 칸이 아직 안 붙었을 수 있다
                         pg.wait_for_timeout(700)
                         pg.evaluate('()=>__uc.settle()')
@@ -541,8 +548,24 @@ class Job:
                 out['fp'] = fp
             except Exception:
                 out['fp'] = None
-        if self.var == '' and self.opt.get('shots'):
-            d = os.path.join(self.opt['shots'], self.size)
+            # 구조 지문(--struct · --struct-out): 배치 지문을 다시 재지 않고, 늘 같은 기다림(0.7초씩 두 번까지) 뒤 같아진 값을 쓴다.
+            # 기준 판과 지금 판이 같은 때에 재야 엿보기 타이머가 덧붙이는 칸까지 같게 본다
+            if self.opt.get('struct'):
+                try:
+                    s0 = struct_fp(pg, c['fp'], detail=True)
+                    for _ in range(2):
+                        pg.wait_for_timeout(700)
+                        pg.evaluate('()=>__uc.settle()')
+                        s1 = struct_fp(pg, c['fp'], detail=True)
+                        same = s1[0] == s0[0]
+                        s0 = s1
+                        if same:
+                            break
+                    out['struct'] = [s0[0], s0[1]]
+                except Exception:
+                    out['struct'] = None
+        if self.opt.get('shots') and (self.var == '' or self.opt.get('shots_var')):
+            d = os.path.join(self.opt['shots'], self.size + ('·' + self.var if self.var else ''))
             os.makedirs(d, exist_ok=True)
             try:
                 pg.screenshot(path=os.path.join(d, re.sub(r'[^\w.\-가-힣]+', '_', label) + '.png'), animations='disabled', caret='hide')
@@ -976,9 +999,16 @@ def main():
     ap.add_argument('--strict', action='store_true', help='알려진 실패도 실패로 친다')
     ap.add_argument('--strict-layout', action='store_true', help='배치 지문이 기준과 다르면 실패')
     ap.add_argument('--no-var', action='store_true', help='글자 크기 · 움직임 줄이기 판을 건너뛴다')
+    ap.add_argument('--vars', default='', help='쉼표로 돌릴 판(uiS · uiL · rm, 기본은 셋 다)')
+    ap.add_argument('--var-sizes', default='', help='쉼표로 판(글자 크기 · 움직임 줄이기)을 볼 크기(기본 390x844 · 360x640, --quick은 390x844)')
+    ap.add_argument('--var-flows', default='', help='쉼표로 판도 돌릴 흐름 이름 앞부분(기본은 메뉴 탭과 계약의 창만. 예: fight:1v1,tower,first:back)')
+    ap.add_argument('--shots-var', action='store_true', help='--shots에 판(글자 작게 · 크게 · 움직임 줄이기)도 찍는다(폴더 「크기·판」)')
     ap.add_argument('--no-be', action='store_true', help='뒤로 · Esc 점검을 건너뛴다')
     ap.add_argument('--list', action='store_true', help='흐름 · 확인점 목록')
     ap.add_argument('--make-store', action='store_true', help='돌아온 사람 저장(tools/fixtures/ui_store.json)을 다시 만든다')
+    ap.add_argument('--struct', default='', help='구조 지문 파일(--struct-out으로 만든 것)과 견준다: 요소 수 · 차례 · 품는 관계가 다르면 실패')
+    ap.add_argument('--struct-out', default='', help='구조 지문(확인점 × 크기마다 보이는 요소의 깊이 · 태그 · id 목록)을 이 파일에 쓴다')
+    ap.add_argument('--struct-allow', default='', help='쉼표로 「태그」나 「태그#id」 무늬(fnmatch): 이것만 더하거나 뺀 차이는 「허용한 바뀜」으로 친다(예: svg,use,i)')
     a = ap.parse_args()
 
     contract = load_json(CONTRACT, None)
@@ -1037,15 +1067,24 @@ def main():
         vf = [f['id'] for f in F if f.get('var')]
         if a.quick:
             vf = [x for x in vf if x == 'tabs' or x in ('win:info', 'win:achv', 'win:keysv', 'win:welcome')]
-        vs = [s for s in (VAR_SIZES_QUICK if a.quick else VAR_SIZES) if s in sizes] or sizes[:1]
+        vf += [f['id'] for f in F if f['id'] not in vf and any(f['id'].startswith(p) for p in a.var_flows.split(',') if p)]
+        vs = [s for s in (a.var_sizes.split(',') if a.var_sizes else (VAR_SIZES_QUICK if a.quick else VAR_SIZES)) if s in sizes] or sizes[:1]
+        vv = [v for v in (a.vars.split(',') if a.vars else VARIANTS) if v in VARIANTS]
         if vf:
-            tasks += [(s, v, vf, 'main') for v in VARIANTS for s in vs]
+            tasks += [(s, v, vf, 'main') for v in vv for s in vs]
     # 무거운 일(보통 판 · 뒤로/Esc)을 먼저 나눠 준다
     tasks.sort(key=lambda t: (t[3] != 'be', t[1] != ''))
     base0 = load_json(BASE, {})
-    opt = {'shots': os.path.abspath(a.shots) if a.shots else '', 'cps': want_cps if pats else [],
+    opt = {'shots': os.path.abspath(a.shots) if a.shots else '', 'shots_var': bool(a.shots_var), 'cps': want_cps if pats else [],
            'base_fp': base0.get('fp', {}) if isinstance(base0, dict) else {}, 'update': bool(a.update_base),
-           'font_ok': base0.get('font', {}) if isinstance(base0, dict) else {}}
+           'font_ok': base0.get('font', {}) if isinstance(base0, dict) else {}, 'struct': bool(a.struct or a.struct_out)}
+    st_base = None
+    if a.struct:
+        st_base = load_json(os.path.abspath(a.struct), None)
+        if not isinstance(st_base, dict) or 'st' not in st_base:
+            print('구조 지문 파일을 읽지 못했다:', a.struct, '(--struct-out으로 만든다)')
+            print('실패')
+            sys.exit(1)
     print('화면 점검: 크기 %d(%s) · 흐름 %d · 확인점 %d · 뒤로/Esc %s · 판 %s · 일 %d개를 %d개씩' % (
         len(sizes), ', '.join(sizes), len(F), len(want_cps),
         ', '.join(be_sizes) or '안 봄', ', '.join(sorted({t[1] or '보통' for t in tasks})), len(tasks), a.jobs), flush=True)
@@ -1158,6 +1197,60 @@ def main():
     fresh_fp = sorted(k for k in fps if k not in base_fp)
     skipped = sorted({(c['cp'], c['skip']) for c in cps if c.get('skip')})
 
+    # 구조 지문(--struct · --struct-out): 보통 판의 확인점 × 크기마다 [지문, 「깊이:태그#id」 목록]
+    sts = {}
+    for c in cps:
+        if c.get('var') == '' and c.get('struct'):
+            sts['%s|%s' % (c['size'], c['cp'])] = c['struct']
+    st_same, st_allowed, st_changed, st_fresh = [], [], [], []
+    allow_pats = [p for p in a.struct_allow.split(',') if p]
+
+    def st_diff(x, y):
+        """두 목록의 차이: [('-'|'+', 「깊이:태그#id」), …]"""
+        import difflib
+        d = []
+        for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, x, y, autojunk=False).get_opcodes():
+            if op in ('delete', 'replace'):
+                d += [('-', v) for v in x[i1:i2]]
+            if op in ('insert', 'replace'):
+                d += [('+', v) for v in y[j1:j2]]
+        return d
+
+    def st_allowed_item(v):
+        name = v.split(':', 1)[1]
+        return any(fnmatch.fnmatchcase(name, p) or fnmatch.fnmatchcase(name.split('#')[0], p) for p in allow_pats)
+    if st_base is not None:
+        bst = st_base.get('st', {})
+        for k in sorted(sts):
+            if k not in bst:
+                st_fresh.append(k)
+                continue
+            if bst[k][0] == sts[k][0]:
+                st_same.append(k)
+                continue
+            d = st_diff(bst[k][1], sts[k][1])
+            # 허용한 무늬의 요소와 그 속은 양쪽에서 빼고 다시 견준다
+            def strip(L):
+                out, cut = [], None
+                for v in L:
+                    dep = int(v.split(':', 1)[0])
+                    if cut is not None and dep > cut:
+                        continue
+                    cut = None
+                    if allow_pats and st_allowed_item(v):
+                        cut = dep
+                        continue
+                    out.append(v)
+                return out
+            if allow_pats and strip(bst[k][1]) == strip(sts[k][1]):
+                st_allowed.append((k, d))
+                continue
+            st_changed.append((k, d))
+            cp_name = k.split('|', 1)[1]
+            new.append({'check': 'struct', 'cp': cp_name, 'size': k.split('|', 1)[0], 'var': '', 'target': cp_name,
+                        'text': '구조가 기준과 다르다(요소 %d → %d): %s' % (len(bst[k][1]), len(sts[k][1]),
+                                                                    ' '.join('%s%s' % x for x in d[:6]) + (' …' if len(d) > 6 else ''))})
+
     # 덮은 창(계약 창 열쇠마다 확인점이 하나는 있어야 한다)
     covers = {}
     for f in F_all:
@@ -1232,6 +1325,22 @@ def main():
             lines.append('  … 외 %d' % (len(changed) - 40))
     else:
         lines.append('\n배치 지문 %d개(기준 파일이 없다 · --update-base로 만든다)' % len(fps))
+    if st_base is not None:
+        lines.append('\n구조 지문(%s): 기준과 같음 %d · 허용한 바뀜 %d · 바뀜 %d · 기준에 없음 %d' % (
+            os.path.basename(a.struct), len(st_same), len(st_allowed), len(st_changed), len(st_fresh)))
+        for k, d in st_changed[:30]:
+            lines.append('  바뀜 %s: %s' % (k, ' '.join('%s%s' % x for x in d[:10]) + (' … 외 %d' % (len(d) - 10) if len(d) > 10 else '')))
+        for k, d in st_allowed[:10]:
+            lines.append('  허용 %s: %s' % (k, ' '.join('%s%s' % x for x in d[:6]) + (' …' if len(d) > 6 else '')))
+        if st_fresh:
+            lines.append('  기준에 없음: ' + ', '.join(st_fresh[:20]) + (' …' if len(st_fresh) > 20 else ''))
+    if a.struct_out:
+        with open(os.path.abspath(a.struct_out), 'w', encoding='utf8') as f:
+            json.dump({'v': 1, 'made': time.strftime('%Y-%m-%d %H:%M'), 'root': root, 'sizes': sizes,
+                       'note': '「크기|확인점」마다 [tlib.struct_fp 지문, 보이는 요소의 「깊이:태그#id」 목록]',
+                       'st': dict(sorted(sts.items()))}, f, ensure_ascii=False)
+            f.write('\n')
+        lines.append('구조 지문을 썼다: %s (%d개)' % (a.struct_out, len(sts)))
     cnotes = sorted({re.sub(r'127\.0\.0\.1:\d+', '127.0.0.1', n['text']) for n in notes})   # 포트는 실행마다 달라 뺀다
     if cnotes:
         lines.append('\n참고(실패로 치지 않음) %d: %s' % (len(cnotes), ' / '.join(x[:140] for x in cnotes[:8])))
@@ -1296,7 +1405,8 @@ def main():
             'known_ids': sorted(hit_known), 'fixed': [k['id'] for k in fixed], 'unseen_known': [k['id'] for k in unseen],
             'skipped': [list(s) for s in skipped], 'fp': fps, 'fp_changed': changed, 'fp_new': fresh_fp, 'notes': cnotes,
             'ids_not_seen': not_seen_ok, 'uncovered': uncovered,
-            'checkpoints': [{k: v for k, v in c.items() if k != 'ids'} for c in cps], 'times': times}
+            'checkpoints': [{k: (v[0] if k == 'struct' and v else v) for k, v in c.items() if k != 'ids'} for c in cps], 'times': times,
+            'struct_changed': [k for k, _ in st_changed], 'struct_allowed': [k for k, _ in st_allowed], 'struct_new': st_fresh}
     sys.exit(report('ui_check', ok, lines, a.json or None, data))
 
 
