@@ -24,8 +24,8 @@
   /* 캐릭터 등급 색(engine.js GCOL과 같은 값이다. 바꾸지 않는다) */
   --g-gohwa:#b9c3ea; --g-seosa:#c6a1ff; --g-jeonseol:#e3c377;
   /* 장비 · 권능 등급 사다리(◆ 수로도 가른다): 공설 ◇ · 고화 ◆ · 설화 ◆◆ · 서사 ◆◆◆ · 전설 ◆◆◆◆ · 신화 ✦ · 히든 · 조합 */
-  --g-gong:#9aa3b5; --g-goh:#b9c3ea; --g-seol:#7ec8ff; --g-seo:#c6a1ff; --g-jeon:#e3c377; --g-sin:#fff6d6; --g-hid:#7fe3b5; --g-jo:#ffb86b;
-  --g-gong-a:rgba(154,163,181,.12); --g-goh-a:rgba(185,195,234,.12); --g-seol-a:rgba(126,200,255,.13); --g-seo-a:rgba(198,161,255,.14); --g-jeon-a:rgba(227,195,119,.15);
+  --g-gong:#a8b1c6; --g-goh:#b9c3ea; --g-seol:#7ec8ff; --g-seo:#c6a1ff; --g-jeon:#e3c377; --g-sin:#fff6d6; --g-hid:#7fe3b5; --g-jo:#ffb86b;
+  --g-gong-a:rgba(168,177,198,.12); --g-goh-a:rgba(185,195,234,.12); --g-seol-a:rgba(126,200,255,.13); --g-seo-a:rgba(198,161,255,.14); --g-jeon-a:rgba(227,195,119,.15);
   /* 글꼴: 제목 · 이름 · 도장(Hahmlet 600 · 800) / 글 · 단추 · 숫자(Gothic A1 400 · 600 · 800) / 방 코드 · 저장 글 · 체력 숫자 · 대기 초 */
   --font-display:"Hahmlet","Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif;
   --font-body:"Gothic A1","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
