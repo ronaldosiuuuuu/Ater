@@ -590,20 +590,6 @@ body.land #toast{bottom:auto}
 /* ━━━━ 확인된 버그 (1단계) ━━━━ */
 /* 기록 탭 업적 칸(#ach-open)의 진행 막대: 세로로 쌓는 칸(.tool) 안에서 flex-basis:100%가 높이로 읽혀 0이 되던 것을 제 높이(5px)로 */
 .tool .mbar{flex:none}
-/* ━━━━ 등반 고를 것 먼저 (1단계 · 임시: 6단계에 등반 화면을 새로 그리면 걷는다) ━━━━
-   등반 창(#tw-body, 세로 flex)에서 고를 것(보상 · 길 · 상인 카드와 그 곁 단추)을 머리 바로 밑으로 올린다. 보이는 차례만 바꾸고 DOM 차례는 그대로다:
-   손님에게 보내는 카드 목록(game/v1.3-1.5.js tvChoices)과 앞 판 덩어리들이 자리를 찾는 일은 DOM 차례를 쓴다.
-   차례: 머리(header.brand) -3 · 방금 싸움 요약(.sum294) -2 · 고를 것 -1 · 나머지(상태 · 주시 · 함께하는 사람 · 가진 것) 0 · 아래 단추 줄(.dock)은 맨 끝.
-   고를 것: 보상 [data-rw] · 길 [data-path] · 상인 [data-buy] 카드, 카드 곁의 「스킬 설명」 [data-syct], 다시 뽑기 칸 #co-host, 권능 레벨 올리기 #tw-lv.
-   함께 등반 손님은 고를 것이 내 것 칸(#co-mine) 안에 있다. 고를 것이 있을 때(.pick: game/v2.1.js coMine이 단다) 그 칸을 풀어(display:contents) 안의 고를 것만 올린다:
-   두 번째 제목(「내 보상을 하나 고른다」 · 「내 상인」) · 다시 뽑기 #co-rr · 카드 [data-crw] · [data-cbuy] · 「스킬 설명」 · #co-lv · 「다 봤다」 #co-done.
-   내 상태(체력 · 권능 칸 · 시너지)는 그 아래에 남는다(풀린 칸 안의 줄 사이는 방장 화면의 같은 줄과 같아진다). 고를 것이 없을 때(길 · 기다림)는 칸 그대로다 */
-#tw-body>header.brand{order:-3}
-#tw-body>.sum294{order:-2}
-#tw-body>[data-rw],#tw-body>[data-path],#tw-body>[data-buy],#tw-body>[data-syct],#tw-body>#co-host,#tw-body>#tw-lv{order:-1}
-#tw-body>#co-mine.pick{display:contents}
-#co-mine.pick>h2~h2,#co-mine.pick>#co-rr,#co-mine.pick>[data-crw],#co-mine.pick>[data-cbuy],#co-mine.pick>[data-syct],#co-mine.pick>#co-lv,#co-mine.pick>#co-done{order:-1}
-
 /* ━━━━ 층 표 (1단계 · ui/base.js 창 등록부와 짝) ━━━━
    창과 싸움 위 칸이 쌓이는 차례를 이 한 곳에서 정한다(tools/ui_contract.json layer_plan). 아래 칸의 z-index는 여기 말고 쓰지 않는다.
    띠: 싸움 위 표시 20 · 싸움 위 누르는 것 25 · 손님 가림 28 · 고르는 화면(메뉴) 30 · 멈춤 35 · 쌓는 화면 40 · 시트 50 · 확인 · 묻는 창 60 ·

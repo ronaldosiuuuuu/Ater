@@ -10267,12 +10267,12 @@
    "name": "tvChoices()",
    "from": "#tw-body 안 .bcard[data-rw|data-path|data-buy]의 b · p 글",
    "goes": "방장 → 손님 tw 메시지의 고를 카드 목록(ch)과 sig",
-   "rule": "등반 카드 DOM 차례 · 글이 곧 자료. 6단계에 tvFromData가 그린 직후 동기로 같은 꼴 · sig를 낸다",
+   "rule": "6단계부터 화면 DOM이 아니라 등반 자료에서 만든다(game/flow.js tvFromData: core.js twCardsH의 덧칠 전 카드 HTML을 떨어진 문서에서 읽는다). 글 · 색 꼴과 sig는 앞 판과 같다(tower_check 녹화)",
    "at": [
     "game/v1.3-1.5.js:17",
     "game/v1.3-1.5.js:19"
    ],
-   "note": "1단계에 등반 창의 보이는 차례만 CSS order로 바꿨다(ui/legacy.css 「등반 고를 것 먼저」: 머리 · 방금 싸움 요약 · 고를 것이 먼저). DOM 차례는 그대로라 이 목록 · sig는 앞 판과 같다(tower_check 녹화). 손님의 내 것 칸(#co-mine)은 고를 것이 있을 때 .pick(game/v2.1.js coMine)이 붙어 풀린다"
+   "note": "1단계에 등반 창의 보이는 차례만 CSS order로 바꿨다(6단계에 ui/screens.css 「등반」으로 옮김: 머리 · 방금 싸움 요약 · 고를 것이 먼저). DOM 차례는 그대로라 이 목록 · sig는 앞 판과 같다(tower_check 녹화). 손님의 내 것 칸(#co-mine)은 고를 것이 있을 때 .pick(game/v2.1.js coMine)이 붙어 풀린다"
   },
   {
    "name": "pz",
@@ -11053,8 +11053,8 @@
    "css_in_index_html": 0,
    "css_in_js": 0,
    "read_at": [
-    "ui/legacy.css:607",
-    "ui/legacy.css:668",
+    "ui/legacy.css:594",
+    "ui/legacy.css:655",
     "game/meta.js:102",
     "game/v1.0-1.2.js:108"
    ]
@@ -11112,12 +11112,12 @@
   }
  ],
  "timers": {
-  "count": 50,
+  "count": 51,
   "setInterval": 30,
   "by_kind": {
    "음악": 1,
    "망": 11,
-   "화면엿보기": 27,
+   "화면엿보기": 28,
    "셈": 4,
    "그림": 7
   },
@@ -11127,7 +11127,7 @@
    "7단계": 3,
    "5단계": 2,
    "3단계": 4,
-   "9단계": 7
+   "9단계": 8
   },
   "note": "setInterval 전부(3.4.1 31곳 · 1단계에 하나를 걷어 30곳) + requestAnimationFrame 고리 · 장면 고리 안에서 되풀이하는 DOM 쓰기 · 스스로 다시 거는 setTimeout · MutationObserver. removeAt은 계획 architecture의 타이머 전수표 기준(없으면 null = 남기는 셈 · 망 · 그림). 9단계 기준: 화면엿보기 0곳 + 셈 · 망만. 한 번만 도는 setTimeout(0~1.5초 뒤 한 번 · fitSk 같은 requestAnimationFrame 한 번)은 넣지 않았다. peerjs.min.js는 바깥 라이브러리라 뺐다. 1단계에 제목이 닫히기를 0.2초마다 엿보던 타이머(v1.0-1.2.js)를 걷고 UI 사건(title:gone · ready)으로 바꿨다(걷은 것은 removed에 둔다). 제목 별 그림(meta.js raf)은 1단계에 걷기로 했으나 제목을 1초 보이기로 해서(결정 2) 남기고 UI.rand로 바꿨다(removeAt null). 창 등록부의 MutationObserver(ui/base.js)를 더했다",
   "list": [
@@ -11554,6 +11554,15 @@
     "kind": "화면엿보기",
     "removeAt": "9단계",
     "note": "5단계 결과 정산. 9단계에 showResult 사슬을 접을 때 맨 끝에서 UI.res.draw를 부르고 걷는다"
+   },
+   {
+    "at": "ui/screens/tower.js:123",
+    "how": "observer",
+    "every": "등반 창(#tw-body)의 자식이 바뀔 때(옛 그리기가 다 끝난 뒤 한 번)",
+    "does": "등반이면 맨 위 상태 띠 · 도장 · 단계 줄 · 「이번 등반」 카드를 붙인다(towerScreen · coopInfo · coMine을 감싸지 않으려고)",
+    "kind": "화면엿보기",
+    "removeAt": "9단계",
+    "note": "6단계. 첫 화면(규칙 접기 · 캐릭터 줄) · 카드 아이콘 · 위험 눈금 · 시너지 칩 · 상인 차례 · 주시 접기도 여기서 붙인다. 9단계에 towerScreen · towerHome · coMine · coopInfo 사슬을 접을 때 맨 끝에서 UI.tw.frame을 부르고 걷는다"
    }
   ],
   "removed": [

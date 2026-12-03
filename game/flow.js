@@ -31,3 +31,20 @@ function msClaimAll(){ const M=msRoll(); let c=0,s=0,n=0; for(const m of M.dl.co
   PF.coin+=c; PF.star+=s; try{ if(PF.cnt&&typeof PF.cnt.claim==='number') PF.cnt.claim+=n; }catch(x){} pfSave(); sfx('win'); toast('임무 '+n+'개 · 코인 +'+c.toLocaleString()+(s?' · 별무리 +'+s:''),3000); hubCard(); try{ achCheck({}); }catch(x){} return {n,c,s}; }
 
 function rewardNote(t,ms){ try{ if(window.UI&&UI.res&&UI.res.eat(t)) return; }catch(x){} toast(t,ms); }
+
+/* ── 등반: 셈과 그리기를 나눈다(4.0) ──
+   towerScreen(lost) = twPrep(lost) → 그리기 → coopSend(함께 등반이면). 층 시작 · 고름 · 메시지 · 다시 들어옴 · 사람 수 바뀜처럼
+   셈이 바뀐 뒤에만 부른다. towerRender(lost)는 그리기만 한다: 사건 · 글자 크기 · 탭 옮김 같은 다시 그리기는 이것을 불러
+   가만히 있어도 손님에게 다시 보내지 않고 twAffix 난수도 더 돌지 않는다.
+   coopSend는 다 그린 뒤(game/v3.0.0.js 맨 바깥 겹 끝)에 돈다. 손님에게 보내는 고를 것 목록은 화면이 아니라 자료에서 만든다(tvFromData).
+   twPrep 차례는 옛 감싸기 차례 그대로다: jwFonts → coFixOnce → 손님 상인 비우기 → potFix → twFix20 → twAffix(정예면 난수 1번) */
+function twPrep(lost){ jwFonts(); coFixOnce();
+  if(lost||typeof TW==='undefined'||!TW) return;
+  if(coOn()&&!TW.shop){ for(const k in (TW.co||{})) if(TW.co[k].shop){ TW.co[k].shop=null; TW.co[k].shopCut=0; } }
+  potFix(); twFix20(); twAffix(); }
+function towerRender(lost){ towerRender.only=(towerRender.only|0)+1; try{ return towerScreen(lost); }finally{ towerRender.only--; } }
+towerRender.only=0;
+/* tvFromData(): 손님에게 보내는 고를 것 목록 [{a,t,p,col,dis}]. 등반 자료(TW.rew · shop · fork)로 덧칠 전 카드(core.js twCardsH)를
+   떨어진 노드에 만들어 읽는다 — 글 · 색 꼴이 옛 화면 카드와 글자 하나까지 같고, 화면이 어떻게 덧칠되었든 같은 목록 · sig가 나온다 */
+function tvFromData(){ if(typeof TW==='undefined'||!TW||!(TW.rew||TW.shop||TW.fork)) return []; const d=new DOMParser().parseFromString(twCardsH(),'text/html').body;   /* 우리가 만든 카드 HTML(글은 core.js에서 이미 esc) · 화면에 붙지 않는다 */
+  return [...d.querySelectorAll('.bcard[data-rw],.bcard[data-path],.bcard[data-buy]')].map(b=>({a:b.dataset.rw!==undefined?'rw':b.dataset.path!==undefined?'path':'buy',t:b.querySelector('b')?b.querySelector('b').textContent:'',p:b.querySelector('p')?b.querySelector('p').textContent:'',col:b.style.borderLeftColor||'',dis:!!b.disabled})); }

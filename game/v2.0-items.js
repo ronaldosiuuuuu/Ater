@@ -139,7 +139,7 @@ on('begin',()=>{ if(!twOn()) return;
 { const st=twSettle; twSettle=function(w){ const live=TW&&TW.on&&!TW.fin,r=st.apply(this,arguments); try{ if(live&&TW&&TW.fin==='win'&&TW.pw.includes('n:피의 맹세')){ twGrowAdd('n:피의 맹세',1,15); twStore(); } }catch(x){} return r; }; }
 
 /* ── 화면: 물약 주머니 · 세트 · 고유 시너지 ── */
-{ const ts=towerScreen; towerScreen=function(lost){ if(!lost&&TW) potFix(); const r=ts.apply(this,arguments);
+{ const ts=towerScreen; towerScreen=function(lost){ /* potFix는 twPrep(game/flow.js) */ const r=ts.apply(this,arguments);
     try{ if(lost||!TW||$('sy-extra')) return r; const at=$('sy-line')||$('tw-inv'); if(!at) return r; const L=[],P=twPots(),sn=twSetN();
       if(hasK(UNIQ,TW.key)) L.push('고유 시너지 「'+UNIQ[TW.key][0]+'」: '+UNIQ[TW.key][1]);
       for(const s in sn) L.push(TWSET[s].name+' '+sn[s]+'/3'+(sn[s]>=2?' · '+TWSET[s].t2:'')+(sn[s]>=3?' · '+TWSET[s].t3:''));

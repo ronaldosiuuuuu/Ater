@@ -282,7 +282,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('#sywin-x')) return s
   const s=e.target.closest('[data-sysk]'); if(s&&!TW.on){ const nm=s.dataset.sysk,tiers=synTiers(twCount(),twIds()),free=twKitFree(TW.key); let L=twSkPick(TW.key,twIds(),tiers).map(x=>CH[x[0]].skills[x[1]].name);
     const off=new Set(TW.skOff||[]); if(L.includes(nm)){ L=L.filter(x=>x!==nm); off.add(nm); } else if(L.length<free){ L.push(nm); off.delete(nm); } else return toast('먼저 하나를 내린다'); TW.sk=L; TW.skOff=[...off]; twStore(); sySkWin(); } });
 /* 등반 화면: 시너지 줄 · 단추 · 보상 칸의 시너지 안내 · 카드 원문 단추 · 정예 강화 */
-{ const ts=towerScreen; towerScreen=function(lost){ if(!lost&&TW){ twFix20(); twAffix(); } const r=ts.apply(this,arguments);
+{ const ts=towerScreen; towerScreen=function(lost){ /* twFix20 · twAffix는 twPrep(game/flow.js) */ const r=ts.apply(this,arguments);
     try{ if(lost||!TW) return r; const body=$('tw-body'),n=twCount(),anchor=$('tw-inv')||body.querySelector(':scope>p.sub'); if(!anchor||$('sy-line')) return r;
       const tiers=synTiers(n,twIds()),cands=twSkCands(TW.key,twIds(),tiers),needFree=CH[TW.key].grade==='고화'&&TW.floor===1;
       let h='<div id="sy-line">'+syRow(n)+'<div class="sy-btns">'+(needFree?'<button class="ghost" id="sy-free" type="button">자유 표식'+(twFree()?': '+esc(TW.free):' 고르기')+'</button>':'')+(cands.length?'<button class="ghost" id="sy-sk" type="button">스킬 고르기 ('+Math.min(cands.length,twKitFree(TW.key))+'/'+cands.length+')</button>':'')+'</div></div>';

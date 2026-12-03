@@ -10,7 +10,10 @@
    UI.vm.pfSnap()        판이 시작될 때 찍어 두는 값(코인 · 별무리 · 경험치 · 받은 업적 · 임무 진행). 결과 정산이 뒤의 값과 견준다
    UI.vm.resultVM(ctx)   결과 화면 값: 갈래(win · lose · stop · practice · spect) · 등급 · 장부(판 · 업적 · 레벨 · 임무 · 그 밖 + 합계) · 경험치 · 진행 · 요약.
                          ctx = {snap: 시작 때 pfSnap, gain: 그 판 보상 {c,st}(방장 · 혼자만 안다), claims: 결과에서 받은 임무}
-   UI.vm.boxVM()         보상함 값: 오늘 · 이번 주 임무(진행 · 받기) · 남은 시간 · 받은 소식(aetherUI.log) · 새 소식 수 */
+   UI.vm.boxVM()         보상함 값: 오늘 · 이번 주 임무(진행 · 받기) · 남은 시간 · 받은 소식(aetherUI.log) · 새 소식 수
+   UI.vm.towerVM()       등반 화면 값. 혼자 · 방장은 TW, 손님은 방장이 보내 준 내 주머니(NET.twMe)와 고를 것(coopInfo.last)에서 같은 꼴로 만든다:
+                         {role, ph(none · next · rew · shop · fork · fight · wait), floor(오를 층), cleared, best, name, hp, max, gold, pw, cap,
+                          rank, rewN, call(부름이 기다림), step(1 보상 · 2 부름 · 3 길 · 0), boss{at,left,lord}, rail[{f,st,boss}], next{name,tag}, list[{a,i,t,id,price,sold,can}]} */
 (()=>{ 'use strict';
   if(!window.UI||UI.vm) return;
   const V={};
@@ -177,6 +180,30 @@
       dayLeft:(hh?hh+'시간 ':'')+mm+'분', weekLeft:days?days+'일 '+hh+'시간':(hh?hh+'시간 ':'')+mm+'분',
       log, fresh:log.filter(x=>num(x.at)>seenAt).length };
   };
+
+  /* ── 등반 ── 층 열 칸 단위의 진행 줄(5층마다 보스, 15층마다 마왕) */
+  const twRail=f=>{ const base=Math.floor(Math.max(0,f-1)/10)*10,L=[]; for(let i=1;i<=10;i++){ const x=base+i; L.push({f:x,st:x<f?'done':x===f?'now':'',boss:x%5?0:x%15?1:2}); } return L; };
+  const twBoss=f=>{ const at=Math.ceil(Math.max(1,f)/5)*5; return {at,left:at-f,lord:at%15===0}; };
+  const twTag=n=>!n?'':n.lord?'lord':n.boss?'boss':n.elite?'elite':n.curse?'curse':n.horde?'horde':'';
+  V.towerVM=()=>{ const role=V.roomRole(); const v={role,ph:'none',floor:0,cleared:0,best:safe(()=>num(PF.tw.best),0),name:'',hp:0,max:0,gold:0,pw:0,cap:0,rank:'',rewN:0,call:false,step:0,boss:null,rail:[],next:null,list:[]};
+    const fin=()=>{ v.cleared=Math.max(0,v.floor-1); v.boss=v.floor?twBoss(v.floor):null; v.rail=v.floor?twRail(v.floor):[];
+      v.step=v.ph==='rew'?1:v.call?2:v.ph==='fork'?3:0; return v; };
+    const item=(a,gold)=>(r,i)=>({a,i,t:String(r.t||''),id:String(r.id||''),price:num(r.price),sold:!!r.sold,can:a!=='buy'||(!r.sold&&gold>=num(r.price))});
+    if(role==='guest'){ const d=safe(()=>NET.twMe,null); if(!d) return fin(); const info=safe(()=>coopInfo.last,null);
+      v.floor=num(d.floor); v.name=safe(()=>CH[d.key].name,''); v.hp=num(d.hp); v.max=num(d.max); v.gold=num(d.gold); v.pw=safe(()=>d.pw.length,0); v.cap=num(d.cap)||safe(()=>plCap(v.floor),0);
+      v.rewN=num(d.rewN); v.call=!!safe(()=>d.jw.call&&d.jw.call.length,false);
+      const ch=info&&num(info.floor)===v.floor&&Array.isArray(info.ch)?info.ch:[];
+      v.ph=d.on?'fight':d.rew?'rew':d.shop?'shop':ch.length&&ch[0].a==='path'?'fork':'wait';
+      v.list=v.ph==='rew'?d.rew.map(item('rw')):v.ph==='shop'?d.shop.map(item('buy',v.gold)):v.ph==='fork'?ch.map((c,i)=>({a:'path',i,t:String(c.t||''),id:'',price:0,sold:false,can:!c.dis})):[];
+      return fin(); }
+    const T=safe(()=>TW,null); if(!T) return fin();
+    v.floor=num(T.floor); v.name=safe(()=>CH[T.key].name,''); v.max=Math.round(safe(()=>twMax(),0)); v.hp=Math.round(T.hp==null?v.max:Math.max(0,Math.min(v.max,num(T.hp))));
+    v.gold=num(T.gold); v.pw=safe(()=>T.pw.length,0); v.cap=safe(()=>plCap(v.floor),0); v.rank=String(T.rank||''); v.rewN=num(T.rewN);
+    v.call=!!safe(()=>T.jw.call&&T.jw.call.length,false);
+    v.ph=T.on?'fight':T.rew?'rew':T.shop?'shop':T.fork?'fork':T.next?'next':'none';
+    if(T.next) v.next={name:safe(()=>T.next.horde?'적 무리':CH[T.next.k].name,''),tag:twTag(T.next)};
+    v.list=v.ph==='rew'?T.rew.map(item('rw')):v.ph==='shop'?T.shop.map(item('buy',v.gold)):v.ph==='fork'?T.fork.map((n,i)=>({a:'path',i,t:String(n.t==='rest'||n.t==='shop'?n.t:twTag(n)||'fight'),id:'',price:0,sold:false,can:true})):[];
+    return fin(); };
 
   V.badgeVM=()=>{
     const ms=msVM();
