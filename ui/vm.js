@@ -212,7 +212,7 @@
       adv:0,
       chars:safe(()=>V.dexVM().nw,0),
       bag:safe(()=>V.collectVM().ready,0),
-      net:safe(()=>V.roomRole()!=='solo'?num(NET.unread):0,0)
+      net:safe(()=>V.roomRole()!=='solo'?num(NET.unread):(UI.together?UI.together.missN():0),0)   /* 방 밖이면 놓친 초대 수 */
     };
   };
 

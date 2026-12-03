@@ -63,7 +63,7 @@ function chatSheet(open){ let d=document.getElementById('chatv'); if(open===fals
 { const rd1=roomDraw; roomDraw=function(){ rd1(); chatBar(); if(!inRoom()) chatSheet(false); }; }
 { const bs5=backStep; backStep=function(){ if(document.getElementById('chatv')){ chatSheet(false); return true; } return bs5(); }; }
 /* 싸움 중 빠른 채팅에 '직접 쓰기' */
-{ const pop=document.getElementById('qcp'); if(pop){ pop.insertAdjacentHTML('beforeend','<button type="button" data-q="w">✏ 직접 쓰기</button>'); pop.addEventListener('click',e=>{ const q=e.target.closest('[data-q="w"]'); if(!q) return; e.stopPropagation(); pop.hidden=true; chatSheet(true); },true); } }
+{ const pop=document.getElementById('qcp'); if(pop){ pop.insertAdjacentHTML('beforeend','<button type="button" data-q="w">✏ 직접 쓰기</button>'); pop.addEventListener('click',e=>{ const q=e.target.closest('[data-q="w"]'); if(!q) return; e.stopPropagation(); pop.hidden=true; if(!(window.UI&&UI.chatWrite&&UI.chatWrite())) chatSheet(true); },true); } }   /* 4.0: 위쪽 한 줄 입력 칸(net.js) */
 /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
 
 /* ════ 1.7.2 별무리 뽑기 ════ 원하는 캐릭터를 골라 데려오던 것을 없애고, 값을 크게 올려 '그 등급 캐릭터 하나(무작위 · 아직 없는 것)'를 얻는다 */

@@ -149,9 +149,9 @@ UC_JS = r"""
   U.atop=id=>{ const el=document.getElementById(id); if(!el) return {id,open:false,why:'없다'}; if(!shown(el)) return {id,open:false,why:'숨어 있다'};
     const v=vbox(el); if(v.w<=0||v.h<=0) return {id,open:false,why:'화면 밖이다'}; const x=Math.round(v.l+v.w/2),y=Math.round(v.t+v.h/2),e=document.elementFromPoint(x,y);
     return {id,open:true,ok:!!e&&el.contains(e),hit:nm(e),x,y}; };
-  /* 창 위에 뜬 것: 창이 보이는 자리를 촘촘한 격자(G px)로 찍어, 맨 위 요소가 창 밖의 것인 점을 센다(알림 #toast는 뺀다) */
+  /* 창 위에 뜬 것: 창이 보이는 자리를 촘촘한 격자(G px)로 찍어, 맨 위 요소가 창 밖의 것인 점을 센다(알림 #toast와 위 띠 카드 .ae-band(초대 · 4.0)는 뺀다) */
   const grid=(el,G,f)=>{ const v=vbox(el),out={}; if(v.w<=0||v.h<=0) return out; const nx=Math.max(1,Math.round(v.w/G)),ny=Math.max(1,Math.round(v.h/G));
-    for(let i=0;i<nx;i++) for(let j=0;j<ny;j++){ const x=v.l+v.w*(i+.5)/nx,y=v.t+v.h*(j+.5)/ny,e=f(x,y); if(!e||el.contains(e)||e.closest('#toast')) continue; const k=nm(e.closest('[id]')||e); out[k]=(out[k]||0)+1; }
+    for(let i=0;i<nx;i++) for(let j=0;j<ny;j++){ const x=v.l+v.w*(i+.5)/nx,y=v.t+v.h*(j+.5)/ny,e=f(x,y); if(!e||el.contains(e)||e.closest('#toast')||(e.closest('.ae-band')&&!el.closest('.ae-band'))) continue; const k=nm(e.closest('[id]')||e); out[k]=(out[k]||0)+1; }
     return out; };
   U.float=id=>{ const el=document.getElementById(id); if(!el||!shown(el)) return []; const o=grid(el,20,(x,y)=>document.elementFromPoint(x,y)); return Object.keys(o).sort().map(k=>k+' ('+o[k]+'점)'); };
   /* 눈에 보이는 맨 위(격자): 누르기를 받지 않는(pointer-events:none) 띠 · 막도 친다. 거의 투명한 것은 뺀다 */
@@ -187,10 +187,12 @@ UC_JS = r"""
   /* ② 가림: 주요 단추 가운데의 맨 위 요소가 그 단추인지(화면 밖이면 스크롤해 보고 되돌린다. 알림 #toast는 잠깐이라 뺀다) */
   U.cover=(sel,R)=>{ const rs=roots(R),out=[],W=innerWidth,H=innerHeight;
     for(const el of document.querySelectorAll(sel)){ if(!inRoots(el,rs)||!shown(el)) continue; let r=el.getBoundingClientRect(); const saved=[];
-      if(r.top<0||r.bottom>H||r.left<0||r.right>W){ for(let a=el.parentElement;a;a=a.parentElement) if(a.scrollHeight>a.clientHeight||a.scrollWidth>a.clientWidth) saved.push([a,a.scrollTop,a.scrollLeft]);
+      /* 창 안에 있어도 굴리는 칸(#pages 등) 가장자리에 잘려 있으면 굴려서 본다(잘린 아래쪽이 아래 탭 뒤에 걸쳐 「덮임」으로 잘못 잡히던 것) */
+      let cut=false; for(const a of [...document.querySelectorAll('#pages,.overlay .wrap')]){ if(!a.contains(el)||a.scrollHeight<=a.clientHeight) continue; const q=a.getBoundingClientRect(); if(r.top<q.top-1||r.bottom>q.bottom+1) cut=true; }
+      if(cut||r.top<0||r.bottom>H||r.left<0||r.right>W){ for(let a=el.parentElement;a;a=a.parentElement) if(a.scrollHeight>a.clientHeight||a.scrollWidth>a.clientWidth) saved.push([a,a.scrollTop,a.scrollLeft]);
         const se=document.scrollingElement; if(se) saved.push([se,se.scrollTop,se.scrollLeft]); try{ el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}); }catch(e){ el.scrollIntoView(); } r=el.getBoundingClientRect(); }
       const x=Math.round(Math.min(W-1,Math.max(0,r.left+r.width/2))),y=Math.round(Math.min(H-1,Math.max(0,r.top+r.height/2))),e=document.elementFromPoint(x,y);
-      const ok=!!e&&(el.contains(e)||!!e.closest('#toast'));
+      const ok=!!e&&(el.contains(e)||!!e.closest('#toast')||!!e.closest('.ae-band'));   /* 위 띠 카드(초대 · 4.0)도 알림처럼 잠깐 뜨고 닫힌다 */
       if(!ok) out.push(nm(el)+' ← '+nm(e));
       for(const [a,t,l] of saved.reverse()){ try{ a.scrollTop=t; a.scrollLeft=l; }catch(e){} } }
     return out; };
@@ -873,6 +875,7 @@ class Job:
             G.wait_for_timeout(300)
             self.step(G, 'click:' + nav('net'), 'room:left')
             self.step(G, 'click:#n-leave', 'room:left')
+            self.step(G, 'clickif:#n-leave', 'room:left')   # 4.0: 방 나가기는 두 번 누른다(처음은 「한 번 더 누르면 나간다」)
             until(G, '()=>!NET.client', 3000, 100)
             self.step(G, 'click:' + nav('play'), 'room:left')
             G.wait_for_timeout(400)
