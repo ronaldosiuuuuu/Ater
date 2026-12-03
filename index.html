@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>에테르</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0a0f24">
+<meta name="theme-color" content="#0f1631">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;800&family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui/tokens.css">
-<link rel="stylesheet" href="ui/legacy.css"><link rel="stylesheet" href="ui/kit.css">
+<link rel="stylesheet" href="ui/legacy.css"><link rel="stylesheet" href="ui/kit.css"><link rel="stylesheet" href="ui/screens.css">
 </head>
 <body>
 <div id="app">
@@ -42,9 +42,9 @@
 </div>
 <button id="menu" type="button" aria-label="멈춤과 스킬 보기">≡</button>
 
-<div class="overlay" id="sel"><div class="shell">
+<div class="overlay" id="sel"><div class="shell"><header id="topbar" class="ae-top" aria-label="내 정보 · 재화 · 알림 · 설정"></header>
  <nav id="nav" aria-label="화면 고르기">
-  <button type="button" data-p="play" aria-selected="true"><i>⚔</i>대전</button><button type="button" data-p="chars"><i>◈</i>캐릭터</button><button type="button" data-p="net"><i>∞</i>함께</button><button type="button" data-p="yuhui"><i>♠</i>유희</button><button type="button" data-p="abyss"><i>▼</i>나락</button><button type="button" data-p="bag"><i>▣</i>가방</button><button type="button" data-p="rec"><i>★</i>기록</button><button type="button" data-p="opts"><i>⚙</i>설정</button>
+  <button type="button" data-p="play" aria-selected="true"><i>⚔</i>홈</button><button type="button" data-p="adv"><i>▲</i>모험</button><button type="button" data-p="chars"><i>◈</i>캐릭터</button><button type="button" data-p="bag"><i>▣</i>뽑기</button><button type="button" data-p="net"><i>∞</i>함께</button><button type="button" data-p="yuhui" hidden><i>♠</i>유희</button><button type="button" data-p="abyss" hidden><i>▼</i>나락</button><button type="button" data-p="rec" hidden><i>★</i>기록</button><button type="button" data-p="opts" hidden><i>⚙</i>설정</button>
  </nav>
  <div class="main">
   <div class="vs">
@@ -54,7 +54,7 @@
  <div class="pages" id="pages">
  <section data-page="play">
   <header class="brand"><small>AETHER</small><h1>에테르</h1><p>카드 시험장 · 컴퓨터와 겨룬다</p><div class="rule"><i></i></div></header>
-  <div class="bcard" id="twcard" style="margin-top:14px"></div>
+  <div class="ae-home" id="twcard"></div>
   <h2>방식</h2>
   <div class="row" id="size"><button type="button" data-n="1" aria-pressed="true">1대1</button><button type="button" data-n="2">2대2</button><button type="button" data-n="3">3대3</button><button type="button" data-n="5">5대5</button></div>
   <div class="row" id="mode" style="margin-top:8px"><button type="button" data-m="1" aria-pressed="true">단판</button><button type="button" data-m="3">5판 3선승</button><button type="button" data-m="4">점령전</button><button type="button" data-m="5">대돌격</button><button type="button" data-m="6">레이드</button><button type="button" data-m="7">태그매치</button><button type="button" data-m="0">연습</button></div>
@@ -108,7 +108,7 @@
   </details>
   <p class="note">방장이 방식(1대1 · 2대2 · 3대3 · 5대5 · 점령전 · 대돌격 · 레이드 · 태그매치) · 맵 · 컴퓨터 실력을 정하고 '싸우기'를 누르면 모두 함께 시작한다. 각자 고르는 화면에서 자기 캐릭터를 고르면 된다(재림도 된다). 사람이 모자란 자리는 컴퓨터가 채운다. 연습은 혼자서만 된다. 인터넷이 있어야 연결된다.</p>
  </section>
- <section data-page="yuhui" hidden><div id="yuhui"></div></section>
+ <section data-page="adv" hidden><div id="adv" class="ae-adv"></div></section><section data-page="yuhui" hidden><div id="yuhui"></div></section>
  <section data-page="abyss" hidden><div id="abyss"><header class="brand" style="padding-top:28px"><small>ABYSS</small><h1>떨어지는 나락</h1><p>준비 중</p><div class="rule"><i></i></div></header><p class="sub" style="text-align:center">아직 열리지 않았다.</p><p class="note">이곳에는 새로운 모험(RPG)이 들어올 예정이다. 열리는 날은 패치 내역으로 알린다.</p></div></section>
  <section data-page="bag" hidden><div id="bag"></div></section>
  <section data-page="rec" hidden><div id="rec"></div></section>
@@ -133,7 +133,7 @@
   <details class="opt"><summary>시험장 공통 규칙</summary><pre id="calls"></pre></details>
  </section>
  </div>
- <div class="dock"><p id="sumline"></p><p id="netbar" hidden></p><button class="go" id="start" type="button">싸우기</button></div>
+ <div class="dock"><div id="ae-vsl" class="ae-vsl" aria-live="polite"></div><p id="sumline"></p><p id="netbar" hidden></p><button class="go" id="start" type="button">싸우기</button></div>
  </div>
 </div></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -289,7 +289,7 @@
 <script src="game/v2.9.6.js"></script>
 <script src="game/juwi.js"></script>
 <script src="game/v3.0.0.js"></script>
-<script src="ui/icons.js"></script><script src="ui/bridge.js"></script>
+<script src="ui/icons.js"></script><script src="ui/vm.js"></script><script src="ui/shell.js"></script><script src="ui/screens/home.js"></script><script src="ui/screens/adventure.js"></script><script src="ui/screens/sheets.js"></script><script src="ui/bridge.js"></script>
 <script src="story2.js"></script>
 <script src="start.js"></script>
 </body>

@@ -1,8 +1,8 @@
 {
- "made": "2026-12-01",
+ "made": "2026-12-03",
  "ver": "3.4.1",
  "note": "python tools/layers.py --update-base로 다시 쓴다. 겹이 줄었을 때만 새로 쓴다.",
- "total": 300,
+ "total": 296,
  "wraps": {
   "N": 3,
   "achCheck": 1,
@@ -49,7 +49,6 @@
   "goPage": 7,
   "heal": 4,
   "hostGone": 1,
-  "hubCard": 4,
   "jump": 2,
   "kill": 2,
   "kitFill": 1,

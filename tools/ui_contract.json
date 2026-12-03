@@ -10435,8 +10435,33 @@
   }
  ],
  "moved_screens": {
-  "note": "단계마다 새 화면(ui/screens · ui/fight)으로 옮긴 화면과 걷은 옛 겹을 적는다(plan.files). 0단계에는 옮긴 화면이 없다",
-  "list": []
+  "note": "단계마다 새 화면(ui/screens · ui/fight)으로 옮긴 화면과 걷은 옛 겹을 적는다(plan.files). 0단계에는 옮긴 화면이 없다. 3단계에 메뉴 뼈대(셸)와 홈을 새로 그렸다(옛 노드는 옮기거나 숨기기만 했다)",
+  "list": [
+   {
+    "stage": 3,
+    "what": "메뉴 뼈대(셸): 위 띠 · 아래 탭 다섯 · 쌓는 화면 작은 머리 · 방 알약 · 방 시트",
+    "new": "ui/shell.js",
+    "old": "옛 탭 줄의 유희 · 나락 · 기록 · 설정 단추(숨김) · 재화 줄 · 탭 점(CSS로 숨김, 걷기는 9단계)"
+   },
+   {
+    "stage": 3,
+    "what": "홈: 오늘 할 일 네 칸 · 나 VS 상대 큰 카드 · 싸우기 바",
+    "new": "ui/screens/home.js",
+    "old": "옛 .vs 줄 · #roomb · #roomc(CSS로 숨김, 노드와 처리기는 그대로)"
+   },
+   {
+    "stage": 3,
+    "what": "판 설정 · 누구로 싸울까 시트(옛 칸을 옮겨 담는다)",
+    "new": "ui/screens/sheets.js",
+    "old": "#acc-mode · #acc-map · #acc-diff 펼치기 · 캐릭터 탭 고르는 칸(닫으면 제자리)"
+   },
+   {
+    "stage": 3,
+    "what": "모험 탭 입구(등반 · 이야기 · 도전 · 유희 · 나락)",
+    "new": "ui/screens/adventure.js",
+    "old": "옛 등반 화면은 그대로 연다(새 옷은 5 · 6단계)"
+   }
+  ]
  },
  "status_line": {
   "sel": "#n-stat",
@@ -11048,15 +11073,51 @@
     "ui/kit.css:166",
     "game/core.js:347"
    ]
+  },
+  {
+   "cls": "ae-solo",
+   "what": "3단계: 방 밖(혼자) — 방 안 세 갈래(UI.vm.roomRole). 위 띠 · 홈 · 시트 모양이 갈린다",
+   "set_at": [
+    "ui/shell.js:62"
+   ],
+   "css_in_index_html": 0,
+   "css_in_js": 0,
+   "read_at": [
+    "ui/screens.css:43"
+   ]
+  },
+  {
+   "cls": "ae-host",
+   "what": "3단계: 방장 — 방 안 세 갈래(UI.vm.roomRole). 위 띠 · 홈 · 시트 모양이 갈린다",
+   "set_at": [
+    "ui/shell.js:62"
+   ],
+   "css_in_index_html": 0,
+   "css_in_js": 0,
+   "read_at": [
+    "ui/screens.css:43"
+   ]
+  },
+  {
+   "cls": "ae-guest",
+   "what": "3단계: 손님 — 방 안 세 갈래(UI.vm.roomRole). 위 띠 · 홈 · 시트 모양이 갈린다",
+   "set_at": [
+    "ui/shell.js:62"
+   ],
+   "css_in_index_html": 0,
+   "css_in_js": 0,
+   "read_at": [
+    "ui/screens.css:43"
+   ]
   }
  ],
  "timers": {
-  "count": 42,
+  "count": 43,
   "setInterval": 30,
   "by_kind": {
    "음악": 1,
    "망": 11,
-   "화면엿보기": 19,
+   "화면엿보기": 20,
    "셈": 4,
    "그림": 7
   },
@@ -11065,7 +11126,8 @@
    "8단계": 9,
    "7단계": 3,
    "5단계": 1,
-   "3단계": 4
+   "3단계": 4,
+   "9단계": 1
   },
   "note": "setInterval 전부(3.4.1 31곳 · 1단계에 하나를 걷어 30곳) + requestAnimationFrame 고리 · 장면 고리 안에서 되풀이하는 DOM 쓰기 · 스스로 다시 거는 setTimeout · MutationObserver. removeAt은 계획 architecture의 타이머 전수표 기준(없으면 null = 남기는 셈 · 망 · 그림). 9단계 기준: 화면엿보기 0곳 + 셈 · 망만. 한 번만 도는 setTimeout(0~1.5초 뒤 한 번 · fitSk 같은 requestAnimationFrame 한 번)은 넣지 않았다. peerjs.min.js는 바깥 라이브러리라 뺐다. 1단계에 제목이 닫히기를 0.2초마다 엿보던 타이머(v1.0-1.2.js)를 걷고 UI 사건(title:gone · ready)으로 바꿨다(걷은 것은 removed에 둔다). 제목 별 그림(meta.js raf)은 1단계에 걷기로 했으나 제목을 1초 보이기로 해서(결정 2) 남기고 UI.rand로 바꿨다(removeAt null). 창 등록부의 MutationObserver(ui/base.js)를 더했다",
   "list": [
@@ -11420,6 +11482,15 @@
     "kind": "그림",
     "removeAt": null,
     "note": "새 화면 바탕(1단계 ⑤ ⑥). 싸움 중에도 켜 둔다. style(--zo)만 쓰고 hidden만 보므로 스스로 다시 돌지 않는다. 싸움 중 매 장면 바뀌는 HUD 노드는 보지 않는다(body 자식 목록만, 하위 트리 아님)"
+   },
+   {
+    "at": "ui/screens/home.js:59",
+    "how": "observer",
+    "every": "옛 나 · 상대 칸(#slot-me · #slot-foe)의 글 · class가 바뀔 때",
+    "does": "홈의 「나 VS 상대」 큰 카드와 싸우기 바의 「누구 vs 누구」 줄을 다음 틀에 다시 그린다(옛 칸 글을 고치는 drawSel 겹 · 무작위 · 상대 편 사람을 그대로 따른다)",
+    "kind": "화면엿보기",
+    "removeAt": "9단계",
+    "note": "3단계 홈. 고르기 시트가 옛 칸을 대신하고 drawSel 겹을 걷는 때(9단계) 사건(UI.on('sel'))으로 바꾼다. 하위 트리 두 칸만 보고 스스로 고치지 않는다"
    }
   ],
   "removed": [
@@ -11830,12 +11901,12 @@
  },
  "overlays": {
   "count": {
-   "ids": 25,
-   "entries": 30,
+   "ids": 29,
+   "entries": 34,
    "by_kind": {
-    "늘 있음": 9,
-    "열 때 만들고 지움": 11,
-    "만들고 숨김": 5
+    "늘 있음": 13,
+    "열 때 만들고 지움": 13,
+    "만들고 숨김": 8
    },
    "settings_four": [
     "build",
@@ -12352,7 +12423,7 @@
     "made_at": "game/v3.0.0.js:313",
     "open": {
      "how": [
-      "#nav button[data-p=\"rec\"]",
+      "#topbar [data-p=\"rec\"]",
       "#jw-dexb"
      ],
      "from": "기록 탭",
@@ -12425,7 +12496,7 @@
     "made_at": "game/v1.0-1.2.js:191",
     "open": {
      "how": [
-      "#nav button[data-p=\"rec\"]",
+      "#topbar [data-p=\"rec\"]",
       "#ach-open"
      ],
      "from": "기록 탭",
@@ -12460,7 +12531,7 @@
     "made_at": "game/v1.9.11.js:17",
     "open": {
      "how": [
-      "#nav button[data-p=\"rec\"]",
+      "#topbar [data-p=\"rec\"]",
       "#rec-reset"
      ],
      "from": "기록 탭",
@@ -12531,7 +12602,7 @@
     "made_at": "game/meta.js:111",
     "open": {
      "how": [
-      "#nav button[data-p=\"opts\"]",
+      "#topbar [data-p=\"opts\"]",
       "#keysb"
      ],
      "from": "설정 탭 도구 칸",
@@ -12566,10 +12637,11 @@
     "made_at": "game/v2.9.0.js:37",
     "open": {
      "how": [
-      "#nav button[data-p=\"yuhui\"]",
+      "#nav button[data-p=\"adv\"]",
+      "#adv [data-adv=\"yuhui\"]",
       "#yh-edit"
      ],
-     "from": "유희 탭",
+     "from": "모험 탭 › 유희",
      "scen": "back",
      "query": "",
      "checked": "눌러서 열림",
@@ -12601,11 +12673,12 @@
     "made_at": "game/v2.9.0.js:122",
     "open": {
      "how": [
-      "#nav button[data-p=\"yuhui\"]",
+      "#nav button[data-p=\"adv\"]",
+      "#adv [data-adv=\"yuhui\"]",
       "fn:YHD.tut=1",
       "#yh-ai"
      ],
-     "from": "유희 탭(컴퓨터와 결투) · 처음 결투면 길잡이 시트(#yh-sheet)가 위에 뜬다",
+     "from": "모험 탭 › 유희(컴퓨터와 결투) · 처음 결투면 길잡이 시트(#yh-sheet)가 위에 뜬다",
      "scen": "back",
      "query": "",
      "checked": "눌러서 열림",
@@ -12641,9 +12714,9 @@
       "#nav button[data-p=\"net\"]",
       "#n-host",
       "wait:1800",
-      "#cbar"
+      "#topbar [data-a=\"chat\"]"
      ],
-     "from": "방 안(아래 칸 채팅 줄)",
+     "from": "방 안(위 띠 채팅 단추)",
      "scen": "back",
      "query": "?bc",
      "checked": "눌러서 열림",
@@ -12781,7 +12854,7 @@
     "made_at": "index.html:163",
     "open": {
      "how": [
-      "#nav button[data-p=\"opts\"]",
+      "#topbar [data-p=\"opts\"]",
       "#buildb"
      ],
      "from": "설정 탭 도구 칸",
@@ -12816,7 +12889,7 @@
     "made_at": "index.html:170",
     "open": {
      "how": [
-      "#nav button[data-p=\"opts\"]",
+      "#topbar [data-p=\"opts\"]",
       "#forgeb"
      ],
      "from": "설정 탭 도구 칸",
@@ -12851,7 +12924,7 @@
     "made_at": "index.html:189",
     "open": {
      "how": [
-      "#nav button[data-p=\"opts\"]",
+      "#topbar [data-p=\"opts\"]",
       "#benchb"
      ],
      "from": "설정 탭 도구 칸",
@@ -12886,7 +12959,7 @@
     "made_at": "index.html:179",
     "open": {
      "how": [
-      "#nav button[data-p=\"opts\"]",
+      "#topbar [data-p=\"opts\"]",
       "#helpb"
      ],
      "from": "설정 탭 도구 칸(#helpb) · 1단계부터 처음 온 사람에게 저절로 띄우지 않는다",
@@ -12909,6 +12982,131 @@
     "band": "screen",
     "reg": {
      "close": "「알겠다 · 나중에」(#w-close)",
+     "back": "닫힌다",
+     "closeAll": "「알겠다」로 닫는다"
+    }
+   },
+   {
+    "id": "ae-setv",
+    "name": "판 설정 시트",
+    "kind": "만들고 숨김",
+    "group": "창",
+    "made_at": "ui/screens/sheets.js:47",
+    "open": {
+     "how": [
+      "#nav button[data-p=\"play\"]",
+      "#acc-mode>summary"
+     ],
+     "from": "홈 「판 설정」 줄(방식 · 맵 · 컴퓨터 실력)",
+     "scen": "back",
+     "query": "",
+     "checked": "3단계: 눌러서 열림",
+     "top": true,
+     "center": "#ae-setv .wrap"
+    },
+    "close": "✕ · 「이대로 한다」(data-a=set-x) → UI.sheet.close: 옮긴 옛 칸을 제자리로",
+    "back": true,
+    "esc": true,
+    "z": "50+연 차례",
+    "inline_z": null,
+    "note": "3단계 새 시트(옛 창이 아니라 was가 없다)",
+    "band": "sheet",
+    "reg": {
+     "close": "UI.sheet.close('ae-setv')",
+     "back": "닫힌다",
+     "closeAll": "닫는다(옮긴 칸을 돌린다)"
+    }
+   },
+   {
+    "id": "ae-pickv",
+    "name": "누구로 싸울까 시트",
+    "kind": "만들고 숨김",
+    "group": "창",
+    "made_at": "ui/screens/sheets.js:76",
+    "open": {
+     "how": [
+      "#nav button[data-p=\"play\"]",
+      "#twcard [data-a=\"pick-me\"]"
+     ],
+     "from": "홈 나 · 상대 큰 카드",
+     "scen": "back",
+     "query": "",
+     "checked": "3단계: 눌러서 열림",
+     "top": true,
+     "center": "#ae-pickv .wrap"
+    },
+    "close": "✕ · 나 · 상대 한 칸을 고르면 저절로 → UI.sheet.close: 캐릭터 탭의 고르는 칸을 제자리로 · slot=me",
+    "back": true,
+    "esc": true,
+    "z": "50+연 차례",
+    "inline_z": null,
+    "note": "3단계 새 시트(옛 창이 아니라 was가 없다)",
+    "band": "sheet",
+    "reg": {
+     "close": "UI.sheet.close('ae-pickv')",
+     "back": "닫힌다",
+     "closeAll": "닫는다(옮긴 칸을 돌린다)"
+    }
+   },
+   {
+    "id": "ae-roomv",
+    "name": "방 시트",
+    "kind": "열 때 만들고 지움",
+    "group": "창",
+    "made_at": "ui/shell.js:65",
+    "open": {
+     "how": [
+      "#nav button[data-p=\"net\"]",
+      "#n-host",
+      "wait:1800",
+      "#topbar [data-a=\"room\"]"
+     ],
+     "from": "방 안(위 띠 방 알약)",
+     "scen": "back",
+     "query": "?bc",
+     "checked": "3단계: 눌러서 열림",
+     "top": true,
+     "center": "#ae-roomv .wrap"
+    },
+    "close": "✕(data-a=room-x) → 지움 · 방을 나가면 저절로",
+    "back": true,
+    "esc": true,
+    "z": "50+연 차례",
+    "inline_z": null,
+    "note": "3단계 새 시트(옛 창이 아니라 was가 없다)",
+    "band": "sheet",
+    "reg": {
+     "close": "「✕」(data-a=room-x)",
+     "back": "닫힌다",
+     "closeAll": "「✕」로 닫는다"
+    }
+   },
+   {
+    "id": "ae-movedv",
+    "name": "무엇이 어디로 갔나",
+    "kind": "열 때 만들고 지움",
+    "group": "창",
+    "made_at": "ui/shell.js:139",
+    "open": {
+     "how": [
+      "fn:UI.shell.moved()"
+     ],
+     "from": "돌아온 사람에게 한 번(제목이 넘어간 뒤 · 패치 내역이 뜨는 날은 다음에)",
+     "scen": "back",
+     "query": "",
+     "checked": "3단계: 눌러서 열림",
+     "top": true,
+     "center": "#ae-movedv .wrap"
+    },
+    "close": "✕ · 「알겠다」(data-a=moved-x) → 지움",
+    "back": true,
+    "esc": true,
+    "z": "60+연 차례",
+    "inline_z": null,
+    "note": "3단계 새 시트(옛 창이 아니라 was가 없다)",
+    "band": "dialog",
+    "reg": {
+     "close": "「알겠다」(data-a=moved-x)",
      "back": "닫힌다",
      "closeAll": "「알겠다」로 닫는다"
     }

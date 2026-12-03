@@ -45,7 +45,7 @@ if(typeof SAVEKEYS!=='undefined'&&!SAVEKEYS.includes('aetherTab')) SAVEKEYS.push
   const blocked=el=>{ for(let n=el;n&&n!==pg;n=n.parentElement){ if(/^(INPUT|TEXTAREA|SELECT|CANVAS)$/.test(n.tagName)) return true; if(n.scrollWidth>n.clientWidth+6){ const ox=getComputedStyle(n).overflowX; if(ox==='auto'||ox==='scroll') return true; } } return false; };
   if(pg){ pg.addEventListener('touchstart',e=>{ s=null; if(e.touches.length!==1||running) return; const t=e.touches[0]; if(blocked(e.target)) return; s={x:t.clientX,y:t.clientY,t:performance.now()}; },{passive:true});
     pg.addEventListener('touchend',e=>{ const a=s; s=null; if(!a||running||$('sel').hidden) return; const t=e.changedTouches[0],dx=t.clientX-a.x,dy=t.clientY-a.y; if(performance.now()-a.t>600||Math.abs(dx)<80||Math.abs(dy)>Math.abs(dx)*.5) return;
-      const L=[...$('nav').querySelectorAll('button')].map(b=>b.dataset.p),i=L.indexOf(page),j=i+(dx<0?1:-1); if(i<0||j<0||j>=L.length) return; goPage(L[j]); },{passive:true});
+      const L=[...$('nav').querySelectorAll('button:not([hidden])')].map(b=>b.dataset.p),i=L.indexOf(page),j=i+(dx<0?1:-1); if(i<0||j<0||j>=L.length) return; goPage(L[j]); },{passive:true});
     pg.addEventListener('touchcancel',()=>{ s=null; },{passive:true}); } }
 
 /* ── 9) 설정 찾기 ── */

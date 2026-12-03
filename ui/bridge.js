@@ -2,8 +2,8 @@
    index.html이 game/ 줄 맨 뒤(game/v3.0.0.js 다음) · story2.js 앞에서 읽는다. 그래서 여기서 쓰는 옛 함수(chatSheet · yhClose · on …)는
    모든 판 덩어리가 다 읽힌 뒤의 것이다. 새 game/ 덩어리 파일은 이 파일보다 앞에 둔다.
    하는 일
-   1. 창 표: 창 24종 + 설정에서 여는 넷(#build · #forge · #bench · #welcome)을 창 등록부(UI.reg)에 올린다 — 띠 · 닫는 법 · 뒤로로 닫는지 · 판 시작 때 남기는지
-   2. 뒤로 가기 · Esc 맨 바깥 한 겹: 열린 등록 창이 있으면 맨 위 하나만 닫고 끝낸다(밑의 창 · 탭은 그대로). 없으면 옛 사슬(backStep)이 그대로 돈다
+   1. 창 표: 창 28종 + 설정에서 여는 넷(#build · #forge · #bench · #welcome)을 창 등록부(UI.reg)에 올린다 — 띠 · 닫는 법 · 뒤로로 닫는지 · 판 시작 때 남기는지
+   2. 뒤로 가기 · Esc 맨 바깥 한 겹: 열린 등록 창이 있으면 맨 위 하나만 닫고 끝낸다(밑의 창 · 탭은 그대로). 없으면 쌓는 화면은 그 탭으로(UI.shell.back), 그 밖은 옛 사슬(backStep)이 그대로 돈다
    3. 판이 시작되면(on('begin')) 열린 창을 모두 닫는다. 손님 판 시작(clientStart)은 game/v1.7.1-1.8.3.js에서 UI.closeAll을 부른다
    4. 소리 켜기: 손을 뗄 때 · click · 자판에서 엔진의 audioOn을 다시 불러, 손가락 기기에서도 첫 누름 뒤 소리가 난다
    옛 함수를 감싸지 않는다(ui/ 규칙). 즉시 실행 함수 안에만 두고 밖에는 UI.*만 낸다 */
@@ -45,6 +45,10 @@
     ['yh',      'sheet',  {name:'유희 결투', keep:duel, close:duelEnd,
                            back:()=>{ if(duel()){ if(typeof toast==='function') toast('결투 중이다 · 나가려면 위의 「그만두기」를 누른다',2200); return; } duelEnd(); }}],   /* 결투 중에는 지킨다. 띠는 시트(50): 친구 결투가 받아들여져 열리면 먼저 열어 둔 시트(캐릭터 상세 · 조작키 · 보유 · 주시 도감) 위에 온다(3.4.1처럼 결투가 위) */
     ['chatv',   'sheet',  {name:'채팅', made:true, close:press('#cv-x','chatv',true)}],
+    ['ae-roomv','sheet',  {name:'방(임시 시트: 사람 · 준비 · 채팅 열기)', made:true, close:press('#ae-roomv [data-a="room-x"]','ae-roomv',true)}],   /* ui/shell.js · 방을 나가면 저절로 닫힌다 */
+    ['ae-setv', 'sheet',  {name:'판 설정(옛 칸을 옮겨 담는다)', close:()=>{ if(UI.sheet) UI.sheet.close('ae-setv'); }}],    /* ui/screens/sheets.js · 닫으면 옮긴 칸을 제자리로 */
+    ['ae-pickv','sheet',  {name:'누구로 싸울까(캐릭터 고르기)', close:()=>{ if(UI.sheet) UI.sheet.close('ae-pickv'); }}],
+    ['ae-movedv','dialog',{name:'무엇이 어디로 갔나(한 번)', made:true, close:press('#ae-movedv [data-a="moved-x"]','ae-movedv',true)}],   /* ui/shell.js */
     ['invv',    'dialog', {name:'친구 초대 받기', made:true, close:press('#inv-no','invv',true)}],          /* 「나중에」 */
     ['yh-ask',  'dialog', {name:'결투 신청 받기', made:true, close:press('#yh-ask [data-yans="0"]','yh-ask',true)}],   /* 「나중에」: 받지 않는다고 알린다 */
     ['renv',    'dialog', {name:'이름 바꾸기', made:true, close:press('#rn-no','renv',true)}],
@@ -64,8 +68,8 @@
   UI.hooks.esc=ev=>{ if(ev.repeat||ev.isComposing) return;
     const a=document.activeElement;
     if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!UI.reg.inside(a)) return;
-    if(UI.back('esc')){ ev.preventDefault(); ev.stopImmediatePropagation(); } };
-  UI.hooks.pop=ev=>{ if(!UI.back('back')) return;
+    if(UI.back('esc')||(UI.shell&&UI.shell.back())){ ev.preventDefault(); ev.stopImmediatePropagation(); } };
+  UI.hooks.pop=ev=>{ if(!UI.back('back')&&!(UI.shell&&UI.shell.back())) return;
     try{ history.pushState({aether:1},''); }catch(x){}
     ev.stopImmediatePropagation(); };
 

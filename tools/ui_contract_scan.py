@@ -30,8 +30,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tlib import ROOT, SEED_JS, OFFLINE_JS  # noqa: E402  공용 도우미(smoke와 같은 난수 씨앗 · 바깥 주소로 가는 fetch 막기)
 
 CONTRACT = os.path.join(ROOT, 'tools', 'ui_contract.json')
-TABS = ['chars', 'net', 'yuhui', 'abyss', 'bag', 'rec', 'opts', 'play']   # 처음 탭(play)은 맨 뒤에 다시 누른다
-NAV_ORDER = ['play', 'chars', 'net', 'yuhui', 'abyss', 'bag', 'rec', 'opts']   # index.html #nav 단추 차례(data-p를 지운 사본에서 쓴다)
+TABS = ['adv', 'chars', 'net', 'yuhui', 'abyss', 'bag', 'rec', 'opts', 'play']   # 처음 탭(play)은 맨 뒤에 다시 누른다
+NAV_ORDER = ['play', 'adv', 'chars', 'bag', 'net', 'yuhui', 'abyss', 'rec', 'opts']   # index.html #nav 단추 차례(4.0: 보이는 다섯 + 숨긴 넷)(data-p를 지운 사본에서 쓴다)
 SCEN = {
     'fresh': {'back': False, 'human': False},
     'back': {'back': True, 'human': False},
