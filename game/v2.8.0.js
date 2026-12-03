@@ -87,7 +87,10 @@ try{ cbApply(); drawOpts(); }catch(x){}
 
 /* ── 9) 탭의 알림 점: 받을 임무 보상이 있으면 「대전」 탭에 점 ── */
 { /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
-  setInterval(()=>{ try{ const b=document.querySelector('#nav button[data-p="play"]'); if(!b||running) return; let n=0; try{ const M=msRoll(); n=(M.dl||[]).concat(M.wl||[]).filter(m=>m&&m.p>=m.n&&!m.c).length; }catch(x){} const d=b.querySelector('.dot28'); if(n&&!d){ const i=document.createElement('i'); i.className='dot28'; i.setAttribute('aria-label','받을 임무 보상이 있다'); b.appendChild(i); } else if(!n&&d) d.remove(); }catch(x){} },1500); }
+  const up=()=>{ try{ const b=document.querySelector('#nav button[data-p="play"]'); if(!b||running) return; let n=0; try{ const M=msRoll(); n=(M.dl||[]).concat(M.wl||[]).filter(m=>m&&m.p>=m.n&&!m.c).length; }catch(x){} const d=b.querySelector('.dot28'); if(n&&!d){ const i=document.createElement('i'); i.className='dot28'; i.setAttribute('aria-label','받을 임무 보상이 있다'); b.appendChild(i); } else if(!n&&d) d.remove(); }catch(x){} };
+  /* 4.0: 1.5초마다 엿보던 것을 사건으로. 프로필 · 편의 저장 · 탭 · 싸움 끝에 한 번(같은 일 안에서는 한 번만) */
+  let t=0; const soon=()=>{ if(t) return; t=setTimeout(()=>{ t=0; up(); },0); };
+  for(const ev of ['pf','qol','page','fight','ready']) UI.on(ev,soon); soon(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) soon(); }); /* 밤을 넘겨 켜 둔 채 돌아오면 임무가 새로 섰을 수 있어 다시 보일 때도 한 번 */ }
 
 /* ── 10) 설정을 처음 값으로 ── */
 const OPT28={view:'auto',ori:'auto',full:1,ui:1,lefty:0,fst:1,els:1,cap:60,q:'auto',tele:1,imp:1,guide:1,log:'auto',shake:1,stop:1,edge:1,nums:1,vib:1,fps:0,frOn:1,stat:1,uiz:'m',pres:1,rdy:1,ping:1,vol:1,cb:0,rm:0};

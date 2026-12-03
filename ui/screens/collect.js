@@ -66,7 +66,8 @@
     for(const line of s.split('\n')) if(line&&!rev.news.includes(line)&&!rev.skip.includes(line)) rev.news.push(line); };
   /* 연출 창이 연출 도중 닫혔으면(뒤로 · 판 시작) 모은 것을 남기고 알림 가림을 푼다 */
   const stale=()=>{ const t=$('tower'); if(rev&&!rev.fin&&(!t||t.hidden)){ rev.fin=true; document.body.classList.remove('ae-garev'); keepNews(rev.news); rev=null; } };
-  if(typeof MutationObserver!=='undefined'){ const t=$('toast'); if(t) new MutationObserver(()=>{ stale(); if(rev&&!rev.fin) grab(); }).observe(t,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['class']}); }
+  UI.on('toast',()=>{ stale(); if(rev&&!rev.fin) grab(); });   /* 옛 toast가 사건 'toast'를 낸다 */
+  UI.on('reg',e=>{ if(e.shut.includes('tower')) stale(); });   /* 연출 창이 닫히면(창 등록부 사건) */
   /* 뽑기 단추를 누르는 순간(옛 처리기보다 먼저) 떠 있던 알림 글을 적어 둔다 */
   let snap=null;
   window.addEventListener('click',e=>{ const b=e.target&&e.target.closest?e.target.closest('[data-pull],[data-sg]'):null; if(!b) return; const t=$('toast');

@@ -277,8 +277,8 @@ function spGo(m){ if(NET.host||NET.client) return toast('친구와 함께 하는
       else if(m.kind==='daily'&&over.winner){ const d=today(); try{ if(typeof UI!=='undefined'&&UI&&UI.store) UI.store.put('ui',u=>{ u.dh[d]=Math.max(+u.dh[d]||0,win?2:1); const ks=Object.keys(u.dh).sort(); while(ks.length>30) delete u.dh[ks.shift()]; }); }catch(x){}   /* 도전 달력(화면 칸 aetherUI.dh: 1 = 해 봄 · 2 = 이김, 30일) */ if(PF.daily.d!==d){ const y=new Date(Date.now()-864e5),yd=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0'); PF.dstreak=win?(PF.daily.d===yd&&PF.daily.win?PF.dstreak+1:1):0; if(win) PF.dwin++; PF.daily={d,win,rank:win?rankOf():'',t:over.t}; pfSave(); achCheck({}); line='오늘의 도전 · 기록에 남았다'; } else line='오늘의 도전 · 이미 기록이 있어 이번 판은 남지 않는다'; }
       if(line) $('r-sub').textContent=line+' · '+$('r-sub').textContent; SPM=null; keepBack(); showResult.last=over.winner?m:null; $('back').textContent=m.kind==='story'?'이야기로 돌아가기':'돌아가기'; } else { showResult.last=null; $('back').textContent='캐릭터 바꾸기'; } };
   /* 결과 화면의 '다시'·'돌아가기'는 이야기·도전 판이었으면 그 판으로 잇는다 */
-  $('again').onclick=()=>{ const m=showResult.last; if(m){ $('res').hidden=true; $('sel').hidden=false; spGo(m); } else launch(); };
-  const bk0=$('back').onclick; $('back').onclick=()=>{ const m=showResult.last; bk0(); if(m&&m.kind==='story') storyScreen(m.si); else if(m) dailyScreen(); }; }
+  /* 결과 화면의 '다시' · '돌아가기'를 이야기 · 도전 판으로 잇는 것은 game/flow.js의 againPress · backPress에 있다 */
+  }
 
 /* ───── 대전 화면의 모험 칸 ───── */
 /* hubCard(홈 그리기)는 game/hoisted.js 자리표 → ui/screens/home.js(4.0 홈) */

@@ -18,14 +18,7 @@
 /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
 const COPH={rew:'보상을 고르는 중',shop:'상인을 보는 중',fork:'길을 고르는 중',next:'올라갈 준비를 마쳤다'};
 const coPhase=()=>TW.rew?'rew':TW.shop?'shop':TW.fork?'fork':TW.next?'next':'';
-/* 사람마다 [이름, 방장인가, 나인가, 상태(ok · wait · ''), 글] */
-function coRows(){ const L=[]; if(NET.host&&coOn()){ const ph=coPhase(); for(const p of NET.players){ if(p.host) L.push([p.name||'방장',1,1,ph==='rew'?'wait':ph==='next'?'ok':'',ph==='rew'?'고르는 중':ph==='next'?'준비됨':ph==='shop'?'상인':ph==='fork'?'길 고르는 중':'']); else { const B=coBag(coSeatP(p)),w=!!B.rew; L.push([p.name||'손님',0,0,w?'wait':'ok',w?'고르는 중':(B.shop&&ph==='shop'?'상인':'준비됨')]); } } }
-  else if(NET.client&&NET.twMe){ const d=NET.twMe,ph=d.ph||''; for(const p of NET.players){ const mine=p.pid===NET.pid; if(p.host) L.push([p.name||'방장',1,0,ph==='rew'?'wait':ph==='next'?'ok':'',ph==='rew'?'고르는 중':ph==='next'?'준비됨':ph==='shop'?'상인':ph==='fork'?'길 고르는 중':'']); else { const w=mine?!!d.rew:d.wait.includes(p.name||'손님'); L.push([p.name||'손님',0,mine?1:0,w?'wait':'ok',w?'고르는 중':(mine&&d.shop?'상인':'준비됨')]); } } }
-  return L; }
-function coStatHtml(){ const R=coRows(); if(R.length<2) return ''; const ok=R.filter(r=>r[3]==='ok').length,ph=NET.host?coPhase():(NET.twMe&&NET.twMe.ph)||'',m=NET.chatLog&&NET.chatLog.length?NET.chatLog[NET.chatLog.length-1]:null;
-  return '<div id="co-stat"><h3>함께하는 사람 <span class="'+(ok===R.length?'all':'')+'">'+(ph==='rew'||ph==='next'?(ok===R.length?'모두 준비됨':'준비 '+ok+' / '+R.length):'방장이 '+esc(COPH[ph]||'준비하는 중'))+'</span></h3>'
-   +R.map(r=>'<div class="cr"><b>'+esc(r[0])+(r[1]?' <small>방장</small>':'')+(r[2]?' <small>나</small>':'')+'</b>'+(r[4]?'<span class="cs '+r[3]+'">'+esc(r[4])+'</span>':'')+'</div>').join('')
-   +'<div class="cc" id="co-last">'+(m?'💬 <b>'+esc(m.name||'')+'</b> '+esc(m.text):'<em>아직 채팅이 없다</em>')+'</div><div class="cb"><button type="button" id="co-chat">채팅 열기</button><button type="button" data-coq="준비됐다">준비됐다</button><button type="button" data-coq="잠깐만">잠깐만</button></div></div>'; }
+/* 「함께하는 사람」 칸 글(coStatHtml)은 game/v2.7.8.js가 새로 정의한다(여기 있던 앞 것과 그 줄 모으기 coRows는 4.0에 걷었다) */
 function coStatDraw(){ try{ const body=$('tw-body'); if(!body||$('tower').hidden) return; const old=$('co-stat'),h=(NET.host?coOn():!!(NET.client&&NET.twMe))&&!running?coStatHtml():''; if(old){ if(h){ if(old.outerHTML!==h) old.outerHTML=h; } else old.remove(); return; } if(!h) return; const hd=body.querySelector('header.brand'); if(hd) hd.insertAdjacentHTML('afterend',h); else body.insertAdjacentHTML('afterbegin',h); }catch(x){ console.error('함께하는 사람 칸',x); } }
 { const ts=towerScreen; towerScreen=function(lost){ const r=ts.apply(this,arguments); try{ if(!lost&&typeof TW!=='undefined'&&TW&&coOn()){ coStatDraw(); const go=$('tw-go'); if(go){ const P=coPending(); go.classList.toggle('co-wait',!!P.length); go.classList.toggle('co-ready',!P.length); go.textContent=P.length?'올라간다 · '+P.length+'명이 고르는 중':'올라간다 · 모두 준비됨'; } } }catch(x){ console.error('등반 화면 2.7.5',x); } return r; }; }
 { const cm=coMine; coMine=function(){ const r=cm.apply(this,arguments); coStatDraw(); return r; }; }

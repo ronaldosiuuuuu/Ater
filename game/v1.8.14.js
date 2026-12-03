@@ -7,9 +7,7 @@
     const box=document.createElement('div'); box.innerHTML=head(en,esc(t.textContent),s?esc(s.textContent):''); const hd=box.firstElementChild; hd.style.gridColumn='1 / -1';
     t.replaceWith(hd); if(s) s.remove(); }
   /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
-  const SHUT=/^(닫기|닫 기|그만둔다|나중에)$/;
-  const mark=root=>{ (root.querySelectorAll?root:document).querySelectorAll('.overlay .dock button.go').forEach(b=>{ if(SHUT.test(b.textContent.trim())) b.classList.add('shut'); }); };
-  mark(document); new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes) if(n.nodeType===1&&(n.matches('.overlay')||n.querySelector&&n.querySelector('.dock'))) mark(n.parentNode||document); }).observe(document.body,{childList:true,subtree:true}); }
+  /* 창 아래 닫기 단추(어두운 .go.shut)는 4.0부터 만드는 곳(index.html · 만드는 창)에서 class를 바로 단다. 글을 엿보던 관찰자는 걷었다 */ }
 
 /* ── 3. 알림이 잇달아 오면 한 칸에 합친다(앞 것이 떠 있는 동안 두 줄까지) ── */
 { let lastT=0,lastS=''; const t0=toast; toast=function(t,ms){ const n=performance.now(),el=$('toast');
@@ -59,4 +57,6 @@ uizSet(); /* 움직임 줄이기: 켜면 body.rm. 메뉴 · 창의 CSS 움직임
   const dock=document.querySelector('#res .dock'); if(dock) dock.insertBefore(b,$('back'));
   let ok2=false,from2=false; { const la2=launch; launch=function(){ ok2=from2||(!NET.client&&!NET.host&&!KEEP&&!(typeof TW!=='undefined'&&TW&&TW.on)&&!(typeof TUT!=='undefined'&&(TUT.on||TUT.active))&&!!(sel.meRnd||sel.foeRnd)); from2=false; return la2.apply(this,arguments); }; }   /* 1.9.11 */
   b.addEventListener('click',()=>{ const m=sel.meRnd,f=sel.foeRnd; sel.meRnd=false; sel.foeRnd=false; from2=true; try{ launch(); }finally{ sel.meRnd=m; sel.foeRnd=f; from2=false; } });
-  setInterval(()=>{ const r=$('res'); if(!r||r.hidden) return; b.hidden=!(ok2&&!NET.client&&!KEEP&&!NET.host); },400); }
+  /* 결과 창이 열릴 때 · 방 상태가 바뀔 때 보임을 맞춘다(4.0: 0.4초마다 엿보던 것을 UI 사건으로) */
+  const sync=()=>{ const r=$('res'); if(!r||r.hidden) return; b.hidden=!(ok2&&!NET.client&&!KEEP&&!NET.host); };
+  UI.on('reg',e=>{ if(e.open.includes('res')) sync(); }); UI.on('room',sync); UI.on('fight',v=>{ if(!v) setTimeout(sync,0); }); }

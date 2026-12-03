@@ -109,6 +109,11 @@
   const isOpen=el=>!!el&&el.isConnected&&!el.hidden;
   const later=x=>{ setTimeout(()=>{ throw x; },0); };
   const look=el=>{ if(mo&&el&&!watched.has(el)){ watched.add(el); mo.observe(el,{attributes:true,attributeFilter:['hidden']}); } };
+  /* 창이 열리고 닫힌 것을 사건 'reg' {open:[id…], shut:[id…]}로 알린다. 관찰자가 넘겨준 때와 같게 작은 일(마이크로태스크)로 미뤄 내고, 한 번에 모은다 */
+  let told=null;
+  const tell=(o,c)=>{ if(!o.length&&!c.length) return; if(!told){ told={open:[],shut:[]}; Promise.resolve().then(()=>{ const t=told; told=null; U.emit('reg',t); }); }
+    for(const id of o){ const i=told.shut.indexOf(id); if(i>=0) told.shut.splice(i,1); if(!told.open.includes(id)) told.open.push(id); }
+    for(const id of c){ const i=told.open.indexOf(id); if(i>=0) told.open.splice(i,1); if(!told.shut.includes(id)) told.shut.push(id); } };
   const before=(a,b)=>{ const x=node(a),y=node(b); return x&&y&&(x.compareDocumentPosition(y)&4)?-1:1; };
   /* 열린 창과 차례를 다시 셈하고 --zo를 쓴다. recs는 관찰자가 모은 기록이고 그 차례가 곧 연 차례다.
      style만 쓰므로(관찰자는 hidden만 본다) --zo를 써도 관찰자가 다시 돌지 않는다 */
@@ -120,10 +125,12 @@
     }
     const now=new Set();
     for(const id of REG.keys()){ const el=node(id); if(!el) continue; look(el); if(isOpen(el)) now.add(id); }
+    const was=OPEN.slice();
     for(let i=OPEN.length-1;i>=0;i--) if(!now.has(OPEN[i])){ const el=node(OPEN[i]); if(el) el.style.removeProperty('--zo'); OPEN.splice(i,1); }
     for(const id of cand) if(now.has(id)&&!OPEN.includes(id)) OPEN.push(id);
     const rest=[...now].filter(id=>!OPEN.includes(id)).sort(before);   /* 기록 없이 열린 것(처음 훑을 때)은 문서 차례로 */
     for(const id of rest) OPEN.push(id);
+    tell(OPEN.filter(id=>!was.includes(id)),was.filter(id=>!OPEN.includes(id)));
     const k={};
     for(const id of OPEN){ const e=REG.get(id),el=node(id); const i=k[e.band]=(k[e.band]||0)+1; e.z=BAND[e.band]+Math.min(CAP[e.band],i-1);
       const v=String(e.z); if(el&&!e.base&&el.style.getPropertyValue('--zo')!==v) el.style.setProperty('--zo',v); }   /* 바탕 메뉴는 층 표 기준값 그대로(쓰지 않는다) */

@@ -4,7 +4,7 @@
 /* 첫 판 안내의 점프 단계는 실제 점프로만 넘어간다(몸이 뜨는 스킬로는 넘어가지 않는다) */
 { const jp0=jump; jump=function(e){ const z0=e.z,r=jp0(e); if(TUT.on&&e===me&&e.vz>0&&z0<=.01) TUT.jp=true; return r; }; }
 /* 처음 켰을 때의 시작 화면 · 닉네임 창에서는 뒤로(Esc · 안드로이드 뒤로)가 아래에 숨은 첫 방문 안내를 닫지 않는다 */
-{ const bs4=backStep; backStep=function(){ if(document.getElementById('title')||document.getElementById('nickv')) return true; return bs4(); }; }
+{ backStep.on.push(()=>!!(document.getElementById('title')||document.getElementById('nickv'))); }
 /* 옛 저장('모두 열기'를 켜 둔 채)에서 잠긴 캐릭터가 골라져 있으면 에이로 */
 if(!PF.open&&typeof locked==='function'&&CH[kOf('me')]&&locked(kOf('me'))){ sel.me='ei'; sel.meR=false; try{ save(); drawSel(); }catch(x){} }
 /* 싸우기를 누르고 화면 방향 · 전체 화면을 기다리는 사이(최대 1.5초)에 다른 단추가 눌리지 않게 */
@@ -61,7 +61,7 @@ function chatSheet(open){ let d=document.getElementById('chatv'); if(open===fals
     else if(!running&&!sheet&&!isMe&&['bag','rec','opts'].includes(page)) toast('💬 '+(m.name||'')+': '+String(m.text).slice(0,40),2600);
     chatBar(); }; }
 { const rd1=roomDraw; roomDraw=function(){ rd1(); chatBar(); if(!inRoom()) chatSheet(false); }; }
-{ const bs5=backStep; backStep=function(){ if(document.getElementById('chatv')){ chatSheet(false); return true; } return bs5(); }; }
+{ backStep.on.push(()=>{ if(document.getElementById('chatv')){ chatSheet(false); return true; } return false; }); }
 /* 싸움 중 빠른 채팅에 '직접 쓰기' */
 { const pop=document.getElementById('qcp'); if(pop){ pop.insertAdjacentHTML('beforeend','<button type="button" data-q="w">✏ 직접 쓰기</button>'); pop.addEventListener('click',e=>{ const q=e.target.closest('[data-q="w"]'); if(!q) return; e.stopPropagation(); pop.hidden=true; if(!(window.UI&&UI.chatWrite&&UI.chatWrite())) chatSheet(true); },true); } }   /* 4.0: 위쪽 한 줄 입력 칸(net.js) */
 /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
@@ -74,7 +74,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-sg]'); if
 /* ════ 1.8.0 닉네임 고정 ════ 처음 한 번 정하면 바꿀 수 없다(함께 탭의 이름 칸은 읽기만) */
 { const lock=()=>{ let v=''; try{ v=localStorage.getItem('aetherName')||''; }catch(x){} const i=$('n-name'); if(!i) return; if(v){ i.value=v; i.readOnly=true; i.title='닉네임은 바꿀 수 없다'; i.classList.add('locked'); } };
   lock(); $('n-name').addEventListener('change',()=>setTimeout(lock,0)); document.addEventListener('click',e=>{ if(e.target.id==='n-name'&&e.target.readOnly) toast('닉네임은 한 번 정하면 바꿀 수 없다',1800); });
-  new MutationObserver(lock).observe(document.body,{childList:true}); /* 닉네임 창이 닫히면 바로 잠근다 */
+  UI.on('reg',e=>{ if(e.shut.includes('nickv')||e.shut.includes('renv')) lock(); }); /* 닉네임 창이 닫히면 바로 잠근다(4.0: body 관찰자 대신 창 등록부 사건) */
   /* 모양(CSS)은 ui/legacy.css로 옮겼다 */ }
 
 /* ════ 1.8.2 닉네임 다시 정하기(보상 코드로 연다, 2~13자). 새 이름을 정해야 코드가 쓰인 것으로 친다 ════ */
@@ -85,7 +85,7 @@ function renameScreen(){ const old=document.getElementById('renv'); if(old) old.
   d.querySelector('#rn-ok').onclick=()=>{ const v=cleanName(inp.value); if(v.length<2) return toast('닉네임은 2자 이상'); if(v===cur) return toast('지금 이름과 같다'); try{ localStorage.setItem('aetherName',v); }catch(x){} PF.codes=PF.codes||{}; PF.codes[CODE_RENAME]=Date.now(); pfSave(); const n=$('n-name'); if(n){ n.value=v; n.readOnly=true; } if(NET.client||NET.host) try{ NET.pick(); }catch(x){} d.remove(); sfx('win'); toast('닉네임을 바꿨다 · '+v,3000); };
   inp.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing) d.querySelector('#rn-ok').click(); }); setTimeout(()=>inp.focus(),50); }
 {
-  const bs6=backStep; backStep=function(){ const r=document.getElementById('renv'); if(r){ r.remove(); return true; } return bs6(); }; }
+  backStep.on.push(()=>{ const r=document.getElementById('renv'); if(r){ r.remove(); return true; } return false; }); }
 
 /* ════════════════ 보상 코드: 원문 없이 암호화한 값(SHA-256 앞 24자리)만 둔다. 코드를 바꿀 때는 CODEH만 고친다 ════════════════ */
 function sha256(str){ const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];

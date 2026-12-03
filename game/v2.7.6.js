@@ -15,4 +15,5 @@ function vhFix(){ try{ const app=$('app'),root=document.documentElement; if(!app
     /* 경기장 그림이 놓인 자리와 크기가 다르면 다시 잰다 */ if(running){ const s=$('stage'),c=$('cv'); if(s&&c&&(Math.abs(c.clientHeight-s.clientHeight)>2||Math.abs(c.clientWidth-s.clientWidth)>2)){ fit(); try{ draw(); }catch(x){} } } }catch(x){} }
 { let t=0; const soon=()=>{ clearTimeout(t); vhFix(); t=setTimeout(()=>{ vhFix(); setTimeout(vhFix,700); },220); };
   addEventListener('resize',soon); addEventListener('orientationchange',soon); document.addEventListener('fullscreenchange',soon); if(window.visualViewport) visualViewport.addEventListener('resize',soon);
-  on('begin',()=>{ soon(); setTimeout(vhFix,1500); }); setInterval(()=>{ if(running||document.documentElement.style.height) vhFix(); },1000); }
+  on('begin',()=>{ soon(); setTimeout(vhFix,1500); }); /* 싸우는 동안 · 높이를 고쳐 둔 동안 1초마다 다시 본다(4.0: 따로 돌던 1초 시계를 떠 있는 칸 시계 'hud:tick' 네 번에 한 번으로) */
+  let n=0; UI.on('hud:tick',()=>{ if(++n<4) return; n=0; if(running||document.documentElement.style.height) vhFix(); }); }

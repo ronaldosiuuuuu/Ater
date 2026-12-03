@@ -68,7 +68,7 @@
       const no=document.createElement('button'); no.type='button'; no.className='ghost'; no.textContent='계속 싸운다'; no.onclick=reset; ask.appendChild(no);
       ask.hidden=false; if(quit){ quit.textContent=towerOn()?'그만둔다 · 등반 끝':'그만둔다'; quit.classList.add('ae-arm'); } });
     let was=!pz.hidden;
-    new MutationObserver(()=>{ const v=!pz.hidden&&live(); if(v===was) return; was=v; if(v) open(); else reset(); UI.emit('pz',v); }).observe(pz,{attributes:true,attributeFilter:['hidden']}); }
+    UI.on('reg',e=>{ if(!e.open.includes('pause')&&!e.shut.includes('pause')) return; const v=!pz.hidden&&live(); if(v===was) return; was=v; if(v) open(); else reset(); UI.emit('pz',v); }); }   /* 멈춤 창이 열리고 닫힐 때(창 등록부 사건) */
 
   UI.fight={foe};
 })();

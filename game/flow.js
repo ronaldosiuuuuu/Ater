@@ -48,3 +48,19 @@ towerRender.only=0;
    떨어진 노드에 만들어 읽는다 — 글 · 색 꼴이 옛 화면 카드와 글자 하나까지 같고, 화면이 어떻게 덧칠되었든 같은 목록 · sig가 나온다 */
 function tvFromData(){ if(typeof TW==='undefined'||!TW||!(TW.rew||TW.shop||TW.fork)) return []; const d=new DOMParser().parseFromString(twCardsH(),'text/html').body;   /* 우리가 만든 카드 HTML(글은 core.js에서 이미 esc) · 화면에 붙지 않는다 */
   return [...d.querySelectorAll('.bcard[data-rw],.bcard[data-path],.bcard[data-buy]')].map(b=>({a:b.dataset.rw!==undefined?'rw':b.dataset.path!==undefined?'path':'buy',t:b.querySelector('b')?b.querySelector('b').textContent:'',p:b.querySelector('p')?b.querySelector('p').textContent:'',col:b.style.borderLeftColor||'',dis:!!b.disabled})); }
+
+/* ── 큰 단추 셋(4.0: 판마다 onclick을 감싸던 사슬을 한 곳으로 접었다. 차례 · 하는 일은 옛 사슬 그대로) ──
+   fightPress()  고르는 화면 「싸우기」(#start): 손님이면 준비 켜고 끄기, 방장이면 준비 안 한 사람이 있을 때 한 번 더 눌러야 시작, 아니면 launch
+   againPress()  결과 「다시」(#again): 같은 손님 · 방장 갈래 → 이야기 · 도전 판이었으면 그 판으로(spGo), 아니면 launch
+   backPress(ev) 결과 「돌아가기」(#back): 결과를 닫고 고르는 화면 → 이야기면 이야기 화면 · 도전이면 도전 화면,
+                 그냥 판이면(손님 · 등반 · 등반 창이 열림 · 창 표의 조용한 뒤로 ev.uiKeep 빼고) 캐릭터 탭
+   startOk()     방장: 준비 안 한 사람이 있으면 알림을 띄우고 2.6초 안에 한 번 더 누를 때만 참 */
+function startOk(){ const [r,n]=readyN(); if(n&&r<n&&performance.now()>startOk.arm){ startOk.arm=performance.now()+2600; toast('아직 준비 안 한 사람이 있다 ('+r+'/'+n+') · 한 번 더 누르면 시작',2600); return false; } startOk.arm=0; return true; }
+startOk.arm=0;
+function fightPress(){ if(NET.client&&inRoom()){ readyToggle(); return; } if(NET.host&&inRoom()&&!practice&&!startOk()) return; return launch(); }
+function againPress(){ if(NET.client&&inRoom()){ readyToggle(); return; } if(NET.host&&inRoom()&&!startOk()) return;
+  const m=showResult.last; if(m){ $('res').hidden=true; $('sel').hidden=false; spGo(m); } else launch(); }
+function backPress(ev){ const m=showResult.last; $('res').hidden=true; $('sel').hidden=false; drawSel(); bgmStart();
+  if(m&&m.kind==='story') storyScreen(m.si); else if(m) dailyScreen();
+  if(!m&&!NET.client&&!(TW&&TW.on)&&$('tower').hidden&&!(ev&&ev.uiKeep)) goPage('chars'); }
+$('start').onclick=fightPress; $('again').onclick=againPress; $('back').onclick=backPress;

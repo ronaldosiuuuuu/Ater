@@ -114,7 +114,7 @@ on('draw:world',()=>{ if(!me) return; g.save(); g.textAlign='center'; g.lineJoin
   g.restore(); });
 
 /* 화면을 옮길 때도 빌려 쓴 설정이 남아 있지 않게 한다. 뒤로 가기로 조작키·패치 창을 닫는다 */
-{ const gp2=goPage; goPage=function(p){ keepFix(); gp2(p); }; const bs0=backStep; backStep=function(){ const k=document.getElementById('keysv')||document.getElementById('patchv'); if(k){ k.remove(); return true; } return bs0(); }; }
+{ const gp2=goPage; goPage=function(p){ keepFix(); gp2(p); }; backStep.on.push(()=>{ const k=document.getElementById('keysv')||document.getElementById('patchv'); if(k){ k.remove(); return true; } return false; }); }
 
 /* ── 기록 화면: 업적은 단추를 눌러 따로 띄우고, 보상 코드 칸은 맨 아래로 ── */
 function achScreen(){ /* 뒤의 판에서 통째로 바꿨다. 이 몸통은 쓰지 않는다 */ }
@@ -122,7 +122,7 @@ function achScreen(){ /* 뒤의 판에서 통째로 바꿨다. 이 몸통은 쓰
 
 
   document.addEventListener('click',e=>{ if(e.target.closest('#ach-open')) achScreen(); });
-  const bs1=backStep; backStep=function(){ const k=document.getElementById('achv'); if(k){ k.remove(); return true; } return bs1(); }; }
+  backStep.on.push(()=>{ const k=document.getElementById('achv'); if(k){ k.remove(); return true; } return false; }); }
 
 /* ════════════════ 1.2.0 ════════════════ */
 /* ── 보상 코드: 원문은 코드에 두지 않는다. 아래 1.8.3 블록의 CODEH(암호화한 값)만 본다 ── */

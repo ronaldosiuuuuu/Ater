@@ -4,17 +4,17 @@
  "ver": "3.4.1",
  "note": "python tools/ui_lint.py --update가 쓴다. 옛 코드(ui/ 밖 + ui/legacy.css)의 수. 줄면 낮추고, 늘어난 수는 주인과 정한 때만 --update --raise --note \"까닭\"으로 올린다.",
  "counts": {
-  "wrap": 279,
+  "wrap": 268,
   "style_tags": 0,
   "style_chars": 0,
   "html_concat": 67,
   "html_raw": 98,
   "math_random": 211,
-  "set_interval": 20,
+  "set_interval": 15,
   "z_index": 30,
   "inline_style": 199,
   "important": 9,
-  "color_lit": 167,
+  "color_lit": 160,
   "colormix_nofb": 12,
   "storage_dyn": 5,
   "doc_listen": 52
@@ -100,7 +100,7 @@
    "doc_listen": 6
   },
   "game/v1.0-1.2.js": {
-   "wrap": 14,
+   "wrap": 12,
    "html_concat": 3,
    "html_raw": 3,
    "math_random": 8,
@@ -108,7 +108,7 @@
    "doc_listen": 3
   },
   "game/v1.3-1.5.js": {
-   "wrap": 39,
+   "wrap": 38,
    "html_concat": 2,
    "html_raw": 3,
    "math_random": 1,
@@ -125,7 +125,7 @@
    "doc_listen": 7
   },
   "game/v1.7.1-1.8.3.js": {
-   "wrap": 14,
+   "wrap": 11,
    "html_concat": 3,
    "html_raw": 4,
    "z_index": 2,
@@ -153,7 +153,7 @@
   "game/v1.8.14.js": {
    "wrap": 8,
    "html_raw": 1,
-   "set_interval": 2
+   "set_interval": 1
   },
   "game/v1.8.4.js": {
    "wrap": 3,
@@ -175,7 +175,6 @@
    "html_concat": 3,
    "html_raw": 3,
    "math_random": 1,
-   "set_interval": 1,
    "z_index": 1,
    "inline_style": 4,
    "doc_listen": 2
@@ -186,7 +185,6 @@
    "html_raw": 1
   },
   "game/v1.9.11.js": {
-   "wrap": 1,
    "html_concat": 1,
    "html_raw": 1,
    "z_index": 1,
@@ -197,7 +195,7 @@
    "wrap": 1
   },
   "game/v1.9.9.js": {
-   "wrap": 5,
+   "wrap": 4,
    "html_concat": 1,
    "html_raw": 1,
    "z_index": 1,
@@ -212,7 +210,7 @@
    "color_lit": 1
   },
   "game/v2.0.js": {
-   "wrap": 12,
+   "wrap": 11,
    "html_raw": 2,
    "math_random": 4,
    "z_index": 1,
@@ -261,9 +259,6 @@
    "html_raw": 3,
    "doc_listen": 1
   },
-  "game/v2.7.6.js": {
-   "set_interval": 1
-  },
   "game/v2.7.8.js": {
    "wrap": 5,
    "html_concat": 1,
@@ -271,7 +266,7 @@
    "doc_listen": 2
   },
   "game/v2.7.js": {
-   "wrap": 14,
+   "wrap": 13,
    "html_concat": 1,
    "html_raw": 3,
    "math_random": 3,
@@ -282,12 +277,12 @@
    "wrap": 15,
    "html_concat": 1,
    "html_raw": 1,
-   "set_interval": 3,
+   "set_interval": 2,
    "inline_style": 3,
    "doc_listen": 2
   },
   "game/v2.9.0.js": {
-   "wrap": 7,
+   "wrap": 6,
    "html_concat": 5,
    "html_raw": 4,
    "math_random": 1,
@@ -297,8 +292,7 @@
    "doc_listen": 1
   },
   "game/v2.9.4.js": {
-   "wrap": 5,
-   "set_interval": 1
+   "wrap": 5
   },
   "game/v2.9.5.js": {
    "wrap": 3
@@ -377,7 +371,7 @@
   "ui/legacy.css": {
    "z_index": 14,
    "important": 9,
-   "color_lit": 151,
+   "color_lit": 144,
    "colormix_nofb": 12
   },
   "wkits1.js": {
@@ -454,6 +448,16 @@
    "when": "2026-12-03",
    "ver": "3.4.1",
    "what": "set_interval 27→20"
+  },
+  {
+   "when": "2026-12-03",
+   "ver": "3.4.1",
+   "what": "wrap 279→268, color_lit 167→160"
+  },
+  {
+   "when": "2026-12-03",
+   "ver": "3.4.1",
+   "what": "set_interval 20→15"
   }
  ]
 }
