@@ -17,7 +17,7 @@
   const S={};
 
   /* 쌓는 화면 → 그 화면이 속한 아래 탭 · 작은 머리 이름 */
-  const PARENT={yuhui:['adv','유희'],abyss:['adv','떨어지는 나락'],rec:['play','내 기록'],opts:['play','설정']};
+  const PARENT={yuhui:['adv','유희'],abyss:['adv','떨어지는 나락'],rec:['play','내 정보'],opts:['play','설정']};
   const TABNAME={play:'홈',adv:'모험',chars:'캐릭터',bag:'뽑기',net:'함께'};
   const NAVICON={play:'home',adv:'adv',chars:'person',bag:'gem',net:'people',yuhui:'cards',abyss:'skull',rec:'trophy',opts:'gear'};
   const cur=()=>{ try{ return typeof page==='string'?page:'play'; }catch(e){ return 'play'; } };
@@ -35,7 +35,7 @@
       chat=h`<button type="button" class="tb-ic" data-a="chat" aria-label="${'채팅 열기'+(un?' · 안 읽은 '+un:'')}">${ic('chat')}${un?h`<i class="ae-bdg">${Math.min(99,un)}</i>`:''}</button>`;
     return h`${pill}${chat}`; };
   const topbar=()=>{ const el=$('topbar'); if(!el||!UI.vm) return; const v=UI.vm.homeVM(),p=cur(),ms=v.ms.ready;
-    const lv=h`<button type="button" class="tb-lv" data-p="rec" aria-label="${'내 기록 · 레벨 '+v.lv}"${p==='rec'?raw(' aria-current="page"'):''}>${ring(v.lv,v.xp/v.need)}<b>${v.lv}</b></button>`,
+    const lv=h`<button type="button" class="tb-lv" data-p="rec" aria-label="${'내 정보 · 레벨 '+v.lv}"${p==='rec'?raw(' aria-current="page"'):''}>${ring(v.lv,v.xp/v.need)}<b>${v.lv}</b></button>`,
       me=h`<div class="tb-me"><b>${v.name}</b><small>${v.title||(v.w+v.l?v.w+'승 '+v.l+'패':'첫 판을 기다린다')}</small></div>`,
       rp=roomPill(),
       coin=h`<button type="button" class="tb-cur" data-p="bag" aria-label="${'코인 '+fmt(v.coin)+' · 뽑기로'}">${ic('coin')}<b>${fmt(v.coin)}</b></button>`,
@@ -99,7 +99,7 @@
   document.addEventListener('click',e=>{ const t=e.target&&e.target.closest?e.target.closest('#topbar [data-p],#topbar [data-a],#ae-subh [data-p],#ae-roomv [data-a]'):null; if(!t||t.disabled) return;
     const P=t.dataset.p,A=t.dataset.a;
     if(P){ if(typeof goPage==='function') goPage(P); return; }
-    if(A==='bell'){ if(t.getAttribute('aria-disabled')==='true'){ if(typeof toast==='function') toast('임무는 방을 나간 뒤에 본다',1800); return; } if(typeof missionScreen==='function') missionScreen(); return; }
+    if(A==='bell'){ if(t.getAttribute('aria-disabled')==='true'){ if(typeof toast==='function') toast('임무는 방을 나간 뒤에 본다',1800); return; } if(UI.box) UI.box.open(); else if(typeof missionScreen==='function') missionScreen(); return; }
     if(A==='room'){ roomSheet(true); return; }
     if(A==='room-x'){ roomSheet(false); return; }
     if(A==='chat'){ if(typeof chatSheet==='function') chatSheet(true); S.draw(); return; }
@@ -135,7 +135,7 @@
         const b=$('start'); if(b&&!b.disabled&&b.offsetParent){ lastGo=now; e.preventDefault(); b.click(); } } }); }
 
   /* ── 「무엇이 어디로 갔나」 한 장: 돌아온 사람에게 한 번(이 기기 aetherUiDev.moved). 초대 링크 · ?bc · 자동 시험에서는 띄우지 않는다 ── */
-  const MOVED=[['adv','등반 · 이야기 · 오늘의 도전 · 유희 · 나락','아래 「모험」 탭'],['trophy','내 기록','왼쪽 위 레벨 고리'],['gear','설정','오른쪽 위 톱니'],['bell','임무','위 띠의 종 · 홈 「오늘 할 일」'],['person','나 · 상대 고르기','홈 큰 카드를 누른다'],['list','방식 · 맵 · 컴퓨터 실력','홈 「판 설정」 줄 → 시트']];
+  const MOVED=[['adv','등반 · 이야기 · 오늘의 도전 · 유희 · 나락','아래 「모험」 탭'],['trophy','내 정보 · 기록','왼쪽 위 레벨 고리'],['gear','설정','오른쪽 위 톱니'],['bell','임무','위 띠의 종 · 홈 「오늘 할 일」'],['person','나 · 상대 고르기','홈 큰 카드를 누른다'],['list','방식 · 맵 · 컴퓨터 실력','홈 「판 설정」 줄 → 시트']];
   const movedSheet=()=>{ if($('ae-movedv')) return; const d=document.createElement('div'); d.className='overlay ae-sheetv'; d.id='ae-movedv'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','무엇이 어디로 갔나');
     const html=UI.h`<div class="wrap"><div class="ae-sh"><b>화면이 새로워졌다</b><span>무엇이 어디로 갔나</span><button type="button" class="tb-ic" data-a="moved-x" aria-label="닫기">${ic('x')}</button></div>
       <ul class="ae-mv">${MOVED.map(([i,a,b])=>h`<li>${ic(i)}<b>${a}</b><span>${b}</span></li>`)}</ul>

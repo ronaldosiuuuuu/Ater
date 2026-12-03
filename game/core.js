@@ -31,7 +31,7 @@ const pfSave=()=>{ if(PFLOCK) return; for(const k of ['coin','star']) if(!Number
 const baseKey=k=>CH[k]&&CH[k].re?CH[k].base:k;
 const stars=k=>{ const w=(PF.ch[k]||{}).w||0; return w>=15?3:w>=5?2:w>=1?1:0; };
 function mastery(k){ const n=stars(k); return n?' <span style="color:var(--gold);letter-spacing:1px" title="숙련">'+'★'.repeat(n)+'</span>':''; }
-const rankOf=()=>{ const p=me.hp/me.max; return p>=.7?'S':p>=.4?'A':p>=.15?'B':'C'; };
+const RANKCUT=[['S',.7],['A',.4],['B',.15]];   /* 결과 등급: 남은 체력 비율이 이만큼 이상이면 그 등급, 모두 아니면 C */ const rankOf=()=>{ const p=me.hp/me.max; for(const [g,v] of RANKCUT) if(p>=v) return g; return 'C'; };
 const ACH=[
  ['first','첫 승리','한 번 이긴다',()=>PF.w>=1],['w10','열 번의 승리','10승',()=>PF.w>=10],['w50','백전노장','50승',()=>PF.w>=50],
  ['st3','연승','3연승',()=>PF.streak>=3],['st7','파죽지세','7연승',()=>PF.streak>=7],
@@ -45,10 +45,10 @@ const ACH=[
  ['d1','오늘의 승리','오늘의 도전을 이긴다',()=>PF.dwin>=1],['d7','이레','오늘의 도전을 이레 내리 이긴다',()=>PF.dstreak>=7],
  ['t5','다섯 층','등반 5층을 넘는다',()=>PF.tw.best>=5],['t10','열 층','등반 10층을 넘는다',()=>PF.tw.best>=10],['t15','꼭대기','등반 15층을 넘는다',()=>PF.tw.best>=15],['t25','구름 위','등반 25층을 넘는다',()=>PF.tw.best>=25]
 ];
-function achCheck(x){ const got=[]; for(const a of ACH){ if(PF.ach[a[0]]) continue; let ok=false; try{ ok=a[3](x||{}); }catch(e){} if(ok){ PF.ach[a[0]]=Date.now(); got.push(a[1]); } } if(got.length){ pfSave(); setTimeout(()=>toast('업적 달성 · '+got.join(' · '),3600),1200); } }
+function achCheck(x){ const got=[]; for(const a of ACH){ if(PF.ach[a[0]]) continue; let ok=false; try{ ok=a[3](x||{}); }catch(e){} if(ok){ PF.ach[a[0]]=Date.now(); got.push(a[1]); } } if(got.length){ pfSave(); setTimeout(()=>rewardNote('업적 달성 · '+got.join(' · '),3600),1200); } }
 const openSet=()=>Object.keys(CH).filter(k=>!CH[k].re&&!locked(k));
 on('end',w=>{ if(practice||!w||NET.client) return; const was=new Set(openSet()); setTimeout(()=>{ const nw=openSet().filter(k=>!was.has(k)); if(nw.length&&0) toast('새로 열린 캐릭터 · '+nw.slice(0,4).map(k=>CH[k].name.split(', ')[1]).join(' · ')+(nw.length>4?' 외 '+(nw.length-4)+'명':''),4200); },2600); const win=w.team===0,k=baseKey((typeof tagHostChar==='function'?tagHostChar():me).key),solo=ents.length===2&&!RAID()&&!(mode===7&&!practice),c=PF.ch[k]||(PF.ch[k]={w:0,l:0});
-  { const g=earn(win); showResult.gain=g; setTimeout(()=>toast('코인 +'+g.c+(g.st?' · 별무리의 흔적 +'+g.st:'')+(g.note?' · '+g.note:''),2600),200); }
+  { const g=earn(win); showResult.gain=g; setTimeout(()=>rewardNote('코인 +'+g.c+(g.st?' · 별무리의 흔적 +'+g.st:'')+(g.note?' · '+g.note:''),2600),200); }
   if(win){ PF.w++; PF.streak++; c.w++; const bz=ents.find(o=>o.c&&o.c.mon); if(bz) PF.mon[bz.key]=(PF.mon[bz.key]||0)+1; } else { PF.l++; PF.streak=0; c.l++; } pfSave(); achCheck({win,solo}); });
 
 /* ───── 권능을 아무 캐릭터에게나 얹기(등반 보상) ───── */
@@ -252,29 +252,29 @@ const STORY=[
 const goalTxt=g=>g[0]==='hp'?'체력 '+Math.round(g[1]*100)+'% 이상 남기고 이긴다':g[1]+'초 안에 이긴다';
 const goalOk=g=>g[0]==='hp'?me.hp>=me.max*g[1]:over.t<=g[1];
 const stStar=(s,i)=>(PF.story[s.id]||[])[i]||0, stOpen=(s,i)=>i===0||stStar(s,i-1)>0;
-function storyScreen(si,ci){ const el=$('tw-body'); let h='';
-  if(si==null){ h=head('STORY','이야기','기록에 남은 싸움을 차례로 치른다')+STORY.map((s,i)=>card('data-st="'+i+'"',esc(s.name)+' <span style="color:var(--gold)">'+s.ch.reduce((a,_,j)=>a+stStar(s,j),0)+' / '+s.ch.length*2+' ★</span>',esc(s.sub))).join('')+'<p class="sub">이야기에서는 등급이 잠겨 있어도 정해진 캐릭터로 싸운다. 글은 노션 \'맥스 세계관 정리본 (정사)\'에서 옮겼다.</p><div class="dock"><button class="ghost" id="tw-out" type="button">닫기</button></div>'; }
-  else if(ci==null){ const s=STORY[si]; h=head('STORY',esc(s.name),esc(s.sub))+s.ch.map((c,j)=>card('data-sc="'+si+','+j+'"'+(stOpen(s,j)?'':' disabled style="opacity:.45"'),(j+1)+'장 · '+esc(c.name)+' <span style="color:var(--gold)">'+'★'.repeat(stStar(s,j))+'</span>',stOpen(s,j)?esc(c.how):'앞 장을 이기면 열린다',stOpen(s,j)?'var(--gold)':'var(--line)')).join('')+'<div class="dock"><button class="ghost" id="st-back" type="button">이야기 목록</button></div>'; }
-  else { const s=STORY[si],c=s.ch[ci]; h=head('STORY · '+esc(s.name),(ci+1)+'장 · '+esc(c.name),esc(c.how))+'<p class="note" style="font-size:14px;line-height:1.75">'+esc(c.src)+'</p><p class="sub">★ 이긴다 · ★★ '+goalTxt(c.goal)+'</p><div class="dock"><button class="go" data-sgo="'+si+','+ci+'" type="button">싸운다</button><button class="ghost" data-st="'+si+'" type="button">돌아가기</button></div>'; }
-  el.innerHTML=h; $('tower').hidden=false; $('tower').scrollTop=0; }
+/* 이야기 화면(묶음 카드 → 장 줄 → 장 화면)은 ui/screens/adventure.js(UI.story)가 그린다. 누르는 처리는 아래 #tower 누르기 처리 그대로 */
+function storyScreen(si,ci){ if(typeof UI!=='undefined'&&UI&&UI.story) return UI.story(si,ci);
+  if(si!=null&&ci!=null&&STORY[si]&&STORY[si].ch[ci]){ $('tw-body').innerHTML=head('STORY',esc(STORY[si].ch[ci].name),esc(STORY[si].ch[ci].how))+'<div class="dock"><button class="go" data-sgo="'+si+','+ci+'" type="button">싸운다</button><button class="ghost" id="tw-out" type="button">닫기</button></div>'; }
+  else $('tw-body').innerHTML=head('STORY','이야기','')+STORY.map((s,i)=>s.ch.map((c,j)=>card('data-sc="'+i+','+j+'"',esc(c.name),esc(c.how))).join('')).join('')+'<div class="dock"><button class="ghost" id="tw-out" type="button">닫기</button></div>';
+  $('tower').hidden=false; $('tower').scrollTop=0; }
 
 /* ───── 오늘의 도전: 날짜로 정해지는 한 판. 그날 첫 판만 기록에 남는다 ───── */
 const today=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 function dailyOf(day){ let h=2166136261; for(const ch of day) h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0; const r=()=>{ h=Math.imul(h^(h>>>15),2246822507)>>>0; h=Math.imul(h^(h>>>13),3266489909)>>>0; return ((h^=h>>>16)>>>0)/4294967296; };
   const L=Object.keys(CH).filter(k=>!CH[k].re&&!CH[k].built&&!CH[k].custom&&!CH[k].mon&&CH[k].grade!=='히든').sort(),mk0=L[Math.floor(r()*L.length)]; let fk=mk0; while(fk===mk0) fk=L[Math.floor(r()*L.length)]; const maps=Object.keys(MAPS); return {me:mk0,foe:fk,map:maps[Math.floor(r()*maps.length)],mode:1,diff:2}; }
-function dailyScreen(){ const d=today(),x=dailyOf(d),rec=PF.daily.d===d?PF.daily:null,a=CH[x.me],b=CH[x.foe];
-  $('tw-body').innerHTML=head('DAILY · '+d,'오늘의 도전',esc(a.name)+' 대 '+esc(b.name))+'<p class="note">나는 '+esc(a.name.split(', ')[1])+' ('+a.grade+' '+a.cls+'), 상대는 '+esc(b.name.split(', ')[1])+' ('+b.grade+' '+b.cls+'). 맵 '+MAPS[x.map].name+', 컴퓨터 실력 어려움, 1대1 단판.\n날마다 모두 같은 조합이 나온다. 그날 첫 판만 기록에 남고, 그 뒤로는 몇 번이든 다시 해 볼 수 있다.</p>'+(rec?'<div class="pl"><b>오늘 기록 · '+(rec.win?'승리 '+rec.rank:'패배')+'</b><span style="color:var(--muted)">'+rec.t.toFixed(1)+'초</span></div>':'')+'<p class="sub">이어서 이긴 날 '+PF.dstreak+'일 · 지금까지 '+PF.dwin+'번 이겼다</p><div class="dock"><button class="go" id="dy-go" type="button">'+(rec?'다시 해 본다 (기록 안 됨)':'도전한다')+'</button><button class="ghost" id="dy-me" type="button">내 스킬 보기</button><button class="ghost" id="dy-foe" type="button">상대 스킬 보기</button><button class="ghost" id="tw-out" type="button">닫기</button></div>'; $('tower').hidden=false; $('tower').scrollTop=0; }
+/* 오늘의 도전 화면(대진 카드 · 첫 승 보상 · 연속 · 14일 달력 · 남은 시간)은 ui/screens/adventure.js(UI.daily)가 그린다 */ function dailyScreen(){ if(typeof UI!=='undefined'&&UI&&UI.daily) return UI.daily();
+  $('tw-body').innerHTML=head('DAILY','오늘의 도전','')+'<div class="dock"><button class="go" id="dy-go" type="button">도전한다</button><button class="ghost" id="tw-out" type="button">닫기</button></div>'; $('tower').hidden=false; $('tower').scrollTop=0; }
 
 /* ───── 싸움이 끝났을 때 ───── */
 let SPM=null;      /* 지금 하는 이야기·도전 판 */
 function spGo(m){ if(NET.host||NET.client) return toast('친구와 함께 하는 중에는 할 수 없다'); SPM=m; setup(m.cfg); $('tower').hidden=true; launch(); }
 { const sr0=showResult; showResult=function(){ if(TW&&TW.on){ if(!over) return; running=false; wakeOff(); $('menu').style.display='none'; if(!over.winner){ const f=TW.floor; TW.on=false; keepBack(); $('sel').hidden=false; over=null; toast('등반은 '+f+'층에서 멈춰 있다. 이어서 오를 수 있다'); return; } return towerEnd(over.winner); }
     if(!over) return; const win=!!over.winner&&over.winner.team===0,solo=ents.length===2&&!(mode===7&&!practice)&&!RAID(),m=SPM; sr0();
-    if(win&&!practice&&solo) $('r-small').textContent='VICTORY · '+rankOf();
+    $('r-small').dataset.rank=win&&!practice&&solo?rankOf():'';   /* 등급은 결과 화면의 도장(ui/screens/result.js)이 이 표시에서 읽는다(머리 글에 「· S」를 덧붙이지 않는다) */
     if(showResult.gain&&over.winner&&!practice){ const g=showResult.gain; $('r-sub').textContent='코인 +'+g.c+(g.st?' · 별무리 +'+g.st:'')+(g.note?' · '+g.note:'')+' · '+$('r-sub').textContent; } showResult.gain=null;
     if(m){ let line='';
       if(m.kind==='story'){ const s=STORY[m.si],c=s.ch[m.ci]; if(win){ const st=goalOk(c.goal)?2:1,a=PF.story[s.id]||(PF.story[s.id]=[]); a[m.ci]=Math.max(a[m.ci]||0,st); pfSave(); achCheck({}); line=(m.ci+1)+'장 '+'★'.repeat(st)+(st<2?' · ★★ 조건: '+goalTxt(c.goal):''); } else if(over.winner) line=(m.ci+1)+'장 · 다시 겨뤄 볼 수 있다'; }
-      else if(m.kind==='daily'&&over.winner){ const d=today(); if(PF.daily.d!==d){ const y=new Date(Date.now()-864e5),yd=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0'); PF.dstreak=win?(PF.daily.d===yd&&PF.daily.win?PF.dstreak+1:1):0; if(win) PF.dwin++; PF.daily={d,win,rank:win?rankOf():'',t:over.t}; pfSave(); achCheck({}); line='오늘의 도전 · 기록에 남았다'; } else line='오늘의 도전 · 이미 기록이 있어 이번 판은 남지 않는다'; }
+      else if(m.kind==='daily'&&over.winner){ const d=today(); try{ if(typeof UI!=='undefined'&&UI&&UI.store) UI.store.put('ui',u=>{ u.dh[d]=Math.max(+u.dh[d]||0,win?2:1); const ks=Object.keys(u.dh).sort(); while(ks.length>30) delete u.dh[ks.shift()]; }); }catch(x){}   /* 도전 달력(화면 칸 aetherUI.dh: 1 = 해 봄 · 2 = 이김, 30일) */ if(PF.daily.d!==d){ const y=new Date(Date.now()-864e5),yd=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0'); PF.dstreak=win?(PF.daily.d===yd&&PF.daily.win?PF.dstreak+1:1):0; if(win) PF.dwin++; PF.daily={d,win,rank:win?rankOf():'',t:over.t}; pfSave(); achCheck({}); line='오늘의 도전 · 기록에 남았다'; } else line='오늘의 도전 · 이미 기록이 있어 이번 판은 남지 않는다'; }
       if(line) $('r-sub').textContent=line+' · '+$('r-sub').textContent; SPM=null; keepBack(); showResult.last=over.winner?m:null; $('back').textContent=m.kind==='story'?'이야기로 돌아가기':'돌아가기'; } else { showResult.last=null; $('back').textContent='캐릭터 바꾸기'; } };
   /* 결과 화면의 '다시'·'돌아가기'는 이야기·도전 판이었으면 그 판으로 잇는다 */
   $('again').onclick=()=>{ const m=showResult.last; if(m){ $('res').hidden=true; $('sel').hidden=false; spGo(m); } else launch(); };
@@ -293,23 +293,23 @@ document.addEventListener('click',e=>{ const t=e.target.closest('[data-re],#hub-
   else if(t.id==='dy-go') spGo({kind:'daily',cfg:dailyOf(today())}); else if(t.id==='dy-me') info(dailyOf(today()).me); else if(t.id==='dy-foe') info(dailyOf(today()).foe); });
 
 /* ───── 기록 화면 ───── */
-function drawRec(){ const el=$('rec'); if(!el) return; const tot=PF.w+PF.l,L=Object.entries(PF.ch).filter(x=>CH[x[0]]).sort((a,b)=>b[1].w-a[1].w).slice(0,8),got=ACH.filter(a=>PF.ach[a[0]]).length;
-  el.innerHTML='<h2>전적</h2><div class="pl"><b>'+PF.w+'승 '+PF.l+'패</b><span style="color:var(--muted)">'+(tot?'승률 '+Math.round(PF.w/tot*100)+'% · ':'')+'연승 '+PF.streak+'</span></div><div class="pl"><b>등반 최고 '+PF.tw.best+'층</b><span style="color:var(--muted)">'+(CH[PF.tw.key]?CH[PF.tw.key].name.split(', ')[1]+' · ':'')+PF.tw.runs+'번 올랐다</span></div>'
-   +'<div class="pl"><b>이야기 ★ '+STORY.reduce((a,x)=>a+x.ch.reduce((b,_,j)=>b+stStar(x,j),0),0)+' / '+STORY.reduce((a,x)=>a+x.ch.length*2,0)+'</b><span style="color:var(--muted)">오늘의 도전 '+PF.dwin+'승 · 내리 '+PF.dstreak+'일</span></div>'
-   +'<h2>보유</h2><div class="pl"><b>코인 '+PF.coin.toLocaleString()+'</b><span style="color:var(--muted)">별무리의 흔적 '+PF.star+'</span></div><div class="pl"><b>캐릭터 '+Object.keys(CH).filter(k=>!CH[k].re&&PF.own[k]).length+' / '+Object.keys(CH).filter(k=>!CH[k].re&&!CH[k].built&&!CH[k].custom).length+'</b><span style="color:var(--muted)">재림: '+REWIN+'승 + 별무리의 흔적</span></div>'+'<button class="ghost" id="rec-open" type="button">'+(PF.open?'모두 열어 둠 · 눌러서 뽑기 방식으로':'뽑기 방식 · 눌러서 모두 열기')+'</button><p class="note">가지지 않은 캐릭터는 내 캐릭터 칸에서 보이지 않는다. 연습, 상대·팀원 칸, 이야기, 오늘의 도전, 조합 캐릭터는 언제나 열려 있다.</p>'
-   +'<h2>숙련</h2>'+(L.length?L.map(([k,c])=>'<div class="pl"><b>'+esc(CH[k].name.split(', ')[1])+mastery(k)+'</b><span style="color:var(--muted)">'+c.w+'승 '+c.l+'패</span></div>').join('')+'<p class="note">★ 1승 · ★★ 5승 · ★★★ 15승. 캐릭터 고르는 칸에도 뜬다.</p>':'<p class="sub">아직 싸운 기록이 없다.</p>')
-   +'<h2>업적 '+got+' / '+ACH.length+'</h2>'+ACH.map(a=>'<div class="pl" style="border-left-color:'+(PF.ach[a[0]]?'var(--gold)':'var(--line)')+';opacity:'+(PF.ach[a[0]]?1:.55)+'"><b>'+(PF.ach[a[0]]?'◆ ':'◇ ')+a[1]+'</b><span style="color:var(--muted)">'+a[2]+'</span></div>').join('')
-   +'<button class="ghost" id="rec-reset" type="button" style="margin-top:14px">기록 모두 지우기</button>'; }
+/* 내 정보(프로필 · 레벨 보상 길 · 전적 · 업적 · 도감 · 계정 관리 · 위험 구역)는 ui/screens/me.js(UI.me)가 한 번에 그린다.
+   예전에는 이 몸통 위에 덧칠이 여러 겹(계정 · 저장 · 보상 코드 · 업적 칸 · 보유/숙련 빼기 · 파일 저장 · 최근 전적 · 주시 도감) 있었는데 4.0.0에서 걷었다.
+   화면 바탕(ui/)이 없을 때는 기록 지우기 단추만 둔다 */
+function drawRec(){ const el=$('rec'); if(!el) return; if(typeof UI!=='undefined'&&UI&&UI.me) return UI.me.draw(el);
+  el.innerHTML='<button class="ghost" id="rec-reset" type="button">기록 모두 지우기</button>'; }
+
+
 { document.addEventListener('click',e=>{ if(e.target.closest('#rec-reset')) resetAsk(); });   /* 1.9.11: 닉네임을 적어야 지워지는 확인 창(game/v1.9.11.js) */
   const gp0=goPage; goPage=function(p){ gp0(p); if(p==='rec') drawRec(); if(p==='play') hubCard(); if(p==='chars') drawSel(); }; }
 hubCard();
 
-/* ───── 설정 화면 정리: 만들기·도구를 맨 위로, 설정은 묶음으로 접어 둔다 ───── */
-{ const GROUPS=[['화면',['ori','full','q','cap','fps']],['조작',['ui','lefty','fst','guide']],['전투 표시',['tele','log','nums','edge','imp','shake','stop']],['소리 · 진동',['els','vib']]],openG=new Set(['화면']);
-  drawOpts=function(){ const one=s=>'<h2>'+s.name+'</h2><div class="row" data-o="'+s.k+'">'+s.opts.map(o=>'<button type="button" data-v="'+o[0]+'" aria-pressed="'+(String(OPT[s.k])===String(o[0]))+'">'+o[1]+'</button>').join('')+'</div>'+(s.note?'<p class="note">'+s.note+'</p>':''),used=new Set(GROUPS.flatMap(g=>g[1])),rest=SETTINGS.filter(s=>!used.has(s.k));
-    const h=GROUPS.concat(rest.length?[['그 밖',rest.map(s=>s.k)]]:[]).map(g=>'<details class="opt og" data-g="'+g[0]+'"'+(openG.has(g[0])?' open':'')+'><summary>'+g[0]+' <small style="color:var(--muted);font-weight:400">'+g[1].map(k=>(SETTINGS.find(s=>s.k===k)||{}).name).filter(Boolean).slice(0,3).join(' · ')+(g[1].length>3?' …':'')+'</small></summary>'+g[1].map(k=>SETTINGS.find(s=>s.k===k)).filter(Boolean).map(one).join('')+'</details>').join('');
-    document.querySelectorAll('.optbox').forEach(b=>b.innerHTML=h); };
-  document.addEventListener('toggle',e=>{ const d=e.target; if(d.classList&&d.classList.contains('og')){ if(d.open) openG.add(d.dataset.g); else openG.delete(d.dataset.g); } },true);
+/* ───── 설정 화면: 묶음 아홉 · 스위치 · 찾기 · 묶음마다 처음 값과 되돌리기는 ui/screens/settings.js(UI.opts)가 그린다 ─────
+   단추 줄은 지금처럼 .optbox 안의 [data-o] 줄 · [data-v] 단추라서, 누르면 engine.js의 처리(OPT → drawOpts → apply → save)가 그대로 돈다.
+   화면 바탕(ui/)이 아직 안 읽혔거나 없으면 엔진의 한 줄 목록(engine.js drawOpts)을 그린다 */
+{ const base=drawOpts; drawOpts=function(){ if(typeof UI!=='undefined'&&UI&&UI.opts) return UI.opts.draw(); return base(); };
+
+
   const sec=document.querySelector('section[data-page="opts"]'); if(sec){ const box=document.createElement('div'); box.innerHTML='<h2>만들기 · 도구</h2><div class="tools" id="tools"></div><p class="sub" style="margin-top:8px">버전 '+VER+'</p><h2>설정</h2>'; const first=sec.firstElementChild; sec.insertBefore(box,first); if(first&&first.tagName==='H2') first.remove();
     const lab={buildb:['조합 캐릭터','스킬 · 권능 · 장비'],forgeb:['카드로 만들기','카드 글 → 캐릭터 초안'],benchb:['대전표','컴퓨터끼리 승률'],helpb:['도움말','조작과 규칙'],instb:['앱으로 설치','홈 화면에 추가']}; for(const id in lab){ const b=$(id); if(!b) continue; b.className='tool'; b.innerHTML='<b>'+lab[id][0]+'</b><small>'+lab[id][1]+'</small>'; $('tools').appendChild(b); } }
   drawOpts(); }

@@ -118,9 +118,9 @@ on('draw:world',()=>{ if(!me) return; g.save(); g.textAlign='center'; g.lineJoin
 
 /* ── 기록 화면: 업적은 단추를 눌러 따로 띄우고, 보상 코드 칸은 맨 아래로 ── */
 function achScreen(){ /* 뒤의 판에서 통째로 바꿨다. 이 몸통은 쓰지 않는다 */ }
-{ const dr2=drawRec; drawRec=function(){ dr2(); const el=$('rec'); if(!el) return;
-    const h=[...el.querySelectorAll('h2')].find(x=>/^업적/.test(x.textContent)); if(h){ let n=h.nextElementSibling; while(n&&n.classList.contains('pl')){ const nx=n.nextElementSibling; n.remove(); n=nx; } const got=ACH.filter(a=>PF.ach[a[0]]).length; h.textContent='업적'; h.insertAdjacentHTML('afterend','<button type="button" class="tool" id="ach-open" style="width:100%"><b>업적 '+got+' / '+ACH.length+'</b><small>눌러서 모두 본다 · 달성하면 코인과 별무리의 흔적을 받는다</small><div class="mbar" style="margin-top:8px"><i style="width:'+Math.round(100*got/ACH.length)+'%;background:var(--gold)"></i></div></button>'); }
-    const ci=$('code-in'); if(ci){ const row=ci.closest('.row'),hh=row.previousElementSibling,nt=row.nextElementSibling&&row.nextElementSibling.id==='code-note'?row.nextElementSibling:null; el.appendChild(hh); el.appendChild(row); if(nt) el.appendChild(nt); } };
+{ /* 업적 칸(#ach-open) · 보상 코드 칸의 자리는 내 정보 화면(ui/screens/me.js)이 정한다(4.0.0) */
+
+
   document.addEventListener('click',e=>{ if(e.target.closest('#ach-open')) achScreen(); });
   const bs1=backStep; backStep=function(){ const k=document.getElementById('achv'); if(k){ k.remove(); return true; } return bs1(); }; }
 
@@ -141,15 +141,15 @@ function drawBag(){ if(typeof UI!=='undefined'&&UI&&UI.collect) UI.collect.draw(
 {
   const gp3=goPage; goPage=function(p){ gp3(p); if(p==='bag') drawBag(); };
   document.addEventListener('click',e=>{ if(e.target.closest('#tw-out')) setTimeout(drawBag,0); });
-  /* 기록 화면에서는 모두 열기 단추 · 보유 · 숙련을 뺀다(가방 탭으로 옮겼다) */
-  const dr3=drawRec; drawRec=function(){ dr3(); const el=$('rec'); if(!el) return; const b=$('rec-open'); if(b){ const n=b.nextElementSibling; if(n&&n.classList.contains('note')) n.remove(); b.remove(); }
-    for(const t of ['보유','숙련']){ const hh=[...el.querySelectorAll('h2')].find(x=>x.textContent===t); if(!hh) continue; let n=hh.nextElementSibling; while(n&&n.tagName!=='H2'&&n.id!=='ach-open'){ const nx=n.nextElementSibling; n.remove(); n=nx; } hh.remove(); }
-    el.insertAdjacentHTML('beforeend','<p class="sub" style="margin-top:10px">뽑기 · 파편 · 재림 · 숙련은 아래 \'가방\' 탭에 있다.</p>'); }; }
+  /* 뽑기 · 파편 · 재림 · 숙련은 뽑기 탭에 있다. 내 정보 화면(ui/screens/me.js)에는 처음부터 넣지 않는다 */
+
+
+}
 
 /* ── 이야기: 정해진 캐릭터 대신 지금 고른 내 캐릭터로 싸운다(임시) ── */
 { const sg0=spGo; spGo=function(m){ if(m&&m.kind==='story'){ const k=kOf('me'); if(CH[k]&&!CH[k].mon&&!locked(k)) m=Object.assign({},m,{cfg:Object.assign({},m.cfg,{me:k,meR:false})}); } return sg0(m); };
-  const ss0=storyScreen; storyScreen=function(si,ci){ ss0(si,ci); const el=$('tw-body'),k=kOf('me'); el.querySelectorAll('.sub').forEach(p=>{ if(/정해진 캐릭터로 싸운다/.test(p.textContent)) p.textContent='이야기는 지금 고른 내 캐릭터로 싸운다.'; });
-    if(si!=null&&ci!=null){ const d=el.querySelector('.dock'); if(d) d.insertAdjacentHTML('beforebegin','<p class="sub">내 캐릭터 · '+esc(CH[k].name)+' (글 속의 주인공 자리에 선다)</p><p class="note">'+payTxt.story(STORY[si],ci)+'</p>'); } }; }
+  /* 장 화면의 「내 캐릭터 · ○○이 주인공의 자리에 선다」 · 보상 글은 ui/screens/adventure.js(UI.story)가 처음부터 그린다(4.0.0) */ }
+
 
 /* ── 보상: 판마다 받는 기본 코인에 더해, 레이드 · 등반 · 이야기 · 오늘의 도전은 따로 얹어 준다 ── */
 const RAIDPAY={coin:[300,500,700,1200,1500],star:[0,.5,1,2,3],fcoin:[600,1000,1800,3000,5000],fstar:[1,2,3,5,8],fshard:[1,2,3,4,5]};   /* 난이도(소란~위신)별 · f = 첫 처치 */
@@ -181,14 +181,14 @@ const payTxt={ raid:k=>{ const t=tierOf(k),f=!(PF.rf||{})[k]; return '이기면 
 ACH.push(['rt3','군주 사냥','군주 난이도의 보스를 쓰러뜨린다',()=>Object.keys(PF.mon).some(k=>PF.mon[k]>0&&CH[k]&&tierOf(k)===3)],['rt4','위신 사냥','위신 난이도의 보스를 쓰러뜨린다',()=>Object.keys(PF.mon).some(k=>PF.mon[k]>0&&CH[k]&&tierOf(k)===4)]); ACHPAY.rt3=[3000,10]; ACHPAY.rt4=[6000,20];
 const ACAT=[['전투',null],['수집 · 숙련',/^(v\d+|m3|built|g\d+|gmyth|gleg\d*|pu\d+|re\d+|c\d0.+|allcls)$/],['레이드',/^(golem|hydra|korhen|b\d+|ball|rw\d+|rt\d)$/],['등반',/^(t\d+|tf\d+|tr\d+|co\d+)$/],['이야기 · 도전',/^(st1|stmax|stall|d1|d7|dw\d+|ds\d+|ss\d+)$/],['함께 · 계정',/^(mw\d+|ms\d+|lv\d+)$/]];
 const acat=id=>{ for(let i=1;i<ACAT.length;i++) if(ACAT[i][1].test(id)) return i; return 0; };
-achScreen=function(){ const old=document.getElementById('achv'); if(old) old.remove(); const d=document.createElement('div'); d.className='overlay'; d.id='achv'; d.style.zIndex=9; let tab=achScreen.tab||'all',cat=achScreen.cat==null?-1:achScreen.cat;
-  const row=a=>{ const ok=!!PF.ach[a[0]],pay=achPay(a[0]); return '<div class="pl" style="border-left-color:'+(ok?'var(--gold)':'var(--line)')+';opacity:'+(ok?1:.62)+'"><b>'+(ok?'◆ ':'◇ ')+esc(a[1])+'</b><span style="color:var(--muted)">'+esc(a[2])+'</span><span style="color:'+(ok?'var(--muted)':'var(--gold)')+';font-size:11.5px;flex-basis:100%">'+(ok?'받음 · ':'보상 · ')+'코인 '+pay[0].toLocaleString()+' · 별무리 '+pay[1]+'</span></div>'; };
-  const render=()=>{ const got=ACH.filter(a=>PF.ach[a[0]]).length,inC=i=>ACH.filter(a=>acat(a[0])===i),st=a=>tab==='all'||(tab==='done')===!!PF.ach[a[0]]; let body='';
-    for(let i=0;i<ACAT.length;i++){ if(cat>=0&&cat!==i) continue; const L=inC(i).filter(st),A0=inC(i); if(!L.length&&cat<0) continue; body+='<h2>'+ACAT[i][0]+' <small style="color:var(--muted);font-weight:400">'+A0.filter(a=>PF.ach[a[0]]).length+' / '+A0.length+'</small></h2>'+(L.length?L.map(row).join(''):'<p class="sub">여기에는 아직 없다.</p>'); }
-    d.innerHTML='<div class="wrap">'+head('ACHIEVEMENTS','업적',got+' / '+ACH.length+' 달성')+'<div class="row" id="ach-cat" style="flex-wrap:wrap"><button type="button" data-c="-1" aria-pressed="'+(cat<0)+'">전체</button>'+ACAT.map((c,i)=>'<button type="button" data-c="'+i+'" aria-pressed="'+(cat===i)+'">'+c[0]+'<small style="display:block;font-size:var(--t1);opacity:.75">'+inC(i).filter(a=>PF.ach[a[0]]).length+' / '+inC(i).length+'</small></button>').join('')+'</div>'
-     +'<div class="row" id="ach-tab" style="margin-top:8px"><button type="button" data-t="all" aria-pressed="'+(tab==='all')+'">전체</button><button type="button" data-t="todo" aria-pressed="'+(tab==='todo')+'">남은 것 '+(ACH.length-got)+'</button><button type="button" data-t="done" aria-pressed="'+(tab==='done')+'">달성 '+got+'</button></div><div style="margin-top:4px">'+(body||'<p class="sub">여기에는 아직 없다.</p>')+'</div><div class="dock"><button class="go" id="ach-out" type="button">닫기</button></div></div>';
-    d.querySelector('#ach-out').onclick=()=>d.remove(); d.querySelector('#ach-tab').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; tab=achScreen.tab=b.dataset.t; render(); d.scrollTop=0; }; d.querySelector('#ach-cat').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; cat=achScreen.cat=+b.dataset.c; render(); d.scrollTop=0; }; };
-  render(); document.body.appendChild(d); };
+/* 업적 창은 ui/screens/box.js(UI.ach: 「n / 99」 고리 · 거의 다 된 셋 · 묶음 고리 · 줄마다 진행 막대)가 그린다(4.0.0). 옛 몸통은 걷었다 */
+achScreen=function(){ if(window.UI&&UI.ach) return UI.ach.open(); toast('업적 '+ACH.filter(a=>PF.ach[a[0]]).length+' / '+ACH.length,1800); };
+
+
+
+
+
+
 achCheck({}); hubCard();
 
 /* ════════════════ 1.2.2 화면 정리 ════════════════ */
