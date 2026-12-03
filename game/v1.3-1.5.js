@@ -47,14 +47,8 @@ on('cast',(e,slot)=>{ if(e.done&&slot!=='b'&&slot!=='crouch'&&e.cd[slot]>0) e.cd
   onMsg('host',{pre(pid,d){ if(d&&d.t==='pdone'&&NET.host){ const p=NET.players.find(x=>x.pid===pid); if(p){ p.done=okKey(d.key)&&canDone(d.key)?d.key:''; lobbyOut(); } return true; } }});
   const lo0=lobbyOut; lobbyOut=function(){ const h=NET.players[0]; if(h&&h.host) h.done=!sel.meR&&isDone(sel.me)?sel.me:''; lo0(); };
   const dn2=drawNet; drawNet=function(){ dn2(); if(!(NET.host||NET.client)) return; $('n-list').querySelectorAll('.pl').forEach((el,i)=>{ const p=NET.players[i]; if(p&&p.done&&p.done===p.key&&!p.re){ const sp=el.querySelectorAll('span')[0]; if(sp) sp.insertAdjacentHTML('beforeend',' <b style="color:var(--gold);font-size:11.5px">완성</b>'); } }); }; }
-/* 재림 · 완성 창 */
-{ const bp0=bagPop; bagPop=function(kind){ bp0(kind); if(kind!=='re') return; const d=document.getElementById('bagv'); if(!d) return; const w=d.querySelector('.wrap'),dock=w.querySelector('.dock'),nm=k=>esc(CH[k].name.split(', ')[1]),L=doneList(),D=Object.keys(PF.done).filter(k=>CH[k]);
-    const hh=w.querySelector('.brand h1, header h1'); if(hh) hh.textContent='재림 · 완성';
-    let h='<h2>완성</h2><p class="note">재림이 없는 캐릭터(신화 · 히든 제외)는 재림과 같은 값을 내고 완성할 수 있다.\n완성: 체력 +'+DONEHP+' · 기본 공격 +'+DONEATK+' · 모든 스킬 재사용 대기시간 10% 감소.</p>'
-     +(L.length?L.map(k=>{ const c=CH[k],n=reNeed(k),ck=(a,b)=>'<span style="color:'+(a>=b?'var(--ok)':'var(--muted)')+'">'; return '<div class="pl" style="border-left-color:'+GCOL[c.grade]+'"><b>'+nm(k)+' <small style="color:var(--muted)">'+c.grade+' '+c.cls+'</small></b>'+(n.ok?'<button type="button" data-dn="'+k+'" style="height:34px;border:1px solid var(--gold);border-radius:8px;background:var(--panel);color:var(--gold);padding:0 12px;font-weight:700">완성</button>':'')+'<div style="flex-basis:100%;font-size:12px">'+ck(n.w,REWIN)+'승 '+n.w+'/'+REWIN+'</span> · '+ck(n.d,n.nd)+'중복 '+n.d+'/'+n.nd+'</span> · '+ck(PF.star,n.st)+'별무리 '+n.st+'</span></div></div>'; }).join(''):'<p class="sub">완성할 수 있는 캐릭터가 아직 없다.</p>')
-     +(D.length?'<h2>완성한 캐릭터 '+D.length+'</h2><p class="sub" style="white-space:normal">'+D.map(nm).join(' · ')+'</p>':'');
-    w.querySelectorAll('.note')[0].insertAdjacentHTML('beforebegin','<h2>재림</h2>'); dock.insertAdjacentHTML('beforebegin',h); w.querySelectorAll('.note').forEach(x=>x.style.whiteSpace='pre-line'); };
-  document.addEventListener('click',e=>{ const t=e.target.closest('[data-dn]'); if(!t) return; const k=t.dataset.dn,n=reNeed(k); if(!canDone(k)||isDone(k)) return; if(!n.ok) return toast('조건이 모자라다'); PF.star-=n.st; PF.dup[k]=(PF.dup[k]||0)-n.nd; PF.done[k]=Date.now(); pfSave(); sfx('win'); toast(CH[k].name+' · 완성했다',3600); achCheck({}); drawSel(); if(NET.client||NET.host) NET.pick(); bagPop('re'); }); }
+/* 완성: 셈은 game/flow.js doneOpen. 한 뒤에는 전후 카드(ui/screens/collect.js)를 띄운다. 재림 · 완성 목록 창(bagPop)은 4.0에 걷었다(뽑기 탭 · 캐릭터 상세의 성장 칸) */
+{ document.addEventListener('click',e=>{ const t=e.target.closest('[data-dn]'); if(!t) return; const k=t.dataset.dn; if(!doneOpen(k)) return; drawSel(); if(NET.client||NET.host) NET.pick(); gachaScreen({done:k}); }); }
 /* 고른 캐릭터 칸 · 캐릭터 목록에 '완성' 표시 */
 { const ds0=drawSel; drawSel=function(){ ds0(); const sp=$('slot-me')&&$('slot-me').querySelector('span'); if(sp&&!sel.meR&&isDone(sel.me)&&!/완성/.test(sp.textContent)) sp.insertAdjacentHTML('beforeend',' · <b style="color:var(--gold)">완성</b>'); }; drawSel(); }
 
@@ -224,5 +218,5 @@ function fitSk(){ document.querySelectorAll('#btns .sk .nm').forEach(el=>{ el.st
 /* 레이드 결과 화면의 상대 칸은 보스로(가장 가까운 잡몹이 아니라) */
 { const fn0=finish; finish=function(w){ if(!over&&mode===6&&!practice){ const bz=ents.find(o=>o.c&&o.c.mon); if(bz) foe=bz; } return fn0(w); }; }
 /* 뽑기 연출: 카드 쪽을 누르면 한 번에 모두 뒤집고, 한 번 더 누르면 결과로 */
-{ const gs1=gachaShow; gachaShow=function(res,done){ const r=gs1(res,done); const g0=$('tw-body').querySelector('.gst'); if(g0) g0.addEventListener('click',()=>{ const cs=[...g0.querySelectorAll('.gc')]; if(cs.some(c=>!c.classList.contains('on'))) cs.forEach(c=>c.classList.add('on')); else { const b=$('ga-skip'); if(b) b.click(); } }); return r; }; }
+/* 뽑기 카드를 누르면 모두 뒤집고, 다 뒤집혔으면 결과로: ui/screens/collect.js(4.0에 옛 감싸기를 걷었다) */
 

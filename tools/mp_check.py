@@ -46,7 +46,7 @@ WINS = [
     ('chatv', '채팅', "chatSheet(true)"),
     ('achv', '업적', "achScreen()"),
     ('keysv', '조작키', "keysScreen()"),
-    ('bagv', '가방 세부', "bagPop('sh')"),
+    ('ae-momentv', '재림 · 완성 순간', "UI.collect.moment('done','ei')"),   # 4.0: 옛 가방 세부(bagv)는 걷었다
     ('yh-sheet', '유희 시트', "yhRule()"),
     ('build', '조합 캐릭터', "$('buildb').click()"),
 ]
@@ -165,7 +165,7 @@ def main():
         G.wait_for_timeout(300)
         for r in ('al0', 'al1'):
             k = G.evaluate("""([r,avoid])=>{ const c=document.querySelector('#roster .chip[data-r="'+r+'"]'); if(!c) return '';
-                c.click(); const L=[...document.querySelectorAll('#list .pick[data-k]')].filter(b=>b.offsetParent&&!avoid.includes(b.dataset.k));
+                c.click(); const L=[...document.querySelectorAll('#ae-grid .pick[data-k],#list .pick[data-k]')].filter(b=>b.offsetParent&&!avoid.includes(b.dataset.k));
                 if(!L.length) return ''; L[0].click(); return L[0].dataset.k; }""", [r, picks + ['ei', 'ross', 'alpi', 'vira']])
             picks.append(k)
             G.wait_for_timeout(250)

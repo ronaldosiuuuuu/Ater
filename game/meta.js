@@ -5,8 +5,7 @@
 const PITY=60;
 { const po0=pullOne; pullOne=function(minIdx){ PF.pity=(PF.pity||0)+1; const r=po0(PF.pity>=PITY?Math.max(minIdx||0,2):minIdx); if(r&&GORD[r.g]>=2) PF.pity=0; mission('pull',1); return r; };
   /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
-  const gs0=gachaScreen; gachaScreen=function(res){ if(res&&res.length&&!res.shown){ res.shown=true; return gachaShow(res,()=>gachaScreen(res)); } gs0(res); const p=$('tw-body').querySelector('.brand p'); if(p) p.textContent+=' · 전설 이상 보장까지 '+Math.max(0,PITY-(PF.pity||0))+'번'; }; }
-function gachaShow(res,done){ /* 뒤의 판에서 통째로 바꿨다. 이 몸통은 쓰지 않는다 */ }
+  /* 뽑기 결과 화면과 천장 표시는 ui/screens/collect.js(4.0에 옛 감싸기를 걷었다) */ }
 
 /* ═════ 임무: 날마다 셋, 주마다 셋. 채우면 코인과 별무리의 흔적을 받는다(값은 시험장에서 정했다) ═════ */
 const MS_D=[['win','이긴다',[2,3],400,1],['hard','컴퓨터 실력 어려움에서 이긴다',[1,2],450,1],['dmg','준 피해를 모은다',[3000,5000],400,1],['tower','등반에서 층을 넘는다',[3,5],500,1],['daily','오늘의 도전을 한다',[1],400,1],['pull','뽑기를 한다',[1],250,1],['cls','{c}{로} 이긴다',[1,2],450,1],['raid','레이드 보스를 쓰러뜨린다',[1],500,1],['play','판을 끝까지 한다',[4,6],300,1]];

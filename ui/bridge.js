@@ -39,7 +39,6 @@
     ['sywin',   'sheet',  {name:'시너지 · 스킬 설명 · 권능 고르기', close:()=>{ if(typeof PLW!=='undefined') PLW=null; press('#sywin-x','sywin')(); }}],   /* 고르던 「버릴 권능」은 없던 일로 */
     ['jwv',     'sheet',  {name:'주시 도감 · 가호 보기', close:press('#jwv [data-jw="close"]','jwv')}],
     ['achv',    'sheet',  {name:'업적', made:true, close:press('#ach-out','achv',true)}],
-    ['bagv',    'sheet',  {name:'가방 세부', made:true, close:press('#bag-out','bagv',true)}],
     ['keysv',   'sheet',  {name:'조작키', made:true, close:press('#kv-out','keysv',true)}],
     ['yh-sheet','sheet',  {name:'유희 덱 고치기 · 규칙 · 도감', close:press('#yh-sheet [data-yclose]','yh-sheet')}],
     ['yh',      'sheet',  {name:'유희 결투', keep:duel, close:duelEnd,
@@ -48,6 +47,8 @@
     ['ae-roomv','sheet',  {name:'방(임시 시트: 사람 · 준비 · 채팅 열기)', made:true, close:press('#ae-roomv [data-a="room-x"]','ae-roomv',true)}],   /* ui/shell.js · 방을 나가면 저절로 닫힌다 */
     ['ae-setv', 'sheet',  {name:'판 설정(옛 칸을 옮겨 담는다)', close:()=>{ if(UI.sheet) UI.sheet.close('ae-setv'); }}],    /* ui/screens/sheets.js · 닫으면 옮긴 칸을 제자리로 */
     ['ae-pickv','sheet',  {name:'누구로 싸울까(캐릭터 고르기)', close:()=>{ if(UI.sheet) UI.sheet.close('ae-pickv'); }}],
+    ['ae-dexv', 'sheet',  {name:'캐릭터 거르기 · 무작위', close:()=>{ if(UI.dex) UI.dex.close(); }}],   /* ui/screens/roster.js */
+    ['ae-momentv','dialog',{name:'재림 · 완성 전후 카드', made:true, close:()=>{ if(UI.collect) UI.collect.close(); }}],   /* ui/screens/collect.js */
     ['ae-movedv','dialog',{name:'무엇이 어디로 갔나(한 번)', made:true, close:press('#ae-movedv [data-a="moved-x"]','ae-movedv',true)}],   /* ui/shell.js */
     ['invv',    'dialog', {name:'친구 초대 받기', made:true, close:press('#inv-no','invv',true)}],          /* 「나중에」 */
     ['yh-ask',  'dialog', {name:'결투 신청 받기', made:true, close:press('#yh-ask [data-yans="0"]','yh-ask',true)}],   /* 「나중에」: 받지 않는다고 알린다 */

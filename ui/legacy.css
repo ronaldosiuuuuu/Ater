@@ -232,13 +232,6 @@ textarea{width:100%;min-height:210px;margin:12px 0 8px;padding:12px;border:1px s
 /* 1.2.2 화면 정리: 가방·기록·설정 탭에서는 나/상대 칸과 싸우기 단추를 숨긴다 */
 #sel[data-pg="bag"] .vs,#sel[data-pg="rec"] .vs,#sel[data-pg="opts"] .vs,#sel[data-pg="bag"] .main>.dock,#sel[data-pg="rec"] .main>.dock,#sel[data-pg="opts"] .main>.dock{display:none}
 #sel[data-pg="bag"] .pages,#sel[data-pg="rec"] .pages,#sel[data-pg="opts"] .pages{padding-top:14px}
-.wal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.wal div{border:1px solid var(--line);border-radius:12px;background:var(--deep);padding:10px 8px;text-align:center;min-width:0}
-.wal b{display:block;font:700 var(--t4) var(--display);color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wal small{color:var(--muted);font-size:var(--t1)}
-.pullrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pullrow button{border:1px solid var(--gold);border-radius:12px;background:linear-gradient(180deg,rgba(227,195,119,.16),rgba(227,195,119,.05));color:var(--ink);padding:12px 8px;font:inherit;min-height:64px}
-.pullrow button b{display:block;font:700 var(--t4) var(--display)}.pullrow button small{display:block;color:var(--muted);font-size:var(--t1);margin-top:2px}.pullrow button.low{opacity:.5}
-.bagg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.bagg .tool{position:relative;min-height:72px}.bagg .tool i{position:absolute;right:10px;top:10px;font-style:normal;font:700 var(--t1) var(--mono);color:var(--night);background:var(--gold);border-radius:9px;padding:1px 7px}
-.shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.shc{border:1px solid var(--line);border-top:3px solid var(--aether);border-radius:10px;background:var(--deep);padding:9px 10px;min-width:0}
-.shc b{display:block;font:600 var(--t3) var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shc small{color:var(--muted);font-size:var(--t1)}.shc .n{float:right;font:700 var(--t2) var(--mono)}.shc .mbar{margin-top:6px}
 #pause .wrap{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}#pause .wrap>.title,#pause .wrap>.sub,#pause .wrap>.dock,#pause .wrap>details,#pause .wrap>p,#pause .wrap>#p-quit{grid-column:1 / -1}#pause .wrap>.ghost{margin:0}
 #pause .wrap>#p-quit{margin-top:10px}
 .tool b{font:600 var(--t3) var(--display)}.tool small{color:var(--muted);font-size:var(--t1)}.tool[hidden]{display:none}
@@ -385,7 +378,7 @@ body.land .overlay:not(#sel) .dock{display:flex;flex-wrap:wrap;gap:8px;align-ite
 /* 좁은 세로 화면의 캐릭터 고르기: 찾기 줄을 한 줄로 */
 @media (max-width:420px){.crow{flex-wrap:nowrap;gap:6px}.crow #q{flex:1 1 0;min-width:0}.crow button{flex:none;max-width:28vw;padding:0 8px;font-size:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 /* 좁은 화면의 뽑기 결과: 네 칸씩 */
-@media (max-width:400px){.gst{grid-template-columns:repeat(4,1fr)}}.gst .gc .ft em{word-break:keep-all}
+.gst .gc .ft em{word-break:keep-all}
 /* 만들기 창의 이름 칸이 납작해지지 않게 */
 #build input[type="text"],#build input:not([type]){min-height:40px}
 /* 창 제목이 늦게 뜨던 것을 빠르게 */
@@ -632,8 +625,8 @@ body.land #toast{bottom:auto}
 #sel{--zb:30}
 #pause{--zb:35}
 #tower,#res,#build,#forge,#bench,#welcome{--zb:40}
-#info,#twinv,#sywin,#achv,#bagv,#keysv,#jwv,#yh,#yh-sheet,#chatv,#ae-roomv,#ae-setv,#ae-pickv{--zb:50}
-#ae-movedv,#invv,#yh-ask,#renv,#resetv,#nickv,#patchv{--zb:60}
+#info,#twinv,#sywin,#achv,#keysv,#jwv,#yh,#yh-sheet,#chatv,#ae-roomv,#ae-setv,#ae-pickv,#ae-dexv{--zb:50}
+#ae-momentv,#ae-movedv,#invv,#yh-ask,#renv,#resetv,#nickv,#patchv{--zb:60}
 #toast{--zb:70}
 #title,body:not(.ready)::before{--zb:80}
-#dcb,#sybar,#jw-tick,#jw-hud,#pzs,#chat,#revealv,#menu,#qcb,#tagbar,#coach,#qcp,#potb,#ping28,#pzb,#sel,#pause,#tower,#res,#yh,#build,#forge,#bench,#welcome,#info,#twinv,#sywin,#achv,#bagv,#keysv,#jwv,#yh-sheet,#chatv,#ae-roomv,#ae-setv,#ae-pickv,#ae-movedv,#invv,#yh-ask,#renv,#resetv,#nickv,#patchv,#toast,#title,body:not(.ready)::before{z-index:var(--zo,var(--zb))!important}
+#dcb,#sybar,#jw-tick,#jw-hud,#pzs,#chat,#revealv,#menu,#qcb,#tagbar,#coach,#qcp,#potb,#ping28,#pzb,#sel,#pause,#tower,#res,#yh,#build,#forge,#bench,#welcome,#info,#twinv,#sywin,#achv,#keysv,#jwv,#yh-sheet,#chatv,#ae-roomv,#ae-setv,#ae-pickv,#ae-dexv,#ae-momentv,#ae-movedv,#invv,#yh-ask,#renv,#resetv,#nickv,#patchv,#toast,#title,body:not(.ready)::before{z-index:var(--zo,var(--zb))!important}
