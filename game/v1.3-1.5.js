@@ -154,7 +154,7 @@ function layoutTop(){ const tst=$('toast'),onT=tst.classList.contains('on'),game
   const T=window.UI&&UI.reg&&typeof UI.reg.top==='function'?UI.reg.top():''; let y=0;
   if(!T&&vis($('sel'))){ const nv=$('nav').getBoundingClientRect(); if(nv.height>0&&nv.width>nv.height&&nv.bottom<innerHeight/2) y=nv.bottom+8; }
   tst.classList.remove('ingame'); tst.style.top=y>0?Math.round(y)+'px':''; }
-setInterval(layoutTop,150); addEventListener('resize',layoutTop);
+setInterval(()=>UI.emit('hud:tick'),250); UI.on('hud:tick',layoutTop); addEventListener('resize',layoutTop);   /* 떠 있는 칸 엿보기의 한 시계(8단계): 0.25초마다 UI 사건 'hud:tick'. layoutTop · 데스카운트(raid.js) · 주시 줄(v3.0.0.js) · 스킬 준비 반짝임과 지연 시간(v2.8.0.js)이 듣는다. 화면만 고친다 */
 { const t0=toast; toast=function(t,ms){ t0(t,ms); layoutTop(); }; }
 
 /* 옛 휴대폰(iOS 15 · 옛 크롬)에는 둥근 사각형 그리기(roundRect)가 없다. 없으면 직접 만든다 */

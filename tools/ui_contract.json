@@ -22,7 +22,7 @@
   "storage": "{list:[{key, saved, format, at, note, uses(새 칸만: 읽고 쓰는 곳 파일:줄)}]}"
  },
  "required_at_load": {
-  "count": 105,
+  "count": 104,
   "ids": [
    "hud",
    "hb-foe",
@@ -95,7 +95,6 @@
    "netbar",
    "start",
    "toast",
-   "pause",
    "p-resume",
    "p-me",
    "p-foe",
@@ -190,7 +189,7 @@
    ]
   },
   "plan_estimate": 117,
-  "note": "경험으로 뽑았다: index.html의 id 속성 하나를 지운 사본(/index.html만 바꿔 줌)으로 네 갈래를 열고 탭 8개를 눌러, 바탕(지우지 않은 판)에 없던 pageerror · console.error가 나면 필수. when=open은 여는 동안(제목 · 닉네임 · 패치 · 조작법 흐름 포함), tab:…은 그 탭을 처음 누를 때 깨진다. 계획의 117은 여는 동안 getElementById로 찾은 수(load_lookups)를 어림한 것이다. 1단계 흐름(전부 돌리기 2026-12-02): 처음 온 사람(webdriver 숨김)은 제목 → 닉네임 → 첫 판 안내(연습 판이 바로 시작된다)라서 싸움 노드 일곱(first_fight)이 여는 동안 필수(fresh_h · nick)로 들었다. 돌아온 사람(webdriver 숨김)은 제목 → 패치 내역(이 기기에서 본 판이 다를 때) → 마지막 탭. 자동 시험 표시 그대로(fresh · back)는 제목 · 닉네임 · 패치 없이 메뉴다. #welcome은 1단계부터 저절로 뜨지 않아 빠졌다(keep_ids · test_ids에는 그대로 있다). --quick은 돌아온 사람(webdriver 숨김)에서 여는 동안 찾은 id만 지워 보므로 94개를 견준다(전부는 98개)",
+  "note": "경험으로 뽑았다: index.html의 id 속성 하나를 지운 사본(/index.html만 바꿔 줌)으로 네 갈래를 열고 탭 8개를 눌러, 바탕(지우지 않은 판)에 없던 pageerror · console.error가 나면 필수. when=open은 여는 동안(제목 · 닉네임 · 패치 · 조작법 흐름 포함), tab:…은 그 탭을 처음 누를 때 깨진다. 계획의 117은 여는 동안 getElementById로 찾은 수(load_lookups)를 어림한 것이다. 1단계 흐름(전부 돌리기 2026-12-02): 처음 온 사람(webdriver 숨김)은 제목 → 닉네임 → 첫 판 안내(연습 판이 바로 시작된다)라서 싸움 노드 일곱(first_fight)이 여는 동안 필수(fresh_h · nick)로 들었다. 돌아온 사람(webdriver 숨김)은 제목 → 패치 내역(이 기기에서 본 판이 다를 때) → 마지막 탭. 자동 시험 표시 그대로(fresh · back)는 제목 · 닉네임 · 패치 없이 메뉴다. #welcome은 1단계부터 저절로 뜨지 않아 빠졌다(keep_ids · test_ids에는 그대로 있다). --quick은 돌아온 사람(webdriver 숨김)에서 여는 동안 찾은 id만 지워 보므로 94개를 견준다(전부는 98개) 8단계: #pause는 여는 동안 필수에서 빠졌다(v1.9.9.js의 observer가 ui/fight.js의 UI 사건 pz로 바뀌어, 없어도 여는 데는 깨지지 않는다). 노드 · id는 그대로 둔다(keep_ids · 싸움에 필요).",
   "list": [
    {
     "id": "hud",
@@ -1619,28 +1618,6 @@
      "game/v1.3-1.5.js:149",
      "game/v1.8.14.js:15",
      "game/v1.8.14.js:19"
-    ]
-   },
-   {
-    "id": "pause",
-    "line": "index.html:141",
-    "when": "open",
-    "phase": "load",
-    "scen": [
-     "back",
-     "back_h",
-     "fresh",
-     "fresh_h"
-    ],
-    "breaks_at": [
-     "game/v1.9.9.js:49"
-    ],
-    "error": "Failed to execute 'observe' on 'MutationObserver': parameter 1 is not of type 'Node'.",
-    "lookups_at": [
-     "game/v1.3-1.5.js:151",
-     "game/v1.9.9.js:49",
-     "game/v2.9.4.js:10",
-     "ui/base.js:108"
     ]
    },
    {
@@ -10297,13 +10274,13 @@
    ]
   },
   {
-   "text": "그만두기 · 한 번 더 누르면 그만둔다",
-   "what": "멈춤 창 #p-quit 글. 등반이면 글을 바꿔 단다(글이 같을 때만)",
+   "text": "그만두기 · 그만둔다",
+   "what": "멈춤 시트 #p-quit 글. 처음 누르면 「그만둔다」로 바꾸고(engine.js, 단추의 _arm) ui/fight.js가 무엇을 잃는지 보이는 확인 칸(#ae-pzq)을 연다. 시트를 닫으면 「그만두기」로",
    "made_at": [
     "engine.js:639"
    ],
    "matched_at": [
-    "game/v2.7.5.js:15"
+    "ui/fight.js"
    ]
   },
   {
@@ -11156,29 +11133,13 @@
     "note": "#pause hidden을 긁는다(scraped pz). 계획 표에서는 남기는 망"
    },
    {
-    "at": "raid.js:94",
-    "how": "setInterval",
-    "every": "0.25초",
-    "does": "레이드 데스카운트 칸 #dcb 글과 자리(#hud 아래)",
-    "kind": "화면엿보기",
-    "removeAt": "8단계"
-   },
-   {
     "at": "game/v1.3-1.5.js:163",
     "how": "setInterval",
-    "every": "0.15초",
-    "does": "layoutTop: 떠 있는 칸(#pzs · #dcb · #tagbar · #coach · 알림) 자리를 다시 잡고 HUDY · HUDLIM을 정한다. 메뉴에서는 알림 자리",
+    "every": "0.25초",
+    "does": "떠 있는 칸 엿보기의 한 시계: UI 사건 'hud:tick'을 낸다. 듣는 것: layoutTop(떠 있는 칸 #pzs · #dcb · #tagbar · #coach · 알림 자리와 HUDY · HUDLIM, 메뉴에서는 알림 자리) · 데스카운트 #dcb(raid.js) · 시련 · 주시 줄 jwHud · jwTick(v3.0.0.js) · 스킬 준비 반짝임과 손님 지연 시간 #ping28(v2.8.0.js)",
     "kind": "화면엿보기",
-    "removeAt": "8단계",
-    "note": "1단계에 메뉴 · 창의 알림 자리만 그 파일에서 직접 고쳤다: 위쪽(안전 영역 아래 · ui/legacy.css 「알림 위쪽」의 top), 창이 없고 메뉴의 탭 줄이 위쪽 가로줄이면 그 아래. 맨 위 창은 UI.reg.top()으로 안다. 싸우는 중의 자리 · HUDY · HUDLIM은 그대로. game/v1.8.14.js의 알림 자리 place()는 아래 자리(bottom)를 걷기만 한다(단추 줄 위로 옮기던 bottom이 위쪽 top과 함께 걸려 알림 칸이 늘어나던 것)"
-   },
-   {
-    "at": "game/v1.8.13.js:27",
-    "how": "setInterval",
-    "every": "0.15초",
-    "does": "판이 시작되면 편성 공개 #revealv를 띄우고(0.25초 · 손님 0.7초 뒤) 끝나면 지운다",
-    "kind": "화면엿보기",
-    "removeAt": "8단계"
+    "removeAt": null,
+    "note": "1단계에 메뉴 · 창의 알림 자리만 그 파일에서 직접 고쳤다: 위쪽(안전 영역 아래 · ui/legacy.css 「알림 위쪽」의 top), 창이 없고 메뉴의 탭 줄이 위쪽 가로줄이면 그 아래. 맨 위 창은 UI.reg.top()으로 안다. 싸우는 중의 자리 · HUDY · HUDLIM은 그대로. game/v1.8.14.js의 알림 자리 place()는 아래 자리(bottom)를 걷기만 한다(단추 줄 위로 옮기던 bottom이 위쪽 top과 함께 걸려 알림 칸이 늘어나던 것) 8단계: 따로 돌던 엿보기 다섯(layoutTop 0.15초 · raid.js 0.25초 · v3.0.0.js 0.25초 · v2.8.0.js 0.12초 · 0.7초)을 이 시계 하나로 합쳤다."
    },
    {
     "at": "game/v1.8.14.js:46",
@@ -11230,14 +11191,6 @@
     "removeAt": null
    },
    {
-    "at": "game/v2.7.5.js:15",
-    "how": "setInterval",
-    "every": "0.3초",
-    "does": "멈춤 창 「그만두기」 글을 등반 중이면 「그만두기 (등반이 여기서 끝난다)」로 바꾼다",
-    "kind": "화면엿보기",
-    "removeAt": "8단계"
-   },
-   {
     "at": "game/v2.7.6.js:18",
     "how": "setInterval",
     "every": "1초",
@@ -11253,22 +11206,6 @@
     "does": "싸우는 동안 최대 연타 수를 적는다(ST28.cb)",
     "kind": "셈",
     "removeAt": null
-   },
-   {
-    "at": "game/v2.8.0.js:60",
-    "how": "setInterval",
-    "every": "0.12초",
-    "does": "스킬 준비 알림: 대기가 막 끝난 스킬 단추를 반짝인다",
-    "kind": "화면엿보기",
-    "removeAt": "8단계"
-   },
-   {
-    "at": "game/v2.8.0.js:65",
-    "how": "setInterval",
-    "every": "0.7초",
-    "does": "손님 싸움 중 지연 시간 #ping28 글",
-    "kind": "화면엿보기",
-    "removeAt": "8단계"
    },
    {
     "at": "game/v2.8.0.js:90",
@@ -11320,14 +11257,6 @@
     "note": "창을 닫지만 결투 상태를 끝내는 일이라 계획 표에서 남긴다"
    },
    {
-    "at": "game/v2.9.4.js:14",
-    "how": "setInterval",
-    "every": "0.5초",
-    "does": "멈춤 창 「걸린 상태」 #p-st294를 다시 그린다",
-    "kind": "화면엿보기",
-    "removeAt": "8단계"
-   },
-   {
     "at": "game/v2.9.4.js:35",
     "how": "setInterval",
     "every": "0.8초",
@@ -11343,14 +11272,6 @@
     "does": "등반 싸움 중 주시 판단(체력 변화 · 위기 → 주시 수치)",
     "kind": "셈",
     "removeAt": null
-   },
-   {
-    "at": "game/v3.0.0.js:273",
-    "how": "setInterval",
-    "every": "0.25초",
-    "does": "등반 싸움 중 시련 · 주시 줄(#jw-hud · #jw-tick)",
-    "kind": "화면엿보기",
-    "removeAt": "8단계"
    },
    {
     "at": "engine.js:519",
@@ -11441,15 +11362,6 @@
     "note": "글자 고리 「닫기|그만둔다|나중에」(keepStable). 계획 표에 없음"
    },
    {
-    "at": "game/v1.9.9.js:49",
-    "how": "observer",
-    "every": "#pause hidden이 바뀔 때",
-    "does": "멈춤 창이 열리면 「보유 권능 및 장비」 단추 #p-twinv 보임을 맞춘다(등반 중만)",
-    "kind": "화면엿보기",
-    "removeAt": "8단계",
-    "note": "계획 표에 없음(멈춤 시트를 옮기는 8단계에 함께)"
-   },
-   {
     "at": "ui/base.js:142",
     "how": "observer",
     "every": "바뀔 때(body 자식 목록 · 등록한 창 노드의 hidden)",
@@ -11538,6 +11450,15 @@
     "kind": "화면엿보기",
     "removeAt": "9단계",
     "note": "6단계. 첫 화면(규칙 접기 · 캐릭터 줄) · 카드 아이콘 · 위험 눈금 · 시너지 칩 · 상인 차례 · 주시 접기도 여기서 붙인다. 9단계에 towerScreen · towerHome · coMine · coopInfo 사슬을 접을 때 맨 끝에서 UI.tw.frame을 부르고 걷는다"
+   },
+   {
+    "at": "ui/fight.js:69",
+    "how": "observer",
+    "every": "#pause hidden이 바뀔 때",
+    "does": "멈춤 시트가 열리고 닫힐 때 판 정보 줄을 쓰고 그만두기 확인을 처음으로 돌린 뒤 UI 사건 'pz'를 낸다(걸린 상태 st294Draw · 보유 단추 #p-twinv가 듣는다)",
+    "kind": "화면엿보기",
+    "removeAt": null,
+    "note": "8단계: v2.9.4.js 0.5초 엿보기 · v1.9.9.js observer · v2.7.5.js 0.3초 엿보기를 대신한다"
    }
   ],
   "removed": [
@@ -11933,7 +11854,7 @@
     ]
    }
   ],
-  "note": "3.4.1 값: #sel 5(.overlay 규칙) · 설정 창 넷 7~8(인라인 style) · #tower 6(인라인) · #toast 59 · #revealv 60 · #resetv 58 · #chatv 12(유희 중 45!important). 1단계에 이 표로 바꿨다. 싸움 위 칸(float 20 · float-hi 25)은 띠 안에서 3.4.1의 위아래를 지키려고 기준을 한두 칸 올렸다(actual). 띠에서 벗어난 것 하나: #ping28은 띠로는 float지만 휴대폰 세로에서 ≡ · 💬 단추 위쪽에 겹쳐 그려지므로, 3.4.1처럼 지연 글이 단추 위에 보이도록 27(float-hi 끝)에 둔다(pointer-events:none이라 누르기는 지나간다). 띠가 바뀌어 달라진 것(뜻한 것): 물약 · 시너지 · 시련 · 빠른 채팅 · 지연 · 채팅 줄 · 편성 띠가 멈춤 · 창 · 메뉴 밑으로, 빠른 채팅 · ≡ · 교대 줄 · 물약이 편성 띠 위로, 손님 가림 #pzb(28)이 #pzs · #chat · #revealv 위로(3.4.1은 #pzb 30 < #chat 40 · #revealv 60, #pzs는 같은 30에 나중), 알림 #toast가 제목 밑으로(3.4.1은 59 > 제목 50). 부팅 막(body:not(.ready)::before)도 이 표에 있다(제목과 같은 80 · body 맨 앞이라 제목 밑, 알림 위). 오류로 ready가 붙지 않아도 12초 뒤 저절로 걷힌다(CSS 움직임 지연). 결투 화면 #yh는 시트 띠(50)에 둔다: 친구 결투가 받아들여져 열리면 먼저 열어 둔 시트(#info · #keysv · #twinv · #jwv) 위에 오도록(3.4.1은 #yh 40 > 그 창들 7 · 9 · 9 · 30). 3.4.1과 위아래가 바뀐 곳(8단계에서 정함): 알림 #toast(70)가 편성 띠 #revealv(24) 위다(3.4.1은 #revealv 60 > #toast 59). 판 시작 몇 초 동안 싸움 중 알림이 편성 띠를 덮을 수 있다.",
+  "note": "3.4.1 값: #sel 5(.overlay 규칙) · 설정 창 넷 7~8(인라인 style) · #tower 6(인라인) · #toast 59 · #revealv 60 · #resetv 58 · #chatv 12(유희 중 45!important). 1단계에 이 표로 바꿨다. 싸움 위 칸(float 20 · float-hi 25)은 띠 안에서 3.4.1의 위아래를 지키려고 기준을 한두 칸 올렸다(actual). 띠에서 벗어난 것 하나: #ping28은 띠로는 float지만 3.4.1에서는 휴대폰 세로에서 ≡ · 💬 단추 위쪽에 겹쳐 그려졌으므로 27(float-hi 끝)에 둔다(pointer-events:none이라 누르기는 지나간다). 8단계부터는 위 한 줄 가운데 칸(판 시간) 바로 밑으로 옮겨 상대 이름 · 단추와 겹치지 않는다(fight_check 쓸기 항목이 잰다). 띠가 바뀌어 달라진 것(뜻한 것): 물약 · 시너지 · 시련 · 빠른 채팅 · 지연 · 채팅 줄 · 편성 띠가 멈춤 · 창 · 메뉴 밑으로, 빠른 채팅 · ≡ · 교대 줄 · 물약이 편성 띠 위로, 손님 가림 #pzb(28)이 #pzs · #chat · #revealv 위로(3.4.1은 #pzb 30 < #chat 40 · #revealv 60, #pzs는 같은 30에 나중), 알림 #toast가 제목 밑으로(3.4.1은 59 > 제목 50). 부팅 막(body:not(.ready)::before)도 이 표에 있다(제목과 같은 80 · body 맨 앞이라 제목 밑, 알림 위). 오류로 ready가 붙지 않아도 12초 뒤 저절로 걷힌다(CSS 움직임 지연). 결투 화면 #yh는 시트 띠(50)에 둔다: 친구 결투가 받아들여져 열리면 먼저 열어 둔 시트(#info · #keysv · #twinv · #jwv) 위에 오도록(3.4.1은 #yh 40 > 그 창들 7 · 9 · 9 · 30). 3.4.1과 위아래가 바뀐 곳(8단계에서 정함): 알림 #toast(70)가 편성 띠 #revealv(24) 위다(3.4.1은 #revealv 60 > #toast 59). 판 시작 몇 초 동안 싸움 중 알림이 편성 띠를 덮을 수 있다.",
   "source": "plan.tokens --z-*(층 표) · plan.architecture 「창 등록부」 · 1단계 ⑥",
   "at": "ui/legacy.css:669",
   "actual": {

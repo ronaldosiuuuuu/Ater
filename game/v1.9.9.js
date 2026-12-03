@@ -46,4 +46,4 @@ document.addEventListener('click',e=>{ if(e.target.closest('#tw-inv,#p-twinv')) 
 /* 멈춤 창: 등반 판일 때만 보인다 */
 { const pf=$('p-foe'); if(pf){ const b=document.createElement('button'); b.className='ghost'; b.id='p-twinv'; b.type='button'; b.textContent='보유 권능 및 장비'; b.hidden=true; pf.insertAdjacentElement('afterend',b);
     const upd=()=>{ b.hidden=!(running&&(NET.client?(NET.twFight&&NET.twInv):(typeof TW!=='undefined'&&TW&&TW.on))); };
-    new MutationObserver(upd).observe($('pause'),{attributes:true,attributeFilter:['hidden']}); upd(); } }
+    UI.on('pz',upd); upd(); } }   /* 멈춤 시트가 열리고 닫힐 때(ui/fight.js) */

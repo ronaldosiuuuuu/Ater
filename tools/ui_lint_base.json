@@ -10,7 +10,7 @@
   "html_concat": 67,
   "html_raw": 98,
   "math_random": 211,
-  "set_interval": 27,
+  "set_interval": 20,
   "z_index": 30,
   "inline_style": 199,
   "important": 9,
@@ -148,8 +148,7 @@
   "game/v1.8.13.js": {
    "wrap": 1,
    "html_concat": 1,
-   "html_raw": 1,
-   "set_interval": 1
+   "html_raw": 1
   },
   "game/v1.8.14.js": {
    "wrap": 8,
@@ -260,7 +259,6 @@
   "game/v2.7.5.js": {
    "wrap": 9,
    "html_raw": 3,
-   "set_interval": 1,
    "doc_listen": 1
   },
   "game/v2.7.6.js": {
@@ -284,7 +282,7 @@
    "wrap": 15,
    "html_concat": 1,
    "html_raw": 1,
-   "set_interval": 5,
+   "set_interval": 3,
    "inline_style": 3,
    "doc_listen": 2
   },
@@ -300,7 +298,7 @@
   },
   "game/v2.9.4.js": {
    "wrap": 5,
-   "set_interval": 2
+   "set_interval": 1
   },
   "game/v2.9.5.js": {
    "wrap": 3
@@ -314,7 +312,7 @@
    "html_concat": 1,
    "html_raw": 2,
    "math_random": 25,
-   "set_interval": 2,
+   "set_interval": 1,
    "inline_style": 3,
    "doc_listen": 1
   },
@@ -356,7 +354,6 @@
    "html_concat": 2,
    "html_raw": 2,
    "math_random": 3,
-   "set_interval": 1,
    "z_index": 1,
    "inline_style": 7,
    "color_lit": 2
@@ -452,6 +449,11 @@
    "when": "2026-12-03",
    "ver": "3.4.1",
    "what": "set_interval 30→27"
+  },
+  {
+   "when": "2026-12-03",
+   "ver": "3.4.1",
+   "what": "set_interval 27→20"
   }
  ]
 }

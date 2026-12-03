@@ -270,7 +270,7 @@ function jwTick(){ let src=null; try{ if(running&&!practice){ if(NET.client) src
   if(!Array.isArray(src)) return; if(JWT.stale!=null){ if(src.join('|')===JWT.stale) return; JWT.stale=null; JWT.n=0; }
   if(src.length<JWT.n) JWT.n=0; if(src.length===JWT.n) return;
   let pf=-1; for(;JWT.n<src.length;JWT.n++){ const r=jwLineEl(String(src[JWT.n]),pf); pf=r[1]; put(r[0]); } }
-setInterval(()=>{ try{ jwHud(); }catch(x){} try{ jwTick(); }catch(x){} },250);
+UI.on('hud:tick',()=>{ try{ jwHud(); }catch(x){} try{ jwTick(); }catch(x){} });   /* 0.25초마다(game/v1.3-1.5.js의 한 시계) */
 
 /* ── 화면 ── */
 const JWNM=JW.B.slice().sort((a,b)=>b.t.length-a.t.length);

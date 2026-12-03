@@ -68,7 +68,7 @@ const TSTEP=[
  {t:'스킬',d:()=>'스킬 단추를 하나 써 본다. 단추의 숫자는 다시 쓰기까지 기다리는 초다.'+(tutPC()?' (1 · 2 · 3, 마우스로 조준)':' 단추를 누른 채 밀면 쓸 방향을 정한다.'),hi:'.sk[data-s="n1"]',ok:()=>TUT.sk},
  {t:'점프',d:()=>(tutPC()?'Space로':'「점프」 단추로')+' 뛰어 본다. 땅을 타고 오는 공격은 뛰어서 피할 수 있다.',hi:'.sk[data-s="jump"]',ok:()=>TUT.jp},
  {t:'궁극기',d:()=>'궁극기는 단추 아래 적힌 조건을 채워야 쓸 수 있고, 발밑의 금색 고리가 차면 준비된 것이다. 지금은 조건 없이 한 번 써 본다.'+(tutPC()?' (4)':''),hi:'.sk[data-s="ult"]',ok:()=>TUT.ult,enter:()=>{ pFree=true; $('p-free').textContent='궁극기 조건 무시: 켬'; }},
- {t:'멈춤',d:()=>(document.body.classList.contains('land')?'위쪽 가운데':'오른쪽 위')+' ≡ 단추'+(tutPC()?'(또는 Esc)':'')+'로 언제든 멈추고 내 · 상대 스킬 원문을 볼 수 있다. 한 번 열었다가 「계속」으로 돌아온다.',hi:'#menu',ok:()=>TUT.menu&&$('pause').hidden}
+ {t:'멈춤',d:()=>'위쪽 가운데 ≡ 단추'+(tutPC()?'(또는 Esc)':'')+'로 언제든 멈추고 내 · 상대 스킬 원문을 볼 수 있다. 한 번 열었다가 「계속」으로 돌아온다.',hi:'#menu',ok:()=>TUT.menu&&$('pause').hidden}
 ];
 function tutStart(){ if(NET.host||NET.client) return toast('친구와 함께 하는 중에는 할 수 없다'); if(running||TUT.on||TUT.active||(typeof starting!=='undefined'&&starting)) return;
   keepSet(); TUT.keep={sandHp,sandInf,sandAct}; setMode(0); sel.me='ei'; sel.meR=false; sel.foe='vira'; sel.foeR=false; sandInf=true; sandAct=0; OPT.map='basic';

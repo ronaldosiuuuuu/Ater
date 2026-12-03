@@ -413,6 +413,11 @@ def run_guest_sweep(side, secs=4.5):
         G.evaluate("()=>{ held.b=false; }")
         G.wait_for_timeout(int(secs * 1000 * 0.4))
         r = G.evaluate(SWEEP_OUT)
+        # 손님 지연 시간 글(#ping28)이 상대 이름 · ≡ · 빠른 채팅을 덮지 않는지(글을 길게 채워 잰다)
+        r['ping'] = G.evaluate("""()=>{ const p=document.getElementById('ping28'); if(!p) return {none:1}; const h=p.hidden,t=p.textContent; p.hidden=false; p.textContent='지연 999ms';
+          const a=p.getBoundingClientRect(),hit=[]; for(const q of ['#hb-foe .nm','#hb-me .nm','#menu','#qcb']){ const n=document.querySelector(q); if(!n||!n.offsetParent) continue; const b=n.getBoundingClientRect();
+            if(!(a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top)) hit.push(q); }
+          p.hidden=h; p.textContent=t; return {hit,box:[Math.round(a.left),Math.round(a.top),Math.round(a.right),Math.round(a.bottom)]}; }""")
     finally:
         for pg in (G, H):
             if pg:
@@ -705,6 +710,13 @@ def main():
                 else:
                     head = '  ✓ ' if ok else '  · '
                 lines.append(head + '%s · %s: %s' % (title, nm, text))
+        pg = R.get('지금', {}).get('sweep_guest', {}).get('ping')
+        if pg and not pg.get('none'):
+            if pg.get('hit'):
+                fails.append('손님 지연 글 겹침')
+                lines.append('  ✗ 손님 지연 시간 글이 덮는다: %s (칸 %s)' % (', '.join(pg['hit']), pg.get('box')))
+            else:
+                lines.append('  ✓ 손님 지연 시간 글이 상대 이름 · ≡ · 빠른 채팅을 덮지 않는다(칸 %s)' % pg.get('box'))
 
     # 4. 짧은 상태
     if '4' in only:

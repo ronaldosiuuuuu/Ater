@@ -23,5 +23,5 @@ function revealShow(){ if(!running||!me) return; const old=$('revealv'); if(old)
   const d=document.createElement('div'); d.id='revealv'; d.setAttribute('role','status');
   d.innerHTML='<h4>이번 판</h4><div class="rv"><div class="sd">'+A.map(nm).join('')+'</div><div class="vs">VS</div><div class="sd r">'+B.map(nm).join('')+'</div></div>';
   document.body.appendChild(d); setTimeout(()=>{ d.style.opacity='0'; },2600); setTimeout(()=>d.remove(),3100); }
-/* 판이 막 시작됐는지 살핀다(혼자 · 방장 · 손님 모두) */
-setInterval(()=>{ try{ if(running&&!RV.was){ RV.was=true; setTimeout(revealShow,NET.client?700:250); } else if(!running&&RV.was){ RV.was=false; const v=$('revealv'); if(v) v.remove(); } }catch(x){} },150);
+/* 판이 시작되면(혼자 · 방장 · 손님 모두 엔진의 begin 사건) 잠깐 뒤 띄우고, 판이 끝나면 지운다(8단계: 0.15초 엿보기를 걷었다) */
+on('begin',()=>{ setTimeout(()=>{ try{ revealShow(); }catch(x){} },NET.client?700:250); }); on('end',()=>{ const v=$('revealv'); if(v) v.remove(); });

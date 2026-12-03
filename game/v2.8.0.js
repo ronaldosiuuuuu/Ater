@@ -57,12 +57,12 @@ setInterval(()=>{ try{ if(running&&ST28.on&&combo.n>ST28.cb) ST28.cb=combo.n; }c
 
 /* ── 5) 스킬 준비 알림 ── */
 let RDY28=0;
-{ const prev={}; let who=null; setInterval(()=>{ try{ if(!running||!me||me.dead||OPT.rdy===0||me!==who){ for(const k in prev) delete prev[k]; who=running?me:null; return; } for(const b of document.querySelectorAll('.sk')){ const s=b.dataset.s; if(!s||s==='jump'||s==='b') continue; const v=+(me.cd&&me.cd[s])||0; if(v>0.25){ prev[s]=1; continue; } /* 0.25초 넘게 돌던 것이 다 돌았을 때만 */ const was=prev[s]||0; if(v<=0) prev[s]=0; if(was&&v<=0&&b.style.visibility!=='hidden'&&b.animate){ /* 단추의 class는 화면을 그릴 때마다 다시 적히므로 class 대신 움직임(animate)으로 반짝인다 */ b.animate([{boxShadow:'0 0 0 0 rgba(143,233,255,.95), inset 0 0 22px rgba(143,233,255,.85)',transform:'scale(1.06)'},{boxShadow:'0 0 0 14px rgba(143,233,255,0), inset 0 0 0 rgba(143,233,255,0)',transform:'scale(1)'}],{duration:560,easing:'ease-out'}); RDY28++; } } }catch(x){} },120); }
+{ const prev={}; let who=null; UI.on('hud:tick',()=>{ try{ if(!running||!me||me.dead||OPT.rdy===0||me!==who){ for(const k in prev) delete prev[k]; who=running?me:null; return; } for(const b of document.querySelectorAll('.sk')){ const s=b.dataset.s; if(!s||s==='jump'||s==='b') continue; const v=+(me.cd&&me.cd[s])||0; if(v>0.25){ prev[s]=1; continue; } /* 0.25초 넘게 돌던 것이 다 돌았을 때만 */ const was=prev[s]||0; if(v<=0) prev[s]=0; if(was&&v<=0&&!b.hidden&&b.animate){ /* 단추의 class는 화면을 그릴 때마다 다시 적히므로 class 대신 움직임(animate)으로 반짝인다 */ b.animate([{boxShadow:'0 0 0 0 rgba(143,233,255,.95), inset 0 0 22px rgba(143,233,255,.85)',transform:'scale(1.06)'},{boxShadow:'0 0 0 14px rgba(143,233,255,0), inset 0 0 0 rgba(143,233,255,0)',transform:'scale(1)'}],{duration:560,easing:'ease-out'}); RDY28++; } } }catch(x){} }); }   /* 0.25초마다(game/v1.3-1.5.js의 한 시계) */
 SETTINGS.push({k:'rdy',name:'스킬 준비 알림',opts:[[1,'켬'],[0,'끔']],note:'재사용 대기시간이 끝난 스킬 단추가 한 번 반짝인다.',apply:()=>{}});
 
 /* ── 6) 핑(손님) ── */
 { const el=document.createElement('div'); el.id='ping28'; el.hidden=true; document.body.appendChild(el);
-  setInterval(()=>{ try{ const on=!!(NET.client&&running&&typeof NET.rtt==='number'&&NET.rtt>0&&OPT.ping!==0); el.hidden=!on; if(!on) return; const v=Math.round(NET.rtt); el.textContent='지연 '+v+'ms'; el.className=v<90?'':v<180?'mid':'bad'; }catch(x){} },700); }
+  let at=0; UI.on('hud:tick',()=>{ try{ const t=performance.now(); if(t-at<700) return; at=t; const on=!!(NET.client&&running&&typeof NET.rtt==='number'&&NET.rtt>0&&OPT.ping!==0); el.hidden=!on; if(!on) return; const v=Math.round(NET.rtt),s='지연 '+v+'ms'; if(el.textContent!==s) el.textContent=s; el.className=v<90?'':v<180?'mid':'bad'; }catch(x){} }); }   /* 0.7초마다(game/v1.3-1.5.js의 한 시계) */
 SETTINGS.push({k:'ping',name:'지연 시간 표시(함께 하기 손님)',opts:[[1,'켬'],[0,'끔']],note:'방장과 주고받는 데 걸리는 시간이다. 90ms 아래면 초록, 180ms를 넘으면 붉게 보인다.',apply:()=>{}});
 
 /* ── 7) 소리 크기 · 상대 색 ── */
