@@ -485,14 +485,25 @@ def gacha_scene(side):
         g.tick(300)
         g.must('#tw-out', '가방으로')
         g.tick(300)
-        g.must('#bag [data-bag="re"]', '재림 · 완성')
-        g.tick(100)
-        g.must('#bagv [data-re2="ross"]', '로스 재림')
-        g.tick(300)
-        g.must('#bagv [data-dn="ei"]', '에이 완성')
-        g.tick(300)
-        g.click('#bag-out')
-        g.tick(300)
+        if g.js("()=>!!document.querySelector('#bag .ae-ga')"):
+            # 4.0 뽑기 탭: 「곧 재림 · 곧 완성」 줄의 단추를 바로 누르고, 뜬 전후 카드(#ae-momentv)를 닫는다. 시간은 앞 판과 같이 흘린다
+            g.tick(100)
+            g.must('#bag [data-re2="ross"]', '로스 재림')
+            g.tick(300)
+            g.click('#ae-momentv [data-a="mo-x"]')
+            g.must('#bag [data-dn="ei"]', '에이 완성')
+            g.tick(300)
+            g.click('#ae-momentv [data-a="mo-x"]')
+            g.tick(300)
+        else:
+            g.must('#bag [data-bag="re"]', '재림 · 완성')
+            g.tick(100)
+            g.must('#bagv [data-re2="ross"]', '로스 재림')
+            g.tick(300)
+            g.must('#bagv [data-dn="ei"]', '에이 완성')
+            g.tick(300)
+            g.click('#bag-out')
+            g.tick(300)
         b = g.pf()
         core = pf_brief(a, b)
         core.update({'뽑기': log, '재림': sorted(b.get('re', {})), '완성': sorted(b.get('done', {})), '천장': b.get('pity'),
@@ -644,24 +655,125 @@ def favrand_scene(side):
     try:
         a = g.pf()
         g.nav('chars')
-        favs = g.js("()=>[...document.querySelectorAll('#list .favb')].filter(b=>__fc.vis(b)).slice(0,2).map(b=>b.dataset.fav)")
+        # 4단계(4.0.0): 옛 목록(#list)은 숨고 도감(#ae-dex)이 대신 보인다. 고르는 캐릭터는 옛 목록 차례 그대로(같은 셈) · 누르는 곳만 새 칸
+        favs = g.js("()=>[...document.querySelectorAll('#list .favb')].filter(b=>__fc.vis(b)||document.getElementById('ae-dex')).slice(0,2).map(b=>b.dataset.fav)")
         for k in favs:
-            g.must('#list .favb[data-fav="%s"]' % k, '즐겨찾기')
+            if not g.click('#ae-dex .favb[data-fav="%s"]' % k):
+                g.must('#list .favb[data-fav="%s"]' % k, '즐겨찾기')
             g.tick(100)
-        g.must('#randme', '내 캐릭터 무작위')
-        g.tick(100)
-        g.must('#rand', '상대 무작위')
+        if g.click('#ae-dex [data-a="dex-f"]'):   # 거르기 · 무작위 시트의 단추가 옛 #randme · #rand를 누른다(시트를 여는 것은 바로 되므로 시간을 더 흘리지 않는다 · 앞 판과 같은 때)
+            g.must('#ae-dexv [data-a="rme"]', '내 캐릭터 무작위')
+            g.tick(100)
+            g.must('#ae-dex [data-a="dex-f"]', '거르기 · 무작위')
+            g.must('#ae-dexv [data-a="rfoe"]', '상대 무작위')
+        else:
+            g.must('#randme', '내 캐릭터 무작위')
+            g.tick(100)
+            g.must('#rand', '상대 무작위')
         g.tick(100)
         pre = g.js("()=>({me:sel.me,foe:sel.foe,meRnd:!!sel.meRnd,foeRnd:!!sel.foeRnd,fav:QOL.fav.slice(),slotMe:(document.querySelector('#slot-me b')||{}).textContent||''})")
+        g.nav('play')
+        hid = g.js(RAND_HIDE_JS)   # 읽기만 한다(시간 · 난수를 건드리지 않는다)
+        g.must('#start', '싸우기')
+        n = g.fight()
+        core = g.js(FIGHT_CORE_JS)
+        core['걸음'] = n
+        core['고른 뒤'] = pre    # 같은 씨앗이면 무작위로 고른 캐릭터와 판을 열 때 다시 뽑은 상대 · 싸움 셈이 앞 판과 같다
+        b = g.pf()
+        core.update(pf_brief(a, b))
+        chk = [('무작위로 고른 캐릭터 이름이 대전 탭 · 위 띠에 보이지 않는다', hid['rnd'] and not hid['seen'], '무작위 %s · 보인 이름 %s' % (hid['rnd'], ', '.join(hid['seen']) or '없음'))]
+        return g.finish({'core': core, 'state': g.state(), 'errors': g.errors, 'checks': chk})
+    finally:
+        g.close()
+
+
+# 무작위로 고른 칸(sel.meRnd · foeRnd)의 이름이 대전 탭(section[data-page=play]) · 위 띠(#topbar)에 글로 보이는가
+RAND_HIDE_JS = r"""()=>{ const R=[],seen=[]; for(const w of ['me','foe']){ if(!sel[w+'Rnd']) continue; const c=CH[sel[w]]; if(!c) continue; R.push(w); const n=c.name.split(', ')[1]||c.name;
+    const T=[document.querySelector('section[data-page=play]'),document.getElementById('topbar')].filter(Boolean).map(x=>x.innerText||'').join('\n');
+    if(n&&T.includes(n)) seen.push(w+':'+n); }
+  return {rnd:R.join('+'),seen}; }"""
+
+
+def sgdraw_scene(side):
+    # 별무리 뽑기: 고화 · 서사 한 번씩. 새 뽑기 탭에서는 바로 누르고, 앞 판은 가방의 「별무리 뽑기」 창을 연 뒤 누른다(시간은 같이 흘린다)
+    g = side.open(store=store_rich(), seed=seed_of('sgdraw'))
+    try:
+        a = g.pf()
+        g.nav('bag')
+        log = []
+        for gr in ('고화', '서사'):
+            if g.js("()=>!!document.querySelector('#bag .ae-ga')"):
+                g.tick(100)
+                g.must('#bag [data-sg="%s"]' % gr, '별무리 뽑기 ' + gr)
+            else:
+                g.must('#bag [data-bag="get"]', '별무리 뽑기 창')
+                g.tick(100)
+                g.must('#bagv [data-sg="%s"]' % gr, '별무리 뽑기 ' + gr)
+            g.tick(1500)
+            log.append(gr + ':' + ','.join(g.js("()=>[...document.querySelectorAll('#tw-body .gc b')].map(x=>x.textContent)")))
+            g.must('#ga-skip', '결과 보기')
+            g.tick(300)
+            g.must('#tw-out', '뽑기로')
+            g.tick(300)
+        b = g.pf()
+        core = pf_brief(a, b)
+        core.update({'별무리 뽑기': log, '새 캐릭터': sorted(set(b.get('own', {})) - set(a.get('own', {}))), '난수': g.js('()=>Math.random.n')})
+        return g.finish({'core': core, 'state': g.state(), 'errors': g.errors})
+    finally:
+        g.close()
+
+
+def rebtoggle_scene(side):
+    # 재림 켜기: 로스 재림이 열린 저장에서 켜고 싸운다. 새 화면은 캐릭터 상세의 「재림 켜기」, 앞 판은 캐릭터 탭의 #reb
+    st = store_rich()
+    st['aetherProfile'] = dict(RICH_PF, re={'ross': (T0 - 7200) * 1000})
+    g = side.open(store=st, seed=seed_of('rebtoggle'))
+    try:
+        a = g.pf()
+        g.nav('chars')
+        if g.js("()=>!!document.getElementById('ae-dex')"):
+            g.js("()=>info('ross')")
+            g.tick(200)
+            g.must('#info [data-a="i-reb"]', '상세의 재림 켜기')
+            g.js("()=>{ const b=document.getElementById('i-close'); if(b) b.click(); }")
+        else:
+            g.tick(200)
+            g.must('#reb', '재림 켜기')
+        g.tick(100)
+        pre = g.js("()=>({me:sel.me,meR:!!sel.meR,reb:(document.getElementById('reb')||{}).getAttribute?document.getElementById('reb').getAttribute('aria-pressed'):null})")
         g.nav('play')
         g.must('#start', '싸우기')
         n = g.fight()
         core = g.js(FIGHT_CORE_JS)
         core['걸음'] = n
-        core['고른 뒤'] = pre
+        core['켠 뒤'] = pre
         b = g.pf()
         core.update(pf_brief(a, b))
-        return g.finish({'core': core, 'state': g.state(), 'errors': g.errors})
+        chk = [('재림 켜기를 누르면 내 캐릭터가 재림으로 바뀐다', bool(pre.get('meR')), '%s' % pre)]
+        return g.finish({'core': core, 'state': g.state(), 'errors': g.errors, 'checks': chk})
+    finally:
+        g.close()
+
+
+def codebox_scene(side):
+    # 찾기 칸에 코드 꼴 글을 치면 보상 코드 처리로 간다(4.0에서 찾기 칸이 도감 안으로 옮겨 가도). 시험용 가짜 코드를 하나 심어 쓴다
+    g = side.open(store=store_rich(), seed=seed_of('codebox'))
+    try:
+        g.nav('chars')
+        h = g.js("t=>{ const h=codeKey(t); CODEH[h]={coin:7}; return h; }", 'XQ 9 TEST')
+        c0 = g.js('()=>PF.coin')
+        vis = g.js("()=>!!__fc.q('#q')")
+        g.page.focus('#q')
+        g.page.keyboard.type('XQ 9 TEST')
+        g.tick(300)
+        r = g.js("h=>({coin:PF.coin,got:!!(PF.codes||{})[h],q:document.getElementById('q').value})", h)
+        g.js("t=>{ const i=document.getElementById('q'); i.value='XQ 9 TEST'; i.dispatchEvent(new Event('input',{bubbles:true})); }", 'XQ 9 TEST')
+        g.tick(300)
+        c2 = g.js('()=>PF.coin')
+        checks = [('찾기 칸이 캐릭터 탭에 보인다', vis, ''),
+                  ('찾기 칸에 친 코드 꼴 글이 보상 코드로 받아진다', r['got'] and r['coin'] - c0 == 7 and r['q'] == '', '코인 +%s · 칸 「%s」' % (r['coin'] - c0, r['q'])),
+                  ('같은 코드를 다시 치면 보상이 겹치지 않는다', c2 == r['coin'], '코인 +%s' % (c2 - r['coin']))]
+        return {'checks': checks, 'core': {'검사': [c[1] for c in checks]}, 'errors': g.errors}
     finally:
         g.close()
 
@@ -910,6 +1022,8 @@ BAIT_SCREENS = [
     ('조합 캐릭터 창', "()=>{ const f=document.getElementById('forge'); if(f) f.hidden=true; const b=document.getElementById('buildb'); if(b) b.click(); }"),
     ('임무 창', "()=>{ const f=document.getElementById('build'); if(f) f.hidden=true; document.querySelector('#nav button[data-p=\"play\"]').click(); const b=document.getElementById('hub-ms'); if(b) b.click(); }"),
     ('등반 이어서', "()=>{ const t=document.getElementById('tw-out'); if(t) t.click(); const h=document.getElementById('hub-tw'); if(h) h.click(); const r=document.getElementById('tw-res'); if(r) r.click(); }"),
+    # 저장 칸(aetherBuilds)에서 온 만든 캐릭터: 이름 · 칭호가 미끼다. 도감 칸과 상세(새 화면은 요약 칸까지)를 연다
+    ('만든 캐릭터 상세', "()=>{ const t=document.getElementById('tw-out'); if(t) t.click(); document.querySelector('#nav button[data-p=\"chars\"]').click(); const k=Object.keys(CH).find(k=>CH[k].built); if(k) info(k); }"),
 ]
 
 
@@ -1172,6 +1286,9 @@ SCENES = [
     ('daily', '성장 · 오늘의 도전', 'state', True, daily_scene),
     ('mission', '성장 · 임무 받기 · 모두 받기', 'state', True, mission_scene),
     ('favrand', '성장 · 즐겨찾기 · 무작위 고르기', 'state', True, favrand_scene),
+    ('sgdraw', '성장 · 별무리 뽑기(고화 · 서사)', 'state', True, sgdraw_scene),
+    ('rebtoggle', '성장 · 재림 켜고 싸우기', 'state', True, rebtoggle_scene),
+    ('codebox', '입력 · 찾기 칸의 코드 꼴 글', 'check', True, codebox_scene),
     ('first_new', '첫 실행 · 처음 온 사람(이름 창 검사 포함)', 'flow', True, first_new_scene()),
     ('first_back', '첫 실행 · 돌아온 사람 / 판 번호가 바뀐 뒤', 'flow', True, first_back),
     ('first_room', '첫 실행 · 초대 링크 ?room=ABCD', 'flow', True, first_room_scene()),

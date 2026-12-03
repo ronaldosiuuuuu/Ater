@@ -4,7 +4,9 @@
    UI.vm.roomRole()      'solo' | 'host' | 'guest'  지금 방에서의 자리
    UI.vm.ROLE[자리]       그 자리에서 무엇을 누를 수 있나(아래 표 하나). 화면은 이 표만 본다
    UI.vm.homeVM()        위 띠 · 홈이 쓰는 값(레벨 · 재화 · 임무 · 도전 · 등반 · 이야기 · 첫 판 안내)
-   UI.vm.badgeVM()       아래 탭 배지(금빛 숫자 = 받을 것 · 새것만): {play, adv, chars, bag, net} */
+   UI.vm.badgeVM()       아래 탭 배지(금빛 숫자 = 받을 것 · 새것만): {play, adv, chars, bag, net}
+   UI.vm.dexVM()         캐릭터 도감 값: 가진 수 · 모두 · 직업마다 · 새로 얻은 것(NEW) · 이정표 · 숙련 막대
+   UI.vm.collectVM()     뽑기 탭 값: 재화 · 확률 · 천장 · 재림/완성 후보(ready = 지금 할 수 있는 수, 뽑기 탭 배지) · 파편 · 중복 · 별무리 뽑기 */
 (()=>{ 'use strict';
   if(!window.UI||UI.vm) return;
   const V={};
@@ -50,13 +52,49 @@
     };
   };
 
+  /* ── 캐릭터 도감 ──
+     모으는 캐릭터 = 재림 · 조합 · 만든 것 · 몬스터를 뺀 일곱 직업의 캐릭터. 가진 것은 PF.own(「모든 캐릭터 열기」 코드와 상관없이 진짜로 얻은 것).
+     NEW = 가졌는데 아직 상세를 열어 보지 않은 것(화면 칸 aetherUI의 seen.ch). 처음 한 번은 그때 가진 것을 모두 본 것으로 적는다(옛 기록에 NEW가 쏟아지지 않게) */
+  const CLS=['전사','수호자','마법사','암살자','지원가','척후병','신화'];
+  const MILE=[10,20,30,50,70];
+  const dexKeys=()=>safe(()=>Object.keys(CH).filter(k=>{ const c=CH[k]; return c&&!c.re&&!c.built&&!c.custom&&!c.mon&&!c.mob&&!c.kit&&CLS.includes(c.cls)&&c.grade!=='조합'; }),[]);
+  const seenMap=()=>{ const u=safe(()=>UI.store.get('ui'),null); const m=u&&u.seen&&u.seen.ch; return m&&typeof m==='object'?m:{}; };
+  V.dexSeed=()=>{ const m=seenMap(); if(m._) return; safe(()=>UI.store.put('ui',u=>{ const o={_:1}; for(const k of dexKeys()) if(PF.own[k]) o[k]=1; u.seen=u.seen||{}; u.seen.ch=o; }),0); };
+  V.dexSeen=k=>{ if(!safe(()=>PF.own[k],0)) return; const m=seenMap(); if(m[k]||!m._) return; safe(()=>UI.store.put('ui',u=>{ u.seen.ch[k]=1; }),0); };
+  V.master=k=>{ const w=safe(()=>num((PF.ch[k]||{}).w),0),T=[1,5,15]; let n=0; while(n<3&&w>=T[n]) n++;
+    const lo=n?T[n-1]:0,hi=n<3?T[n]:15; return { w, n, next:n<3?hi:0, pct:n>=3?100:Math.round(100*Math.max(0,w-lo)/Math.max(1,hi-lo)) }; };
+  V.dexVM=()=>{ const K=dexKeys(),m=seenMap(),by={}; let own=0,nw=0; const isNew={};
+    for(const c of CLS) by[c]={own:0,all:0};
+    for(const k of K){ const c=CH[k],o=safe(()=>!!PF.own[k],false); by[c.cls].all++; if(o){ own++; by[c.cls].own++; if(m._&&!m[k]){ nw++; isNew[k]=1; } } }
+    const next=MILE.find(x=>x>own&&x<=K.length)||0;
+    return { own, all:K.length, by, CLS, nw, isNew, mile:MILE.filter(x=>x<=K.length), next }; };
+
+  /* ── 뽑기 탭 ──
+     재림 · 완성 후보(옛 가방의 차례: 조건이 다 찬 것 먼저, 그다음 승 · 중복이 많은 것) · 파편 · 중복 · 별무리 뽑기 등급마다 가진 수 · 천장까지 남은 수.
+     읽기만 한다(reNeed · doneList · gachaPool은 셈이 아니라 조건을 보는 함수다) */
+  V.collectVM=()=>{
+    const own=k=>safe(()=>!!PF.own[k],false);
+    const grow=[];
+    safe(()=>{ for(const k of Object.keys(CH)){ const c=CH[k]; if(!c||c.re||c.built||c.custom||!own(k)) continue;
+      if(CH[k+'_r']&&!PF.re[k]) grow.push({k,kind:'re',n:reNeed(k)}); } return 0; },0);
+    safe(()=>{ for(const k of doneList()) grow.push({k,kind:'done',n:reNeed(k)}); return 0; },0);
+    const sc=g=>((safe(()=>(PF.ch[g.k]||{}).w,0)||0)+(safe(()=>PF.dup[g.k],0)||0)*5);
+    grow.sort((a,b)=>(b.n.ok-a.n.ok)||(sc(b)-sc(a)));
+    const shard=safe(()=>Object.keys(PF.shard||{}).filter(k=>CH[k]&&PF.shard[k]>0).sort((a,b)=>PF.shard[b]-PF.shard[a]),[]);
+    const dup=safe(()=>Object.keys(PF.dup||{}).filter(k=>CH[k]&&PF.dup[k]>0),[]);
+    const sg=safe(()=>SGG.map(g=>{ const all=gachaPool(g),hv=all.filter(own).length; return { g, hv, all:all.length, cost:num(SDRAW[g]) }; }),[]);
+    const pity=safe(()=>num(PITY),60),pp=safe(()=>num(PF.pity),0);
+    return { coin:safe(()=>num(PF.coin),0), star:safe(()=>num(PF.star),0), pull:safe(()=>num(PULL),1500), pull10:safe(()=>num(PULL10),13500),
+      rate:safe(()=>GRATE.map(x=>[x[0],x[1]]),[]), pity, left:Math.max(0,pity-pp), grow, ready:grow.filter(g=>g.n.ok).length,
+      shard, dup, dupN:dup.reduce((a,k)=>a+safe(()=>num(PF.dup[k]),0),0), sg, open:safe(()=>!!PF.open,false), SN:safe(()=>num(SHARDN),10) }; };
+
   V.badgeVM=()=>{
     const ms=msVM();
     return {
       play:ms.ready,
       adv:0,
-      chars:0,
-      bag:0,
+      chars:safe(()=>V.dexVM().nw,0),
+      bag:safe(()=>V.collectVM().ready,0),
       net:safe(()=>V.roomRole()!=='solo'?num(NET.unread):0,0)
     };
   };

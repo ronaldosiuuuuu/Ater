@@ -11112,12 +11112,12 @@
   }
  ],
  "timers": {
-  "count": 43,
+  "count": 48,
   "setInterval": 30,
   "by_kind": {
    "음악": 1,
    "망": 11,
-   "화면엿보기": 20,
+   "화면엿보기": 25,
    "셈": 4,
    "그림": 7
   },
@@ -11125,9 +11125,9 @@
    "None": 25,
    "8단계": 9,
    "7단계": 3,
-   "5단계": 1,
+   "5단계": 2,
    "3단계": 4,
-   "9단계": 1
+   "9단계": 5
   },
   "note": "setInterval 전부(3.4.1 31곳 · 1단계에 하나를 걷어 30곳) + requestAnimationFrame 고리 · 장면 고리 안에서 되풀이하는 DOM 쓰기 · 스스로 다시 거는 setTimeout · MutationObserver. removeAt은 계획 architecture의 타이머 전수표 기준(없으면 null = 남기는 셈 · 망 · 그림). 9단계 기준: 화면엿보기 0곳 + 셈 · 망만. 한 번만 도는 setTimeout(0~1.5초 뒤 한 번 · fitSk 같은 requestAnimationFrame 한 번)은 넣지 않았다. peerjs.min.js는 바깥 라이브러리라 뺐다. 1단계에 제목이 닫히기를 0.2초마다 엿보던 타이머(v1.0-1.2.js)를 걷고 UI 사건(title:gone · ready)으로 바꿨다(걷은 것은 removed에 둔다). 제목 별 그림(meta.js raf)은 1단계에 걷기로 했으나 제목을 1초 보이기로 해서(결정 2) 남기고 UI.rand로 바꿨다(removeAt null). 창 등록부의 MutationObserver(ui/base.js)를 더했다",
   "list": [
@@ -11491,6 +11491,51 @@
     "kind": "화면엿보기",
     "removeAt": "9단계",
     "note": "3단계 홈. 고르기 시트가 옛 칸을 대신하고 drawSel 겹을 걷는 때(9단계) 사건(UI.on('sel'))으로 바꾼다. 하위 트리 두 칸만 보고 스스로 고치지 않는다"
+   },
+   {
+    "at": "ui/screens/roster.js:156",
+    "how": "observer",
+    "every": "옛 목록 #list가 다시 그려질 때(drawSel)",
+    "does": "캐릭터 도감 격자를 다음 틀에 다시 그린다(옛 drawSel 겹 · 즐겨찾기 · 무작위 가림을 그대로 따른다)",
+    "kind": "화면엿보기",
+    "removeAt": "9단계",
+    "note": "4단계 도감. drawSel 겹을 걷는 때 사건(UI.on('sel'))으로 바꾼다. 스스로 고치지 않는다"
+   },
+   {
+    "at": "ui/screens/roster.js:157",
+    "how": "observer",
+    "every": "고르기 시트(#ae-pickv)의 hidden이 바뀔 때",
+    "does": "도감이 시트 안팎으로 옮겨질 때 누름 뜻(고르기 · 상세)과 머리를 다시 그린다",
+    "kind": "화면엿보기",
+    "removeAt": "9단계",
+    "note": "4단계 도감. 시트가 사건을 내면 걷는다"
+   },
+   {
+    "at": "ui/screens/detail.js:76",
+    "how": "observer",
+    "every": "#info의 hidden이 바뀔 때",
+    "does": "캐릭터 상세의 요약 · 고르기 · 성장 칸을 다시 그린다(옛 info(key)를 감싸지 않는다)",
+    "kind": "화면엿보기",
+    "removeAt": "9단계",
+    "note": "4단계 상세. info 겹을 정리하는 때 사건으로 바꾼다"
+   },
+   {
+    "at": "ui/screens/detail.js:77",
+    "how": "observer",
+    "every": "#i-title · #i-sub 글이 바뀔 때",
+    "does": "상세가 열린 채 다른 캐릭터로 바뀌면(함께 나오는 인물) 그 캐릭터로 다시 그린다",
+    "kind": "화면엿보기",
+    "removeAt": "9단계",
+    "note": "4단계 상세"
+   },
+   {
+    "at": "ui/screens/collect.js:69",
+    "how": "observer",
+    "every": "알림 칸(#toast)의 글 · 켜짐이 바뀔 때",
+    "does": "뽑기 연출이 도는 동안 뜬 알림 글을 모아 결과 화면 「받은 소식」 줄에 놓는다(연출 중에는 알림 칸을 가린다)",
+    "kind": "화면엿보기",
+    "removeAt": "5단계",
+    "note": "4단계 뽑기. 보상함 · 받은 소식을 만들 때 toast가 사건을 내면 걷는다"
    }
   ],
   "removed": [
@@ -12141,14 +12186,14 @@
     "open": {
      "how": [
       "#nav button[data-p=\"chars\"]",
-      "#list .info[data-i]"
+      "#ae-grid .pick[data-k]"
      ],
-     "from": "캐릭터 탭 목록의 스킬 단추",
+     "from": "캐릭터 탭 도감의 캐릭터 칸(4단계)",
      "scen": "back",
      "query": "",
      "checked": "눌러서 열림",
      "top": true,
-     "center": "#i-text"
+     "center": "#info .wrap"
     },
     "close": "「닫기」(#i-close)",
     "back": true,
@@ -12560,38 +12605,34 @@
     }
    },
    {
-    "id": "bagv",
-    "name": "가방 세부(파편)",
+    "id": "ae-momentv",
+    "name": "재림 · 완성 전후 카드",
     "kind": "열 때 만들고 지움",
     "group": "창",
-    "made_at": "game/v1.0-1.2.js:216",
+    "made_at": "ui/screens/collect.js",
     "open": {
      "how": [
       "#nav button[data-p=\"bag\"]",
-      "[data-bag=\"sh\"]"
+      "fn:UI.collect.moment('done','ei')"
      ],
-     "from": "가방 탭 가방 칸",
+     "from": "재림 · 완성 단추(뽑기 탭 · 캐릭터 상세)",
      "scen": "back",
      "query": "",
-     "checked": "눌러서 열림",
+     "checked": "4단계: 열림",
      "top": true,
-     "center": "#bagv"
+     "center": "#ae-momentv .wrap"
     },
-    "close": "「가방으로」 → 지움",
+    "close": "✕ · 「좋다」(data-a=mo-x) → 지움",
     "back": true,
     "esc": true,
-    "z": "50+연 차례",
-    "inline_z": "9",
-    "was": {
-     "back": true,
-     "esc": true,
-     "z": "9"
-    },
-    "band": "sheet",
+    "z": "60+연 차례",
+    "inline_z": null,
+    "note": "4단계 새 시트. 옛 가방 세부 창(bagv)은 걷었다",
+    "band": "dialog",
     "reg": {
-     "close": "「가방으로」(#bag-out)",
+     "close": "UI.collect.close()",
      "back": "닫힌다",
-     "closeAll": "「가방으로」로 닫는다"
+     "closeAll": "닫는다"
     }
    },
    {
@@ -13109,6 +13150,37 @@
      "close": "「알겠다」(data-a=moved-x)",
      "back": "닫힌다",
      "closeAll": "「알겠다」로 닫는다"
+    }
+   },
+   {
+    "id": "ae-dexv",
+    "name": "거르기 · 무작위 시트",
+    "kind": "만들고 숨김",
+    "group": "창",
+    "made_at": "ui/screens/roster.js",
+    "open": {
+     "how": [
+      "#nav button[data-p=\"chars\"]",
+      "#ae-dex [data-a=\"dex-f\"]"
+     ],
+     "from": "캐릭터 탭 「거르기」",
+     "scen": "back",
+     "query": "",
+     "checked": "4단계: 눌러서 열림",
+     "top": true,
+     "center": "#ae-dexv .wrap"
+    },
+    "close": "✕ · 「닫기」 → UI.dex.close",
+    "back": true,
+    "esc": true,
+    "z": "50+연 차례",
+    "inline_z": null,
+    "note": "4단계 새 시트(옛 창이 아니라 was가 없다)",
+    "band": "sheet",
+    "reg": {
+     "close": "UI.dex.close()",
+     "back": "닫힌다",
+     "closeAll": "닫는다"
     }
    }
   ],

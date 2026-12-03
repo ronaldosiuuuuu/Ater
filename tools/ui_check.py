@@ -400,7 +400,7 @@ def flows(contract):
 
 
 # --quick에 넣는 계약 창(주시 도감은 알려진 문제 「뒤로 안 닫힘」을 본다)
-QUICK_WINS = {'win:info', 'win:jwv', 'win:achv', 'win:keysv', 'win:chatv', 'win:invv', 'win:welcome', 'win:bagv', 'win:resetv'}
+QUICK_WINS = {'win:info', 'win:jwv', 'win:achv', 'win:keysv', 'win:chatv', 'win:invv', 'win:welcome', 'win:resetv'}
 
 
 # ───────────────────────── 실행(한 크기 · 한 판) ─────────────────────────
@@ -947,7 +947,7 @@ def contract_ids(contract):
 
 
 def uc_js(contract):
-    wins = sorted({o['id'] for o in contract.get('overlays', {}).get('list', [])} | {'qcp', 'achv', 'bagv', 'keysv', 'chatv', 'invv', 'yh-ask', 'renv', 'resetv'})
+    wins = sorted({o['id'] for o in contract.get('overlays', {}).get('list', [])} | {'qcp', 'achv', 'keysv', 'chatv', 'invv', 'yh-ask', 'renv', 'resetv'})
     return (UC_JS.replace('__WIN__', json.dumps(wins)).replace('__CARD__', json.dumps(CARD)).replace('__BAR__', json.dumps(BAR)))
 
 

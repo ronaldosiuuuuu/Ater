@@ -13,8 +13,10 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 CHECK = r"""()=>{ const out=[]; const ok=(c,m)=>out.push([!!c,m]);
   let calls=0; const mr=Math.random; Math.random=function(){ calls++; return mr.apply(this,arguments); };
   const pf0=JSON.stringify(PF); let v,b;
-  try{ v=UI.vm.homeVM(); b=UI.vm.badgeVM(); } finally { Math.random=mr; }
-  ok(calls===0,'homeVM · badgeVM이 Math.random을 부르지 않는다('+calls+'번)');
+  let cv;
+  try{ v=UI.vm.homeVM(); b=UI.vm.badgeVM(); cv=UI.vm.collectVM(); } finally { Math.random=mr; }
+  ok(cv&&cv.coin===PF.coin&&cv.left===Math.max(0,PITY-(PF.pity||0))&&b.bag===cv.ready,'뽑기 탭 값 · 배지 '+(cv&&cv.ready)+' · 천장까지 '+(cv&&cv.left));
+  ok(calls===0,'homeVM · badgeVM · collectVM이 Math.random을 부르지 않는다('+calls+'번)');
   ok(JSON.stringify(PF)===pf0,'homeVM · badgeVM이 PF를 바꾸지 않는다');
   const L=lvInfo(),M=msRoll(),all=M.dl.concat(M.wl),rdy=all.filter(m=>m.p>=m.n&&!m.c).length,s=twLoad();
   ok(v.lv===L.lv&&v.xp===L.cur&&v.need===L.need,'레벨 '+v.lv+' · '+v.xp+'/'+v.need);
