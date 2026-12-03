@@ -5,7 +5,11 @@
    pullAt(n)   코인 뽑기 n번(1 · 10). 결과 목록 또는 null(코인이 모자라면 알림)
    sgDraw(g)   별무리 뽑기: 고른 등급에서 아직 없는 캐릭터 하나. {k,g,dup:false} 또는 null
    reOpen(k)   재림 열기(원래 캐릭터 k). 열었으면 true
-   doneOpen(k) 완성(재림 없는 캐릭터 k). 했으면 true */
+   doneOpen(k) 완성(재림 없는 캐릭터 k). 했으면 true
+   msClaim(k)  임무 하나 받기(k = 'd0' 오늘 · 'w0' 이번 주). 받았으면 {c,s}. 옛 [data-mc] 누름과 같은 셈(받은 수 C.claim +1 · 업적 확인)
+   msClaimAll() 받을 임무 모두 받기(옛 「모두 받기」와 같은 셈). 받은 것이 있으면 {n,c,s}
+   rewardNote(글,ms) 판이 끝난 뒤 늦게 오는 보상 알림(코인 · 업적 · 레벨 · 임무 완료). 결과 화면이 막 그 판을 보여 준 동안이면
+                결과의 장부가 이미 보여 주므로 알림 대신 받은 소식에만 남기고, 아니면 옛대로 알림을 띄운다. 지급은 부른 쪽이 이미 했다 */
 
 function pullAt(n){ const r=pulls(n); if(r) sfx('win'); return r; }
 
@@ -18,3 +22,12 @@ function reOpen(k){ const n=reNeed(k); if(PF.re[k]) return false; if(!n.ok){ toa
 
 function doneOpen(k){ const n=reNeed(k); if(!canDone(k)||isDone(k)) return false; if(!n.ok){ toast('조건이 모자라다'); return false; }
   PF.star-=n.st; PF.dup[k]=(PF.dup[k]||0)-n.nd; PF.done[k]=Date.now(); pfSave(); sfx('win'); toast(CH[k].name+' · 완성했다',3600); achCheck({}); return true; }
+
+function msClaim(k){ const M=msRoll(),m=(String(k)[0]==='d'?M.dl:M.wl)[+String(k).slice(1)]; if(!m||m.c||m.p<m.n) return null;
+  const C=PF.cnt; if(C) C.claim++; pfSave(); setTimeout(()=>achCheck({}),100);   /* 옛 [data-mc] 앞 처리(meta.js)와 같은 차례 */
+  m.c=1; PF.coin+=m.coin; PF.star+=m.star||0; pfSave(); sfx('win'); toast('코인 +'+m.coin.toLocaleString()+(m.star?' · 별무리 +'+m.star:'')); hubCard(); return {c:m.coin,s:m.star||0}; }
+
+function msClaimAll(){ const M=msRoll(); let c=0,s=0,n=0; for(const m of M.dl.concat(M.wl)){ if(m.c||m.p<m.n) continue; m.c=1; c+=m.coin|0; s+=m.star|0; n++; } if(!n) return null;
+  PF.coin+=c; PF.star+=s; try{ if(PF.cnt&&typeof PF.cnt.claim==='number') PF.cnt.claim+=n; }catch(x){} pfSave(); sfx('win'); toast('임무 '+n+'개 · 코인 +'+c.toLocaleString()+(s?' · 별무리 +'+s:''),3000); hubCard(); try{ achCheck({}); }catch(x){} return {n,c,s}; }
+
+function rewardNote(t,ms){ try{ if(window.UI&&UI.res&&UI.res.eat(t)) return; }catch(x){} toast(t,ms); }

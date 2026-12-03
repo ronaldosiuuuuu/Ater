@@ -22,12 +22,12 @@
     if(t.id==='sv-file') saveFile(); else if(t.id==='sv-load') loadFile(); else stamp(); /* 글을 복사해 간 것도 내보낸 것으로 친다 */ });
 
   const ago=()=>{ const t=+ls.get(LAST)||0; if(!t) return null; return Math.floor((Date.now()-t)/DAY); };
-  const dr=drawRec; drawRec=function(){ dr(); const inn=$('sv-in'); if(!inn||$('sv-file')) return; const d=ago(),old=d===null||d>=14;
-    inn.closest('.row').insertAdjacentHTML('afterend','<div class="row" style="margin-top:8px"><button type="button" id="sv-file">파일로 저장</button><button type="button" id="sv-load">파일 불러오기</button></div><p class="note" style="color:'+(old?'var(--gold)':'var(--muted)')+'">'+(d===null?'아직 한 번도 내보내지 않았다.':d===0?'오늘 내보냈다.':'마지막으로 내보낸 지 '+d+'일 지났다.')+'</p>'); };
+  /* 「파일로 저장 · 파일 불러오기」 단추와 마지막으로 내보낸 날은 내 정보 화면(ui/screens/me.js)이 계정 관리 칸에 그린다(같은 칸 aetherExportAt을 읽는다) */
+
 
   /* 3) 오래 안 내보냈으면 하루 한 번 알린다. 몇 판 해 본 사람에게만(처음 들어온 사람에게는 띄우지 않는다) */
   setTimeout(()=>{ try{ const played=(PF.w||0)+(PF.l||0); if(played<10) return; const d=ago(); if(d!==null&&d<14) return; const today=new Date().toDateString(); if(ls.get(NAG)===today) return; if(typeof running!=='undefined'&&running) return; ls.set(NAG,today);
-    toast(d===null?'기록은 이 기기에만 있다 · 기록 탭 맨 아래에서 저장을 내보내 둔다':'저장을 내보낸 지 '+d+'일 지났다 · 기록 탭 맨 아래에서 내보내 둔다',4200); }catch(x){} },6000);
+    toast(d===null?'기록은 이 기기에만 있다 · 내 정보의 계정 관리에서 저장을 내보내 둔다':'저장을 내보낸 지 '+d+'일 지났다 · 내 정보의 계정 관리에서 내보내 둔다',4200); }catch(x){} },6000);
 }
 
 /* ════════════════ 1.8.5 태그매치가 멈추지 않게 ════════════════

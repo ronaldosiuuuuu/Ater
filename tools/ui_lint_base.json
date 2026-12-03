@@ -4,20 +4,20 @@
  "ver": "3.4.1",
  "note": "python tools/ui_lint.py --update가 쓴다. 옛 코드(ui/ 밖 + ui/legacy.css)의 수. 줄면 낮추고, 늘어난 수는 주인과 정한 때만 --update --raise --note \"까닭\"으로 올린다.",
  "counts": {
-  "wrap": 289,
+  "wrap": 280,
   "style_tags": 0,
   "style_chars": 0,
-  "html_concat": 74,
-  "html_raw": 109,
+  "html_concat": 67,
+  "html_raw": 98,
   "math_random": 211,
   "set_interval": 30,
-  "z_index": 31,
-  "inline_style": 240,
+  "z_index": 30,
+  "inline_style": 199,
   "important": 9,
   "color_lit": 167,
   "colormix_nofb": 12,
   "storage_dyn": 5,
-  "doc_listen": 54
+  "doc_listen": 52
  },
  "files": {
   "bench.js": {
@@ -79,33 +79,32 @@
   },
   "game/core.js": {
    "wrap": 8,
-   "html_concat": 7,
-   "html_raw": 10,
+   "html_concat": 8,
+   "html_raw": 9,
    "math_random": 9,
-   "inline_style": 21,
+   "inline_style": 6,
    "doc_listen": 2
   },
   "game/flow.js": {
    "math_random": 1
   },
   "game/meta.js": {
-   "wrap": 16,
-   "html_concat": 9,
-   "html_raw": 9,
-   "math_random": 2,
-   "z_index": 1,
-   "inline_style": 16,
-   "color_lit": 1,
-   "storage_dyn": 2,
-   "doc_listen": 7
-  },
-  "game/v1.0-1.2.js": {
-   "wrap": 17,
+   "wrap": 14,
    "html_concat": 6,
    "html_raw": 6,
-   "math_random": 8,
+   "math_random": 2,
    "z_index": 1,
-   "inline_style": 15,
+   "inline_style": 7,
+   "color_lit": 1,
+   "storage_dyn": 2,
+   "doc_listen": 6
+  },
+  "game/v1.0-1.2.js": {
+   "wrap": 14,
+   "html_concat": 3,
+   "html_raw": 3,
+   "math_random": 8,
+   "inline_style": 3,
    "doc_listen": 3
   },
   "game/v1.3-1.5.js": {
@@ -165,11 +164,7 @@
    "doc_listen": 1
   },
   "game/v1.8.5.js": {
-   "wrap": 1,
-   "html_concat": 1,
-   "html_raw": 1,
    "set_interval": 1,
-   "inline_style": 2,
    "storage_dyn": 2,
    "doc_listen": 2
   },
@@ -287,12 +282,12 @@
    "doc_listen": 1
   },
   "game/v2.8.0.js": {
-   "wrap": 17,
-   "html_concat": 2,
-   "html_raw": 4,
+   "wrap": 15,
+   "html_concat": 1,
+   "html_raw": 1,
    "set_interval": 5,
-   "inline_style": 5,
-   "doc_listen": 3
+   "inline_style": 3,
+   "doc_listen": 2
   },
   "game/v2.9.0.js": {
    "wrap": 7,
@@ -316,12 +311,12 @@
    "inline_style": 1
   },
   "game/v3.0.0.js": {
-   "wrap": 18,
+   "wrap": 17,
    "html_concat": 1,
    "html_raw": 2,
    "math_random": 25,
    "set_interval": 2,
-   "inline_style": 4,
+   "inline_style": 3,
    "doc_listen": 1
   },
   "game/yuhui.js": {
@@ -443,6 +438,11 @@
    "when": "2026-12-03",
    "ver": "3.4.1",
    "what": "wrap 296→289, html_concat 77→74, html_raw 114→109, z_index 32→31, inline_style 279→240, color_lit 169→167, doc_listen 55→54"
+  },
+  {
+   "when": "2026-12-03",
+   "ver": "3.4.1",
+   "what": "wrap 289→280, html_concat 74→67, html_raw 109→98, z_index 31→30, inline_style 240→199, doc_listen 54→52"
   }
  ]
 }

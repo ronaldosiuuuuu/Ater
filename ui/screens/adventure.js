@@ -34,6 +34,55 @@
     else if(A==='daily'){ if(typeof dailyScreen==='function') dailyScreen(); }
     else if(A==='yuhui'||A==='abyss'){ if(typeof goPage==='function') goPage(A); } });
 
+  /* ━━━━ 이야기 · 오늘의 도전(공용 창 #tower의 #tw-body에 그린다) ━━━━
+     옛 storyScreen · dailyScreen(game/core.js)이 이것을 부른다. 누르는 단추의 표시(data-st · data-sc · data-sgo · #st-back · #dy-go · #dy-me · #dy-foe · #tw-out)와
+     처리(game/core.js의 #tower 누르기 처리 · spGo · STORY · dailyOf)는 그대로다. 이야기는 지금 고른 내 캐릭터가 글 속 주인공 자리에 선다(v1.0-1.2.js spGo). */
+  const safe=(f,d)=>{ try{ const v=f(); return v==null?d:v; }catch(e){ return d; } };
+  const nm=k=>safe(()=>CH[k].name.split(', ')[1]||CH[k].name,'?');
+  const stars=n=>h`<span class="ae-stars" aria-label="${'별 '+n+' / 2'}">${[0,1].map(i=>h`<i class="${i<n?'on':''}">★</i>`)}</span>`;
+  const shut=()=>h`<button class="ghost" id="tw-out" type="button">닫기</button>`;
+  const show=html=>{ const el=$('tw-body'),tw=$('tower'); if(!el||!tw) return; el.innerHTML=html; tw.hidden=false; tw.scrollTop=0; };
+  const sh=(small,title,sub)=>raw(typeof head==='function'?head(UI.esc(small),UI.esc(title),UI.esc(sub)):'');
+  const story=(si,ci)=>{
+    if(si==null){ const all=STORY.reduce((a,x)=>a+x.ch.length*2,0),got=STORY.reduce((a,x)=>a+x.ch.reduce((b,_,j)=>b+stStar(x,j),0),0);
+      show(h`${sh('STORY','이야기','기록에 남은 싸움을 차례로 치른다 · ★ '+got+' / '+all)}
+        <div class="ae-stl">${STORY.map((x,i)=>{ const n=x.ch.reduce((b,_,j)=>b+stStar(x,j),0),m=x.ch.length*2,cl=x.ch.filter((_,j)=>stStar(x,j)>0).length;
+          return h`<button type="button" class="ae-card ae-stc" data-st="${String(i)}"><span class="ae-av">${ic('book')}</span><span class="t"><b>${x.name}</b><small>${x.sub}</small>
+            <span class="ae-bar ae-bar--thin ae-bar--gold"><i style="${'--w:'+Math.round(100*n/m)+'%'}"></i></span><em>${cl+' / '+x.ch.length+'장 · ★ '+n+' / '+m}</em></span>${ic('chev')}</button>`; })}</div>
+        <p class="note">지금 고른 내 캐릭터가 글 속 주인공의 자리에 선다. 등급이 잠긴 캐릭터는 정해진 주인공으로 싸운다.</p>
+        <div class="dock">${shut()}</div>`); return; }
+    const x=STORY[si]; if(!x) return;
+    if(ci==null){ show(h`${sh('STORY',x.name,x.sub)}
+        <div class="ae-chl">${x.ch.map((c,j)=>{ const ok=stOpen(x,j),n=stStar(x,j);
+          return h`<button type="button" class="${'ae-card ae-chr'+(ok?'':' off')}" data-sc="${si+','+j}"${ok?'':raw(' disabled')}><span class="no">${String(j+1)}</span><span class="t"><b>${c.name}</b><small>${ok?c.how:'앞 장을 이기면 열린다'}</small>
+            ${ok?h`<span class="ae-chips"><span class="ae-chip">${'★★ '+goalTxt(c.goal)}</span>${n?'':h`<span class="ae-chip ae-chip--gold">${'첫 승리 코인 '+safe(()=>STPAY.first[0],0)}</span>`}</span>`:''}</span>${stars(n)}</button>`; })}</div>
+        <div class="dock"><button class="ghost" id="st-back" type="button">이야기 목록</button>${shut()}</div>`); return; }
+    const c=x.ch[ci]; if(!c) return; const k=safe(()=>kOf('me'),''),mine=safe(()=>CH[k]&&!CH[k].mon&&!locked(k),false),hero=nm(c.cfg.me);
+    show(h`${sh('STORY · '+x.name,(ci+1)+'장 · '+c.name,c.how)}
+      <section class="ae-card ae-stx"><p>${c.src}</p></section>
+      <section class="ae-card ae-stg"><div><b>★</b> 이긴다</div><div><b>★★</b> ${goalTxt(c.goal)}</div><div class="now">${'지금 ★ '+stStar(x,ci)+' / 2'}</div></section>
+      <p class="sub ae-stme">${mine?'내 캐릭터 '+nm(k)+josa(nm(k),'이/가')+' '+hero+'의 자리에 선다':'주인공 '+hero+josa(hero,'으로/로')+' 싸운다'}</p>
+      <p class="note">${safe(()=>payTxt.story(x,ci),'')}</p>
+      <div class="dock"><button class="go" data-sgo="${si+','+ci}" type="button">싸운다</button><button class="ghost" data-st="${String(si)}" type="button">돌아가기</button></div>`); };
+
+  const left=()=>{ const d=new Date(),m=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)-d,hh=Math.floor(m/36e5),mm=Math.floor(m%36e5/6e4); return hh?hh+'시간 '+mm+'분':mm+'분'; };
+  const daily=()=>{ const d=today(),x=dailyOf(d),rec=PF.daily&&PF.daily.d===d?PF.daily:null,a=CH[x.me],b=CH[x.foe],paid=PF.dpay===d,dh=safe(()=>UI.store.get('ui').dh,{});
+    const pay=safe(()=>DYPAY,[0,0]),days=[]; for(let i=13;i>=0;i--){ const t=new Date(Date.now()-i*864e5),k=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); days.push({k,v:+dh[k]||0,d:t.getDate(),now:i===0}); }
+    const side=(c,who,k)=>h`<div class="${'ae-dys'+(who==='상대'?' foe':'')}"><em class="ae-tag">${who}</em><b>${nm(k)}</b><small>${c.grade+' · '+c.cls}</small></div>`;
+    show(h`${sh('DAILY · '+d,'오늘의 도전',left()+' 뒤 바뀐다')}
+      <section class="ae-card ae-dyc">${side(a,'나',x.me)}<span class="vs">VS</span>${side(b,'상대',x.foe)}
+        <p class="ae-dym">${'1대1 단판 · '+safe(()=>MAPS[x.map].name,'')+' · 컴퓨터 어려움'}</p></section>
+      <div class="ae-chips ae-dyp"><span class="${'ae-chip'+(paid?'':' ae-chip--gold')}">${paid?'오늘 첫 승 보상 받음':'첫 승 · 코인 '+pay[0]+' · 별무리 '+pay[1]}</span>
+        <span class="ae-chip">${ic('flame')}${'연속 '+safe(()=>num0(PF.dstreak),0)+'일'}</span><span class="ae-chip">${'지금까지 '+safe(()=>num0(PF.dwin),0)+'승'}</span></div>
+      ${rec?h`<section class="ae-card ae-dyr"><b>${'오늘 기록 · '+(rec.win?'승리 '+(rec.rank||''):'패배')}</b><small>${(+rec.t||0).toFixed(1)+'초'}</small></section>`:''}
+      <section class="ae-card ae-dycal" aria-label="지난 14일"><div class="hd"><b>지난 14일</b><small>● 이김 · ○ 해 봄</small></div>
+        <ol>${days.map(z=>h`<li class="${(z.v===2?'w':z.v===1?'p':'')+(z.now?' now':'')}"><i aria-hidden="true"></i><small>${String(z.d)}</small></li>`)}</ol></section>
+      <p class="note">날마다 모두 같은 조합이 나온다. 기록은 오늘 첫 판 · 보상은 오늘 처음 이긴 판 한 번.</p>
+      <div class="dock"><button class="go" id="dy-go" type="button">${rec?'다시 해 본다':'도전한다'}</button><button class="ghost" id="dy-me" type="button">내 스킬 보기</button><button class="ghost" id="dy-foe" type="button">상대 스킬 보기</button>${shut()}</div>`); };
+  const num0=x=>Number.isFinite(+x)?+x:0;
+
+  UI.story=(si,ci)=>story(si==null?null:+si,ci==null?null:+ci);
+  UI.daily=daily;
   UI.adv=draw;
   draw();
 })();

@@ -29,10 +29,10 @@ const qolName=k=>hasK(CH,k)?CH[k].name.split(', ')[1]||CH[k].name:'';
 document.addEventListener('click',e=>{ const b=e.target&&e.target.closest?e.target.closest('.favb'):null; if(!b) return; e.stopPropagation(); const k=b.dataset.fav; if(!hasK(CH,k)) return; const i=QOL.fav.indexOf(k); if(i>=0) QOL.fav.splice(i,1); else { QOL.fav.unshift(k); QOL.fav=QOL.fav.slice(0,QOLMAX.fav); } qolSave(); sfx('ui'); drawSel(); },true);
 
 /* ── 2) 임무: 모두 받기 · 남은 시간 ── */
-{ const ms=missionScreen; missionScreen=function(){ const r=ms.apply(this,arguments); try{ const body=$('tw-body'),M=msRoll(),can=M.dl.concat(M.wl).filter(m=>m.p>=m.n&&!m.c);
-      if(can.length>=2){ const dock=body.querySelector('.dock'); if(dock) dock.insertAdjacentHTML('afterbegin','<button class="go" id="ms-all" type="button">모두 받기 ('+can.length+')</button>'); }
-      const note=[...body.querySelectorAll('p.note')].pop(); if(note){ const now2=new Date(),mid=new Date(now2); mid.setHours(24,0,0,0); const left=Math.max(0,mid-now2),h=Math.floor(left/3600e3),m=Math.floor(left%3600e3/60000),dow=(now2.getDay()+6)%7,days=6-dow; const s=document.createElement('span'); s.textContent=' 오늘 임무는 '+(h?h+'시간 ':'')+m+'분 뒤, 이번 주 임무는 '+(days?days+'일 '+h+'시간':(h?h+'시간 ':'')+m+'분')+' 뒤에 바뀐다.'; note.appendChild(s); } }catch(x){ console.error('임무 화면 2.8',x); } return r; }; }
-document.addEventListener('click',e=>{ const b=e.target&&e.target.closest?e.target.closest('#ms-all'):null; if(!b) return; const M=msRoll(); let c=0,s=0,n=0; for(const m of M.dl.concat(M.wl)){ if(m.c||m.p<m.n) continue; m.c=1; c+=m.coin|0; s+=m.star|0; n++; } if(!n) return; PF.coin+=c; PF.star+=s; try{ if(PF.cnt&&typeof PF.cnt.claim==='number') PF.cnt.claim+=n; }catch(x){} pfSave(); sfx('win'); toast('임무 '+n+'개 · 코인 +'+c.toLocaleString()+(s?' · 별무리 +'+s:''),3000); missionScreen(); hubCard(); try{ achCheck({}); }catch(x){} });
+/* 모두 받기 · 남은 시간은 보상함(ui/screens/box.js)에 있다. 셈은 game/flow.js msClaimAll(옛 「모두 받기」와 같은 셈) */
+
+
+
 
 /* ── 3) 최근 전적 · 4) 결과 화면 덧줄 ── */
 const ST28={tk:0,hl:0,cb:0,on:false};
@@ -51,9 +51,9 @@ on('end',w=>{ if(practice||!w||NET.client||!me) return; histAdd(w.team===me.team
 setInterval(()=>{ try{ if(running&&ST28.on&&combo.n>ST28.cb) ST28.cb=combo.n; }catch(x){} },150);
 { const sr=showResult; showResult=function(){ const cl=NET.client&&over&&over.winner&&me&&!over.h28; if(cl){ over.h28=true; histAdd(over.winner.team===me.team,over.t); }
     const r=sr.apply(this,arguments); try{ const old=$('r-ext28'); if(old) old.remove(); const sub=$('r-sub'); if(sub&&!$('res').hidden&&ST28.on&&!practice&&over){ const p=document.createElement('p'); p.id='r-ext28'; const add=(a,v)=>{ p.append(a+' '); const b=document.createElement('b'); b.textContent=v; p.appendChild(b); }; add('받은 피해',Math.round(ST28.tk).toLocaleString()); p.append(' · '); add('회복',Math.round(ST28.hl).toLocaleString()); p.append(' · '); add('가장 긴 연타',String(ST28.cb)); sub.after(p); } }catch(x){} return r; }; }
-{ const dr=drawRec; drawRec=function(){ const r=dr.apply(this,arguments); try{ const el=$('rec'); if(!el||el.querySelector('#hist28')) return r; const L=QOL.hist; let h='<div id="hist28"><h2>최근 전적 <small style="font-size:12px;color:var(--muted);font-weight:400">'+(L.length?L.filter(x=>x.w).length+'승 '+L.filter(x=>!x.w).length+'패 · 지난 '+L.length+'판':'')+'</small></h2>';
-      h+=L.length?L.map(x=>'<div class="h28 '+(x.w?'w':'l')+'"><i>'+(x.w?'승':'패')+'</i><b>'+esc(qolName(x.me)||'?')+' <span style="color:var(--muted);font-weight:400">vs</span> '+esc(x.foe||'?')+'</b><small>'+esc(x.how)+'<br>'+esc(qolDur(x.d))+' · '+esc(qolAgo(x.t))+'</small></div>').join(''):'<p class="note">아직 전적이 없다. 한 판을 끝까지 하면 여기에 남는다(연습은 빼고).</p>';
-      h+='</div>'; const hs=[...el.querySelectorAll('h2')],at=hs.find(x=>/^업적/.test(x.textContent.trim())); if(at) at.insertAdjacentHTML('beforebegin',h); else el.insertAdjacentHTML('beforeend',h); }catch(x){ console.error('최근 전적',x); } return r; }; }
+/* 최근 전적(#hist28)은 내 정보 화면(ui/screens/me.js)이 QOL.hist에서 바로 그린다(4.0.0) */
+
+
 
 /* ── 5) 스킬 준비 알림 ── */
 let RDY28=0;

@@ -241,6 +241,28 @@ def gain_check(G):
     return ('화면에 보인 보상 숫자가 셈과 맞다', not bits, ' · '.join(bits) if bits else shown), summ
 
 
+# 결과 장부(새 판에만 있다): 줄 합 = 합계 = 판 앞뒤 코인 차이. 앞 판에는 없으니 앞 판과 견주지 않고 지금 판 쪽만 본다
+LEDGER_JS = r"""()=>{ if(typeof UI==='undefined'||!UI.res||!UI.res.ctx||!UI.vm||!UI.vm.resultVM) return null;
+  const C=UI.res.ctx(),S=C&&C.snap; if(!S) return {none:1};
+  const V=UI.vm.resultVM(C),L=V&&V.ledger,dc=PF.coin-S.coin,ds=PF.star-S.star;
+  if(!L) return {kind:V&&V.kind,led:0,dc,ds};
+  return {kind:V.kind,led:1,rc:L.rows.reduce((a,r)=>a+r.c,0),rs:L.rows.reduce((a,r)=>a+r.s,0),c:L.c,s:L.s,dc,ds,rows:L.rows.map(r=>r.k)}; }"""
+
+
+def ledger_check(R):
+    """결과 장부 검사 줄(새 판에만). 장부가 없는 갈래(연습 · 관전)는 코인 · 별무리가 그대로여야 한다."""
+    if R is None:
+        return None
+    name = '결과 장부: 줄 합 = 합계 = 코인 · 별무리 차이'
+    if R.get('none'):
+        return (name, False, '판 앞 값을 찍지 못했다')
+    if not R.get('led'):
+        ok = not R.get('dc') and not R.get('ds')
+        return (name, ok, '%s · 장부 없음 · 코인 차이 %s · 별무리 차이 %s' % (R.get('kind'), R.get('dc'), R.get('ds')))
+    ok = R['rc'] == R['c'] == R['dc'] and R['rs'] == R['s'] == R['ds']
+    return (name, ok, '%s · 코인 %s = %s = %s · 별무리 %s = %s = %s · 줄 %s' % (R.get('kind'), R['rc'], R['c'], R['dc'], R['rs'], R['s'], R['ds'], ','.join(R.get('rows') or [])))
+
+
 LAYER_KO = {'title': '제목', 'nickv': '이름', 'patchv': '패치 내역', 'welcome': '조작법', 'renv': '이름 바꾸기', 'invv': '초대',
             'resetv': '기록 지우기', 'tower': '모험 창', 'info': '캐릭터 상세', 'achv': '업적', 'bagv': '가방 창', 'jwv': '주시 도감',
             'keysv': '조작키', 'chatv': '채팅', 'res': '결과', 'pause': '멈춤', 'fight': '싸움', 'revealv': '편성', 'coach': '첫 판 안내'}
@@ -333,13 +355,16 @@ class Game:
         """판 열기 난수 · 보상 엿보기 결과(GAIN_JS). 결과 창 글도 이때 한 번 더 모은다."""
         return self.js(GAIN_OUT)
 
-    def finish(self, out):
+    def finish(self, out, ledger=True):
         """장면 결과에 판 열기 난수(core)와 「화면에 보인 보상 숫자 = 셈」 검사를 붙인다."""
         G = self.gain()
         if G and G.get('begin'):
             out.setdefault('core', {})['판 열기 난수'] = G['begin']
         chk, summ = gain_check(G)
         out.setdefault('checks', []).append(chk)
+        lc = ledger_check(self.js(LEDGER_JS)) if ledger else None   # 싸움이 결과 창으로 끝나는 장면만(등반은 제 화면에서 셈한다)
+        if lc:
+            out['checks'].append(lc)
         out['gain'] = dict(summ, toasts=(G or {}).get('toasts', [])[:20], res=[x[:200] for x in (G or {}).get('res', [])[:6]])
         return out
 
@@ -508,7 +533,7 @@ def gacha_scene(side):
         core = pf_brief(a, b)
         core.update({'뽑기': log, '재림': sorted(b.get('re', {})), '완성': sorted(b.get('done', {})), '천장': b.get('pity'),
                      '새 캐릭터': sorted(set(b.get('own', {})) - set(a.get('own', {}))), '난수': g.js('()=>Math.random.n')})
-        return g.finish({'core': core, 'state': g.state(), 'errors': g.errors})
+        return g.finish({'core': core, 'state': g.state(), 'errors': g.errors}, ledger=False)
     finally:
         g.close()
 
@@ -578,7 +603,7 @@ def tower_scene(side):
         core = pf_brief(a, b)
         core.update({'길': log, '싸움': floors, '넘은 층': (tw['floor'] - 1) if tw else (b.get('tw') or {}).get('best'), '상인': shop_seen, '등반': tw,
                      '최고': (b.get('tw') or {}).get('best'), '난수': g.js('()=>Math.random.n')})
-        return g.finish({'core': core, 'state': g.state(), 'errors': g.errors})
+        return g.finish({'core': core, 'state': g.state(), 'errors': g.errors}, ledger=False)
     finally:
         g.close()
 
@@ -637,15 +662,17 @@ def mission_scene(side):
         a = g.pf()
         g.must('#hub-ms', '임무 줄')
         g.tick(200)
-        g.must('#tw-body [data-mc="d1"]', '받기')
+        # 5단계(4.0.0): 임무 줄은 보상함 시트(#ae-boxv)를 연다. 받기 · 모두 받기 셈은 옛 창과 같다(game/flow.js msClaim · msClaimAll)
+        box = g.js("()=>!!document.getElementById('ae-boxv')")
+        g.must('#ae-boxv [data-k="d1"]' if box else '#tw-body [data-mc="d1"]', '받기')
         g.tick(200)
-        g.must('#ms-all', '모두 받기')
+        g.must('#ae-boxv [data-a="box-all"]' if box else '#ms-all', '모두 받기')
         g.tick(300)
         b = g.pf()
         core = pf_brief(a, b)
         core['받음'] = g.js("()=>{ const M=msRoll(); return M.dl.concat(M.wl).map(m=>m.c?1:0).join(''); }")
         core['claim'] = (b.get('cnt') or {}).get('claim')
-        return g.finish({'core': core, 'state': g.state(), 'errors': g.errors})
+        return g.finish({'core': core, 'state': g.state(), 'errors': g.errors}, ledger=False)
     finally:
         g.close()
 
@@ -718,7 +745,7 @@ def sgdraw_scene(side):
         b = g.pf()
         core = pf_brief(a, b)
         core.update({'별무리 뽑기': log, '새 캐릭터': sorted(set(b.get('own', {})) - set(a.get('own', {}))), '난수': g.js('()=>Math.random.n')})
-        return g.finish({'core': core, 'state': g.state(), 'errors': g.errors})
+        return g.finish({'core': core, 'state': g.state(), 'errors': g.errors}, ledger=False)
     finally:
         g.close()
 

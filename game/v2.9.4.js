@@ -49,13 +49,13 @@ if(typeof SAVEKEYS!=='undefined'&&!SAVEKEYS.includes('aetherTab')) SAVEKEYS.push
     pg.addEventListener('touchcancel',()=>{ s=null; },{passive:true}); } }
 
 /* ── 9) 설정 찾기 ── */
-function of294Apply(){ const sec=document.querySelector('section[data-page="opts"]'),inp=$('of294'); if(!sec||!inp) return; const q=inp.value.trim().toLowerCase(),box=sec.querySelector('.optbox'); let hit=0;
-  const groups=d=>{ const G=[]; let cur=null; for(const c of d.children){ if(c.tagName==='SUMMARY') continue; if(c.tagName==='H2'){ cur=[c]; G.push(cur); } else if(cur) cur.push(c); else G.push([c]); } return G; };
-  const one=d=>{ if(!q){ if(d.dataset.o294!==undefined){ d.open=d.dataset.o294==='1'; delete d.dataset.o294; } d.style.display=''; for(const c of d.children) c.style.display=''; return; }
-    if(d.dataset.o294===undefined) d.dataset.o294=d.open?'1':'0'; let n=0; const sm=d.querySelector(':scope > summary'),all=sm&&sm.textContent.toLowerCase().includes(q);
-    const G=groups(d),M=G.map(g=>g.some(c=>c.textContent.toLowerCase().includes(q))),any=M.some(Boolean);   /* 묶음 이름만 맞으면 그 묶음을 통째로 보인다 */
-    G.forEach((g,i)=>{ const ok=M[i]||(!any&&all); for(const c of g) c.style.display=ok?'':'none'; if(ok) n++; }); d.style.display=n?'':'none'; if(n) d.open=true; hit+=n; };
-  if(box) box.querySelectorAll(':scope > details').forEach(one); sec.querySelectorAll(':scope > details').forEach(one);
-  const no=$('of294n'); if(no) no.hidden=!q||hit>0; }
+/* 찾는 셈은 새 설정 화면(ui/screens/settings.js UI.opts.find)이 한다: 설정 이름 · 설명 · 묶음 이름에 적은 말이 들어간 줄만 남기고 그 묶음을 연다 */
+function of294Apply(){ if(typeof UI!=='undefined'&&UI&&UI.opts) UI.opts.find(); }
+
+
+
+
+
+
 { const sec=document.querySelector('section[data-page="opts"]'),box=sec&&sec.querySelector('.optbox'); if(box&&!$('of294')){ box.insertAdjacentHTML('beforebegin','<input type="text" id="of294" maxlength="16" placeholder="설정 찾기 (예: 진동 · 글자 · 소리)" autocomplete="off" enterkeyhint="search"><p class="note" id="of294n" hidden>맞는 설정이 없다.</p>');
     $('of294').addEventListener('input',of294Apply); sec.addEventListener('click',()=>{ if($('of294').value.trim()) setTimeout(of294Apply,60); }); } }

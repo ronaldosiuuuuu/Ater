@@ -339,9 +339,9 @@ def flows(contract):
     F.append(dict(id='tower', ko='등반 화면 · 등반 싸움', group='겹침', scen='back', steps=st, quick=True))
 
     # 6) 임무 → 업적(지금 판에는 임무 창에서 업적으로 가는 길이 없다)
-    st = ['click:' + nav('play'), 'click:#hub-ms', 'show:tower',
+    st = ['click:' + nav('play'), 'click:#hub-ms', 'show:ae-boxv',   # 5단계: 임무 줄은 보상함 시트
           'opt:#tw-body #ach-open, #tw-body [data-a="ach"], #tw-body [data-ach]', 'show:achv',
-          cp('stack:mission>ach', '임무 → 업적', stack=['tower', 'achv'], roots=['#achv'], fp='#achv', be='close')]
+          cp('stack:mission>ach', '임무 → 업적', stack=['ae-boxv', 'achv'], roots=['#achv'], fp='#achv', be='close')]
     F.append(dict(id='stack:mission>ach', ko='임무 → 업적', group='겹침', scen='back', steps=st, quick=False))
 
     # 7) 계약의 창: open 차례 그대로

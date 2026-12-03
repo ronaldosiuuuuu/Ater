@@ -48,6 +48,7 @@
     ['ae-setv', 'sheet',  {name:'판 설정(옛 칸을 옮겨 담는다)', close:()=>{ if(UI.sheet) UI.sheet.close('ae-setv'); }}],    /* ui/screens/sheets.js · 닫으면 옮긴 칸을 제자리로 */
     ['ae-pickv','sheet',  {name:'누구로 싸울까(캐릭터 고르기)', close:()=>{ if(UI.sheet) UI.sheet.close('ae-pickv'); }}],
     ['ae-dexv', 'sheet',  {name:'캐릭터 거르기 · 무작위', close:()=>{ if(UI.dex) UI.dex.close(); }}],   /* ui/screens/roster.js */
+    ['ae-boxv', 'sheet',  {name:'보상함(임무 · 받은 소식)', made:true, close:press('#ae-boxv [data-a="box-x"]','ae-boxv',true)}],   /* ui/screens/box.js */
     ['ae-momentv','dialog',{name:'재림 · 완성 전후 카드', made:true, close:()=>{ if(UI.collect) UI.collect.close(); }}],   /* ui/screens/collect.js */
     ['ae-movedv','dialog',{name:'무엇이 어디로 갔나(한 번)', made:true, close:press('#ae-movedv [data-a="moved-x"]','ae-movedv',true)}],   /* ui/shell.js */
     ['invv',    'dialog', {name:'친구 초대 받기', made:true, close:press('#inv-no','invv',true)}],          /* 「나중에」 */

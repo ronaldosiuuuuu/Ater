@@ -6,7 +6,11 @@
    UI.vm.homeVM()        위 띠 · 홈이 쓰는 값(레벨 · 재화 · 임무 · 도전 · 등반 · 이야기 · 첫 판 안내)
    UI.vm.badgeVM()       아래 탭 배지(금빛 숫자 = 받을 것 · 새것만): {play, adv, chars, bag, net}
    UI.vm.dexVM()         캐릭터 도감 값: 가진 수 · 모두 · 직업마다 · 새로 얻은 것(NEW) · 이정표 · 숙련 막대
-   UI.vm.collectVM()     뽑기 탭 값: 재화 · 확률 · 천장 · 재림/완성 후보(ready = 지금 할 수 있는 수, 뽑기 탭 배지) · 파편 · 중복 · 별무리 뽑기 */
+   UI.vm.collectVM()     뽑기 탭 값: 재화 · 확률 · 천장 · 재림/완성 후보(ready = 지금 할 수 있는 수, 뽑기 탭 배지) · 파편 · 중복 · 별무리 뽑기
+   UI.vm.pfSnap()        판이 시작될 때 찍어 두는 값(코인 · 별무리 · 경험치 · 받은 업적 · 임무 진행). 결과 정산이 뒤의 값과 견준다
+   UI.vm.resultVM(ctx)   결과 화면 값: 갈래(win · lose · stop · practice · spect) · 등급 · 장부(판 · 업적 · 레벨 · 임무 · 그 밖 + 합계) · 경험치 · 진행 · 요약.
+                         ctx = {snap: 시작 때 pfSnap, gain: 그 판 보상 {c,st}(방장 · 혼자만 안다), claims: 결과에서 받은 임무}
+   UI.vm.boxVM()         보상함 값: 오늘 · 이번 주 임무(진행 · 받기) · 남은 시간 · 받은 소식(aetherUI.log) · 새 소식 수 */
 (()=>{ 'use strict';
   if(!window.UI||UI.vm) return;
   const V={};
@@ -38,7 +42,7 @@
     const today0=safe(()=>today(),'');
     const dd=safe(()=>PF.daily&&PF.daily.d===today0,false);
     const st=safe(()=>STORY.reduce((a,x)=>a+x.ch.reduce((b,_,j)=>b+stStar(x,j),0),0),0),sm=safe(()=>STORY.reduce((a,x)=>a+x.ch.length*2,0),0);
-    const title=safe(()=>UI.store.get('ui').title,'');
+    const title=safe(()=>{ const id=UI.store.get('ui').title; return id&&PF.ach[id]?(ACH.find(a=>a[0]===id)||[,''])[1]:''; },'');   /* 칭호 = 이룬 업적 id(내 정보에서 고른다) */
     return {
       lv:L.lv, xp:num(L.cur), need:Math.max(1,num(L.need)),
       name:safe(()=>nickOf(),'나'), title,
@@ -87,6 +91,92 @@
     return { coin:safe(()=>num(PF.coin),0), star:safe(()=>num(PF.star),0), pull:safe(()=>num(PULL),1500), pull10:safe(()=>num(PULL10),13500),
       rate:safe(()=>GRATE.map(x=>[x[0],x[1]]),[]), pity, left:Math.max(0,pity-pp), grow, ready:grow.filter(g=>g.n.ok).length,
       shard, dup, dupN:dup.reduce((a,k)=>a+safe(()=>num(PF.dup[k]),0),0), sg, open:safe(()=>!!PF.open,false), SN:safe(()=>num(SHARDN),10) }; };
+
+  /* ── 결과 정산 ──
+     숫자는 판 앞뒤 PF의 차이다. 업적 · 레벨 몫은 그 판에 새로 받은 업적(achPaid) · 오른 레벨에서 셈 규칙(achPay · lvPay)으로 다시 세고,
+     판 보상은 방장 · 혼자면 그 판의 earn 값, 손님이면 「전체 − 업적 − 레벨 − 임무」. 맞지 않는 나머지는 「그 밖」 */
+  const msOf=()=>{ const M=safe(()=>PF.ms,null)||{}; const row=(L,k)=>(Array.isArray(L)?L:[]).map((m,i)=>({k:k+i,p:num(m&&m.p),c:!!(m&&m.c)})); return row(M.dl,'d').concat(row(M.wl,'w')); };
+  V.pfSnap=()=>safe(()=>({ coin:num(PF.coin), star:num(PF.star), xp:num(PF.xp), paid:Object.assign({},PF.achPaid||{}), ms:msOf(), at:Date.now() }),null);
+  const lvAt=xp=>{ let L=1,x=num(xp); while(x>=xpNeed(L)&&L<9999){ x-=xpNeed(L); L++; } return {lv:L,cur:x,need:xpNeed(L)}; };
+  const grade=()=>{ const g=safe(()=>document.getElementById('r-small').dataset.rank,''); return /^[SABC]$/.test(g)?g:''; };   /* 등급(game/core.js가 #r-small data-rank에 적는다) */
+  const GTXT={S:'체력 {p}% 이상 남기고 이겼다',A:'체력 {p}% 이상 남기고 이겼다',B:'체력 {p}% 이상 남기고 이겼다',C:'아슬아슬하게 이겼다'};
+  V.resultVM=ctx=>{ ctx=ctx||{};
+    const o=safe(()=>over,null),m=safe(()=>me,null),f=safe(()=>foe,null);
+    const prac=safe(()=>!!practice,false),spect=safe(()=>!!(NET.client&&NET.spect),false);
+    const win=!!(o&&o.winner&&m&&o.winner.team===m.team);
+    const kind=!o?'stop':prac?'practice':!o.winner?'stop':spect?'spect':win?'win':'lose';
+    const g=kind==='win'?grade():'', cut=safe(()=>(RANKCUT.find(x=>x[0]===g)||[])[1],null);
+    const gtxt=g?(GTXT[g]||'').replace('{p}',cut!=null?Math.round(cut*100):''):'';
+    const nm=e=>safe(()=>String(e.c.name).split(', ')[1]||e.c.name,'');
+    const sideN=t=>safe(()=>ents.filter(e=>e&&e.team===t&&!e.summon&&!e.pet).length,1);
+    const how=safe(()=>{ const r=V.roomRole(); return r==='guest'?String((NET.hs&&NET.hs.sum)||'').split(' · ').slice(0,2).join(' · '):String(document.getElementById('sumline').textContent||'').split(' · ').slice(0,2).join(' · '); },'');
+    const vs={ me:m?nm(m):'', foe:f?nm(f):'', meN:m?Math.max(0,sideN(m.team)-1):0, foeN:f?Math.max(0,sideN(f.team)-1):0, how };
+    /* 결과 줄(옛 #r-sub)에서 코인 · 별무리 몫은 장부가 보이므로 뺀다 */
+    const sub=safe(()=>String(document.getElementById('r-sub').textContent||'').split(' · ').filter(x=>x&&!/^(코인 \+|별무리(의 흔적)? \+)/.test(x)).join(' · '),'');
+    const S=ctx.snap, paid=kind==='win'||kind==='lose';
+    let ledger=null,xp=null;
+    if(S&&paid){
+      const coin=safe(()=>num(PF.coin),0)-S.coin, star=safe(()=>num(PF.star),0)-S.star, rows=[];
+      let kc=0,ks=0;
+      const newAch=safe(()=>ACH.filter(a=>PF.achPaid&&PF.achPaid[a[0]]&&!S.paid[a[0]]),[]);
+      const a0=lvAt(S.xp), a1=safe(()=>lvInfo(),a0);
+      let lc=0,ls=0; for(let L=a0.lv+1;L<=a1.lv;L++){ const p=safe(()=>lvPay(L),[0,0]); lc+=p[0]; ls+=p[1]; }
+      const claims=Array.isArray(ctx.claims)?ctx.claims:[];
+      let base=null;
+      if(ctx.gain) base={c:num(ctx.gain.c),s:num(ctx.gain.st)};
+      for(const a of newAch){ const p=safe(()=>achPay(a[0]),[0,0]); kc+=p[0]; ks+=p[1]; }
+      for(const x of claims){ kc+=num(x.c); ks+=num(x.s); }
+      kc+=lc; ks+=ls;
+      if(!base){ const c=coin-kc,s2=star-ks; base={c:Math.max(0,c),s:Math.max(0,s2)}; }
+      if(base.c||base.s) rows.push({k:'game',label:'판 보상',em:'',c:base.c,s:base.s});
+      for(const a of newAch){ const p=safe(()=>achPay(a[0]),[0,0]); rows.push({k:'ach',label:'업적',em:'「'+a[1]+'」',c:p[0],s:p[1]}); }
+      if(a1.lv>a0.lv) rows.push({k:'lv',label:'레벨',em:a1.lv>a0.lv+1?(a0.lv+1)+'~'+a1.lv:String(a1.lv),tail:'달성',c:lc,s:ls});
+      for(const x of claims) rows.push({k:'ms',label:'임무',em:String(x.txt||''),c:num(x.c),s:num(x.s)});
+      const known=rows.reduce((t,r)=>[t[0]+r.c,t[1]+r.s],[0,0]);
+      const oc=coin-known[0],os=star-known[1];
+      if(oc>0||os>0) rows.push({k:'etc',label:'그 밖',em:'',c:Math.max(0,oc),s:Math.max(0,os)});
+      ledger={rows,c:coin,s:star};
+      const xg=safe(()=>num(PF.xp),0)-S.xp;
+      const next=(()=>{ for(let L=a1.lv+1;L<a1.lv+12;L++){ const p=safe(()=>lvPay(L),[0,0]); if(p[1]) return {lv:L,c:p[0],s:p[1]}; } return null; })();
+      xp={ gain:xg, a:a0.lv, b:a1.lv, cur:num(a1.cur), need:Math.max(1,num(a1.need)), pct:Math.round(100*num(a1.cur)/Math.max(1,num(a1.need))), up:a1.lv>a0.lv, next };
+    }
+    /* 진행: 이번 판으로 움직인 임무 · 숙련 · 연승 */
+    const prog=[];
+    if(S&&paid){
+      const was={}; for(const x of S.ms||[]) was[x.k]=x;
+      safe(()=>{ const M=PF.ms||{}; const L=[['d',M.dl],['w',M.wl]];
+        for(const [k,A] of L) (A||[]).forEach((x,i)=>{ const id=k+i,w0=was[id]; if(!x) return; const moved=!w0||num(x.p)>w0.p; const ready=num(x.p)>=num(x.n)&&!x.c;
+          if(moved||ready) prog.push({k:'ms',id,txt:String(x.txt||''),p:num(x.p),n:Math.max(1,num(x.n)),ready,claimed:!!x.c,coin:num(x.coin),star:num(x.star),week:k==='w'}); });
+        return 0; },0);
+      if(!spect){ const k=safe(()=>baseKey((typeof tagHostChar==='function'?tagHostChar():me).key),''); const ma=k?V.master(k):null;
+        if(ma&&safe(()=>!!CH[k],false)) prog.push({k:'mast',name:safe(()=>String(CH[k].name).split(', ')[1]||CH[k].name,''),n:ma.n,w:ma.w,next:ma.next,pct:ma.pct}); }
+      const st=safe(()=>num(PF.streak),0);
+      if(kind==='win'&&st>=2){ const nx=safe(()=>ACH.filter(a=>/^st\d+$/.test(a[0])&&!PF.ach[a[0]]).map(a=>({name:a[1],n:+a[0].slice(2)})).filter(x=>x.n>st).sort((a,b)=>a.n-b.n)[0],null);
+        prog.push({k:'streak',n:st,next:nx}); }
+    }
+    /* 요약 넷 */
+    const dealt=safe(()=>Math.round(Object.values(m.dealt||{}).reduce((a,b)=>a+b,0)),0);
+    const st28=safe(()=>ST28.on?ST28:null,null);
+    const sum=[{k:'dmg',v:dealt,l:'준 피해'}];
+    if(st28) sum.push({k:'tk',v:Math.round(num(st28.tk)),l:'받은 피해'},{k:'cb',v:num(st28.cb),l:'최대 연타'});
+    sum.push({k:'t',v:safe(()=>Math.round(num(o.t)),0),l:'시간',u:'초'});
+    return { kind, win, grade:g, gtxt, vs, sub, ledger, xp, prog, sum, last:safe(()=>showResult.last||null,null) };
+  };
+
+  /* ── 보상함 ── 임무(오늘 · 이번 주) · 받은 소식. 읽기만 한다(msRoll이 날이 바뀐 날 한 번 새로 쓰는 것만 옛 그대로) */
+  V.boxVM=()=>{
+    const M=safe(()=>msRoll(),{dl:[],wl:[]});
+    const row=(L,k)=>(Array.isArray(L)?L:[]).map((x,i)=>({id:k+i,txt:String(x.txt||''),p:num(x.p),n:Math.max(1,num(x.n)),c:!!x.c,ready:num(x.p)>=num(x.n)&&!x.c,coin:num(x.coin),star:num(x.star)}));
+    const day=row(M.dl,'d'),week=row(M.wl,'w'),all=day.concat(week);
+    const now=new Date(),mid=new Date(now); mid.setHours(24,0,0,0);
+    const left=Math.max(0,mid-now),hh=Math.floor(left/3600e3),mm=Math.floor(left%3600e3/60000),days=6-((now.getDay()+6)%7);
+    const u=safe(()=>UI.store.get('ui'),{log:[],seen:{}});
+    const log=(Array.isArray(u.log)?u.log:[]).filter(x=>x&&typeof x.t==='string').slice(-30).map((x,i)=>[x,i]).sort((a,b)=>(num(b[0].at)-num(a[0].at))||(b[1]-a[1])).map(x=>x[0]);
+    const seenAt=num(safe(()=>+u.seen.news,0));
+    return { day, week, ready:all.filter(x=>x.ready).length,
+      dayLeft:(hh?hh+'시간 ':'')+mm+'분', weekLeft:days?days+'일 '+hh+'시간':(hh?hh+'시간 ':'')+mm+'분',
+      log, fresh:log.filter(x=>num(x.at)>seenAt).length };
+  };
 
   V.badgeVM=()=>{
     const ms=msVM();
