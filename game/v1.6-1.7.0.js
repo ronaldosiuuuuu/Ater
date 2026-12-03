@@ -95,7 +95,7 @@ document.addEventListener('click',e=>{ if(TUT.on&&e.target.closest('#p-resume')&
 { const sr10=showResult; showResult=function(){ const was=TUT.active; if(TUT.on) tutEnd(); const r=sr10(); if(was){ tutRestore(); $('res').hidden=true; $('sel').hidden=false; goPage('play'); hubCard(); } return r; }; }
 { /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
   /* 들어가는 곳: 모험 칸 맨 위(처음 끝낼 때까지) · 첫 방문 안내 화면 · 설정 → 도구 */
-  const hc2=hubCard; hubCard=function(){ hc2(); const el=$('twcard'); if(!el||PF.tut||(PF.w+PF.l)>=5) return; const h=el.querySelector('.hubh'); if(h&&!el.querySelector('#hub-tut')) h.insertAdjacentHTML('afterend','<button type="button" class="tut" id="hub-tut"><span><b>처음이라면 · 첫 판 안내</b><small>1분 · 조작을 한 판 안에서 하나씩 해 본다 · 코인 1,000</small></span><i>▶</i></button>'); }; hubCard();
+  /* 홈 맨 위 「첫 판 안내」(#hub-tut)는 ui/screens/home.js가 그린다(처음 끝낼 때까지 · 다섯 판 전까지) */
   const wd=$('w-close'); if(wd){ wd.className='ghost'; wd.textContent='나중에'; wd.insertAdjacentHTML('beforebegin','<button class="go" id="w-tut" type="button">첫 판 안내로 시작 (1분)</button>'); }
   const tl=$('tools'); if(tl){ const b=document.createElement('button'); b.className='tool'; b.id='tutb'; b.type='button'; b.innerHTML='<b>첫 판 안내</b><small>조작을 한 판 안에서 배운다</small>'; tl.insertBefore(b,tl.firstChild); }
   document.addEventListener('click',e=>{ const t=e.target.closest('#hub-tut,#w-tut,#tutb'); if(!t) return; if(t.id==='w-tut'){ $('welcome').hidden=true; try{ localStorage.setItem('aetherSeen','1'); }catch(x){} } tutStart(); }); }

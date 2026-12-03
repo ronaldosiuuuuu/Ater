@@ -1,0 +1,249 @@
+/* 새 화면의 모양(4.0 리빌딩 3단계부터): 셸(위 띠 · 아래 탭 · 레일 · 옆줄) · 홈 · 싸우기 바 · 모험 탭 · 임시 방 시트.
+   index.html이 ui/kit.css 다음에 읽는다. 색 · 크기 · 움직임은 ui/tokens.css의 토큰만 쓴다. @layer · :has는 쓰지 않는다(옛 기기).
+   셸 배치 표(메뉴는 창 크기로 정한다. body.pc는 단축키 · 마우스 올림만 더하고 메뉴 모양을 바꾸지 않는다)
+     좁음     폭 600 이하(또는 아래 셋에 들지 않는 모든 화면): 위 띠 48 + 아래 탭 56, 한 단
+     낮은 가로 높이 500 이하의 가로 화면: 왼쪽 레일 64 + 위 띠 40, 싸우기 바는 오른쪽 240 칸
+     중간     폭 601~1023 · 높이 501 이상: 레일 64 + 위 띠 48, 홈은 두 단(최대 960) · 싸우기 바는 아래
+     넓음     폭 1024 이상 · 높이 501 이상(태블릿 가로 포함): 옆줄 220 + 위 띠 48, 홈은 두 단(최대 1180) */
+
+/* ── 셸 뼈대 ── */
+#sel .shell{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "main" "nav";max-width:none;margin:0;height:100%}
+#sel .shell>#topbar{grid-area:top}
+#sel .shell>#nav{grid-area:nav}
+#sel .shell>.main{grid-area:main;min-width:0;padding-top:0}
+
+/* ── 위 띠 ── */
+.ae-top{display:flex;align-items:center;gap:4px;min-height:47px;padding:1px max(10px,env(safe-area-inset-right)) 2px max(10px,env(safe-area-inset-left));background:var(--bg-2);border-bottom:1px solid var(--line-1);min-width:0}
+.ae-top button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;padding:0;border:0;background:none;color:var(--ink-1);font:inherit;position:relative}
+.ae-top .ic{width:22px;height:22px}
+.tb-lv{width:44px;height:44px}
+.tb-ring{position:absolute;left:3px;top:3px;width:38px;height:38px;transform:rotate(-90deg)}
+.tb-ring0,.tb-ring1{fill:none;stroke-width:3}
+.tb-ring0{stroke:var(--line-2)}
+.tb-ring1{stroke:var(--aether);stroke-linecap:round}
+.tb-lv b{position:relative;font:800 var(--t4) var(--font-body);color:var(--ink-1)}
+.tb-lv[aria-current] .tb-ring0{stroke:var(--aether-line)}
+.tb-me{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:0 4px;line-height:1.2}
+.tb-me b,.tb-me small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-me b{font:700 var(--t3) var(--font-display);color:var(--ink-1)}
+.tb-me small{font-size:var(--t1);color:var(--ink-3)}
+.ae-top .tb-cur{padding:0 10px;border:4px solid transparent;border-radius:var(--r-pill);background:var(--bg-3);background-clip:padding-box;box-shadow:inset 0 0 0 1px var(--line-1)}
+.tb-cur .ic{width:18px;height:18px;color:var(--gold)}
+.tb-star .ic{color:var(--aether)}
+.tb-cur b{font:800 var(--t2) var(--font-body);color:var(--ink-1);font-variant-numeric:tabular-nums}
+.ae-top .tb-ic[aria-current] .ic{color:var(--aether)}
+/* 금빛 숫자 배지: 받을 것 · 새것에만 */
+.ae-bdg{position:absolute;top:3px;right:1px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--gold);color:var(--on-gold);font:800 var(--t1)/18px var(--font-body);font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--bg-2);pointer-events:none}
+/* 방 알약: 방에 있는 동안 위 띠에 붙는다(누르면 임시 방 시트) */
+.ae-top .ae-pill{flex:0 1 auto;min-width:0;max-width:46%;flex-direction:column;align-items:flex-start;padding:0 12px;border:4px solid transparent;border-radius:var(--r-pill);background:var(--aether-a);background-clip:padding-box;box-shadow:inset 0 0 0 1px var(--aether-line);line-height:1.15}
+.ae-pill b,.ae-pill span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ae-pill b{font:800 var(--t2) var(--font-body);color:var(--aether)}
+.ae-pill span{font-size:var(--t1);color:var(--ink-2)}
+.ae-crown{color:var(--gold);margin-right:3px}
+body.ae-host .tb-me,body.ae-guest .tb-me{display:none}
+body.ae-host .tb-cur,body.ae-guest .tb-cur{display:none}
+
+/* ── 아래 탭 다섯(숨긴 옛 넷은 자리를 차지하지 않는다) ── */
+#nav{grid-template-columns:repeat(5,1fr)}
+#nav button[hidden]{display:none}
+#nav button{min-height:55px}
+#nav button.ae-on{color:var(--aether)}
+#nav button>.ae-bdg{top:4px;right:auto;left:calc(50% + 6px)}
+#nav .dot28{display:none}   /* 받을 임무 점(2.8.0)은 금빛 배지가 대신한다 */
+.cur294{display:none}       /* 탭마다 붙던 재화 줄(2.9.4)은 위 띠가 대신한다 */
+
+/* ── 쌓는 화면의 작은 머리(←) ── */
+.ae-subh{display:flex;align-items:center;gap:6px;margin:6px -4px 2px;min-height:44px}
+.ae-subh[hidden]{display:none}
+.ae-subh .ae-back{display:inline-flex;align-items:center;gap:2px;min-height:44px;min-width:44px;padding:0 10px 0 4px;border:0;border-radius:var(--r-pill);background:none;color:var(--ink-2);font:600 var(--t2) var(--font-body)}
+.ae-subh .ae-back .ic{width:20px;height:20px}
+.ae-subh b{font:700 var(--t4) var(--font-display);color:var(--ink-1)}
+
+/* ── 옛 나/상대 칸 · 방 띠 · 방 칸: 숨긴다(노드와 처리기는 그대로). 홈 큰 카드 · 고르기 시트 · 방 알약과 방 시트가 대신한다 ── */
+#sel .main>.vs,#sel .main>#roomb,section[data-page="play"]>#roomc{display:none}
+
+/* ── 판 설정: 손님에게는 줄 셋 대신 「방장이 정한 판」 한 줄(홈 카드 안) ── */
+body.ae-guest section[data-page="play"]>#freeh,body.ae-guest section[data-page="play"]>.acc{display:none}
+.ae-gset{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:12px 14px;min-height:var(--tap);border:1px dashed var(--line-2);border-radius:var(--r2);background:var(--bg-2)}
+.ae-gset span{display:inline-flex;align-items:center;gap:6px;flex:none;font:600 var(--t2) var(--font-body);color:var(--ink-3)}
+.ae-gset span .ic{width:16px;height:16px;color:var(--gold)}
+.ae-gset b{min-width:0;font:700 var(--t3) var(--font-body);color:var(--ink-1)}
+
+/* ── 옮겨 담는 시트(판 설정 · 고르기): 옛 칸을 잠깐 담는다 ── */
+.ae-movev>.wrap{max-height:90%}
+.ae-ss{margin:4px 0 12px}
+.ae-ss[hidden]{display:none}
+.ae-ss>h3{margin:10px 0 6px;font:700 var(--t2) var(--font-body);letter-spacing:.12em;color:var(--gold)}
+.ae-ss .accb{display:flex;flex-direction:column}
+.ae-ss .accb>#mode{order:-1}
+.ae-ss .accb>#size{margin-top:8px}
+.ae-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 6px}
+.ae-chips>span{font:600 var(--t1) var(--font-body);color:var(--ink-3);margin-right:2px}
+.ae-chip{min-height:var(--tap);padding:0 12px;border:1px solid var(--aether-line);border-radius:var(--r-pill);background:var(--aether-a);color:var(--ink-1);font:600 var(--t2) var(--font-body)}
+.ae-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 10px;padding:4px;border-radius:var(--r-pill);background:var(--bg-3)}
+.ae-seg button{min-height:var(--tap);border:0;border-radius:var(--r-pill);background:none;color:var(--ink-3);font:700 var(--t3) var(--font-body)}
+.ae-seg button[aria-selected="true"]{background:var(--bg-4);color:var(--ink-1);box-shadow:inset 0 0 0 1px var(--aether-line)}
+.ae-seg button[data-a="pk-foe"][aria-selected="true"]{box-shadow:inset 0 0 0 1px var(--foe-line)}
+.ae-pickb .stickbar{top:-12px}
+
+/* ── 싸우기 바: 「누구 vs 누구」 + 판 요약 | 싸우기 ── */
+#sel .main>.dock{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"vsl go" "sum go";align-items:center;column-gap:12px;row-gap:0;padding:6px 16px calc(6px + env(safe-area-inset-bottom,0px))}
+#sel .main>.dock>*{grid-column:1 / -1}
+#sel .main>.dock>#ae-vsl{grid-area:vsl}
+#sel .main>.dock>#sumline{grid-area:sum;margin:0;text-align:left}
+#sel .main>.dock>#start{grid-area:go;width:auto;min-width:min(42vw,220px);max-width:260px}
+#sel .main>.dock>#netbar,#sel .main>.dock>#cbar{display:none}   /* 방 소식 · 채팅 줄은 위 띠의 방 알약 · 임시 방 시트로 옮겼다 */
+.ae-vsl{display:flex;align-items:baseline;gap:6px;min-width:0;font:800 var(--t4) var(--font-display);white-space:nowrap;overflow:hidden}
+.ae-vsl b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ae-vsl .me{color:var(--aether)}
+.ae-vsl .foe{color:var(--foe)}
+.ae-vsl span{flex:none;font:600 var(--t2) var(--font-body);color:var(--ink-3)}
+.ae-vsl:empty{display:none}
+
+/* ── 홈 ── */
+.ae-home{margin:8px 0 4px}
+.ae-sech{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:12px 2px 8px}
+.ae-sech h2{margin:0}
+.ae-sech span{font-size:var(--t2);color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ae-home .tut{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--tap);margin:0 0 10px;padding:10px 12px;border:1px solid var(--gold-line);border-radius:var(--r2);background:linear-gradient(90deg,var(--gold-a),transparent),var(--bg-3);color:var(--ink-1);font:inherit;text-align:left}
+.ae-home .tut b{font:700 var(--t3) var(--font-display);color:var(--gold-hi)}
+.ae-home .tut small{display:block;font-size:var(--t1);color:var(--ink-3)}
+.ae-home .tut i{margin-left:auto;font-style:normal;color:var(--gold);font-size:var(--t4)}
+.ae-todo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ae-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;min-height:68px;padding:8px 8px 8px;border:1px solid var(--line-1);border-radius:var(--r2);background:var(--bg-3);box-shadow:var(--e1);color:var(--ink-1);font:inherit;text-align:left}
+.ae-tl{display:flex;align-items:center;gap:4px;min-width:0;font-size:var(--t2);color:var(--ink-2)}
+.ae-tl .ic{flex:none;width:16px;height:16px;color:var(--gold)}
+.ae-tl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ae-tile>b{font:800 var(--t4)/1.2 var(--font-body);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ae-tile>small{font-size:var(--t1);color:var(--ink-3);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ae-tb{display:block;width:100%;height:4px;margin-top:auto;border-radius:2px;background:var(--bg-1);overflow:hidden}
+.ae-tb u{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--aether-lo),var(--aether))}
+.ae-tile.ae-ready{border-color:var(--gold-line);background:linear-gradient(180deg,var(--gold-a),transparent 70%),var(--bg-3)}
+.ae-tile.ae-ready>b{color:var(--gold-hi)}
+.ae-tile.ae-ready .ae-tb u{background:linear-gradient(90deg,var(--gold-lo),var(--gold))}
+.ae-tile.ae-new::after{content:"";position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.ae-tile[disabled],.ae-entry[disabled]{opacity:.45;filter:saturate(.4)}
+/* 나 VS 상대 */
+.ae-vs{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:6px;padding:10px;border:1px solid var(--line-1);border-radius:var(--r3);background:radial-gradient(120% 90% at 50% 0%,var(--sky),transparent 70%),var(--bg-2);box-shadow:var(--e1)}
+.ae-vs-x{align-self:center;font:800 var(--t5) var(--font-display);font-style:normal;color:var(--gold)}
+.ae-vs-slot{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;min-height:var(--tap);padding:10px 6px 10px;border:1px solid var(--line-1);border-radius:var(--r2);background:var(--bg-3);color:var(--ink-1);font:inherit;text-align:center}
+.ae-vs-slot.me{border-color:var(--aether-line);box-shadow:0 0 0 1px var(--aether-line),0 0 18px var(--aether-glow)}
+.ae-vs-slot.ae-view{background:var(--bg-2)}
+.ae-tag{font:800 var(--t1) var(--font-body);font-style:normal;padding:1px 8px;border-radius:var(--r1);border:1px solid var(--aether-line);color:var(--aether);background:var(--aether-a)}
+.foe .ae-tag{border-color:var(--foe-line);color:var(--foe);background:var(--foe-a)}
+.ae-av{display:inline-grid;place-items:center;width:64px;height:64px;margin:4px 0 2px;border-radius:50%;background:radial-gradient(circle at 50% 35%,var(--bg-4),var(--bg-1));box-shadow:0 0 0 2px var(--c,var(--line-2));color:var(--c,var(--ink-2))}
+.ae-av .ic{width:30px;height:30px}
+.foe .ae-av{color:var(--foe)}
+.ae-vs-slot>b{max-width:100%;font:800 var(--t5)/1.2 var(--font-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ae-vs-slot>small{max-width:100%;font-size:var(--t2);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ae-gr{max-width:100%;font:700 var(--t1) var(--font-body);color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ae-st{display:flex;gap:1px;font-size:var(--t2);line-height:1}
+.ae-st i{font-style:normal;color:var(--ink-4)}
+.ae-st i.on{color:var(--gold)}
+.ae-hint{margin:6px 0 0;text-align:center;font-size:var(--t1);color:var(--ink-3)}
+
+/* ── 모험 탭 ── */
+.ae-adv{padding-bottom:8px}
+.ae-entries{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.ae-entry{position:relative;display:flex;align-items:center;gap:12px;min-height:76px;padding:10px 12px;border:1px solid var(--line-1);border-radius:var(--r2);background:var(--bg-3);box-shadow:var(--e1);color:var(--ink-1);font:inherit;text-align:left}
+.ae-entry .ae-av{width:52px;height:52px;margin:0;flex:none;color:var(--gold);box-shadow:0 0 0 1px var(--gold-line)}
+.ae-entry .ae-av .ic{width:26px;height:26px}
+.ae-et{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ae-et b{font:800 var(--t4) var(--font-display)}
+.ae-et small{font-size:var(--t2);color:var(--ink-2)}
+.ae-et em{font-style:normal;font-size:var(--t1);color:var(--ink-3)}
+.ae-entry>.ic{flex:none;width:20px;height:20px;color:var(--ink-3)}
+.ae-entry.ae-new::after{content:"";position:absolute;top:10px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.ae-entry.ae-soon{opacity:.7}
+.ae-roomnote{margin:0 0 8px}
+
+/* ── 임시 방 시트 ── */
+.ae-sheetv{background:var(--scrim);display:flex;align-items:flex-end;justify-content:center}
+.ae-sheetv[hidden]{display:none}
+.ae-sheetv>.wrap{width:100%;max-width:560px;max-height:86%;overflow-y:auto;margin:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));border:1px solid var(--line-1);border-bottom:0;border-radius:var(--r3) var(--r3) 0 0;background:var(--bg-2);box-shadow:var(--e2)}
+.ae-sh{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.ae-sh b{font:800 var(--t5) var(--font-display);color:var(--ink-1)}
+.ae-sh span{flex:1;min-width:0;font-size:var(--t2);color:var(--ink-3)}
+.ae-sh .tb-ic{display:inline-grid;place-items:center;min-width:44px;min-height:44px;border:0;border-radius:50%;background:var(--bg-3);color:var(--ink-1)}
+.ae-sh .tb-ic .ic{width:20px;height:20px}
+.ae-rl{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.ae-rp{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n r" "c r";column-gap:8px;padding:8px 12px;border:1px solid var(--line-1);border-radius:var(--r2);background:var(--bg-3)}
+.ae-rp.me{border-color:var(--aether-line)}
+.ae-rp b{grid-area:n;font:700 var(--t3) var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ae-rp span{grid-area:c;font-size:var(--t2);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ae-rp em{grid-area:r;align-self:center;font:700 var(--t2) var(--font-body);font-style:normal;color:var(--ink-3)}
+.ae-rp em.ok{color:var(--ok)}
+.ae-rp .ae-team{grid-column:1 / -1;justify-self:start;margin-top:6px;min-height:var(--tap);padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r-pill);background:var(--bg-2);color:var(--ink-2);font:600 var(--t2) var(--font-body)}
+.ae-qa{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ae-qa>button{margin:0;min-height:var(--tap)}
+.ae-sa{display:grid;gap:8px}
+.ae-sa>button{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:0;min-height:max(var(--tap),calc(var(--tap)/var(--zf)))}
+.ae-sa>button .ic{width:20px;height:20px}
+.ae-sa .ae-bdg{position:static;margin-left:4px}
+
+/* ── 배치: 레일 · 옆줄(중간 · 넓음 · 낮은 가로) ── */
+@media (min-width:601px),(max-height:500px) and (orientation:landscape){
+  #sel .shell{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"nav top" "nav main"}
+  #sel .shell>#nav{display:flex;flex-direction:column;justify-content:flex-start;gap:4px;width:calc(72px + env(safe-area-inset-left,0px));padding:8px 0 env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);border-top:0;border-right:1px solid var(--line-1)}
+  #sel .shell>#nav button{flex:none;min-height:60px;width:100%}
+  #nav button[aria-selected="true"]::after{left:auto;right:0;top:22%;bottom:22%;width:2px;height:auto;border-radius:2px 0 0 2px}
+}
+@media (min-width:1024px) and (min-height:501px){
+  #sel .shell>#nav{width:220px;padding:12px 10px}
+  #sel .shell>#nav button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:0 14px;border-radius:var(--r2);font-size:var(--t3)}
+  #sel .shell>#nav button[aria-selected="true"]{background:var(--aether-a)}
+  #nav button[aria-selected="true"]::after{display:none}
+  #nav button>.ae-bdg{top:50%;left:auto;right:10px;transform:translateY(-50%)}
+  #sel .pages>section,#sel .pages>.ae-subh{max-width:1180px;margin-left:auto;margin-right:auto}
+}
+/* 중간 · 넓음: 홈은 두 단(왼쪽 편성 · 오늘 할 일 | 오른쪽 판 설정), 싸우기 바는 가운데 넓이로 */
+@media (min-width:601px) and (min-height:501px){
+  section[data-page="play"]:not([hidden]){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 20px;align-items:start}
+  section[data-page="play"]>*{grid-column:2}
+  section[data-page="play"]>#twcard,section[data-page="play"]>#roomc{grid-column:1;grid-row:1 / span 8}
+  section[data-page="play"]>#freeh{margin-top:16px}
+  #sel .pages>section{max-width:960px;margin-left:auto;margin-right:auto}
+  .ae-entries{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #sel .main>.dock{padding-left:max(16px,calc(50% - 480px));padding-right:max(16px,calc(50% - 480px))}
+}
+@media (min-width:1024px) and (min-height:501px){ #sel .pages>section{max-width:1180px} }
+/* 낮은 가로: 위 띠 40 · 싸우기 바는 오른쪽 240 칸(위아래로 쌓는다) */
+@media (max-height:500px) and (orientation:landscape){
+  .ae-top{min-height:40px;padding-top:0;padding-bottom:0}
+  .ae-top button{margin-top:-2px;margin-bottom:-2px}   /* 띠는 40으로 그리고 누르는 자리는 44를 지킨다 */
+  #sel .shell>#nav{gap:0;padding-top:0}
+  #sel .shell>#nav button{flex:1 1 0;min-height:44px;max-height:72px}
+  #sel .main{display:grid;grid-template-columns:minmax(0,1fr) 240px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"sv dock" "pg dock"}
+  #sel .main>.pages{grid-area:pg;border-top:0;padding:0 12px 10px}
+  #sel .main>#shortv{grid-area:sv}
+  #sel .main>.dock{grid-area:dock;grid-template-columns:minmax(0,1fr);grid-template-areas:"vsl" "sum" "go";align-content:center;row-gap:6px;padding:8px 12px;border-top:0;border-left:1px solid var(--line-1)}
+  #sel .main>.dock>#start{min-width:0;max-width:none;width:100%}
+  .ae-todo{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ae-vs{margin-top:10px;padding:8px}
+  .ae-vs-slot{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:10px;row-gap:1px;justify-items:start;align-items:center;padding:8px 10px;text-align:left}
+  .ae-vs-slot>.ae-av{grid-row:1 / 4;width:52px;height:52px;margin:0}
+  .ae-vs-slot>.ae-gr,.ae-vs-slot>.ae-st{display:none}
+  .ae-vs-slot>b{font-size:var(--t4)}
+  .ae-hint{display:none}
+}
+/* 좁은 화면: 위 띠의 전적 줄은 숨기고 이름 자리를 지킨다 */
+@media (max-width:380px){ .tb-me small{display:none} .tb-me{min-width:4.5em} .ae-top{gap:2px} .ae-top .tb-cur{padding:0 7px;gap:3px} }
+/* 아주 좁은 화면: 오늘 할 일은 한 줄 네 칸 그대로, 사이만 좁힌다 */
+@media (max-width:360px){ .ae-todo{gap:6px} .ae-tl{font-size:var(--t1)} }
+
+/* ── 움직임 줄이기 ── */
+.ae-tile,.ae-entry,.ae-vs-slot,.ae-top button{transition:transform var(--d-fast) var(--ease),filter var(--d-fast) var(--ease)}
+body.rm .ae-tile,body.rm .ae-entry,body.rm .ae-vs-slot,body.rm .ae-top button{transition:none}
+/* 모험 탭에는 싸우기 바를 두지 않는다(들어가면 그 화면의 단추로 시작한다) */
+#sel[data-pg="adv"] .main>.dock{display:none}
+/* ── 「무엇이 어디로 갔나」 한 장 ── */
+.ae-mv{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.ae-mv li{display:grid;grid-template-columns:24px minmax(0,1fr);grid-template-areas:"i a" "i b";column-gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--line-1);border-radius:var(--r2);background:var(--bg-3)}
+.ae-mv li .ic{grid-area:i;width:20px;height:20px;color:var(--aether)}
+.ae-mv li b{grid-area:a;font:700 var(--t3) var(--font-body);color:var(--ink-1)}
+.ae-mv li span{grid-area:b;font-size:var(--t2);color:var(--ink-3)}
+.ae-pickb>#hint{display:none}   /* 시트 머리에 같은 글이 있다 */
+/* 아래에서 올라오는 시트는 담긴 만큼만 높다(옛 창 규칙의 「화면 높이 가득」을 푼다) */
+.overlay.ae-sheetv:not(#sel):not(#pause)>.wrap{min-height:0;display:block}
+/* 손님일 때 위 띠의 종(임무)은 흐리게(홈 「임무」 칸과 같다) */
+.ae-top [aria-disabled="true"] .ic{opacity:.45}

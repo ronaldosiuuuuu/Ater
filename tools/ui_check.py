@@ -92,8 +92,10 @@ FONT_MIN = {'': 10.0, 'uiS': 9.0, 'uiL': 10.0, 'rm': 10.0}
 NO_NET = ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1']
 NOISE = ('Failed to load resource', 'net::ERR', 'ERR_NAME_NOT_RESOLVED', 'favicon', 'vibrate', 'PeerJS', 'peer', 'Peer')
 
-TABS = ['play', 'chars', 'net', 'yuhui', 'abyss', 'bag', 'rec', 'opts']
-TAB_KO = {'play': '대전', 'chars': '캐릭터', 'net': '함께', 'yuhui': '유희', 'abyss': '나락', 'bag': '가방', 'rec': '기록', 'opts': '설정'}
+TABS = ['play', 'adv', 'chars', 'bag', 'net', 'rec', 'opts', 'yuhui', 'abyss']
+TAB_KO = {'play': '홈', 'adv': '모험', 'chars': '캐릭터', 'bag': '뽑기', 'net': '함께', 'yuhui': '유희', 'abyss': '나락', 'rec': '기록', 'opts': '설정'}
+# 4.0 셸(3단계): 아래 탭은 다섯. 기록 · 설정은 위 띠(Lv 고리 · 톱니), 유희 · 나락은 모험 탭 안에서 연다. 앞 판(3.4.1)은 옛 탭 단추 그대로
+VIA = {'rec': [], 'opts': [], 'yuhui': ['adv'], 'abyss': ['adv']}
 STAY = {'title', 'nickv', 'yh'}   # 뒤로 · Esc로 닫지 않기로 한 창(제목 · 이름 정하기 · 결투 중 유희): 아무것도 바뀌지 않아야 한다
 
 # 주요 단추: 탭 · 창의 주 단추(.go) · 닫기 · 아래 칸 단추 · 싸우기 · 스킬 · ≡. 목록 줄은 뺀다
@@ -244,7 +246,18 @@ BACK_PREP = r"""()=>{ __uc.seed(7); localStorage.setItem('aetherName','시험이
 
 # ───────────────────────── 흐름(장면) ─────────────────────────
 def nav(p):
+    if p in ('rec', 'opts'):   # 문서 차례로 앞의 것(위 띠)을 누른다. 앞 판에는 위 띠가 없다
+        return '#topbar [data-p="%s"], #nav button[data-p="%s"]' % (p, p)
+    if p in ('yuhui', 'abyss'):   # 모험 탭 안의 입구(#adv는 #nav보다 뒤라 쉼표 목록을 쓰지 않는다)
+        return '#adv [data-adv="%s"]' % p
     return '#nav button[data-p="%s"]' % p
+
+
+def nav_steps(p):
+    """그 탭(쪽)을 여는 걸음: 모험 탭 안의 쪽이면 모험 탭을 먼저 누른다(앞 판에는 모험 탭이 없으니 그때는 건너뛴다)."""
+    if VIA.get(p):   # 앞 판(모험 탭 없음)은 옛 탭 단추
+        return ['clickif:' + nav(v) for v in VIA[p]] + ['js:(()=>{ const a=document.querySelector(\'#adv [data-adv="%s"]\'); if(!a){ const b=document.querySelector(\'#nav button[data-p="%s"]\'); if(b) b.click(); } })()' % (p, p), 'clickif:' + nav(p)]
+    return ['click:' + nav(p)]
 
 
 def cp(label, ko, **kw):
@@ -270,7 +283,7 @@ def flows(contract):
     # 1) 메뉴 탭 여덟
     st = []
     for t in TABS:
-        st += ['click:' + nav(t), 'wait:250', cp('tab:' + t, '탭 · ' + TAB_KO[t], top='sel', roots=['#sel'], fp='#sel')]
+        st += nav_steps(t) + ['wait:250', cp('tab:' + t, '탭 · ' + TAB_KO[t], top='sel', roots=['#sel'], fp='#sel')]
     st += ['click:' + nav('play'), 'js:document.querySelector(\'#mode [data-m="6"]\').click()', 'wait:250',
            cp('tab:play.raid', '탭 · 대전(레이드 설정)', top='sel', roots=['#sel'], fp='#sel')]
     F.append(dict(id='tabs', ko='메뉴 탭 여덟', group='탭', scen='back', steps=st, quick=True, var=True))

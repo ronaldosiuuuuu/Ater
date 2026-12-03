@@ -1,20 +1,20 @@
 {
  "v": 1,
- "made": "2026-12-02",
+ "made": "2026-12-03",
  "ver": "3.4.1",
  "note": "python tools/ui_lint.py --update가 쓴다. 옛 코드(ui/ 밖 + ui/legacy.css)의 수. 줄면 낮추고, 늘어난 수는 주인과 정한 때만 --update --raise --note \"까닭\"으로 올린다.",
  "counts": {
-  "wrap": 300,
+  "wrap": 296,
   "style_tags": 0,
   "style_chars": 0,
-  "html_concat": 81,
-  "html_raw": 118,
+  "html_concat": 77,
+  "html_raw": 114,
   "math_random": 211,
   "set_interval": 30,
   "z_index": 32,
-  "inline_style": 288,
+  "inline_style": 279,
   "important": 9,
-  "color_lit": 176,
+  "color_lit": 169,
   "colormix_nofb": 12,
   "storage_dyn": 5,
   "doc_listen": 55
@@ -78,20 +78,20 @@
    "math_random": 10
   },
   "game/core.js": {
-   "wrap": 9,
-   "html_concat": 9,
-   "html_raw": 12,
+   "wrap": 8,
+   "html_concat": 7,
+   "html_raw": 10,
    "math_random": 9,
-   "inline_style": 28,
+   "inline_style": 21,
    "doc_listen": 2
   },
   "game/meta.js": {
-   "wrap": 19,
-   "html_concat": 11,
-   "html_raw": 11,
+   "wrap": 17,
+   "html_concat": 9,
+   "html_raw": 9,
    "math_random": 2,
    "z_index": 1,
-   "inline_style": 17,
+   "inline_style": 16,
    "color_lit": 1,
    "storage_dyn": 2,
    "doc_listen": 7
@@ -115,7 +115,7 @@
    "doc_listen": 7
   },
   "game/v1.6-1.7.0.js": {
-   "wrap": 19,
+   "wrap": 18,
    "html_concat": 3,
    "html_raw": 10,
    "set_interval": 2,
@@ -330,7 +330,7 @@
   },
   "index.html": {
    "z_index": 6,
-   "inline_style": 36
+   "inline_style": 35
   },
   "jeon1.js": {
    "math_random": 2
@@ -384,7 +384,7 @@
   "ui/legacy.css": {
    "z_index": 14,
    "important": 9,
-   "color_lit": 160,
+   "color_lit": 153,
    "colormix_nofb": 12
   },
   "wkits1.js": {
@@ -431,6 +431,11 @@
    "when": "2026-12-02",
    "ver": "3.4.1",
    "what": "color_lit 177→176"
+  },
+  {
+   "when": "2026-12-03",
+   "ver": "3.4.1",
+   "what": "wrap 300→296, html_concat 81→77, html_raw 118→114, inline_style 288→279, color_lit 176→169"
   }
  ]
 }
