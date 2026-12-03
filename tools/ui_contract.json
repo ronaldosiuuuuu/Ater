@@ -11112,19 +11112,18 @@
   }
  ],
  "timers": {
-  "count": 51,
-  "setInterval": 30,
+  "count": 48,
+  "setInterval": 27,
   "by_kind": {
    "음악": 1,
    "망": 11,
-   "화면엿보기": 28,
+   "화면엿보기": 25,
    "셈": 4,
    "그림": 7
   },
   "by_removeAt": {
    "None": 25,
    "8단계": 9,
-   "7단계": 3,
    "5단계": 2,
    "3단계": 4,
    "9단계": 8
@@ -11174,22 +11173,6 @@
     "note": "1단계에 메뉴 · 창의 알림 자리만 그 파일에서 직접 고쳤다: 위쪽(안전 영역 아래 · ui/legacy.css 「알림 위쪽」의 top), 창이 없고 메뉴의 탭 줄이 위쪽 가로줄이면 그 아래. 맨 위 창은 UI.reg.top()으로 안다. 싸우는 중의 자리 · HUDY · HUDLIM은 그대로. game/v1.8.14.js의 알림 자리 place()는 아래 자리(bottom)를 걷기만 한다(단추 줄 위로 옮기던 bottom이 위쪽 top과 함께 걸려 알림 칸이 늘어나던 것)"
    },
    {
-    "at": "game/v1.6-1.7.0.js:174",
-    "how": "setInterval",
-    "every": "0.3초",
-    "does": "빠른 채팅 단추 #qcb를 방 안 싸움 중에만 보이고, 아니면 #qcp를 닫는다",
-    "kind": "화면엿보기",
-    "removeAt": "7단계"
-   },
-   {
-    "at": "game/v1.6-1.7.0.js:184",
-    "how": "setInterval",
-    "every": "0.3초",
-    "does": "#qcb가 보이는지로 body.qchat을 켜고 끈다",
-    "kind": "화면엿보기",
-    "removeAt": "7단계"
-   },
-   {
     "at": "game/v1.8.13.js:27",
     "how": "setInterval",
     "every": "0.15초",
@@ -11220,14 +11203,6 @@
     "does": "손님 태그매치: 한 편이 다 쓰러졌는데 방장 끝 알림이 안 오면 끝을 맞춘다(NET.tgEnd)",
     "kind": "셈",
     "removeAt": null
-   },
-   {
-    "at": "game/v1.8.7.js:83",
-    "how": "setInterval",
-    "every": "0.7초",
-    "does": "함께 탭이 보이면 방 · 친구 목록이 바뀔 때 친구 칸(frDraw)을 다시 그린다",
-    "kind": "화면엿보기",
-    "removeAt": "7단계"
    },
    {
     "at": "game/v1.8.7.js:95",
@@ -11576,6 +11551,39 @@
     "removed": "1단계",
     "instead": "UI 사건 title:gone(game/meta.js) · ready(start.js)를 켤 때 흐름(game/v1.0-1.2.js 끝)이 받는다. 자동 시험 · ?bc는 BOOTQ(boot.js)로 가른다",
     "note": "파일:줄은 3.4.1 자리다(지금은 없다)"
+   },
+   {
+    "at": "game/v1.6-1.7.0.js:174",
+    "how": "setInterval",
+    "every": "0.3초",
+    "does": "빠른 채팅 단추 #qcb를 방 안 싸움 중에만 보이고, 아니면 #qcp를 닫는다",
+    "kind": "화면엿보기",
+    "removeAt": "7단계",
+    "removed": "7단계",
+    "instead": "UI 사건 'fight'(ui/bridge.js의 on('begin') · on('end') · 결과 창 showResult 겹) · 'room'이 올 때만 #qcb 보임과 #qcp 닫기를 맞춘다",
+    "note": "파일:줄은 3.4.1 자리다(지금은 없다)"
+   },
+   {
+    "at": "game/v1.6-1.7.0.js:184",
+    "how": "setInterval",
+    "every": "0.3초",
+    "does": "#qcb가 보이는지로 body.qchat을 켜고 끈다",
+    "kind": "화면엿보기",
+    "removeAt": "7단계",
+    "removed": "7단계",
+    "instead": "위와 같은 sync가 body.qchat도 함께 켜고 끈다",
+    "note": "파일:줄은 3.4.1 자리다(지금은 없다)"
+   },
+   {
+    "at": "game/v1.8.7.js:83",
+    "how": "setInterval",
+    "every": "0.7초",
+    "does": "함께 탭이 보이면 방 · 친구 목록이 바뀔 때 친구 칸(frDraw)을 다시 그린다",
+    "kind": "화면엿보기",
+    "removeAt": "7단계",
+    "removed": "7단계",
+    "instead": "UI 사건 room · friends · page가 올 때만 같은 지문(방 · 친구 수 · 최근)을 견줘 frDraw를 부른다",
+    "note": "파일:줄은 3.4.1 자리다(지금은 없다)"
    }
   ]
  },
@@ -11891,7 +11899,6 @@
     "z": 60,
     "what": "확인 · 묻는 창",
     "ids": [
-     "#invv",
      "#yh-ask",
      "#renv",
      "#resetv",
@@ -11903,7 +11910,10 @@
     "name": "banner",
     "z": 65,
     "what": "위 띠 카드(초대 띠)",
-    "ids": []
+    "ids": [
+     "#invv",
+     "#ae-joinv"
+    ]
    },
    {
     "name": "toast",
@@ -12811,7 +12821,7 @@
     "name": "친구 초대 받기",
     "kind": "열 때 만들고 지움",
     "group": "창",
-    "made_at": "game/v1.8.7.js:50",
+    "made_at": "ui/screens/together.js(UI.together.invite · game/v1.8.7.js frGot가 부른다)",
     "open": {
      "how": [
       "fn:frGot({t:\"inv\",fc:\"ABCDEFGHJK\",room:\"ABCD\",name:\"벗\"},\"ABCDEFGHJK\")"
@@ -12823,20 +12833,20 @@
      "top": true,
      "center": "#invv"
     },
-    "close": "「함께 하기」(#inv-ok) · 「나중에」(#inv-no) → 지움",
+    "close": "「들어가기」(#inv-ok) · 「나중에」(#inv-no) · 30초가 지나면 → 지움. 받지 않은 초대는 함께 탭 「놓친 초대」(aetherUI.fr.miss)에 남는다",
     "back": true,
     "esc": true,
-    "z": "60+연 차례",
+    "z": "65+연 차례",
     "inline_z": "48",
-    "note": "친구가 초대를 보내야 뜬다 — 0단계는 frGot(가짜 초대)로 열었다",
+    "note": "친구가 초대를 보내야 뜬다 — 0단계는 frGot(가짜 초대)로 열었다 · 7단계: 온 화면 창 → 위 띠 카드(누가 · 무슨 판 · 남은 시간)",
     "was": {
      "back": true,
      "esc": true,
      "z": "48"
     },
-    "band": "dialog",
+    "band": "banner",
     "reg": {
-     "close": "「나중에」(#inv-no)",
+     "close": "「나중에」(#inv-no) = 놓친 초대로 남긴다",
      "back": "닫힌다",
      "closeAll": "「나중에」로 닫는다"
     }
@@ -13122,7 +13132,7 @@
     "name": "방 시트",
     "kind": "열 때 만들고 지움",
     "group": "창",
-    "made_at": "ui/shell.js:65",
+    "made_at": "ui/screens/together.js(UI.together.sheet)",
     "open": {
      "how": [
       "#nav button[data-p=\"net\"]",
@@ -13142,7 +13152,7 @@
     "esc": true,
     "z": "50+연 차례",
     "inline_z": null,
-    "note": "3단계 새 시트(옛 창이 아니라 was가 없다)",
+    "note": "3단계 임시 시트 → 7단계 방 시트(상태 줄 · 사람 · 방장이 정한 판 · 채팅 · 준비 · 빠른 동작 · 방 나가기 두 번)",
     "band": "sheet",
     "reg": {
      "close": "「✕」(data-a=room-x)",

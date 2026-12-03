@@ -4,13 +4,13 @@
  "ver": "3.4.1",
  "note": "python tools/ui_lint.py --update가 쓴다. 옛 코드(ui/ 밖 + ui/legacy.css)의 수. 줄면 낮추고, 늘어난 수는 주인과 정한 때만 --update --raise --note \"까닭\"으로 올린다.",
  "counts": {
-  "wrap": 280,
+  "wrap": 279,
   "style_tags": 0,
   "style_chars": 0,
   "html_concat": 67,
   "html_raw": 98,
   "math_random": 211,
-  "set_interval": 30,
+  "set_interval": 27,
   "z_index": 30,
   "inline_style": 199,
   "important": 9,
@@ -120,7 +120,6 @@
    "wrap": 18,
    "html_concat": 3,
    "html_raw": 10,
-   "set_interval": 2,
    "inline_style": 7,
    "color_lit": 1,
    "doc_listen": 7
@@ -177,7 +176,7 @@
    "html_concat": 3,
    "html_raw": 3,
    "math_random": 1,
-   "set_interval": 2,
+   "set_interval": 1,
    "z_index": 1,
    "inline_style": 4,
    "doc_listen": 2
@@ -255,7 +254,7 @@
    "html_raw": 2
   },
   "game/v2.7.4.js": {
-   "wrap": 4,
+   "wrap": 3,
    "doc_listen": 1
   },
   "game/v2.7.5.js": {
@@ -443,6 +442,16 @@
    "when": "2026-12-03",
    "ver": "3.4.1",
    "what": "wrap 289→280, html_concat 74→67, html_raw 109→98, z_index 31→30, inline_style 240→199, doc_listen 54→52"
+  },
+  {
+   "when": "2026-12-03",
+   "ver": "3.4.1",
+   "what": "wrap 280→279"
+  },
+  {
+   "when": "2026-12-03",
+   "ver": "3.4.1",
+   "what": "set_interval 30→27"
   }
  ]
 }

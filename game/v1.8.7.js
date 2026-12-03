@@ -46,7 +46,9 @@ function frGot(d,from){ if(!d||typeof d!=='object'||d.t!=='inv') return; const c
   if(!frOk(c)||c!==from||!frIs(c)||!/^[A-Z0-9]{4,6}$/.test(room)) return; const t=performance.now(); if(FR.last[c]!==undefined&&t-FR.last[c]<10000) return; FR.last[c]=t;
   const f=FRD.list.find(x=>x.c===c),who=cleanName(d.name)||(f&&f.n)||'친구';
   const yh=d.yh===1&&typeof yhAuto==='function';
-  if(running||NET.code===room) return toast(who+' 님이 '+(yh?'유희 결투를 신청했다':'함께 하자고 한다')+' · 방 '+room,3200);
+  if(running||NET.code===room){ if(running&&window.UI&&UI.together) UI.together.missed({who,room,yh:yh?1:0}); return toast(who+' 님이 '+(yh?'유희 결투를 신청했다':'함께 하자고 한다')+' · 방 '+room+(running?' · 함께 탭 「놓친 초대」에 남겼다':''),3200); }
+  /* 4.0: 위 띠 카드(누가 · 무슨 판 · 남은 시간)로 띄운다. 받지 않으면 함께 탭 「놓친 초대」에 남는다(ui/screens/together.js). 화면 쪽이 없으면 아래 옛 창 */
+  if(window.UI&&UI.together){ UI.together.invite({who,room,yh:yh?1:0}); sfx('win'); return; }
   const old=document.getElementById('invv'); if(old) old.remove(); const v=document.createElement('div'); v.className='overlay'; v.id='invv'; v.style.zIndex=48;
   v.innerHTML='<div class="wrap">'+head('INVITE','함께 하자','')+'<p class="note" style="font-size:15px"><b>'+esc(who)+'</b> 님이 방 <b>'+esc(room)+'</b>에서 '+(yh?'유희 결투를 신청했다. 들어가면 지금 고른 덱으로 바로 결투가 시작된다.':'부른다.')+'</p><div class="dock"><button class="go" id="inv-ok" type="button">들어가기</button><button class="ghost" id="inv-no" type="button">나중에</button></div></div>';
   document.body.appendChild(v); sfx('win');
@@ -80,7 +82,9 @@ function frDraw(){ const sec=document.querySelector('section[data-page="net"]');
     if(b.dataset.inv) friendInvite(b.dataset.inv); else if(b.dataset.del){ if(b.dataset.armed){ friendDel(b.dataset.del); } else { b.dataset.armed=1; b.textContent='한 번 더'; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.armed; b.textContent='지우기'; } },2400); } }
     else if(b.dataset.fadd){ if(friendAdd(b.dataset.fadd)) toast('친구로 더했다',1600); } });
   /* 감싸지 않고 다시 그린다: 처음에 한 번, 그리고 함께 탭이 보일 때 방 상태나 목록이 바뀌면 */
-  let sig=''; frDraw(); setInterval(()=>{ try{ const sec=document.querySelector('section[data-page="net"]'); if(!sec||sec.hidden) return; const k=(!!((NET.host||NET.client)&&NET.code))+':'+FRD.list.length+':'+FRD.recent.map(x=>x.c).join(''); if(k!==sig){ sig=k; frDraw(); } }catch(x){} },700); }
+  /* 4.0: 0.7초마다 엿보지 않고 방 · 친구 · 탭이 바뀐다는 사건(UI.on)이 올 때만 견준다 */
+  let sig=''; frDraw(); const frSync=()=>{ try{ const sec=document.querySelector('section[data-page="net"]'); if(!sec||sec.hidden) return; const k=(!!((NET.host||NET.client)&&NET.code))+':'+FRD.list.length+':'+FRD.recent.map(x=>x.c).join(''); if(k!==sig){ sig=k; frDraw(); } }catch(x){} };
+  if(window.UI) for(const ev of ['room','friends','page']) UI.on(ev,()=>setTimeout(frSync,0)); }
 /* 설정: 친구 초대 받기 */
 SETTINGS.push({k:'frOn',name:'친구 초대 받기',opts:[[1,'켬'],[0,'끔']],note:'켜 두면 게임을 연 동안 친구의 초대를 기다린다. 끄면 초대가 오지 않는다.',apply:()=>{ if(OPT.frOn) frStart(); else frStop(); }});
 if(OPT.frOn===undefined) OPT.frOn=1;

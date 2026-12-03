@@ -171,17 +171,17 @@ function roomDiff(){ const cur=new Map(NET.players.map(p=>[p.pid||'host',{name:p
 { const b=document.createElement('button'); b.id='qcb'; b.type='button'; b.textContent='💬'; b.setAttribute('aria-label','빠른 채팅'); document.body.appendChild(b); const pop=document.createElement('div'); pop.id='qcp'; pop.hidden=true; pop.innerHTML=RQ.map((t,i)=>'<button type="button" data-q="'+i+'">'+t+'</button>').join(''); document.body.appendChild(pop);
   b.addEventListener('click',e=>{ e.stopPropagation(); pop.hidden=!pop.hidden; }); pop.addEventListener('click',e=>{ const q=e.target.closest('[data-q]'); if(!q) return; e.stopPropagation(); chatSend(RQ[+q.dataset.q]); pop.hidden=true; });
   document.addEventListener('pointerdown',e=>{ if(!pop.hidden&&!e.target.closest('#qcp,#qcb')) pop.hidden=true; },true);
-  setInterval(()=>{ const on=running&&!over&&inRoom(); b.style.display=on?'block':'none'; if(!on) pop.hidden=true; },300); }
+  /* 4.0: 0.3초마다 엿보지 않고 싸움이 시작 · 끝나거나(UI 사건 'fight') 방이 바뀔 때('room')만 맞춘다. 빠른 채팅 자리만큼 체력 줄을 비키는 body.qchat도 함께 */
+  const sync=()=>{ const on=running&&!over&&inRoom(); b.style.display=on?'block':'none'; if(!on) pop.hidden=true; document.body.classList.toggle('qchat',on); };
+  if(window.UI){ UI.on('fight',()=>setTimeout(sync,0)); UI.on('room',sync); } sync(); }
 /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
 /* 방에서 나가면 띠 · 칸을 정리하고, 탭을 옮길 때마다 새로 그린다 */
 { const gp5=goPage; goPage=function(p){ gp5(p); roomDraw(); }; roomDraw(); }
 
 /* 결과 화면이 뜰 때도 '다시' 단추에 준비 상태를 붙인다 */
-{ const sr11=showResult; showResult=function(){ const r=sr11(); if(inRoom()) setTimeout(()=>{ if(!running) drawNet(); },0); return r; }; }
+{ const sr11=showResult; showResult=function(){ const r=sr11(); if(window.UI) UI.emit('fight',false);   /* 싸움이 끝났다(UI 사건) */ if(inRoom()) setTimeout(()=>{ if(!running) drawNet(); },0); return r; }; }
 /* 손님 아래쪽 요약 줄은 방장이 정한 판으로 */
 { const dsm=drawSum; drawSum=function(){ dsm(); if(NET.client&&inRoom()&&NET.hs&&NET.hs.sum){ const el=$('sumline'); if(el) el.textContent='방장이 정한 판 · '+NET.hs.sum; } }; }
-/* 싸움 중 빠른 채팅 단추 자리만큼 체력 줄을 비켜 준다 */
-setInterval(()=>{ const q=document.getElementById('qcb'); document.body.classList.toggle('qchat',!!q&&q.style.display==='block'); },300);
 /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
 /* 방에서 나가면 채팅 기록 · 방 정보를 비운다 */
 { const nl2=netLeave; netLeave=function(q){ const r=nl2(q); NET.chatLog=[]; NET.hs=null; NET.hm=0; roomDiff.prev=null; roomDraw(); try{ drawSum(); hubCard(); }catch(x){} return r; }; }

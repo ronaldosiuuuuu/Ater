@@ -888,3 +888,167 @@ details.ae-tw-rules[open]>summary::after{content:"접기"}
 #twinv[hidden],#sywin[hidden],#jwv[hidden]{display:none}
 #twinv>.wrap,#sywin>.wrap,#jwv>.wrap{width:100%;max-width:640px;margin:auto 0 0;padding:var(--s3) var(--s4) 0;border:1px solid var(--line-1);border-bottom:0;border-radius:var(--r3) var(--r3) 0 0;background:var(--bg-2);box-shadow:var(--e2)}
 body.land #twinv>.wrap,body.land #sywin>.wrap,body.land #jwv>.wrap,body.pc #twinv>.wrap,body.pc #sywin>.wrap,body.pc #jwv>.wrap{margin:auto;border-bottom:1px solid var(--line-1);border-radius:var(--r3)}
+/* ━━━━ 함께 탭(ui/screens/together.js) · 방 시트 · 초대 카드 · 싸움 중 채팅 칸 (7단계) ━━━━ */
+.ae-net .ae-old{display:none}
+/* 맨 위 상태 줄: 함께 탭이 보이는 동안 위에 붙어 늘 보인다 */
+.ae-nst{position:sticky;top:0;z-index:2;margin:0 0 var(--s2);padding:6px var(--s3);border:1px solid var(--line-1);border-radius:var(--r2);background:var(--bg-2);box-shadow:var(--e1)}
+.ae-nst2{margin:0 0 var(--s3)}
+.ae-nst2:empty{display:none}
+.ae-nst--s{position:static;margin:0 0 var(--s2);box-shadow:none}
+.ae-nstl{display:flex;align-items:center;gap:8px;min-height:28px;font-size:var(--t2);color:var(--ink-2)}
+.ae-nstl b{flex:none;color:var(--ink-1)}
+.ae-nstl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ae-ndot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--ink-4)}
+.ae-ndot.ok{background:var(--ok);box-shadow:0 0 0 3px var(--ok-a)}
+.ae-ndot.busy{background:var(--aether)}
+.ae-ndot.warn{background:var(--warn);box-shadow:0 0 0 3px var(--warn-a)}
+.ae-ndot.bad{background:var(--danger);box-shadow:0 0 0 3px var(--danger-a)}
+.ae-nst2 #n-stat,.ae-nst2 #n-web{margin:0 0 6px}
+.ae-nst2 details.opt{margin:0;border:0;background:none;box-shadow:none;padding:0 2px}
+.ae-nst2 details.opt>summary{min-height:var(--tap);display:flex;align-items:center;padding:0;font-size:var(--t2);color:var(--ink-3)}
+/* 방 밖 */
+.ae-net #n-off>.row{display:block;margin:0}
+.ae-net #n-host.ae-nhost{display:flex;width:100%;min-height:76px;margin:0 0 var(--s3);border-color:var(--gold-line);background:linear-gradient(180deg,var(--gold-a),var(--bg-3))}
+.ae-net #n-host.ae-nhost .ae-et small{white-space:normal}
+.ae-njoin{display:flex;flex-direction:column;gap:2px;margin:0 0 var(--s3)}
+.ae-njoin>b{font:800 var(--t3) var(--font-body);color:var(--ink-1)}
+.ae-njoin>small{font-size:var(--t1);color:var(--ink-3)}
+.ae-njoin>.row{margin:6px 0 0}
+/* 방 안: 방 머리 */
+.ae-rmh{display:flex;align-items:center;gap:var(--s3);margin:0 0 var(--s3)}
+.ae-rmt{flex:1;min-width:0}
+.ae-net .ae-rmt #n-role{margin:0;font-size:var(--t1);letter-spacing:.08em;color:var(--ink-3)}
+.ae-net .ae-rmt #n-code{margin:0;font-size:var(--t6);text-align:left;cursor:pointer}
+.ae-rmh #n-share{flex:none;display:inline-flex;align-items:center;gap:6px;width:auto;margin:0;padding:0 14px;min-height:max(var(--tap),calc(var(--tap)/var(--zf)))}
+.ae-rmh #n-share .ic{width:18px;height:18px}
+/* 사람: 두 편 */
+.ae-ppl{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s2);margin:0 0 var(--s3)}
+.ae-pg>em{display:block;margin:0 2px 4px;font:700 var(--t1) var(--font-body);font-style:normal;letter-spacing:.08em;color:var(--aether)}
+.ae-pg.foe>em{color:var(--foe)}
+.ae-pg ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.ae-pc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;border:1px solid var(--line-1);border-left:3px solid var(--aether);border-radius:var(--r2);background:var(--bg-3)}
+.ae-pg.foe .ae-pc{border-left-color:var(--foe)}
+.ae-pc.me{border-color:var(--aether-line);border-left-color:var(--aether)}
+.ae-pav{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--bg-2);color:var(--ink-2);font:800 var(--t3) var(--font-body)}
+.ae-pav .ic{width:18px;height:18px}
+.ae-pc .t,.ae-fr .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ae-pc .t b,.ae-fr .t b{font:700 var(--t3) var(--font-body);color:var(--ink-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ae-pc .t small,.ae-fr .t small{font-size:var(--t2);color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ae-pst{flex:none;font:700 var(--t2) var(--font-body);font-style:normal;color:var(--ink-3)}
+.ae-pst.ok,.ae-pst.host{color:var(--ok)}
+.ae-pst.host{color:var(--gold)}
+button.ae-pst.ae-rdy{min-height:max(var(--tap),calc(var(--tap)/var(--zf)));padding:0 14px;border:1px solid var(--gold-line);border-radius:var(--r-pill);background:var(--gold-a);color:var(--gold)}
+button.ae-pst.ae-rdy.on{border-color:var(--ok);background:var(--ok-a);color:var(--ok)}
+.ae-pctl{display:flex;flex-wrap:wrap;gap:6px;width:100%;padding-left:46px}
+.ae-pctl .ae-chip .ic{width:16px;height:16px}
+.ae-pctl .ae-kick{border-color:var(--foe-line);background:transparent;color:var(--foe)}
+.ae-pcpu{margin:0;padding:8px 12px;border:1px dashed var(--line-2);border-radius:var(--r2);font-size:var(--t2);color:var(--ink-3)}
+/* 방장이 정한 판 */
+.ae-nsum{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 var(--s3);padding:8px 12px;border-radius:var(--r2);background:var(--bg-2)}
+.ae-nsum:empty{display:none}
+.ae-nsl{font-size:var(--t1);color:var(--ink-3)}
+.ae-nsum>b{font:700 var(--t2) var(--font-body);color:var(--ink-1)}
+.ae-net #n-quick>.row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ae-net #n-quick>.row>button{margin:0}
+/* 채팅 */
+.ae-nchat{margin:0 0 var(--s3)}
+.ae-nchat .ae-sech{margin:0 0 6px;align-items:center}
+.ae-clog{display:flex;flex-direction:column;gap:4px;min-height:60px;margin:0 0 6px}
+.ae-cl{margin:0;font-size:var(--t2);color:var(--ink-2);overflow-wrap:anywhere}
+.ae-cl b{margin-right:6px;color:var(--aether)}
+.ae-cl.foe b{color:var(--foe)}
+.ae-cl.sys{color:var(--ink-3)}
+.ae-cnone{margin:0;font-size:var(--t2);color:var(--ink-4)}
+.ae-cq{display:flex;gap:6px;overflow-x:auto;padding:0 0 6px;scrollbar-width:none}
+.ae-cq::-webkit-scrollbar{display:none}
+.ae-cq .ae-chip{flex:none;min-height:var(--tap);background:var(--bg-2);border-color:var(--line-2)}
+.ae-cin{margin:0}
+.ae-net #n-leave.ae-nleave,.ae-sa .ae-nleave{border-color:var(--foe-line);color:var(--foe)}
+.ae-nleave[data-armed]{background:var(--danger-a)}
+/* 친구 · 놓친 초대 · 나 */
+.ae-frl{list-style:none;margin:0 0 6px;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.ae-fr{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line-1);border-radius:var(--r2);background:var(--bg-3)}
+.ae-fr.on .ae-pav{box-shadow:0 0 0 2px var(--ok);color:var(--ok)}
+.ae-fr .ae-chip{flex:none;min-height:max(var(--tap),calc(var(--tap)/var(--zf)))}
+.ae-fr .ae-chip .ic{width:16px;height:16px}
+.ae-fr .ae-chip--go{border-color:var(--gold-line);background:var(--gold-a);color:var(--gold)}
+.ae-nme{margin:var(--s3) 0}
+.ae-nme .ae-sech{margin:0 0 6px}
+.ae-nmname{margin:0 0 6px}
+.ae-nmcode{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:var(--t2);color:var(--ink-3)}
+.ae-nmcode>span{flex:1;min-width:0}
+.ae-nmcode b{font-family:var(--font-mono);color:var(--gold)}
+.ae-nme .row{margin:0}
+details.ae-nhow{margin:var(--s3) 0}
+/* 방 시트 머리 */
+.ae-shh{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px}
+.ae-shh b{font:800 var(--t5) var(--font-display);color:var(--ink-1)}
+.ae-shh span{font-size:var(--t2);color:var(--ink-3)}
+/* 위 띠 카드: 친구 초대(#invv) · 초대 링크(#ae-joinv). 경기장 · 메뉴를 다 덮지 않고 위에 한 장만 */
+.ae-band{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(520px,calc(100vw - 24px))}
+#ae-joinv{z-index:var(--zo,65)}
+.ae-band>.wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;width:100%;max-width:520px;padding:10px 12px;border:1px solid var(--gold-line);border-radius:var(--r3);background:var(--bg-2);box-shadow:var(--e2);animation:ae-band-in var(--d-mid) var(--ease)}
+.ae-band .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ae-band .t b{font:800 var(--t3) var(--font-body);color:var(--ink-1)}
+.ae-band .t small{font-size:var(--t2);color:var(--ink-2)}
+.ae-band .t>.ae-bar{margin-top:3px}
+.ae-bandb{display:flex;gap:6px;flex:none}
+.ae-bandb>button{margin:0;min-height:max(var(--tap),calc(var(--tap)/var(--zf)));padding:0 14px}
+@keyframes ae-band-in{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+body.rm .ae-band>.wrap{animation:none}
+@media (max-width:520px){.ae-bandb{width:100%}.ae-bandb>button{flex:1}}
+.ae-bandb>.go{letter-spacing:.04em}
+/* 싸우는 중 한 줄 채팅 칸: 위쪽에 뜬다(경기장 아래쪽 조작을 가리지 않게). 세로 화면에서는 net.js가 체력 줄 바로 아래로 내린다 */
+#chat #chat-in{position:fixed;top:calc(58px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(480px,calc(100vw - 24px));height:44px;margin:0}
+/* ━━━━ 유희(ui/screens/yuhui.js) · 결투 화면 차례 (7단계) ━━━━ */
+#yuhui .ae-ysec{margin:0 0 var(--s3);display:flex;flex-direction:column;gap:8px}
+#yuhui .ae-ysec .row{margin:0}
+#yuhui .ae-yroom{border-color:var(--gold-line);box-shadow:var(--e1),inset 3px 0 0 var(--gold)}
+.ae-yhd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.ae-yhd b{display:inline-flex;align-items:center;gap:6px;font:800 var(--t3) var(--font-body);color:var(--ink-1)}
+.ae-yhd b .ic{width:18px;height:18px;color:var(--aether)}
+.ae-yhd small{font-size:var(--t2);color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ae-yfl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ae-yfr{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 6px 4px 8px;border-radius:var(--r2);background:var(--bg-2);border:1px solid var(--line-1)}
+.ae-yfr .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ae-yfr .t b{font:700 var(--t3) var(--font-body);color:var(--ink-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ae-yfr .t small{font-size:var(--t1);color:var(--ink-3)}
+.ae-yfr>.ae-chip{flex:none;margin:0}
+.ae-ysub{margin:4px 2px 0}
+#yuhui .ae-ylv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#yuhui .ae-ylv>button{margin:0}
+#yuhui #yh-ai{margin:0}
+.ae-yrec .ae-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ae-yrec .note{margin:0}
+.ae-ytools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 var(--s4)}
+.ae-ytools>button{margin:0}
+/* 결투 화면(세로): 위 한 줄 · 상대 칸 · 판 · 기록 세 줄 · 내 칸 · 손패 · 확정 · 설명 */
+body:not(.land) #yh .yh-log{flex:none;height:calc(3 * 1.55em + 14px);min-height:0}
+body:not(.land) #yh .yh-low{flex:1;min-height:0}
+body:not(.land) #yh .yh-low>.yh-hand{order:1}
+body:not(.land) #yh .yh-low>.yh-act,body:not(.land) #yh .yh-low>.yh-wait{order:2}
+body:not(.land) #yh .yh-low>.yh-info{order:3;max-height:none;flex:1 1 auto;min-height:0}
+body:not(.land) #yh .yh-low>.ae-yend{order:1;flex:none}
+/* 끝 카드 */
+.ae-yend{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:14px 10px}
+.ae-yres{display:inline-flex;align-items:center;gap:8px}
+.ae-yres .ic{width:26px;height:26px}
+.ae-yres b{font:800 calc(var(--t5) * 1.3) var(--font-display);letter-spacing:.06em}
+.ae-yend.win{border-color:var(--gold-line);background:var(--gold-a)}
+.ae-yend.win .ae-yres{color:var(--gold)}
+.ae-yend.lose .ae-yres{color:var(--foe)}
+.ae-yend.draw .ae-yres{color:var(--ink-1)}
+.ae-yend p{margin:0;color:var(--ink-2)}
+.ae-yend .ae-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.ae-yend .ae-ywait{color:var(--ink-3);font-size:var(--t2)}
+.ae-ylead{margin:4px 2px 10px;color:var(--ink-3)}
+/* 함께 탭 두 단(창 폭 1024 이상, 또는 860 이상이면서 높이 501 이상): 왼쪽은 방 밖 입구 · 방 안 사람 · 판 · 빠른 동작, 오른쪽은 채팅 · 친구 · 나 */
+@media (min-width:1024px),(min-width:860px) and (min-height:501px){
+  section.ae-net:not([hidden]){display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,1fr);column-gap:16px;align-items:start}
+  section.ae-net>*{grid-column:1;min-width:0}
+  section.ae-net>.ae-nst,section.ae-net>.ae-nst2,section.ae-net>.ae-nhow{grid-column:1/-1}
+  section.ae-net>.ae-nside{grid-column:2;grid-row:3}
+  .ae-nside>.ae-nchat{margin-top:0}
+  section.ae-net:not(.ae-inroom) .ae-nside>.ae-nchat{display:none}
+  .ae-nside>.ae-nchat .ae-clog{min-height:120px}
+}

@@ -2,7 +2,7 @@
  "made": "2026-12-03",
  "ver": "3.4.1",
  "note": "python tools/layers.py --update-base로 다시 쓴다. 겹이 줄었을 때만 새로 쓴다.",
- "total": 280,
+ "total": 279,
  "wraps": {
   "N": 3,
   "achCheck": 1,
@@ -18,7 +18,7 @@
   "cast": 1,
   "chatSend": 1,
   "chatSheet": 1,
-  "chatShow": 7,
+  "chatShow": 6,
   "clientLost": 3,
   "clientStart": 3,
   "coAct": 4,

@@ -181,7 +181,7 @@ NET.pick=()=>{ if(NET.host&&NET.tx) lobbyOut(); else if(NET.client&&NET.tx){ con
 NET.name=()=>cleanName($('n-name').value)||(NET.host?'방장':'손님');
 
 /* ───────── 화면 ───────── */
-function netStat(t){ $('n-stat').textContent=t||''; $('n-stat').style.display=t?'block':'none'; if(t&&(page!=='net'||$('sel').hidden)) toast(t,2800); }
+function netStat(t){ $('n-stat').textContent=t||''; $('n-stat').style.display=t?'block':'none'; if(t&&(page!=='net'||$('sel').hidden)) toast(t,2800); if(window.UI) UI.emit('netstat'); }   /* 함께 탭 맨 위 상태 줄(ui/screens/together.js)이 다시 그린다 */
 function drawNet(){ if(window.UI) UI.emit('room');   /* 방 상태를 다시 그린다고 화면 쪽(UI 사건)에 알린다. 방 밖이면 아래에서 일찍 돌아가므로 맨 앞에 둔다 */ const on=NET.host||NET.client; $('nav').querySelector('[data-p="net"]').classList.toggle('dot',on); $('n-off').hidden=on; $('n-on').hidden=!on; const bar=$('netbar'); bar.hidden=!on; $('start').textContent=NET.client?'방장을 기다리는 중':(practice?'연습 시작':'싸우기'); $('again').textContent=NET.client?'방장을 기다리는 중':'다시'; if(!on) return;
   $('n-role').textContent=NET.host?'내가 방장 · 이 코드를 알려 준다':'들어온 방'; $('n-code').textContent=NET.code; bar.textContent='방 '+NET.code+' · '+NET.players.length+'명'+(NET.host?' · 내가 방장':'')+(NET.client&&NET.rtt?' · '+NET.rtt+'ms':'')+(NET.client&&NET.kind?' · '+NET.kind:'');
   const mine=NET.players.find(p=>NET.host?p.host:p.pid===NET.pid); $('n-team').style.display=NET.host?'none':'flex'; $('n-team').previousElementSibling.style.display=NET.host?'none':'block'; $('n-team').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',!!mine&&+b.dataset.v===mine.team));
@@ -219,7 +219,7 @@ function netLeave(quiet){ if(NET.tx){ if(!quiet){ try{ if(NET.host) sendAll({t:'
   netStat(''); }
 
 /* ───────── 채팅 (컴퓨터에서 T로 열고 Enter로 보낸다. 받는 것은 어느 기기에서나 보인다) ───────── */
-{ /* 모양(CSS)은 ui/legacy.css로 옮겼다 */ const box=document.createElement('div'); box.id='chat'; box.innerHTML='<div id="chat-log"></div><input id="chat-in" type="text" maxlength="80" placeholder="Enter 보내기 · Esc 닫기" autocomplete="off" hidden>'; document.body.appendChild(box);
+{ /* 모양(CSS)은 ui/legacy.css로 옮겼다 */ const box=document.createElement('div'); box.id='chat'; box.innerHTML='<div id="chat-log"></div><input id="chat-in" type="text" maxlength="80" placeholder="Enter 보내기 · Esc 닫기" autocomplete="off" enterkeyhint="send" aria-label="채팅 쓰기" hidden>'; document.body.appendChild(box);
   const inp=box.querySelector('#chat-in'),log=box.querySelector('#chat-log'); log.style.cssText='display:flex;flex-direction:column;gap:3px';
   const hist=[]; window.chatHistClear=()=>{ hist.length=0; try{ log.innerHTML=''; }catch(x){} };   /* 2.8.1: 채팅을 비우면 싸움 중 기록도 비운다 */
   const line=(m,keep)=>{ const mine=NET.players.find(p=>NET.host?p.host:p.pid===NET.pid),same=mine?m.team===mine.team:m.team===0,el=document.createElement('div'); el.className='cl'+(keep?' keep':''); const b=document.createElement('b'); b.textContent=String(m.name||'').slice(0,13); b.style.color='rgb('+TC[same?0:1]+')'; el.appendChild(b); el.appendChild(document.createTextNode(String(m.text).slice(0,80))); return el; };
@@ -230,7 +230,9 @@ function netLeave(quiet){ if(NET.tx){ if(!quiet){ try{ if(NET.host) sendAll({t:'
     else NET.tx.send({t:'chat',text:t.slice(0,80)}); };
   addEventListener('keydown',e=>{ if(document.activeElement===inp){ e.stopImmediatePropagation(); if(e.key==='Enter'){ e.preventDefault(); send(); } else if(e.key==='Escape'){ e.preventDefault(); close(); } return; }
     if(e.code!=='KeyT'||e.ctrlKey||e.metaKey||e.altKey||!matchMedia('(pointer:fine)').matches) return; const a=document.activeElement; if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT')) return; if(!(NET.host||NET.client)){ if(running) toast('채팅은 친구와 함께 할 때 쓴다'); return; } e.preventDefault(); e.stopPropagation(); inp.hidden=false; showHist(true); inp.focus(); },true);
-  addEventListener('keyup',e=>{ if(document.activeElement===inp) e.stopPropagation(); },true); inp.addEventListener('blur',()=>{ if(!inp.hidden) close(); }); }
+  addEventListener('keyup',e=>{ if(document.activeElement===inp) e.stopPropagation(); },true); inp.addEventListener('blur',()=>{ if(!inp.hidden) close(); });
+  /* 4.0: 싸우는 중 「직접 쓰기」(빠른 채팅 💬)도 이 한 줄 입력 칸을 연다(온 화면 채팅 창은 경기장을 가렸다). 칸은 위쪽에 뜬다(ui/screens.css) */
+  if(window.UI) UI.chatWrite=()=>{ if(!(NET.host||NET.client)) return false; inp.hidden=false; { const hb=document.getElementById('hud'),r=hb&&!document.body.classList.contains('land')?hb.getBoundingClientRect():null; inp.style.top=r&&r.height?Math.round(r.bottom+6)+'px':''; }   /* 세로: 체력 줄을 가리지 않게 그 아래 */ showHist(true); inp.focus(); return true; }; }
 
 /* ───────── 누가 메뉴를 열었는지 알리기 ─────────
    방장이 메뉴를 열면 싸움이 실제로 멈추므로 모두의 화면 가운데에 크게 알린다. 손님이 열면 싸움은 계속되고, 위쪽에 작게 알린다. */
