@@ -307,7 +307,7 @@ function jwBlock(J,guest){ const box=jwEl('div','jw-box'); box.id='jw-box'; if(g
   if(nG||J.sp.length){ const m=jwEl('button','ghost','가호 '+nG+'개'+(J.sp.length?' · 나를 초대한 존재 '+J.sp.length:'')+' 보기'); m.type='button'; m.dataset.jw='view'; m.style.cssText='width:100%;margin:6px 0 0;min-height:40px;font-size:13px'; box.appendChild(m); }
   return box; }
 function jwPlace(body,J,guest){ if(!body) return; const old=body.querySelector('#jw-box'); if(old) old.remove(); const b=jwBlock(J,guest); if(!b) return; const at=body.querySelector('.sum294')||body.querySelector('header')||body.firstElementChild; if(at&&at.parentElement===body) at.after(b); else body.insertBefore(b,body.firstChild); }
-{ const ts=towerScreen; towerScreen=function(lost){ jwFonts(); const r=ts.apply(this,arguments); try{ if(!lost&&typeof TW!=='undefined'&&TW&&!NET.client) jwPlace($('tw-body'),jwOf(),false); }catch(x){ console.error('주시 화면',x); } return r; }; }
+{ const ts=towerScreen; towerScreen=function(lost){ if(!towerRender.only) twPrep(lost); else jwFonts(); const r=ts.apply(this,arguments); try{ if(!lost&&typeof TW!=='undefined'&&TW&&!NET.client) jwPlace($('tw-body'),jwOf(),false); }catch(x){ console.error('주시 화면',x); } if(!lost&&coopN()>1&&!towerRender.only) coopSend(); return r; }; }
 { const cm=coMine; coMine=function(){ const r=cm.apply(this,arguments); try{ const d=NET.twMe; if(d&&d.jw) jwPlace($('co-mine'),d.jw,true); }catch(x){ console.error('주시 화면(손님)',x); } return r; }; }
 /* 가호 · 호감 보기 */
 function jwView(J){ let v=$('jwv'); if(!v){ v=document.createElement('div'); v.className='overlay'; v.id='jwv'; document.body.appendChild(v); } const w=jwEl('div','wrap'); w.innerHTML=head('GAHO','주시와 가호','이번 등반에서 받은 것');

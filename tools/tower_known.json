@@ -1,19 +1,4 @@
 {
  "설명": "tower_check.py가 아는 지금 판의 문제. 여기 있는 점검이 실패하면 「알려진 문제」로 적고(--strict면 실패로 친다), 통과하면 「고쳐짐」으로 적는다. 고친 판에서 이 목록의 그 줄을 지운다. id는 점검 이름이다(shop_scroll · coop_host_scroll · idle_resend …). idle_resend에 base를 두면 가만히 있을 때 다시 보내는 수가 base까지는 알려진 문제로, 넘으면 실패로 친다(없으면 0이어야 한다). expect(정규식)를 적으면 실패 글(note)이 그 꼴과 통째로 맞을 때만 알려진 문제로 친다. 다른 모습의 실패(예: 0이 아닌 자리로 튐 · 둘을 사지 못함)는 새 실패다.",
- "known": [
-  {
-   "id": "shop_scroll",
-   "name": "상인에서 하나 사면 등반 창이 맨 위로 튄다(scrollTop → 0)",
-   "since": "3.4.1",
-   "note": "towerBuy가 towerScreen으로 창을 통째로 다시 그리고 $('tower').scrollTop=0을 한다. 아래쪽 물건을 사면 다시 내려가야 한다. 등반 화면을 고치는 단계(6단계)에서 그리기만 하는 towerRender가 자리를 지키면 이 줄을 지운다.",
-   "expect": "산 뒤 화면 높이\\(scrollTop\\) \\d+번째: \\d+ → 0(, \\d+번째: \\d+ → 0)*"
-  },
-  {
-   "id": "coop_host_scroll",
-   "name": "함께 등반에서 손님이 보상을 고르면 방장 등반 창이 맨 위로 튄다(scrollTop → 0)",
-   "since": "3.4.1",
-   "note": "손님의 twc(a:'rw')를 받은 coAct가 towerScreen을 불러 방장 창을 통째로 다시 그린다. 방장이 아래쪽 보상 칸을 보고 있었으면 맨 위로 간다. 6단계에서 이 줄을 지운다.",
-   "expect": ".* scrollTop \\d+ → 0"
-  }
- ]
+ "known": []
 }

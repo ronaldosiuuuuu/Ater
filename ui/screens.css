@@ -753,3 +753,138 @@ body.land #res .ae-rline{display:none}
 .ae-dycal li.w i{border-color:var(--gold);background:var(--gold)}
 .ae-dycal li.now i{box-shadow:0 0 0 2px var(--aether)}
 .ae-dycal li small{font-size:var(--t1);color:var(--ink-3)}
+
+/* ━━━━ 등반(ui/screens/tower.js · #tw-body.ae-tw) ━━━━
+   맨 위 상태 띠(#ae-tw-top) → 머리(도장 · 층) → 방금 싸움 칩 → 단계 줄 → (부름이면 주시 칸) → 고를 것 → 나머지.
+   보이는 차례만 바꾸고 DOM 차례는 그대로다(손님에게 보내는 카드 목록이 DOM 차례를 읽는다). 바탕은 한 걸음 밝은 하늘빛 */
+#tower.ae-tw-on{background:var(--bg-2);background:linear-gradient(180deg,var(--sky) 0,var(--bg-3) 220px,var(--bg-2) 640px)}
+/* 고를 것 먼저(1단계 임시 차례를 여기로 옮겼다): 보이는 차례만 바꾸고 DOM 차례는 그대로다.
+   머리 -3(.ae-tw 안에서는 -8) · 방금 싸움 요약 -2 · 고를 것(보상 · 길 · 상인 카드와 곁의 「스킬 설명」 · 다시 뽑기 · 권능 레벨 올리기) -1 · 나머지 0 · 아래 단추 줄 끝.
+   함께 등반 손님은 고를 것이 내 것 칸(#co-mine) 안에 있다. 고를 것이 있을 때(.pick) 그 칸을 풀어(display:contents) 안의 고를 것만 올린다 */
+#tw-body>header.brand{order:-3}
+#tw-body>.sum294{order:-2}
+#tw-body>[data-rw],#tw-body>[data-path],#tw-body>[data-buy],#tw-body>[data-syct],#tw-body>#co-host,#tw-body>#tw-lv,#tw-body>.ae-tw-gh{order:-1}
+#tw-body>#co-mine.pick{display:contents}
+#co-mine.pick>h2~h2,#co-mine.pick>#co-rr,#co-mine.pick>[data-crw],#co-mine.pick>[data-cbuy],#co-mine.pick>[data-syct],#co-mine.pick>#co-lv,#co-mine.pick>#co-done{order:-1}
+#tw-body.ae-tw>#ae-tw-top{order:-9}
+#tw-body.ae-tw>header.brand{order:-8}
+#tw-body.ae-tw>.sum294{order:-7}
+#tw-body.ae-tw>#ae-tw-steps{order:-6}
+#tw-body.ae-tw-call>#jw-box{order:-5}
+/* 상태 띠가 대신 보여 주는 옛 줄: 노드는 두고 가린다 */
+#tw-body.ae-tw .ae-tw-old,#tw-body.ae-tw .hp294,#tw-body.ae-tw .pl-slots,#tw-body.ae-tw .boss28{display:none}
+.ae-tw-top{margin:0 0 var(--s1);padding:var(--s2) var(--s3) var(--s2);border:1px solid var(--line-2);border-radius:var(--r2);background:var(--bg-3);box-shadow:var(--e1)}
+.ae-tw-who{display:flex;align-items:baseline;gap:var(--s2);margin:0 0 var(--s2);font-size:var(--t2);color:var(--ink-3);min-width:0}
+.ae-tw-who svg{width:16px;height:16px;align-self:center;color:var(--gold)}
+.ae-tw-who b{font:800 var(--t4) var(--font-display);color:var(--ink-1)}
+.ae-tw-who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ae-tw-r1{display:flex;align-items:center;gap:var(--s3)}
+.ae-tw-hp{position:relative;flex:1 1 auto;min-width:0;height:26px;border-radius:var(--r-pill);background:var(--bg-1);border:1px solid var(--line-1);overflow:hidden}
+.ae-tw-hp>i{position:absolute;inset:0 auto 0 0;width:var(--w,100%);background:linear-gradient(90deg,var(--aether-lo),var(--ok));border-radius:inherit}
+.ae-tw-hp.mid>i{background:linear-gradient(90deg,#8a6f33,var(--warn))}
+.ae-tw-hp.low>i{background:linear-gradient(90deg,var(--foe-lo),var(--foe))}
+.ae-tw-hp>span{position:relative;display:block;text-align:center;font:800 var(--t2)/24px var(--font-body);color:var(--ink-1);text-shadow:0 1px 2px var(--shade)}
+.ae-tw-res{flex:none;display:inline-flex;align-items:baseline;gap:3px;font:800 var(--t4) var(--font-body);color:var(--ink-1);white-space:nowrap}
+.ae-tw-res small{font-size:var(--t1);font-weight:600;color:var(--ink-3)}
+.ae-tw-res.gold{color:var(--gold-hi)}
+.ae-tw-res.full{color:var(--warn)}
+.ae-tw-dia{display:inline-block;width:10px;height:10px;transform:rotate(45deg);background:var(--gold);border-radius:2px;margin-right:3px}
+.ae-tw-rail{display:flex;gap:4px;margin:var(--s3) 0 2px}
+.ae-tw-fl{position:relative;flex:1 1 0;height:8px;border-radius:var(--r-pill);background:var(--bg-1);border:1px solid var(--line-1)}
+.ae-tw-fl.done{background:var(--aether-lo);border-color:var(--aether-lo)}
+.ae-tw-fl.now{background:var(--aether);border-color:var(--aether);box-shadow:0 0 10px var(--aether-glow)}
+.ae-tw-fl.boss{border-color:var(--gold-line)}
+.ae-tw-fl.lord{border-color:var(--foe-line)}
+.ae-tw-fl svg{position:absolute;left:50%;bottom:10px;width:14px;height:14px;transform:translateX(-50%);color:var(--gold)}
+.ae-tw-fl.lord svg{color:var(--foe)}
+.ae-tw-rl{display:flex;justify-content:space-between;gap:var(--s2);font-size:var(--t1);color:var(--ink-3);line-height:1.5}
+.ae-tw-rl .m{flex:1 1 auto;text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
+.ae-tw-rl .m b{color:var(--aether)}
+.ae-tw-rl .g{flex:none}
+.ae-tw-rl .g b{color:var(--gold-hi)}
+/* 머리: 왼쪽 맞춤 · 도장 */
+#tw-body.ae-tw>header.brand{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--s3);text-align:left;padding:var(--s2) 0}
+#tw-body.ae-tw>header.brand>small{flex-basis:100%;text-indent:0;letter-spacing:.3em}
+#tw-body.ae-tw>header.brand>h1{flex:1 1 auto;margin:2px 0;font-size:var(--t6);letter-spacing:.04em;text-indent:0;text-shadow:none}
+#tw-body.ae-tw>header.brand>p{flex-basis:100%;font-size:var(--t3);color:var(--ink-2)}
+#tw-body.ae-tw>header.brand>.rule{display:none}
+#tw-body.ae-tw>header.brand>.ae-tw-stamp{order:-1;margin:0;width:56px;height:56px;font-size:28px}
+#tw-body.ae-tw-rew>header.brand>small{display:none}
+/* 단계 줄 ① 보상 → ② 부름 → ③ 길 */
+.ae-tw-steps{display:flex;align-items:center;gap:var(--s2);margin:0 0 var(--s2);padding:0;list-style:none}
+.ae-tw-steps li{flex:none;display:inline-flex;align-items:center;gap:6px;padding:2px 12px 2px 3px;border-radius:var(--r-pill);border:1px solid var(--line-2);color:var(--ink-3);font-size:var(--t3);font-weight:700}
+.ae-tw-steps li span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--bg-1);font-size:var(--t2)}
+.ae-tw-steps li.on{border-color:var(--aether);color:var(--ink-1);background:var(--aether-a)}
+.ae-tw-steps li.on span{background:var(--aether);color:var(--on-aether)}
+.ae-tw-steps li.done{color:var(--ink-2)}
+.ae-tw-steps li.done span{background:var(--aether-lo);color:var(--ink-1)}
+.ae-tw-steps li.ln{flex:1 1 auto;min-width:8px;height:1px;padding:0;border:0;border-radius:0;background:var(--line-2)}
+/* 쓰러진 화면: 이번 등반 카드 */
+#tw-body .sum294.ae-tw-run{padding:var(--s3);border:1px solid var(--gold-line);border-radius:var(--r2);background:var(--bg-3)}
+.ae-tw-runh{flex-basis:100%;font:800 var(--t4) var(--font-display);color:var(--gold-hi)}
+body.land .ae-tw-top{padding:var(--s2) var(--s3)}
+body.land .ae-tw-who{margin-bottom:var(--s1)}
+body.land #tw-body.ae-tw>header.brand>.ae-tw-stamp{width:44px;height:44px;font-size:22px}
+@media (prefers-reduced-motion:no-preference){ .ae-tw-stamp{animation:aeStamp var(--d-moment) var(--ease-pop) both} }
+/* 이긴 뒤: 할 일은 단계 줄이 알려 주므로 머리 글줄은 접고, 다시 뽑기 · 함께하는 사람 칸(#co-host)은 카드 밑으로(시안: 카드 → 시너지 → 다시 뽑기) */
+#tw-body.ae-tw-rew>header.brand>p{display:none}
+#tw-body.ae-tw>#co-host{order:0}
+#tw-body.ae-tw>.sum294{margin:0 0 var(--s2)}
+#tw-body .ae-tw-run>p.sub,#tw-body .ae-tw-run>#sy-sum{flex-basis:100%;margin:var(--s1) 0 0}
+#tw-body .ae-tw-run>#sy-sum>h2{display:none}
+#tw-body.ae-tw>header.brand>small{display:none}
+/* 카드 아이콘 · 위험 눈금 · 시너지 변화 칩 · 레벨 점(ui/screens/tower.js deco) */
+#tw-body .bcard.ae-tw-pc{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:var(--s3);align-items:start}
+#tw-body .bcard.ae-tw-pc>*{grid-column:2;min-width:0}
+#tw-body .bcard.ae-tw-pc>.ae-tw-pic{grid-column:1;grid-row:1 / span 6;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r2);border:1px solid var(--line-2);background:var(--bg-1);color:var(--aether)}
+#tw-body .bcard.ae-tw-pc>.ae-tw-pic svg{width:22px;height:22px}
+#tw-body .ae-tw-pic.hard{color:var(--foe);border-color:var(--foe-line)}
+#tw-body .ae-tw-pic.calm{color:var(--ok)}
+#tw-body .bcard.ae-tw-pc>.tvb{grid-column:2}
+#tw-body .bcard.ae-tw-pc>.pl-corner{position:static;justify-self:end;margin:6px 0 0}
+.ae-tw-risk{display:flex;gap:3px;margin:4px 0 2px}
+.ae-tw-risk i{width:14px;height:5px;border-radius:var(--r-pill);background:var(--line-2)}
+.ae-tw-risk i.on{background:var(--warn)}
+.ae-tw-pic.hard~.ae-tw-risk i.on{background:var(--foe)}
+#tw-body p.sy-note.ae-tw-sy{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.ae-tw-syc{display:inline-block;padding:1px 10px;border:1px solid var(--gold-line);border-radius:var(--r-pill);background:var(--gold-a);font-size:var(--t1);line-height:1.7;color:var(--gold-hi);white-space:nowrap}
+.ae-tw-syc.up{color:var(--ink-1);border-color:var(--gold);font-weight:800}
+.ae-tw-pips{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}
+.ae-tw-pips i{width:6px;height:6px;transform:rotate(45deg);background:var(--line-2)}
+.ae-tw-pips i.on{background:var(--aether)}
+.ae-tw-pips i.up{background:var(--gold)}
+/* 상인: 살 수 있는 것 위 · 그 아래 「팔림 · 증표가 모자란 것」 */
+.ae-tw-gh{margin:var(--s2) 0 0;font-size:var(--t2);color:var(--ink-3);letter-spacing:.06em}
+#tw-body.ae-tw-shop>.bcard[disabled]{opacity:.55;filter:saturate(.5)}
+/* 주시: 고를 것이 없으면 한 줄로 접는다 */
+.ae-jw-t{display:none;align-items:center;gap:var(--s2);width:100%;min-height:var(--tap);padding:0 var(--s2);border:0;background:transparent;color:var(--ink-2);font:inherit;text-align:left;cursor:pointer}
+.ae-jw-t b{color:var(--ink-1)}
+.ae-jw-t span{flex:1 1 auto;color:var(--ink-3);font-size:var(--t2)}
+.ae-jw-t svg{width:18px;height:18px}
+.ae-jw-t>svg:last-child{transition:transform var(--d-fast) var(--ease)}
+.ae-jw-t[aria-expanded="true"]>svg:last-child{transform:rotate(180deg)}
+#jw-box>.ae-jw-t{display:flex}
+#jw-box.ae-jw-on>h3{display:none}
+#jw-box.ae-jw-fold>*:not(.ae-jw-t){display:none}
+/* 등반 첫 화면: 캐릭터 줄 · 규칙과 보상 접기 · 시너지 · 지난 등반 앞으로 */
+#tw-body.ae-tw-home>#sy-home{order:-2}
+#tw-body.ae-tw-home>#twlog28{order:-1}
+#tw-body.ae-tw-home>#ae-tw-chg{order:-4}
+#tw-body.ae-tw-home>details.ae-tw-rules{order:1}
+#tw-body.ae-tw-home>.dock{order:9}
+.ae-tw-who2{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin:0 0 var(--s2);padding:var(--s2) var(--s3);border:1px solid var(--line-2);border-radius:var(--r2);background:var(--bg-3)}
+.ae-tw-who2>span{display:flex;align-items:center;gap:6px;min-width:0;color:var(--ink-2);font-size:var(--t2)}
+.ae-tw-who2>span b{color:var(--ink-1);font-size:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ae-tw-who2 svg{width:16px;height:16px;flex:none;color:var(--aether)}
+.ae-tw-who2>button{flex:none;padding:0 var(--s3)}
+details.ae-tw-rules{margin:var(--s2) 0;border:1px solid var(--line-1);border-radius:var(--r2);background:var(--bg-1);padding:0 var(--s3)}
+details.ae-tw-rules>summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer;color:var(--ink-2);font-size:var(--t2);list-style:none}
+details.ae-tw-rules>summary::-webkit-details-marker{display:none}
+details.ae-tw-rules>summary::after{content:"펼치기";margin-left:auto;color:var(--ink-3);font-size:var(--t1)}
+details.ae-tw-rules[open]>summary::after{content:"접기"}
+#tw-new.ae-tw-arm{border-color:var(--foe-line);color:var(--foe)}
+/* 등반 작은 창 셋(가진 것 · 시너지 · 주시와 가호)은 아래에서 올라오는 시트로 */
+#twinv,#sywin,#jwv{background:var(--scrim);display:flex;flex-direction:column;align-items:center}
+#twinv[hidden],#sywin[hidden],#jwv[hidden]{display:none}
+#twinv>.wrap,#sywin>.wrap,#jwv>.wrap{width:100%;max-width:640px;margin:auto 0 0;padding:var(--s3) var(--s4) 0;border:1px solid var(--line-1);border-bottom:0;border-radius:var(--r3) var(--r3) 0 0;background:var(--bg-2);box-shadow:var(--e2)}
+body.land #twinv>.wrap,body.land #sywin>.wrap,body.land #jwv>.wrap,body.pc #twinv>.wrap,body.pc #sywin>.wrap,body.pc #jwv>.wrap{margin:auto;border-bottom:1px solid var(--line-1);border-radius:var(--r3)}

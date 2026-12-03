@@ -7,7 +7,10 @@
   화면     위 띠(Lv 고리 · 톱니) · 아래 탭 다섯이 보이고, 홈에 「오늘 할 일」 칸 넷과 나 · 상대 칸이 있다
   resultVM 한 판을 이기고 끝낸 뒤 장부 줄의 합 = 합계 = 판 앞뒤 코인 차이, 결과에서 임무를 받으면 장부에 「임무」 줄이 더해지고 합계도 맞다,
            결과 동안 알림 칸이 가려져 있다. 부르는 동안 Math.random을 부르지 않고 PF를 바꾸지 않는다
-  boxVM    보상함의 받을 임무 수 = 홈 배지"""
+  boxVM    보상함의 받을 임무 수 = 홈 배지
+  towerVM  등반(6단계): 값이 TW와 같고(층 · 체력 · 증표 · 권능 칸 · 고를 것), 손님은 방장이 보낸 내 주머니(NET.twMe)에서 같은 꼴.
+           부르는 동안 Math.random을 부르지 않고 TW를 바꾸지 않는다. towerRender는 그리기만(난수 0 · 보내기 0 · 정예 강화 안 정함),
+           towerScreen은 앞과 같이 셈(정예 강화 정함)까지 한다. 상태 띠가 보이고, 보상을 고를 때 첫 카드가 위에서 300px 안"""
 import argparse, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tlib  # noqa: E402
@@ -86,6 +89,40 @@ OPTS_CHECK = r"""()=>{ const out=[]; const ok=(c,m)=>out.push([!!c,m]);
   return out; }"""
 
 
+TOWER_CHECK = r"""async ()=>{ const out=[]; const ok=(c,m)=>out.push([!!c,m]);
+  goPage('adv'); towerStart(); const T=TW;
+  let calls=0,sent=0; const mr=Math.random; Math.random=function(){ calls++; return mr.apply(this,arguments); };
+  const tw0=JSON.stringify(TW); let v; try{ v=UI.vm.towerVM(); } finally { Math.random=mr; }
+  ok(calls===0&&JSON.stringify(TW)===tw0,'towerVM이 Math.random을 부르지 않고 TW를 바꾸지 않는다');
+  ok(v.role==='solo'&&v.floor===T.floor&&v.gold===T.gold&&v.pw===T.pw.length&&v.cap===plCap(T.floor)&&v.max===Math.round(twMax())&&v.ph==='next','혼자 값: '+v.floor+'층 · '+v.hp+'/'+v.max+' · 증표 '+v.gold+' · 권능 '+v.pw+'/'+v.cap+' · '+v.ph);
+  ok(v.rail.length===10&&v.rail.filter(x=>x.st==='now').length===1&&v.boss&&v.boss.at%5===0,'진행 줄 열 칸 · 지금 한 칸 · 보스 '+(v.boss&&v.boss.at)+'층');
+  /* 그리기만: 정예 상대(강화 없음)를 두고 towerRender → 난수 0 · aff 그대로, towerScreen → aff 정함(앞 판과 같은 셈) */
+  T.floor=Math.max(T.floor,TWB.affixFrom); T.next=Object.assign({},T.next,{elite:true}); delete T.next.aff;
+  const sa=sendAll; sendAll=function(){ sent++; return sa.apply(this,arguments); }; calls=0; Math.random=function(){ calls++; return mr.apply(this,arguments); };
+  try{ towerRender(); } finally { Math.random=mr; }
+  ok(calls===0&&T.next.aff===undefined&&sent===0,'towerRender: 난수 '+calls+' · 보내기 '+sent+' · 강화 '+T.next.aff);
+  calls=0; Math.random=function(){ calls++; return mr.apply(this,arguments); }; try{ towerScreen(); } finally { Math.random=mr; sendAll=sa; }
+  ok(calls===1&&!!T.next.aff,'towerScreen: 정예 강화를 정한다(난수 '+calls+' · '+T.next.aff+')');
+  const vis=e=>!!e&&e.getClientRects().length>0, tick=()=>new Promise(r=>setTimeout(r,30));
+  await tick();
+  ok(vis(document.getElementById('ae-tw-top'))&&document.getElementById('tw-body').classList.contains('ae-tw'),'상태 띠가 보인다');
+  /* 이긴 뒤 보상 */
+  T.next=null; T.rewN=1; T.rewPw=false; T.rew=rollRewards(false); twStore(); towerScreen(); await tick();
+  const v2=UI.vm.towerVM(),c=document.querySelector('#tw-body>[data-rw]'),y=c?Math.round(c.getBoundingClientRect().top-document.getElementById('tower').getBoundingClientRect().top):-1;
+  ok(v2.ph==='rew'&&v2.step===1&&v2.list.length===T.rew.length&&v2.list.every((x,i)=>x.a==='rw'&&x.id===T.rew[i].id),'보상 값: '+v2.list.map(x=>x.t+':'+x.id).join(','));
+  ok(y>=0&&y<=300,'첫 보상 카드 y '+y+' (300 이하)');
+  ok(vis(document.getElementById('ae-tw-steps')),'단계 줄(보상 → 부름 → 길)');
+  /* 손님: 같은 꼴 */
+  const keep={host:NET.host,client:NET.client,players:NET.players,me:NET.twMe};
+  try{ NET.players=[{host:true,name:'방장'},{pid:'x',name:'손님'}]; NET.host=false; NET.client={};
+    NET.twMe={t:'twme',floor:7,key:T.key,on:0,pw:['a','b'],gear:{},hpB:0,atkB:0,gold:9,pot:[],hp:300,max:520,cap:20,rew:[{t:'pw',id:'x'},{t:'gear',id:'y'}],rewN:1,shop:null};
+    const g=UI.vm.towerVM();
+    ok(g.role==='guest'&&g.floor===7&&g.hp===300&&g.max===520&&g.gold===9&&g.pw===2&&g.cap===20&&g.ph==='rew'&&g.list.length===2&&g.boss.at===10&&g.boss.left===3,'손님 값: '+g.floor+'층 · '+g.hp+'/'+g.max+' · '+g.ph+' · 보스까지 '+(g.boss&&g.boss.left));
+    ok(Object.keys(g).join()===Object.keys(v2).join(),'혼자 · 손님 값의 꼴이 같다');
+  } finally { NET.host=keep.host; NET.client=keep.client; NET.players=keep.players; NET.twMe=keep.me; }
+  return out; }"""
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--json')
@@ -115,6 +152,9 @@ def main():
                 for good, msg in pg.evaluate(OPTS_CHECK):
                     ok_all &= bool(good)
                     lines.append(('  통과 ' if good else '  실패 ') + '[설정 · 내 정보] ' + msg)
+                for good, msg in pg.evaluate(TOWER_CHECK):
+                    ok_all &= bool(good)
+                    lines.append(('  통과 ' if good else '  실패 ') + '[등반] ' + msg)
             ctx.close()
         br.close()
     srv.shutdown()

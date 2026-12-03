@@ -93,7 +93,7 @@ function coFix(){ if(typeof TW==='undefined'||!TW) return; const src=TW.co&&type
 let coFixedFor=null; const coFixOnce=()=>{ if(typeof TW!=='undefined'&&TW&&coFixedFor!==TW){ coFixedFor=TW; try{ coFix(); }catch(x){ TW.co={}; } } };
 
 /* ── 방장 화면: 다시 뽑기 · 함께하는 사람 · 기다리는 사람 ── */
-{ const ts=towerScreen; towerScreen=function(lost){ coFixOnce(); if(!lost&&typeof TW!=='undefined'&&TW&&coOn()&&!TW.shop){ for(const k in (TW.co||{})) if(TW.co[k].shop){ TW.co[k].shop=null; TW.co[k].shopCut=0; } }
+{ const ts=towerScreen; towerScreen=function(lost){   /* 4.0: 그리기 전 셈(coFixOnce · 손님 상인 비우기)은 game/flow.js의 twPrep으로 옮겼다 */
     const r=ts.apply(this,arguments);
     try{ if(lost||typeof TW==='undefined'||!TW||$('co-host')) return r; const body=$('tw-body'),at=$('sy-extra')||$('sy-line')||$('tw-inv'); if(!at) return r; let h='';
       if(TW.rew&&!TW.rr&&(TW.gold|0)>=1) h+='<button class="ghost" id="tw-rr" type="button" style="width:100%;margin:0 0 8px">보상 다시 뽑기 (증표 1 · 층마다 한 번)</button>';
