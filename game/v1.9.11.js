@@ -44,4 +44,4 @@ function resetAll(){ const own={}; for(const k of (typeof START!=='undefined'?ST
   on('end',()=>{ if(stale) setTimeout(again,1500); }); }
 
 /* ── 뒤로 가기 · Esc: 기록 지우기 확인 창 · 친구 초대 창도 닫힌다 ── */
-{ const bs11=backStep; backStep=function(){ for(const id of ['resetv','invv']){ const v=document.getElementById(id); if(v){ v.remove(); return true; } } return bs11.apply(this,arguments); }; }
+{ backStep.on.push(()=>{ for(const id of ['resetv','invv']){ const v=document.getElementById(id); if(v){ v.remove(); return true; } } return false; }); }

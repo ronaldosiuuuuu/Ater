@@ -4,7 +4,7 @@
    누르면: 캐릭터 탭에서는 상세(info)가 열리고, 「누구로 싸울까」 시트(ui/screens/sheets.js가 이 그릇째 옮겨 담는다) 안에서는 고른다.
            캐릭터 탭에서도 팀원 칸(#roster 칩)을 고른 동안에는 고른다. 길게 누르면 어디서든 상세.
    옛 목록(#list · #tabs · #gf · #recent · #clsline · 무작위 단추 줄 · #rg)은 지우지 않고 숨긴다(엔진이 읽는 순간 묶고, 옛 감싸기가 그 안을 고친다).
-   옛 drawSel이 #list를 다시 그릴 때마다(MutationObserver) 이 격자도 다시 그린다. 고르기 · 즐겨찾기 · 무작위는 옛 함수 · 옛 단추를 그대로 부른다.
+   옛 drawSel이 #list를 다시 그릴 때마다(사건 'seldraw') 이 격자도 다시 그린다. 고르기 · 즐겨찾기 · 무작위는 옛 함수 · 옛 단추를 그대로 부른다.
    「거르기 · 무작위」 시트(#ae-dexv): 등급 거르기(옛 #gf 단추를 대신 누른다) · 무작위로 고르기(옛 #randme · #rand) · 무작위에 나올 등급(옛 #rg).
    셈 · 저장 꼴은 건드리지 않는다. 화면 칸에는 NEW를 지운 것(aetherUI seen.ch)만 적는다 */
 (()=>{ 'use strict';
@@ -153,8 +153,8 @@
   UI.dex={ draw:soon, now:()=>{ try{ draw(); }catch(e){ later(e); } }, sheet, close:sheetClose, cho };
 
   /* ── 다시 그리는 때 ── 옛 목록이 다시 그려질 때(drawSel) · 자료 사건 · 시트를 여닫을 때 */
-  if(typeof MutationObserver!=='undefined'){ const l=$('list'); if(l) new MutationObserver(soon).observe(l,{childList:true});
-    const pk=$('ae-pickv'); if(pk) new MutationObserver(soon).observe(pk,{attributes:true,attributeFilter:['hidden']}); }
+  UI.on('seldraw',soon);   /* 옛 drawSel이 목록을 다시 그릴 때 */
+  UI.on('reg',e=>{ if(e.open.includes('ae-pickv')||e.shut.includes('ae-pickv')) soon(); });   /* 고르기 시트를 여닫을 때(창 등록부 사건) */
   for(const ev of ['pf','qol','sel','room','ready']) UI.on(ev,soon);
   UI.on('page',p=>{ sheetClose(); if(p==='chars') soon(); });
   { const q=$('q'); if(q) q.addEventListener('input',soon); }

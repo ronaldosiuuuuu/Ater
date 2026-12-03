@@ -2,7 +2,7 @@
  "made": "2026-12-03",
  "ver": "3.4.1",
  "note": "python tools/layers.py --update-base로 다시 쓴다. 겹이 줄었을 때만 새로 쓴다.",
- "total": 279,
+ "total": 268,
  "wraps": {
   "N": 3,
   "achCheck": 1,
@@ -11,7 +11,6 @@
   "air": 2,
   "apply": 1,
   "arr": 3,
-  "backStep": 11,
   "basic": 1,
   "begin": 1,
   "buzz": 1,
@@ -102,7 +101,5 @@
   "twSettle": 6,
   "uiBegin": 2
  },
- "dups": {
-  "coStatHtml": 2
- }
+ "dups": {}
 }

@@ -83,11 +83,10 @@
 .go.danger{background:var(--danger);color:var(--on-gold)}
 
 /* 보조 단추: .ghost · 닫기(.go.shut) · 한 단추 줄에서 둘째 금 단추 */
-.ghost,.go.shut,.dock .go~.go:not(.shut):not(.danger),.rqa .go{min-height:max(var(--tap),calc(var(--tap)/var(--zf)));padding:8px var(--s3);border:1px solid var(--line-2);border-radius:var(--r2);background:var(--bg-4);background-image:none;color:var(--ink-1);font:800 calc(var(--t3)*var(--k))/1.25 var(--font-body);letter-spacing:0;text-indent:0;text-shadow:none;box-shadow:none;clip-path:none;transition:transform var(--d-fast) var(--ease),filter var(--d-fast) var(--ease),border-color var(--d-mid) var(--ease)}
+.ghost,.go.shut,.dock .go~.go:not(.shut):not(.danger){min-height:max(var(--tap),calc(var(--tap)/var(--zf)));padding:8px var(--s3);border:1px solid var(--line-2);border-radius:var(--r2);background:var(--bg-4);background-image:none;color:var(--ink-1);font:800 calc(var(--t3)*var(--k))/1.25 var(--font-body);letter-spacing:0;text-indent:0;text-shadow:none;box-shadow:none;clip-path:none;transition:transform var(--d-fast) var(--ease),filter var(--d-fast) var(--ease),border-color var(--d-mid) var(--ease)}
 .ghost:active:not([disabled]),.go.shut:active:not([disabled]){transform:scale(.98);filter:brightness(1.12)}
 .ghost:focus-visible,.go.shut:focus-visible{outline:2px solid var(--aether);outline-offset:2px}
 /* 초대 링크 보내기: 싸우기 단추와 한 화면이라 금 테 보조로 */
-.rqa .go{border-color:var(--gold-line);background:var(--gold-a);color:var(--gold-hi)}
 /* 위험 행동: 멈춤의 그만두기(두 번 누르기) · 기록 지우기 확인. 「상대 색」 설정을 따라가지 않는다 */
 #pause .wrap>#p-quit{border-color:var(--danger);color:var(--danger);background:var(--danger-a)}
 

@@ -270,7 +270,7 @@ twTagChips=function(id){ const L=synOf(id); return L.length?'<div class="tw-tgs"
 const syWin=(()=>{ const el=document.createElement('div'); el.className='overlay'; el.id='sywin'; el.hidden=true; el.style.zIndex='10';
   el.innerHTML='<div class="wrap"><div id="sywin-b"></div><div class="dock"><button class="go shut" id="sywin-x" type="button">닫기</button></div></div>'; document.body.appendChild(el);
   return { open(h){ $('sywin-b').innerHTML=h; el.hidden=false; el.scrollTop=0; }, close(){ el.hidden=true; }, get on(){ return !el.hidden; } }; })();
-{ const bs=backStep; backStep=function(){ if(syWin.on){ syWin.close(); return true; } return bs.apply(this,arguments); }; }
+{ backStep.on.push(()=>{ if(syWin.on){ syWin.close(); return true; } return false; }); }
 function syFreeWin(){ const cur=TW.free; syWin.open(head('TOWER','자유 표식','고화 캐릭터는 원하는 시너지에 1점을 더 받는다')+'<p class="note">1층을 넘기 전까지 바꿀 수 있다.</p>'+['소속','힘','성향'].map(g=>'<p class="sy-g">'+g+'</p><div class="sy-pick">'+SYN_NAMES.filter(k=>SY[k].group===g).map(k=>'<button type="button" class="ghost" data-syfree="'+esc(k)+'"'+(k===cur?' style="border-color:var(--gold);color:var(--gold)"':'')+'>'+esc(k)+'</button>').join('')+'</div>').join('')); }
 function sySkWin(){ const tiers=synTiers(twCount(),twIds()),C=twSkCands(TW.key,twIds(),tiers),free=twKitFree(TW.key),on=twSkPick(TW.key,twIds(),tiers).map(x=>CH[x[0]].skills[x[1]].name);
   syWin.open(head('TOWER','스킬 고르기','빈 단추 '+free+'칸에 올릴 스킬')+(free?'<p class="note">누르면 올리거나 내린다. 숫자는 단추 순서다. 다 차 있으면 먼저 하나를 내린다.</p>':'<p class="note">이 캐릭터는 빈 단추가 없어 무기 · 권능 · 시너지 스킬이 붙지 않는다.</p>')

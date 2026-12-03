@@ -181,8 +181,8 @@ def main():
         for _ in range(4):
             H.evaluate("()=>{ const a=tagAct(0); if(!a||a.dead) return; a.tagInv=0; damage(tagAct(1),a,99999,'시험'); }")
             H.wait_for_timeout(1700)
-        check('태그매치 · 손님 화면에 승리', until(G, "()=>!!over&&!$('res').hidden&&$('r-title').textContent==='승리'"),
-              G.evaluate("()=>[!!over,$('r-title').textContent]"))
+        check('태그매치 · 손님 화면에 승리', until(G, "()=>!!over&&!$('res').hidden&&$('res').dataset.result==='win'"),
+              G.evaluate("()=>[!!over,$('res').dataset.result,$('r-title').textContent]"))
         for pg in (H, G):
             pg.evaluate("()=>{ $('res').hidden=true; $('sel').hidden=false; goPage('net'); }")
 

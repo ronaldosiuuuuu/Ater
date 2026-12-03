@@ -55,8 +55,8 @@
   const soon=()=>{ if(raf) return; raf=(window.requestAnimationFrame||setTimeout)(()=>{ raf=0; try{ draw(); }catch(e){ setTimeout(()=>{ throw e; },0); } }); };
   UI.home=()=>{ try{ draw(); }catch(e){ setTimeout(()=>{ throw e; },0); } };
   for(const ev of ['pf','tower','room','sel','ready']) UI.on(ev,soon);
-  /* 옛 칸의 글이 바뀌면(캐릭터 · 무작위 · 상대 편 사람 · 보스) 카드와 싸우기 바도 */
-  if(typeof MutationObserver!=='undefined') for(const w of ['me','foe']){ const b=$('slot-'+w); if(b) new MutationObserver(soon).observe(b,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']}); }
+  /* 옛 칸을 다시 그리면(drawSel이 사건 'seldraw'를 낸다: 캐릭터 · 무작위 · 상대 편 사람 · 보스) 카드와 싸우기 바도. 감싼 겹이 다 끝난 다음 틀에 그린다 */
+  UI.on('seldraw',soon);
 
   /* 누름: 나 · 상대 칸 → 옛 칸, 함께 등반 → 함께 탭의 「함께 등반」 */
   document.addEventListener('click',e=>{ const t=e.target&&e.target.closest?e.target.closest('#twcard [data-a]'):null; if(!t||t.disabled) return; const A=t.dataset.a;

@@ -32,7 +32,9 @@ function tw294Chip(box,L){ const d=document.createElement('div'); d.className='s
 /* ── 6) 재화 줄: 대전 · 가방 말고도 어느 탭에서나 코인 · 별무리가 보인다 ── */
 { const mk=()=>{ for(const pg of ['chars','net','yuhui','abyss','rec','opts']){ const sec=document.querySelector('section[data-page="'+pg+'"]'); if(!sec||sec.querySelector(':scope > .cur294')) continue; const d=document.createElement('div'); d.className='cur294'; d.innerHTML='<span>코인 <b data-k="coin"></b></span><span>별무리 <b data-k="star"></b></span>'; if(window.UI&&UI.icon&&UI.icon.el) d.querySelectorAll('span').forEach((s,i)=>s.prepend(UI.icon.el(i?'spark':'coin'))); sec.insertBefore(d,sec.firstChild); } };
   let sig=''; const up=()=>{ try{ if($('sel').hidden) return; mk(); const s=PF.coin+':'+PF.star; if(s===sig&&document.querySelector('.cur294 b').textContent) return; sig=s; document.querySelectorAll('.cur294 b').forEach(b=>{ b.textContent=Math.round(PF[b.dataset.k]||0).toLocaleString(); }); }catch(x){} };
-  up(); setInterval(up,800); }
+  /* 4.0: 0.8초마다 엿보던 것을 사건으로. 코인 · 별무리가 저장될 때 · 탭 · 싸움 끝에 한 번 */
+  let t=0; const soon=()=>{ if(t) return; t=setTimeout(()=>{ t=0; up(); },0); };
+  for(const ev of ['pf','page','fight','ready']) UI.on(ev,soon); up(); }
 
 /* ── 7) 마지막에 보던 탭 기억 ── */
 if(typeof SAVEKEYS!=='undefined'&&!SAVEKEYS.includes('aetherTab')) SAVEKEYS.push('aetherTab');

@@ -10370,11 +10370,9 @@
   },
   {
    "text": "닫기|닫 기|그만둔다|나중에",
-   "what": "창 아래 단추 글이 이 넷이면 .shut(어두운 닫기)을 단다(관찰자)",
+   "what": "창 아래 단추 글이 이 넷이면 .shut(어두운 닫기)을 단다 — 9단계에 관찰자를 걷고 만드는 곳에서 class를 바로 단다(글 고리는 이제 없다)",
    "made_at": [],
-   "matched_at": [
-    "game/v1.8.14.js:10"
-   ]
+   "matched_at": []
   },
   {
    "text": "카드 b · p 글 · data-rw/path/buy 차례",
@@ -11089,23 +11087,20 @@
   }
  ],
  "timers": {
-  "count": 48,
-  "setInterval": 27,
+  "count": 25,
+  "setInterval": 15,
   "by_kind": {
    "음악": 1,
    "망": 11,
-   "화면엿보기": 25,
+   "화면엿보기": 2,
    "셈": 4,
    "그림": 7
   },
   "by_removeAt": {
-   "None": 25,
-   "8단계": 9,
-   "5단계": 2,
-   "3단계": 4,
-   "9단계": 8
+   "None": 24,
+   "9단계": 1
   },
-  "note": "setInterval 전부(3.4.1 31곳 · 1단계에 하나를 걷어 30곳) + requestAnimationFrame 고리 · 장면 고리 안에서 되풀이하는 DOM 쓰기 · 스스로 다시 거는 setTimeout · MutationObserver. removeAt은 계획 architecture의 타이머 전수표 기준(없으면 null = 남기는 셈 · 망 · 그림). 9단계 기준: 화면엿보기 0곳 + 셈 · 망만. 한 번만 도는 setTimeout(0~1.5초 뒤 한 번 · fitSk 같은 requestAnimationFrame 한 번)은 넣지 않았다. peerjs.min.js는 바깥 라이브러리라 뺐다. 1단계에 제목이 닫히기를 0.2초마다 엿보던 타이머(v1.0-1.2.js)를 걷고 UI 사건(title:gone · ready)으로 바꿨다(걷은 것은 removed에 둔다). 제목 별 그림(meta.js raf)은 1단계에 걷기로 했으나 제목을 1초 보이기로 해서(결정 2) 남기고 UI.rand로 바꿨다(removeAt null). 창 등록부의 MutationObserver(ui/base.js)를 더했다",
+  "note": "setInterval 전부(3.4.1 31곳 · 1단계에 하나를 걷어 30곳) + requestAnimationFrame 고리 · 장면 고리 안에서 되풀이하는 DOM 쓰기 · 스스로 다시 거는 setTimeout · MutationObserver. removeAt은 계획 architecture의 타이머 전수표 기준(없으면 null = 남기는 셈 · 망 · 그림). 9단계 기준: 화면엿보기 0곳 + 셈 · 망만. 한 번만 도는 setTimeout(0~1.5초 뒤 한 번 · fitSk 같은 requestAnimationFrame 한 번)은 넣지 않았다. peerjs.min.js는 바깥 라이브러리라 뺐다. 1단계에 제목이 닫히기를 0.2초마다 엿보던 타이머(v1.0-1.2.js)를 걷고 UI 사건(title:gone · ready)으로 바꿨다(걷은 것은 removed에 둔다). 제목 별 그림(meta.js raf)은 1단계에 걷기로 했으나 제목을 1초 보이기로 해서(결정 2) 남기고 UI.rand로 바꿨다(removeAt null). 창 등록부의 MutationObserver(ui/base.js)를 더했다 9단계: 화면 엿보기 setInterval 다섯(v1.8.7 · v1.8.14 · v2.7.6 · v2.8.0 · v2.9.4)과 관찰자 열(home · roster 둘 · detail 둘 · result 둘 · collect · 닉네임 잠금 · 멈춤 시트)을 UI 사건(seldraw · info · toast · 창 등록부의 reg · pf · page · fight · room)으로 바꿨다. 남은 화면 엿보기는 hud:tick 시계 하나와 등반 틀(ui/screens/tower.js) 관찰자 하나다",
   "list": [
    {
     "at": "engine.js:138",
@@ -11142,20 +11137,12 @@
     "note": "1단계에 메뉴 · 창의 알림 자리만 그 파일에서 직접 고쳤다: 위쪽(안전 영역 아래 · ui/legacy.css 「알림 위쪽」의 top), 창이 없고 메뉴의 탭 줄이 위쪽 가로줄이면 그 아래. 맨 위 창은 UI.reg.top()으로 안다. 싸우는 중의 자리 · HUDY · HUDLIM은 그대로. game/v1.8.14.js의 알림 자리 place()는 아래 자리(bottom)를 걷기만 한다(단추 줄 위로 옮기던 bottom이 위쪽 top과 함께 걸려 알림 칸이 늘어나던 것) 8단계: 따로 돌던 엿보기 다섯(layoutTop 0.15초 · raid.js 0.25초 · v3.0.0.js 0.25초 · v2.8.0.js 0.12초 · 0.7초)을 이 시계 하나로 합쳤다."
    },
    {
-    "at": "game/v1.8.14.js:46",
+    "at": "game/v1.8.14.js:44",
     "how": "setInterval",
     "every": "1초",
     "does": "판이 시작될 때 익명 통계 hit를 보낸다(배포 주소에서만)",
     "kind": "망",
     "removeAt": null
-   },
-   {
-    "at": "game/v1.8.14.js:62",
-    "how": "setInterval",
-    "every": "0.4초",
-    "does": "결과 창이 열려 있으면 「같은 상대로 다시」 #again2 보임을 맞춘다",
-    "kind": "화면엿보기",
-    "removeAt": "5단계"
    },
    {
     "at": "game/v1.8.5.js:46",
@@ -11164,14 +11151,6 @@
     "does": "손님 태그매치: 한 편이 다 쓰러졌는데 방장 끝 알림이 안 오면 끝을 맞춘다(NET.tgEnd)",
     "kind": "셈",
     "removeAt": null
-   },
-   {
-    "at": "game/v1.8.7.js:95",
-    "how": "setInterval",
-    "every": "0.7초",
-    "does": "고르는 화면 아래 칸에 「캐릭터가 모자람」 안내 #shortv를 맞춘다(randShort)",
-    "kind": "화면엿보기",
-    "removeAt": "3단계"
    },
    {
     "at": "game/v2.6.js:45",
@@ -11191,15 +11170,6 @@
     "removeAt": null
    },
    {
-    "at": "game/v2.7.6.js:18",
-    "how": "setInterval",
-    "every": "1초",
-    "does": "싸우는 중이거나 높이를 고쳐 둔 때 화면 높이를 다시 맞춘다(vhFix)",
-    "kind": "화면엿보기",
-    "removeAt": "3단계",
-    "note": "계획 표에는 1.5초로 적혔다(1.5초는 같은 줄 on(begin)의 setTimeout)"
-   },
-   {
     "at": "game/v2.8.0.js:51",
     "how": "setInterval",
     "every": "0.15초",
@@ -11208,15 +11178,7 @@
     "removeAt": null
    },
    {
-    "at": "game/v2.8.0.js:90",
-    "how": "setInterval",
-    "every": "1.5초",
-    "does": "대전 탭 단추에 받을 임무 점 .dot28",
-    "kind": "화면엿보기",
-    "removeAt": "3단계"
-   },
-   {
-    "at": "game/v2.8.0.js:113",
+    "at": "game/v2.8.0.js:116",
     "how": "setInterval",
     "every": "1초",
     "does": "방 사람 수가 바뀌면 방장 등반 첫 화면을 다시 그린다(towerScreen → coopSend)",
@@ -11255,15 +11217,6 @@
     "kind": "셈",
     "removeAt": null,
     "note": "창을 닫지만 결투 상태를 끝내는 일이라 계획 표에서 남긴다"
-   },
-   {
-    "at": "game/v2.9.4.js:35",
-    "how": "setInterval",
-    "every": "0.8초",
-    "does": "탭 위 재화 줄 .cur294(코인 · 별무리) 글",
-    "kind": "화면엿보기",
-    "removeAt": "3단계",
-    "note": "이름 쥔 타이머: 감싸도 멈추지 않으니 그 파일에서 직접 고친다"
    },
    {
     "at": "game/v3.0.0.js:55",
@@ -11344,103 +11297,13 @@
     "note": "7단계에 결투 화면과 함께 옮긴다(계산은 그대로)"
    },
    {
-    "at": "game/v1.7.1-1.8.3.js:78",
-    "how": "observer",
-    "every": "바뀔 때",
-    "does": "닉네임 창이 닫히면(body 자식이 바뀌면) 함께 탭 이름 칸 #n-name을 잠근다",
-    "kind": "화면엿보기",
-    "removeAt": null,
-    "note": "계획 표에 없음(1단계 이름 흐름과 함께 볼 것)"
-   },
-   {
-    "at": "game/v1.8.14.js:12",
-    "how": "observer",
-    "every": "바뀔 때",
-    "does": "새로 붙은 창 단추 글이 「닫기|그만둔다|나중에」면 .shut(어두운 닫기 단추)을 단다",
-    "kind": "화면엿보기",
-    "removeAt": null,
-    "note": "글자 고리 「닫기|그만둔다|나중에」(keepStable). 계획 표에 없음"
-   },
-   {
-    "at": "ui/base.js:142",
+    "at": "ui/base.js:149",
     "how": "observer",
     "every": "바뀔 때(body 자식 목록 · 등록한 창 노드의 hidden)",
     "does": "창 등록부: 창이 열리고 닫히면 연 차례를 다시 셈하고 연 창 노드에 --zo(층 표 기준 + 띠 안 차례)를 쓴다. 뒤로 · Esc(맨 위 창 하나) · 판 시작 때 UI.closeAll이 이 차례를 쓴다",
     "kind": "그림",
     "removeAt": null,
     "note": "새 화면 바탕(1단계 ⑤ ⑥). 싸움 중에도 켜 둔다. style(--zo)만 쓰고 hidden만 보므로 스스로 다시 돌지 않는다. 싸움 중 매 장면 바뀌는 HUD 노드는 보지 않는다(body 자식 목록만, 하위 트리 아님)"
-   },
-   {
-    "at": "ui/screens/home.js:59",
-    "how": "observer",
-    "every": "옛 나 · 상대 칸(#slot-me · #slot-foe)의 글 · class가 바뀔 때",
-    "does": "홈의 「나 VS 상대」 큰 카드와 싸우기 바의 「누구 vs 누구」 줄을 다음 틀에 다시 그린다(옛 칸 글을 고치는 drawSel 겹 · 무작위 · 상대 편 사람을 그대로 따른다)",
-    "kind": "화면엿보기",
-    "removeAt": "9단계",
-    "note": "3단계 홈. 고르기 시트가 옛 칸을 대신하고 drawSel 겹을 걷는 때(9단계) 사건(UI.on('sel'))으로 바꾼다. 하위 트리 두 칸만 보고 스스로 고치지 않는다"
-   },
-   {
-    "at": "ui/screens/roster.js:156",
-    "how": "observer",
-    "every": "옛 목록 #list가 다시 그려질 때(drawSel)",
-    "does": "캐릭터 도감 격자를 다음 틀에 다시 그린다(옛 drawSel 겹 · 즐겨찾기 · 무작위 가림을 그대로 따른다)",
-    "kind": "화면엿보기",
-    "removeAt": "9단계",
-    "note": "4단계 도감. drawSel 겹을 걷는 때 사건(UI.on('sel'))으로 바꾼다. 스스로 고치지 않는다"
-   },
-   {
-    "at": "ui/screens/roster.js:157",
-    "how": "observer",
-    "every": "고르기 시트(#ae-pickv)의 hidden이 바뀔 때",
-    "does": "도감이 시트 안팎으로 옮겨질 때 누름 뜻(고르기 · 상세)과 머리를 다시 그린다",
-    "kind": "화면엿보기",
-    "removeAt": "9단계",
-    "note": "4단계 도감. 시트가 사건을 내면 걷는다"
-   },
-   {
-    "at": "ui/screens/detail.js:76",
-    "how": "observer",
-    "every": "#info의 hidden이 바뀔 때",
-    "does": "캐릭터 상세의 요약 · 고르기 · 성장 칸을 다시 그린다(옛 info(key)를 감싸지 않는다)",
-    "kind": "화면엿보기",
-    "removeAt": "9단계",
-    "note": "4단계 상세. info 겹을 정리하는 때 사건으로 바꾼다"
-   },
-   {
-    "at": "ui/screens/detail.js:77",
-    "how": "observer",
-    "every": "#i-title · #i-sub 글이 바뀔 때",
-    "does": "상세가 열린 채 다른 캐릭터로 바뀌면(함께 나오는 인물) 그 캐릭터로 다시 그린다",
-    "kind": "화면엿보기",
-    "removeAt": "9단계",
-    "note": "4단계 상세"
-   },
-   {
-    "at": "ui/screens/collect.js:69",
-    "how": "observer",
-    "every": "알림 칸(#toast)의 글 · 켜짐이 바뀔 때",
-    "does": "뽑기 연출이 도는 동안 뜬 알림 글을 모아 결과 화면 「받은 소식」 줄에 놓는다(연출 중에는 알림 칸을 가린다)",
-    "kind": "화면엿보기",
-    "removeAt": "5단계",
-    "note": "4단계 뽑기. 보상함 · 받은 소식을 만들 때 toast가 사건을 내면 걷는다"
-   },
-   {
-    "at": "ui/screens/result.js:33",
-    "how": "observer",
-    "every": "알림 칸(#toast)의 글 · 켜짐이 바뀔 때",
-    "does": "결과 창이 떠 있는 동안 뜬 알림 글을 받은 소식(aetherUI.log)에 남긴다(결과 동안 알림 칸은 가린다)",
-    "kind": "화면엿보기",
-    "removeAt": "9단계",
-    "note": "5단계 결과 정산. toast가 사건을 내면 걷는다(뽑기 연출의 같은 관찰자와 함께)"
-   },
-   {
-    "at": "ui/screens/result.js:116",
-    "how": "observer",
-    "every": "결과 창(#res)의 hidden이 바뀔 때",
-    "does": "결과 창이 열리면 정산 칸(#ae-res)을 그린다(showResult를 감싸지 않으려고)",
-    "kind": "화면엿보기",
-    "removeAt": "9단계",
-    "note": "5단계 결과 정산. 9단계에 showResult 사슬을 접을 때 맨 끝에서 UI.res.draw를 부르고 걷는다"
    },
    {
     "at": "ui/screens/tower.js:123",
@@ -11450,15 +11313,6 @@
     "kind": "화면엿보기",
     "removeAt": "9단계",
     "note": "6단계. 첫 화면(규칙 접기 · 캐릭터 줄) · 카드 아이콘 · 위험 눈금 · 시너지 칩 · 상인 차례 · 주시 접기도 여기서 붙인다. 9단계에 towerScreen · towerHome · coMine · coopInfo 사슬을 접을 때 맨 끝에서 UI.tw.frame을 부르고 걷는다"
-   },
-   {
-    "at": "ui/fight.js:69",
-    "how": "observer",
-    "every": "#pause hidden이 바뀔 때",
-    "does": "멈춤 시트가 열리고 닫힐 때 판 정보 줄을 쓰고 그만두기 확인을 처음으로 돌린 뒤 UI 사건 'pz'를 낸다(걸린 상태 st294Draw · 보유 단추 #p-twinv가 듣는다)",
-    "kind": "화면엿보기",
-    "removeAt": null,
-    "note": "8단계: v2.9.4.js 0.5초 엿보기 · v1.9.9.js observer · v2.7.5.js 0.3초 엿보기를 대신한다"
    }
   ],
   "removed": [
@@ -11505,6 +11359,181 @@
     "removed": "7단계",
     "instead": "UI 사건 room · friends · page가 올 때만 같은 지문(방 · 친구 수 · 최근)을 견줘 frDraw를 부른다",
     "note": "파일:줄은 3.4.1 자리다(지금은 없다)"
+   },
+   {
+    "at": "game/v1.8.14.js:12",
+    "how": "observer",
+    "every": "바뀔 때",
+    "does": "새로 붙은 창 단추 글이 「닫기|그만둔다|나중에」면 .shut(어두운 닫기 단추)을 단다",
+    "kind": "화면엿보기",
+    "note": "파일:줄은 8단계 자리다(지금은 없다). 글자 고리 「닫기|그만둔다|나중에」(keepStable)도 함께 걷었다",
+    "removed": "9단계",
+    "instead": "닫기 단추(.go.shut)를 만드는 곳에서 class로 바로 단다(index.html #i-close · #bd-close · #f-close · ui/screens/box.js #ach-out · game/meta.js #kv-out). 관찰자는 걷었다"
+   },
+   {
+    "at": "game/v1.8.14.js:62",
+    "how": "setInterval",
+    "every": "0.4초",
+    "does": "결과 창이 열려 있으면 「같은 상대로 다시」 #again2 보임을 맞춘다",
+    "kind": "화면엿보기",
+    "removeAt": "5단계",
+    "removed": "9단계",
+    "instead": "UI 사건 reg(결과 창이 열릴 때) · room · fight(끝)가 올 때만 #again2 보임을 맞춘다",
+    "note": "파일:줄은 8단계 자리다(지금은 없다)"
+   },
+   {
+    "at": "game/v1.8.7.js:95",
+    "how": "setInterval",
+    "every": "0.7초",
+    "does": "고르는 화면 아래 칸에 「캐릭터가 모자람」 안내 #shortv를 맞춘다(randShort)",
+    "kind": "화면엿보기",
+    "removeAt": "3단계",
+    "removed": "9단계",
+    "instead": "UI 사건 seldraw(drawSel) · sel · pf · page · fight · room · ready가 오면 한 번(setTimeout 0으로 모아) #shortv를 맞춘다",
+    "note": "파일:줄은 8단계 자리다(지금은 없다)"
+   },
+   {
+    "at": "game/v2.7.6.js:18",
+    "how": "setInterval",
+    "every": "1초",
+    "does": "싸우는 중이거나 높이를 고쳐 둔 때 화면 높이를 다시 맞춘다(vhFix)",
+    "kind": "화면엿보기",
+    "removeAt": "3단계",
+    "note": "계획 표에는 1.5초로 적혔다(1.5초는 같은 줄 on(begin)의 setTimeout) 파일:줄은 8단계 자리다(지금은 없다)",
+    "removed": "9단계",
+    "instead": "따로 돌던 1초 시계를 걷고 떠 있는 칸 시계 hud:tick(game/v1.3-1.5.js) 네 번에 한 번(1초) 같은 검사를 한다. 크기 · 전체 화면 · visualViewport · begin 때는 그대로"
+   },
+   {
+    "at": "game/v2.8.0.js:90",
+    "how": "setInterval",
+    "every": "1.5초",
+    "does": "대전 탭 단추에 받을 임무 점 .dot28",
+    "kind": "화면엿보기",
+    "removeAt": "3단계",
+    "removed": "9단계",
+    "instead": "UI 사건 pf · qol · page · fight · ready가 오면 한 번 .dot28을 맞춘다",
+    "note": "파일:줄은 8단계 자리다(지금은 없다)"
+   },
+   {
+    "at": "game/v2.9.4.js:35",
+    "how": "setInterval",
+    "every": "0.8초",
+    "does": "탭 위 재화 줄 .cur294(코인 · 별무리) 글",
+    "kind": "화면엿보기",
+    "removeAt": "3단계",
+    "note": "이름 쥔 타이머: 감싸도 멈추지 않으니 그 파일에서 직접 고친다 파일:줄은 8단계 자리다(지금은 없다)",
+    "removed": "9단계",
+    "instead": "UI 사건 pf · page · fight · ready가 오면 한 번 .cur294 글을 맞춘다"
+   },
+   {
+    "at": "ui/screens/home.js:59",
+    "how": "observer",
+    "every": "옛 나 · 상대 칸(#slot-me · #slot-foe)의 글 · class가 바뀔 때",
+    "does": "홈의 「나 VS 상대」 큰 카드와 싸우기 바의 「누구 vs 누구」 줄을 다음 틀에 다시 그린다(옛 칸 글을 고치는 drawSel 겹 · 무작위 · 상대 편 사람을 그대로 따른다)",
+    "kind": "화면엿보기",
+    "removeAt": "9단계",
+    "note": "3단계 홈. 고르기 시트가 옛 칸을 대신하고 drawSel 겹을 걷는 때(9단계) 사건(UI.on('sel'))으로 바꾼다. 하위 트리 두 칸만 보고 스스로 고치지 않는다 파일:줄은 8단계 자리다(지금은 없다)",
+    "removed": "9단계",
+    "instead": "drawSel(engine.js)이 맨 앞에서 사건 seldraw를 내고 홈이 다음 틀에 그린다(감싼 겹이 다 끝난 뒤)"
+   },
+   {
+    "at": "ui/screens/roster.js:156",
+    "how": "observer",
+    "every": "옛 목록 #list가 다시 그려질 때(drawSel)",
+    "does": "캐릭터 도감 격자를 다음 틀에 다시 그린다(옛 drawSel 겹 · 즐겨찾기 · 무작위 가림을 그대로 따른다)",
+    "kind": "화면엿보기",
+    "removeAt": "9단계",
+    "note": "4단계 도감. drawSel 겹을 걷는 때 사건(UI.on('sel'))으로 바꾼다. 스스로 고치지 않는다 파일:줄은 8단계 자리다(지금은 없다)",
+    "removed": "9단계",
+    "instead": "사건 seldraw(drawSel)를 받아 다음 틀에 그린다"
+   },
+   {
+    "at": "ui/screens/roster.js:157",
+    "how": "observer",
+    "every": "고르기 시트(#ae-pickv)의 hidden이 바뀔 때",
+    "does": "도감이 시트 안팎으로 옮겨질 때 누름 뜻(고르기 · 상세)과 머리를 다시 그린다",
+    "kind": "화면엿보기",
+    "removeAt": "9단계",
+    "note": "4단계 도감. 시트가 사건을 내면 걷는다 파일:줄은 8단계 자리다(지금은 없다)",
+    "removed": "9단계",
+    "instead": "창 등록부 사건 reg(ui/base.js: 등록한 창이 열리고 닫힐 때)에서 ae-pickv를 본다"
+   },
+   {
+    "at": "ui/screens/detail.js:76",
+    "how": "observer",
+    "every": "#info의 hidden이 바뀔 때",
+    "does": "캐릭터 상세의 요약 · 고르기 · 성장 칸을 다시 그린다(옛 info(key)를 감싸지 않는다)",
+    "kind": "화면엿보기",
+    "removeAt": "9단계",
+    "note": "4단계 상세. info 겹을 정리하는 때 사건으로 바꾼다 파일:줄은 8단계 자리다(지금은 없다)",
+    "removed": "9단계",
+    "instead": "창 등록부 사건 reg에서 info를 본다"
+   },
+   {
+    "at": "ui/screens/detail.js:77",
+    "how": "observer",
+    "every": "#i-title · #i-sub 글이 바뀔 때",
+    "does": "상세가 열린 채 다른 캐릭터로 바뀌면(함께 나오는 인물) 그 캐릭터로 다시 그린다",
+    "kind": "화면엿보기",
+    "removeAt": "9단계",
+    "note": "4단계 상세 파일:줄은 8단계 자리다(지금은 없다)",
+    "removed": "9단계",
+    "instead": "info(key)(engine.js)가 맨 앞에서 사건 info를 낸다"
+   },
+   {
+    "at": "ui/screens/collect.js:69",
+    "how": "observer",
+    "every": "알림 칸(#toast)의 글 · 켜짐이 바뀔 때",
+    "does": "뽑기 연출이 도는 동안 뜬 알림 글을 모아 결과 화면 「받은 소식」 줄에 놓는다(연출 중에는 알림 칸을 가린다)",
+    "kind": "화면엿보기",
+    "removeAt": "5단계",
+    "note": "4단계 뽑기. 보상함 · 받은 소식을 만들 때 toast가 사건을 내면 걷는다 파일:줄은 8단계 자리다(지금은 없다)",
+    "removed": "9단계",
+    "instead": "toast(engine.js)가 사건 toast를 내고, 연출 창(tower)이 닫히면 창 등록부 사건 reg로 stale을 부른다"
+   },
+   {
+    "at": "ui/screens/result.js:33",
+    "how": "observer",
+    "every": "알림 칸(#toast)의 글 · 켜짐이 바뀔 때",
+    "does": "결과 창이 떠 있는 동안 뜬 알림 글을 받은 소식(aetherUI.log)에 남긴다(결과 동안 알림 칸은 가린다)",
+    "kind": "화면엿보기",
+    "removeAt": "9단계",
+    "note": "5단계 결과 정산. toast가 사건을 내면 걷는다(뽑기 연출의 같은 관찰자와 함께) 파일:줄은 8단계 자리다(지금은 없다)",
+    "removed": "9단계",
+    "instead": "toast(engine.js)가 사건 toast를 낸다"
+   },
+   {
+    "at": "ui/screens/result.js:116",
+    "how": "observer",
+    "every": "결과 창(#res)의 hidden이 바뀔 때",
+    "does": "결과 창이 열리면 정산 칸(#ae-res)을 그린다(showResult를 감싸지 않으려고)",
+    "kind": "화면엿보기",
+    "removeAt": "9단계",
+    "note": "5단계 결과 정산. 9단계에 showResult 사슬을 접을 때 맨 끝에서 UI.res.draw를 부르고 걷는다 파일:줄은 8단계 자리다(지금은 없다)",
+    "removed": "9단계",
+    "instead": "창 등록부 사건 reg에서 res가 열리고 닫힐 때 shown()을 부른다"
+   },
+   {
+    "at": "game/v1.7.1-1.8.3.js:78",
+    "how": "observer",
+    "every": "바뀔 때",
+    "does": "닉네임 창이 닫히면(body 자식이 바뀌면) 함께 탭 이름 칸 #n-name을 잠근다",
+    "kind": "화면엿보기",
+    "removeAt": null,
+    "note": "계획 표에 없음(1단계 이름 흐름과 함께 볼 것) 파일:줄은 8단계 자리다(지금은 없다)",
+    "removed": "9단계",
+    "instead": "창 등록부 사건 reg에서 nickv · renv가 닫히면 잠근다(body 전체 관찰자를 걷었다)"
+   },
+   {
+    "at": "ui/fight.js:69",
+    "how": "observer",
+    "every": "#pause hidden이 바뀔 때",
+    "does": "멈춤 시트가 열리고 닫힐 때 판 정보 줄을 쓰고 그만두기 확인을 처음으로 돌린 뒤 UI 사건 'pz'를 낸다(걸린 상태 st294Draw · 보유 단추 #p-twinv가 듣는다)",
+    "kind": "화면엿보기",
+    "removeAt": null,
+    "note": "8단계: v2.9.4.js 0.5초 엿보기 · v1.9.9.js observer · v2.7.5.js 0.3초 엿보기를 대신한다 파일:줄은 8단계 자리다(지금은 없다)",
+    "removed": "9단계",
+    "instead": "창 등록부 사건 reg에서 pause가 열리고 닫힐 때 같은 일을 하고 'pz'를 낸다"
    }
   ]
  },
@@ -13145,10 +13174,10 @@
   ],
   "reg_at": {
    "table": "ui/bridge.js:29",
-   "registry": "ui/base.js:136",
+   "registry": "ui/base.js:143",
    "closeAll_start": "game/v1.7.1-1.8.3.js:30",
    "closeAll_begin": "ui/bridge.js:73",
-   "esc_pop": "ui/base.js:164"
+   "esc_pop": "ui/base.js:171"
   },
   "reg_note": "1단계: 25 id 모두 창 등록부에 올렸다(#sel은 바탕). back · esc는 고친 뒤 값(true = 맨 위 창 하나만 닫힘 · stay = 아무것도 바뀌지 않음), 3.4.1 값은 was에 남겼다. 뒤로/Esc는 ui/base.js가 먼저 잡아 둔 자리(옛 처리기보다 먼저)에서 ui/bridge.js가 맨 위 창 하나만 닫고, 열린 등록 창이 없으면 옛 사슬(backStep 12겹)로 넘긴다. 입력 칸이 열린 창 안이면 Esc도 그 창을 닫는다(메뉴 찾기 칸 · 싸움 채팅 칸은 옛 처리 그대로). 판이 시작되면(on(begin) · 손님 clientStart) UI.closeAll이 위에서부터 모두 닫는다"
  },

@@ -338,7 +338,7 @@ function chart(){ const L=ents.filter(e=>e&&e.dealt).map(e=>{ let sum=0,pas=0; f
 function tbl(e){ const rows=Object.entries(e.dealt).sort((a,b)=>b[1]-a[1]); const sum=rows.reduce((s,r)=>s+r[1],0),mx=Math.max(1,...rows.map(r=>r[1]));
   return '<tr><th>스킬</th><th>준 피해</th></tr>'+rows.map(r=>'<tr><td style="background:linear-gradient(90deg,rgba('+TC[e.team]+',.16) '+(100*r[1]/mx).toFixed(1)+'%,transparent 0)">'+esc(r[0])+(passiveOf(e,r[0])?' <span style="color:#7df0d2;font-size:11px">패시브</span>':'')+'</td><td>'+Math.round(r[1])+'</td></tr>').join('')+'<tr><td><b>합계</b> · 초당 '+(sum/Math.max(1,over.t)).toFixed(1)+'</td><td><b>'+Math.round(sum)+'</b></td></tr>'; }
 function showResult(){ if(!over) return; running=false; wakeOff(); $('menu').style.display='none'; const win=!!over.winner&&over.winner.team===0;
-  $('r-small').textContent=over.winner?(win?'VICTORY':'DEFEAT'):(practice?'PRACTICE':'AETHER'); $('r-title').textContent=over.winner?(win?'승리':'패배'):(practice?'연습 끝':'중단'); $('r-sub').textContent=(mode===4?'점령 '+cap[0]+' : '+cap[1]+' · ':'')+(mode>1?'처치 '+score[0]+' : '+score[1]+' · ':'')+over.t.toFixed(1)+'초 · 남은 체력 나 '+Math.ceil(me.hp)+' / 상대 '+Math.ceil(foe.hp);
+  $('r-small').textContent=over.winner?(win?'VICTORY':'DEFEAT'):(practice?'PRACTICE':'AETHER'); $('r-title').textContent=over.winner?(win?'승리':'패배'):(practice?'연습 끝':'중단'); $('res').dataset.result=over.winner?(win?'win':'lose'):(practice?'practice':'stop'); $('r-sub').textContent=(mode===4?'점령 '+cap[0]+' : '+cap[1]+' · ':'')+(mode>1?'처치 '+score[0]+' : '+score[1]+' · ':'')+over.t.toFixed(1)+'초 · 남은 체력 나 '+Math.ceil(me.hp)+' / 상대 '+Math.ceil(foe.hp);
   if(over.winner) sfx(win?'win':'lose'); $('r-me-h').textContent='나 · '+me.c.name; $('r-foe-h').textContent='상대 · '+foe.c.name; $('r-loot').innerHTML=RAID()&&typeof lootHtml==='function'?lootHtml(win):''; $('r-chart').innerHTML=chart(); $('r-me').innerHTML=tbl(me); $('r-foe').innerHTML=tbl(foe); $('res').hidden=false; $('res').scrollTop=0; }
 
 /* ───── 행동 ───── */
@@ -565,7 +565,7 @@ let tab='전사',slot='me';
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));   /* 따옴표까지 바꾼다(속성 값 안에 넣어도 안전하게) */
 const hasK=(o,k)=>o!=null&&(typeof k==='string'||typeof k==='number')&&Object.prototype.hasOwnProperty.call(o,k);   /* '__proto__' 같은 이름에 속지 않고, 정말 그 표에 있는 칸인지 */
 const rate=k=>[...(CARDTEXT[k]||'').matchAll(/#(난이도|파괴력|생존력|기동력|제어력|만족감) \(([^)]+)\)/g)].map(m=>'<span>'+m[1].slice(0,2)+' <b>'+esc(m[2])+'</b></span>').join('');
-function drawSel(){
+function drawSel(){ if(window.UI) UI.emit('seldraw');   /* 고르는 칸 · 목록을 다시 그린다고 알린다(듣는 쪽은 다음 틀에 그린다) */
   { const has2=!xs(slot)&&!!CH[sel[slot]+'_r'],on=has2&&sel[slot+'R']; $('reb').disabled=!has2; $('reb').setAttribute('aria-pressed',on); $('reb').textContent=has2?(on?'재림 켜짐 · '+CH[sel[slot]+'_r'].name.split(', ')[0]:'재림 켜기'):'재림 없음'; $('rebi').disabled=!has2; }
   for(const w of ['me','foe']){ const c=CH[w==='foe'&&RAID()?OPT.mon:kOf(w)],b=$('slot-'+w); b.querySelector('b').textContent=c.name.split(', ')[1]; b.querySelector('span').textContent=c.mon?'보스 몬스터':c.name.split(', ')[0]+' · '+c.grade+' '+c.cls+(c.re?' · 재림':''); b.setAttribute('aria-pressed',slot===w); }
   { const N=TN(); if(xs(slot)&&(N<2||+slot.slice(2)>=N-1)) slot='me';
@@ -622,8 +622,8 @@ bind('s-speed','o-speed','speed','칸/초'); bind('s-atk','o-atk','atkInt','초'
 async function goOri(){ if(FINE) return; try{ const d=document.documentElement,so=screen.orientation,lock=OPT.ori!=='auto'; if((OPT.full||lock)&&!document.fullscreenElement&&d.requestFullscreen) await d.requestFullscreen({navigationUI:'hide'});
   if(so){ if(lock&&so.lock){ const wl=OPT.ori==='land'; await so.lock(wl?'landscape':'portrait'); for(let i=0;i<12&&(innerWidth>innerHeight)!==wl;i++) await new Promise(r=>setTimeout(r,50)); } else if(!lock&&so.unlock) so.unlock(); } }catch(x){} }
 let starting=false; async function launch(){ if(NET.client){ NET.wait(); return; } if(starting) return; starting=true; audioOn(); try{ await Promise.race([goOri(),new Promise(r=>setTimeout(r,1500))]); } finally { starting=false; } begin(); }
-$('start').onclick=()=>launch(); $('again').onclick=()=>launch();   /* 이름으로 부른다(뒤의 판에서 감싼 launch가 듣게) */
-$('back').onclick=()=>{ $('res').hidden=true; $('sel').hidden=false; drawSel(); bgmStart(); };
+/* 큰 단추 #start · #again · #back의 누름은 game/flow.js(fightPress · againPress · backPress) 한 곳에서 단다(4.0: 판마다 감싸던 onclick 사슬을 접었다) */
+
 $('sel').addEventListener('pointerdown',()=>{ if(!$('sel').hidden&&!running) bgmStart(); },{passive:true});
 $('bgmb').onclick=e=>{ e.stopPropagation(); bgmOff=!bgmOff; $('bgmb').textContent=bgmOff?'음악 켜기':'음악 끄기'; if(bgmOff) bgmStop(); else bgmStart(); };
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) bgmStop(); else if(!running&&!$('sel').hidden&&AC) bgmStart(); });
@@ -637,7 +637,7 @@ $('p-zero').onclick=()=>{ dlog=[]; total=0; best=0; me.dealt={}; resume(); };
 $('p-mute').onclick=()=>{ muted=!muted; $('p-mute').textContent=muted?'소리 켜기':'소리 끄기'; };
 /* 그만두기는 두 번 눌러야 한다: 처음 누르면 무엇을 잃는지 보이고(ui/fight.js 멈춤 시트가 _arm을 보고 확인 칸을 연다) 다시 누르면 그만둔다. 시트를 닫으면 처음으로 */
 { const q=$('p-quit'); q.onclick=()=>{ if(!q._arm){ q._arm=1; q.textContent='그만둔다'; if(window.UI) UI.emit('pz:quit',true); return; } q._arm=0; q.textContent='그만두기'; $('pause').hidden=true; paused=false; over={winner:null,t:now}; if(typeof netQuit==='function') netQuit(); showResult(); }; }
-function info(key){ const c=CH[key],[ttl,nm]=c.name.split(', '); $('i-ttl').textContent=ttl; $('i-title').textContent=nm; $('i-sub').textContent=c.grade+' · '+c.cls+' · 체력 '+c.hp+' / 공격 '+c.atk+' (직업 기준값)';
+function info(key){ if(window.UI) UI.emit('info',key); const c=CH[key],[ttl,nm]=c.name.split(', '); $('i-ttl').textContent=ttl; $('i-title').textContent=nm; $('i-sub').textContent=c.grade+' · '+c.cls+' · 체력 '+c.hp+' / 공격 '+c.atk+' (직업 기준값)';
   if(typeof fmtCard==='function') $('i-text').innerHTML=fmtCard(CARDTEXT[key]); else $('i-text').innerHTML=(CARDTEXT[key]||'').split('\n').map(l=>/^\s*#/.test(l)?'<span style="color:var(--muted)">'+esc(l)+'</span>':/^\s*@/.test(l)?'<span style="color:var(--g-seosa)">'+esc(l)+'</span>':esc(l).replace(/'[^']*'/g,m=>'<span style="color:var(--ok)">'+m+'</span>')).join('\n');
   $('i-map').innerHTML='<tr><th>단추</th><th>스킬</th></tr>'+['n1','n2','aw','ult','crouch','x1','x2','x3','x4'].filter(s=>c.skills[s]).map(s=>'<tr><td>'+String(c.skills[s].kind||KIND[s]||'신화').replace('Active-Awaken','각성').replace('Active','일반').replace('Ultimate','궁극')+(s==='n1'?' ①':s==='n2'?' ②':s[0]==='x'?' '+(+s[1]+4)+'번 칸':'')+'</td><td>'+c.skills[s].name+(c.skills[s].need?' · '+c.skills[s].need:'')+'</td></tr>').join('')+(c.altBasic?'<tr><td>기본기</td><td>카드의 기본 공격 변화</td></tr>':'');
   $('i-note').textContent=c.note||'없음. 카드 그대로다.'; $('i-lore').innerHTML=loreHtml(key); if(typeof guideHtml==='function') $('i-guide').innerHTML=guideHtml(key); $('info').hidden=false; $('info').scrollTop=0; }
@@ -670,11 +670,13 @@ addEventListener('resize',()=>{ if(!running) drawMaps(); });
 let page='play';
 function goPage(p){ if(!document.querySelector('section[data-page="'+p+'"]')) return; page=p; document.querySelectorAll('section[data-page]').forEach(x=>x.hidden=x.dataset.page!==p); $('nav').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p)); $('pages').scrollTop=0; if(p==='net'&&typeof drawNet==='function') drawNet(); if(p==='chars') drawSel(); if(window.UI) UI.emit('page',p); }
 $('nav').onclick=e=>{ const b=e.target.closest('button'); if(b) goPage(b.dataset.p); };
-let toastT=0; function toast(t,ms){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('on'),ms||2200); }
+let toastT=0; function toast(t,ms){ const el=$('toast'); el.textContent=t; el.classList.add('on'); if(window.UI) UI.emit('toast',t); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('on'),ms||2200); }
 function uiApply(){ document.documentElement.style.setProperty('--ui',OPT.ui); document.body.classList.toggle('lefty',!!OPT.lefty); if(running){ fit(); draw(); } }
 function drawSum(){ const el=$('sumline'); if(!el) return; const T=practice?1:teamN,a=practice?'연습':mode===6?'레이드 '+T+'명 · '+(CH[OPT.mon]?CH[OPT.mon].name.split(', ')[1]:''):mode===5?'대돌격 · '+(raidBoss()?'내가 마왕':'내가 용사'):mode===7?'3대3 태그매치':(T+'대'+T)+' '+(mode===4?'점령전':mode===3?(T>1?3*T+'처치 선취':'5판 3선승'):(T>1?'섬멸전':'단판')); el.textContent=a+' · '+(OPT.map==='random'?'맵 무작위':(MAPS[OPT.map]||MAPS.basic).name)+(practice?'':' · 컴퓨터 '+['쉬움','보통','어려움'][diff]); }
 /* 뒤로 가기(안드로이드의 뒤로 단추·몸짓): 열린 것부터 하나씩 닫고, 싸우는 중이면 멈춘다. 대전 쪽에서 한 번 더 누르면 앱이 닫힌다 */
-function backStep(){ if(!$('tower').hidden&&!running){ $('tower').hidden=true; return true; } if(!$('build').hidden){ $('build').hidden=true; return true; } if(!$('welcome').hidden){ $('w-close').click(); return true; } if(!$('forge').hidden){ $('forge').hidden=true; return true; } if(!$('info').hidden){ $('info').hidden=true; return true; } if(!$('bench').hidden){ $('b-close').click(); return true; } if(!$('pause').hidden){ $('p-resume').click(); return true; } if(running&&!over){ $('menu').click(); return true; } if(!$('res').hidden){ $('back').click(); return true; } if(page!=='play'){ goPage('play'); return true; } return false; }
+/* 뒤로 · Esc 옛 사슬: 뒤 판 덩어리가 backStep.on에 처리기를 넣는다(나중에 넣은 것이 먼저 돈다 · true를 돌려주면 거기서 끝). 모두 아니면 아래 바탕 차례 */
+function backStep(){ const L=backStep.on; for(let i=L.length-1;i>=0;i--) if(L[i]()) return true; if(!$('tower').hidden&&!running){ $('tower').hidden=true; return true; } if(!$('build').hidden){ $('build').hidden=true; return true; } if(!$('welcome').hidden){ $('w-close').click(); return true; } if(!$('forge').hidden){ $('forge').hidden=true; return true; } if(!$('info').hidden){ $('info').hidden=true; return true; } if(!$('bench').hidden){ $('b-close').click(); return true; } if(!$('pause').hidden){ $('p-resume').click(); return true; } if(running&&!over){ $('menu').click(); return true; } if(!$('res').hidden){ $('back').click(); return true; } if(page!=='play'){ goPage('play'); return true; } return false; }
+backStep.on=[];
 try{ history.replaceState({aether:0},''); history.pushState({aether:1},''); addEventListener('popstate',()=>{ if(backStep()){ try{ history.pushState({aether:1},''); }catch(x){} } else toast('한 번 더 누르면 닫힌다'); }); }catch(x){}
 /* 싸우는 동안에는 화면이 꺼지지 않게 한다(되는 기기에서만) */
 let wake=null; async function wakeOn(){ try{ if(!wake&&navigator.wakeLock&&!document.hidden){ wake=await navigator.wakeLock.request('screen'); wake.addEventListener('release',()=>{ wake=null; }); } }catch(x){ wake=null; } }

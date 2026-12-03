@@ -35,7 +35,7 @@ const twInv=(()=>{ const el=document.createElement('div'); el.className='overlay
   $('twinv-x').addEventListener('click',()=>{ el.hidden=true; });
   return { open(){ $('twinv-b').innerHTML=head('TOWER','보유 권능 및 장비','등반에서 지금 가진 것')+twInvHtml(); el.hidden=false; el.scrollTop=0; }, close(){ el.hidden=true; }, get on(){ return !el.hidden; } }; })();
 /* 뒤로 가기(휴대폰 · Esc)로 닫힌다 */
-{ const bs9=backStep; backStep=function(){ if(twInv.on){ twInv.close(); return true; } return bs9.apply(this,arguments); }; }
+{ backStep.on.push(()=>{ if(twInv.on){ twInv.close(); return true; } return false; }); }
 
 const INVB='<button class="ghost" id="tw-inv" type="button" style="width:100%;margin:2px 0 8px">보유 권능 및 장비</button>';
 /* 방장 · 혼자: 등반 화면(진 화면 빼고)에서 위쪽 한 줄 바로 밑에 */

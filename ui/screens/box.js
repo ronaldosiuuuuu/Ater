@@ -67,7 +67,7 @@
       <div class="ae-acat" id="ach-cat" role="group" aria-label="묶음"><button type="button" data-c="-1" aria-pressed="${String(cat<0)}">전체</button>${C.map(c=>{ const n=c.L.filter(a=>safe(()=>!!PF.ach[a[0]],false)).length; return h`<button type="button" data-c="${String(c.i)}" aria-pressed="${String(cat===c.i)}" class="${n===c.L.length&&n?'full':''}">${ring(n,c.L.length)}<span>${c.name}</span></button>`; })}</div>
       <div class="ae-seg2" id="ach-tab" role="group" aria-label="보기"><button type="button" data-t="all" aria-pressed="${String(tab==='all')}">전체</button><button type="button" data-t="todo" aria-pressed="${String(tab==='todo')}">${'남은 것 '+(all.length-got)}</button><button type="button" data-t="done" aria-pressed="${String(tab==='done')}">${'달성 '+got}</button></div>
       <div class="ae-alist">${UI.raw(list||String(h`<p class="sub">여기에는 아직 없다.</p>`))}</div>
-      <div class="dock"><button class="go" id="ach-out" type="button">닫기</button></div></div>`; };
+      <div class="dock"><button class="go shut" id="ach-out" type="button">닫기</button></div></div>`; };
   const adraw=()=>{ const d=$('achv'); if(!d) return; const w=d.querySelector('.wrap'),top=w?w.scrollTop:0; d.innerHTML=UI.h`${abody()}`; const w2=d.querySelector('.wrap'); if(w2) w2.scrollTop=top; };
   A.open=()=>{ const old=$('achv'); if(old) old.remove(); const d=document.createElement('div'); d.className='overlay ae-achv'; d.id='achv'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','업적');
     document.body.appendChild(d); adraw();

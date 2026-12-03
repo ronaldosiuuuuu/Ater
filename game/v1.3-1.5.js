@@ -208,13 +208,13 @@ function fitSk(){ document.querySelectorAll('#btns .sk .nm').forEach(el=>{ el.st
   /* 자판으로 싸우는 PC에서 Tab이 숨은 스킬 단추를 돌지 않게 */
   document.querySelectorAll('#btns .sk').forEach(b=>b.setAttribute('tabindex','-1')); }
 /* PC: Esc = 뒤로(창 닫기 · 멈춤 풀기 · 멈추기). 맨 위에 뜬 창부터 닫는다 */
-{ const bs3=backStep; backStep=function(){ if(!$('info').hidden&&!['keysv','patchv','achv','bagv','title'].some(id=>document.getElementById(id))){ $('info').hidden=true; return true; } return bs3(); };
+{ backStep.on.push(()=>{ if(!$('info').hidden&&!['keysv','patchv','achv','bagv','title'].some(id=>document.getElementById(id))){ $('info').hidden=true; return true; } return false; });
   addEventListener('keydown',e=>{ if(e.key!=='Escape'||e.repeat) return; const a=document.activeElement; if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; if(backStep()){ e.preventDefault(); e.stopImmediatePropagation(); } },true); }
 /* 소리 · 음악 끄기는 다음에 켤 때도 그대로 */
 { try{ const v=JSON.parse(localStorage.getItem('aetherSound')||'{}'); if(v.m){ muted=true; $('p-mute').textContent='소리 켜기'; } if(v.b){ bgmOff=true; $('bgmb').textContent='음악 켜기'; } }catch(x){}
   const keep=()=>{ try{ localStorage.setItem('aetherSound',JSON.stringify({m:muted?1:0,b:bgmOff?1:0})); }catch(x){} }; $('p-mute').addEventListener('click',()=>setTimeout(keep,0)); $('bgmb').addEventListener('click',()=>setTimeout(keep,0)); }
 /* 결과 화면 '캐릭터 바꾸기'는 캐릭터 탭으로(뒤로 가기 · Esc로 닫을 때는 탭을 그대로 둔다: ui/bridge.js가 사건에 uiKeep을 단다) */
-{ const bk1=$('back').onclick; $('back').onclick=function(ev){ const m=showResult.last; const r=bk1.call(this,ev); if(!m&&!NET.client&&!(TW&&TW.on)&&$('tower').hidden&&!(ev&&ev.uiKeep)) goPage('chars'); return r; }; }
+/* 결과 창 「돌아가기」 뒤 캐릭터 탭으로 가는 것은 game/flow.js backPress에 있다 */
 /* 레이드 결과 화면의 상대 칸은 보스로(가장 가까운 잡몹이 아니라) */
 { const fn0=finish; finish=function(w){ if(!over&&mode===6&&!practice){ const bz=ents.find(o=>o.c&&o.c.mon); if(bz) foe=bz; } return fn0(w); }; }
 /* 뽑기 연출: 카드 쪽을 누르면 한 번에 모두 뒤집고, 한 번 더 누르면 결과로 */

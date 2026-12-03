@@ -200,7 +200,7 @@ body.ae-guest section[data-page="play"]>#freeh,body.ae-guest section[data-page="
 @media (min-width:601px) and (min-height:501px){
   section[data-page="play"]:not([hidden]){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 20px;align-items:start}
   section[data-page="play"]>*{grid-column:2}
-  section[data-page="play"]>#twcard,section[data-page="play"]>#roomc{grid-column:1;grid-row:1 / span 8}
+  section[data-page="play"]>#twcard{grid-column:1;grid-row:1 / span 8}
   section[data-page="play"]>#freeh{margin-top:16px}
   #sel .pages>section{max-width:960px;margin-left:auto;margin-right:auto}
   .ae-entries{grid-template-columns:repeat(2,minmax(0,1fr))}

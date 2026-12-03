@@ -30,8 +30,7 @@
   const seen=new Set();
   R.eat=t=>{ const n=Date.now(); const ok=open()||(shownAt&&n-shownAt<12000)||(expect&&endAt&&n-endAt<3000); if(!ok) return false; const s=String(t||''); if(!seen.has(s)){ seen.add(s); keep(s); } if(open()) dirty(); return true; };
   /* 결과가 떠 있는 동안 뜬 알림 글(임무 받기 · 그 밖)을 모은다. 가린 것은 body.ae-resv(ui/screens.css) */
-  if(typeof MutationObserver!=='undefined'){ const t=$('toast'); if(t) new MutationObserver(()=>{ if(!open()||!t.classList.contains('on')) return; const s=String(t.textContent||'').trim(); if(s&&!seen.has(s)){ seen.add(s); keep(s); } })
-    .observe(t,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['class']}); }
+  UI.on('toast',()=>{ const t=$('toast'); if(!t||!open()||!t.classList.contains('on')) return; const s=String(t.textContent||'').trim(); if(s&&!seen.has(s)){ seen.add(s); keep(s); } });   /* 옛 toast가 사건 'toast'를 낸다 */
 
   /* ── 뼈대: 머리 밑 새 칸 · 자세히 접이 · 단추 줄 ── */
   const frame=()=>{ const res=$('res'); if(!res) return null; const wrap=res.querySelector('.wrap'); if(!wrap) return null;
@@ -113,7 +112,7 @@
   const dirty=()=>{ if(pend) return; pend=setTimeout(()=>{ pend=0; try{ draw(); }catch(e){ later(e); } },60); };
   const shown=()=>{ if(open()){ if(!shownAt){ shownAt=Date.now(); drawn=0; last=''; const d=$('ae-r-more'); if(d) d.open=false; } try{ draw(); }catch(e){ later(e); } }
     else { document.body.classList.remove('ae-resv'); } };
-  if(typeof MutationObserver!=='undefined'){ const r=$('res'); if(r) new MutationObserver(shown).observe(r,{attributes:true,attributeFilter:['hidden']}); }
+  UI.on('reg',e=>{ if(e.open.includes('res')||e.shut.includes('res')) shown(); });   /* 결과 창을 여닫을 때(창 등록부 사건) */
   UI.on('pf',()=>{ if(open()) dirty(); });
   frame();
 

@@ -158,9 +158,9 @@ function roomDiff(){ const cur=new Map(NET.players.map(p=>[p.pid||'host',{name:p
 /* 모두 준비되면 방장에게 알린다 */
 { onMsg('host',{post(pid,d){ if(d&&d.t==='rdy'&&NET.host&&!running){ const [a,n]=readyN(); if(n&&a===n) setTimeout(()=>{ toast('모두 준비됐다 · 싸우기를 누른다',2800); sfx('win'); },300); } }}); }
 /* 큰 단추: 손님 = 준비, 방장 = 아직 준비 안 한 사람이 있으면 한 번 더 눌러 시작 */
-{ let arm=0; const confirmStart=()=>{ const [r,n]=readyN(); if(n&&r<n&&performance.now()>arm){ arm=performance.now()+2600; toast('아직 준비 안 한 사람이 있다 ('+r+'/'+n+') · 한 번 더 누르면 시작',2600); return false; } arm=0; return true; };
-  const st0=$('start').onclick; $('start').onclick=function(e){ if(NET.client&&inRoom()){ readyToggle(); return; } if(NET.host&&inRoom()&&!practice&&!confirmStart()) return; return st0.call(this,e); };
-  const ag0=$('again').onclick; $('again').onclick=function(e){ if(NET.client&&inRoom()){ readyToggle(); return; } if(NET.host&&inRoom()&&!confirmStart()) return; return ag0.call(this,e); }; }
+/* 방장이 한 번 더 눌러 시작하는 것(startOk) · 손님 준비는 game/flow.js의 fightPress · againPress에 있다 */
+
+
 /* 방장 화면의 '상대' 칸: 상대 편에 사람이 있으면 그 사람의 캐릭터를 보여 준다(누르면 안내) */
 { const ds2=drawSel; drawSel=function(){ ds2(); const f=$('slot-foe'); if(!f) return; f.classList.remove('humanfoe'); { const em=f.querySelector('em'); if(em&&em.textContent==='상대 편 · 사람') em.textContent='상대'; } if(NET.host&&inRoom()&&mode!==6){ const L=NET.players.filter(p=>p.team===1); if(L.length&&f.querySelector('b')){ f.classList.add('humanfoe'); f.querySelector('em').textContent='상대 편 · 사람'; f.querySelector('b').textContent=L.map(p=>pName(p.key)).join(' · '); f.querySelector('span').textContent=L.map(p=>p.name||'손님').join(' · '); } }
     /* 다른 사람이 고른 캐릭터에 이름표 */ if(inRoom()){ const mine=myP(); for(const p of NET.players){ if(p===mine||!p.key) continue; document.querySelectorAll('#list .ch button.pick[data-k="'+CSS.escape(String(p.key))+'"] .ttl').forEach(t=>{ if(!t.querySelector('.rpick')) t.insertAdjacentHTML('beforeend','<span class="rpick">'+esc(p.name||'손님')+'</span>'); }); } } };

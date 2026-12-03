@@ -72,9 +72,8 @@
     try{ draw(); }catch(e){ later(e); }
     if(k&&UI.vm.dexSeen){ const was=safe(()=>UI.vm.dexVM().isNew[k],0); UI.vm.dexSeen(k); if(was){ if(UI.dex) UI.dex.draw(); if(UI.shell&&UI.shell.draw) UI.shell.draw(); } } };
   let raf=0; const soon=()=>{ if(raf) return; raf=(window.requestAnimationFrame||setTimeout)(()=>{ raf=0; sync(); }); };
-  if(typeof MutationObserver!=='undefined'){ const v=$('info'),t=$('i-title'),s=$('i-sub');
-    if(v) new MutationObserver(soon).observe(v,{attributes:true,attributeFilter:['hidden']});
-    for(const n of [t,s]) if(n) new MutationObserver(soon).observe(n,{childList:true,characterData:true,subtree:true}); }
+  UI.on('info',soon);   /* 옛 info(key)가 다른 캐릭터를 채울 때 */
+  UI.on('reg',e=>{ if(e.open.includes('info')||e.shut.includes('info')) soon(); });   /* 상세 창을 여닫을 때(창 등록부 사건) */
   for(const ev of ['pf','qol','sel','room']) UI.on(ev,()=>{ const v=$('info'); if(v&&!v.hidden) soon(); });
 
   /* ── 누름 ── */

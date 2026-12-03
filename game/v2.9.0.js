@@ -272,7 +272,7 @@ const YHC={last:null,unread:0};
 { const cs=window.chatShow; window.chatShow=m=>{ const r=cs(m); try{ if(m&&m.text&&YS&&YS.mode!=='ai'&&$('yh')&&!$('yh').hidden){ YHC.last={name:cleanName(m.name)||'손님',text:cleanText(m.text,80)}; const mine=m.pid===(NET.host?'host':NET.pid); if(!mine&&!document.getElementById('chatv')) YHC.unread++; yhDraw();
       /* 결투 화면에 채팅 줄이 있으니 아래 알림은 띄우지 않는다(확정 단추를 가린다) */ const t=$('toast'); if(t&&t.textContent.indexOf('💬')===0) t.classList.remove('on'); } }catch(x){} return r; }; }
 /* 뒤로 가기: 도감 · 덱 창은 닫고, 결투 중에는 화면을 지킨다(끝난 판은 닫는다) */
-if(typeof backStep==='function'){ const bs=backStep; backStep=function(){ const sh=$('yh-sheet'); if(sh&&!sh.hidden){ sh.hidden=true; sh.dataset.mode=''; YHE=null; return true; } const el=$('yh'); if(YS&&el&&!el.hidden&&!document.getElementById('chatv')){ if(YS.v&&YS.v.over){ if(YS.mode!=='ai') yhSend({a:'quit',id:YS.id}); yhClose(); } else toast('결투 중이다 · 나가려면 위의 「그만두기」를 누른다',2200); return true; } return bs.apply(this,arguments); }; }
+if(typeof backStep==='function'){ backStep.on.push(()=>{ const sh=$('yh-sheet'); if(sh&&!sh.hidden){ sh.hidden=true; sh.dataset.mode=''; YHE=null; return true; } const el=$('yh'); if(YS&&el&&!el.hidden&&!document.getElementById('chatv')){ if(YS.v&&YS.v.over){ if(YS.mode!=='ai') yhSend({a:'quit',id:YS.id}); yhClose(); } else toast('결투 중이다 · 나가려면 위의 「그만두기」를 누른다',2200); return true; } return false; }); }
 /* 기록 지우기: 유희 전적도 지운다(덱은 남긴다) */
 { const ra=resetAll; resetAll=function(){ try{ YHD.rec={aw:0,al:0,ad:0,fw:0,fl:0,fd:0}; YHD.day=''; yhSave(); }catch(x){} return ra.apply(this,arguments); }; }
 /* 싸움이 시작되면 열려 있던 결투 화면은 접는다(컴퓨터와 하던 판은 그대로 끝난다) */
