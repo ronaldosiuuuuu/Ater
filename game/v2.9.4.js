@@ -11,7 +11,7 @@ function st294Draw(){ const pz=$('pause'); if(!pz||pz.hidden||!running||!me) ret
   const row=(who,e)=>{ const d=document.createElement('div'); d.className='who'; const b=document.createElement('b'); b.textContent=who; d.appendChild(b); let L=[]; try{ L=e&&!e.dead?stateList(e):[]; }catch(x){} L=L.filter(s=>s&&s[0]).slice(0,10);
     if(!L.length){ const em=document.createElement('em'); em.textContent=e&&e.dead?'쓰러졌다':'걸린 상태 없음'; d.appendChild(em); } for(const s of L){ const sp=document.createElement('span'); const t=+s[1]; sp.textContent=String(s[0])+(Number.isFinite(t)&&t>0&&t<600?' '+(t<10?t.toFixed(1):Math.round(t))+'초':''); d.appendChild(sp); } return d; };
   const h=document.createElement('h3'); h.textContent='지금 걸린 상태'; box.replaceChildren(h,row('나',me),row('상대',foe&&foe!==me?foe:null)); }
-setInterval(()=>{ try{ st294Draw(); }catch(x){} },500);
+UI.on('pz',open=>{ if(open) st294Draw(); });   /* 멈춤 시트를 열 때 한 번(ui/fight.js) */
 
 /* ── 3) 등반 체력 막대 · 4) 방금 싸움 요약 · 5) 쓰러진 화면 요약 ── */
 const RUN294={hp0:null,max0:0,coin0:0,star0:0,earn:0,line:null,fl:0};

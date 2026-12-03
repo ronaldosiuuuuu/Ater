@@ -11,8 +11,8 @@
 { const tg=towerGo; towerGo=function(){ const r=tg.apply(this,arguments); try{ if(typeof TW!=='undefined'&&TW&&TW.on&&!NET.client&&!TW.mid){ TW.mid=1; twStore(); } }catch(x){} return r; }; }
 { const st=twSettle; twSettle=function(w){ try{ if(typeof TW!=='undefined'&&TW&&TW.on&&!TW.fin) delete TW.mid; }catch(x){} return st.apply(this,arguments); }; }
 { const ts=towerStart; towerStart=function(resume){ const r=ts.apply(this,arguments); try{ if(resume&&typeof TW!=='undefined'&&TW&&TW.mid){ delete TW.mid; const k=TWB.quitHp; TW.hp=Math.max(1,Math.round((TW.hp==null?twMax():TW.hp)*k)); if(TW.php) for(const s of Object.keys(TW.php)) if(TW.php[s]!=null) TW.php[s]=Math.max(1,Math.round(TW.php[s]*k)); try{ if(TW.co&&typeof coWith==='function'){ TW.php=TW.php||{}; for(const s of Object.keys(TW.co)) if(TW.php[s]==null){ let mx=0; coWith(s,TW.co[s].key||TW.key,()=>{ mx=twMax(); }); if(mx>0) TW.php[s]=Math.max(1,Math.round(mx*k)); } } }catch(x){} twStore(); toast('싸우던 중에 나갔던 등반이다 · 체력이 '+Math.round(k*100)+'%만 남았다',4600); if(!$('tower').hidden&&!running) towerScreen(); } }catch(x){ console.error('등반 이어 하기 2.7.5',x); } return r; }; }
-/* 멈춤 창의 그만두기 단추에 알린다 */
-setInterval(()=>{ try{ const b=$('p-quit'); if(!b||!b.offsetParent) return; const live=typeof TW!=='undefined'&&TW&&TW.on&&running&&!NET.client; if(live&&b.textContent==='그만두기') b.textContent='그만두기 (등반이 여기서 끝난다)'; else if(live&&b.textContent==='한 번 더 누르면 그만둔다') b.textContent='한 번 더 누르면 등반이 끝난다'; else if(!live&&/등반이/.test(b.textContent)) b.textContent='그만두기'; }catch(x){} },300);
+/* 멈춤 창의 그만두기는 무엇을 잃는지(등반이면 「등반이 여기서 끝난다」) 묻고 한 번 더 눌러 확정한다:
+   ui/fight.js 멈춤 시트(8단계에 0.3초 엿보기를 걷었다) */
 
 /* ── 2) 함께하는 사람 칸 ── */
 /* 모양(CSS)은 ui/legacy.css로 옮겼다 */

@@ -324,10 +324,10 @@ function begin(){ loop.err=null; bgmStop(); chaosUntil=0; banner=null; parts=[];
 function uiBegin(){
   document.body.classList.toggle('xs',!!me.c.skills.x1);
   document.querySelectorAll('.ponly').forEach(x=>x.hidden=!practice);
-  $('hb-me').querySelector('.nm').textContent=me.c.name; $('hb-foe').querySelector('.nm').textContent=foe.c.name;
+  for(const [id,e] of [['hb-me',me],['hb-foe',foe]]){ const n=$(id).querySelector('.nm'); n._t=e.c.name; n.textContent=e.c.name; }   /* 이름은 hud()가 setT로 고친다(화면용 상대는 ui/fight.js) */
   document.querySelectorAll('.sk').forEach(b=>{ const s=b.dataset.s; b.className='sk';
     if(s==='b'){ b.innerHTML='기본기<small>공격 '+(+me.atk||0)+'</small><span class="cd"></span>'; return; } if(s==='jump'){ b.innerHTML='점프<small>1.25칸</small><span class="cd"></span>'; return; }
-    const k=me.c.skills[s]; b.style.visibility=k?'visible':'hidden'; if(k) b.innerHTML=esc(k.name)+'<small class="kind">'+esc(k.kind||KIND[s])+(k.cd>=1?' '+k.cd+'초':'')+'</small><small class="need">'+esc(k.need||'')+'</small><span class="cd"></span>'; });
+    const k=me.c.skills[s]; b.hidden=!k; if(k) b.innerHTML=esc(k.name)+'<small class="kind">'+esc(k.kind||KIND[s])+(k.cd>=1?' '+k.cd+'초':'')+'</small><small class="need">'+esc(k.need||'')+'</small><span class="cd"></span>'; });
 }
 function sand(e){ e.max=e.hp=sandInf?1e9:sandHp; e.sand=true; }
 function finish(winner){ if(over) return; over={winner,t:now}; if(benching) return; fire('end',winner); setTimeout(showResult,900); }
@@ -385,7 +385,7 @@ function think(e,dt,noAct){ const t=seen(e); e.ai.sideT-=dt; if(e.ai.sideT<=0){ 
 
 /* ───── 한 장면 ───── */
 let last=0; const stick={x:0,y:0}; const held={}; let aimS=null,PH=false,mini=null;
-function step(dt){ now+=dt; if(TN()>1){ const f=foes(me)[0]; if(f&&f!==foe){ foe=f; $('hb-foe').querySelector('.nm').textContent=foe.c.name; } }
+function step(dt){ now+=dt; if(TN()>1){ const f=foes(me)[0]; if(f&&f!==foe) foe=f; }
   for(let i=0;i<Q.length;i++) if(Q[i].t<=now){ const q=Q.splice(i--,1)[0]; if(!over) q.fn(); }
   for(const e of ents){ if(e.dead) continue;
     const ended=e.st.filter(s=>s.until<=now); e.st=e.st.filter(s=>s.until>now); ended.forEach(s=>s.end&&!over&&s.end()); e.sh=e.sh.filter(s=>s.until>now);
@@ -504,10 +504,10 @@ function draw(){ g.setTransform(dpr*cell,0,0,dpr*cell,0,0); g.fillStyle='#060917
       g.font='700 .5px "Gothic A1",sans-serif'; g.textAlign='center'; g.fillStyle='#ff7d8c'; g.fillText(Math.round(dist(me,foe))+'칸',Math.max(1.2,Math.min(VW-1.2,px-Math.cos(a)*1.1)),Math.max(.9,Math.min(VH-.4,py-Math.sin(a)*1.1+.2))); } }
   fire('draw:screen'); g.globalAlpha=1; hud(); }
 const SKB=[...document.querySelectorAll('.sk')]; const setT=(el,v)=>{ if(el._t!==v){ el._t=v; el.textContent=v; } },setS=(el,p,v)=>{ const k='_s'+p; if(el[k]!==v){ el[k]=v; el.style[p]=v; } };
-function hud(){ for(const [id,e] of [['hb-me',me],['hb-foe',foe]]){ const b=$(id),sh=e.sh.reduce((s,x)=>s+x.v,0); setT(b.querySelector('.rs'),(e.max>=1e9?'∞':Math.ceil(e.hp)+'/'+e.max)+' · '+e.c.hud(e));
-    { const L=e.dead?[]:stateList(e),h=L.map(x=>'<span'+(x[2]?' class="g"':'')+'>'+esc(x[0])+(+x[1]>0?'<b>'+(+x[1]).toFixed(+x[1]<10?1:0)+'</b>':'')+'</span>').join(''),el=b.querySelector('.stt'); if(el._h!==h){ el.innerHTML=h; el._h=h; }
+function hud(){ const F=window.UI&&UI.fight?UI.fight.foe(foe):foe; /* 체력 줄의 상대는 화면용(F, ui/fight.js가 자주 바뀌지 않게 고른다). 【상태】 알림과 소리는 셈의 foe 그대로 장면마다 */ for(const [id,e,d] of [['hb-me',me,me],['hb-foe',foe,F||foe]]){ const b=$(id),sh=d.sh.reduce((s,x)=>s+x.v,0); setT(b.querySelector('.nm'),d.c.name); setT(b.querySelector('.rs'),String(d.c.hud(d)||'').replace(/\s*·\s*$/,'')); setT(b.querySelector('.hpn'),d.max>=1e9?'∞':Math.ceil(d.hp)+' / '+d.max);
+    { const L=e.dead?[]:stateList(e),LD=d===e?L:(d.dead?[]:stateList(d)),h=LD.map(x=>'<span'+(x[2]?' class="g"':'')+'>'+esc(x[0])+(+x[1]>0?'<b>'+(+x[1]).toFixed(+x[1]<10?1:0)+'</b>':'')+'</span>').join(''),el=b.querySelector('.stt'); if(el._h!==h){ el.innerHTML=h; el._h=h; }
       const names=new Set(L.filter(x=>!x[2]).map(x=>x[0].replace(/ \d+회?$/,''))); if(e.prevSt){ names.forEach(n=>{ if(!e.prevSt.has(n)){ say(e,'【'+n+'】','#f6e2ae'); if(e===me) sfx('shield'); } }); } e.prevSt=names; }
-    const hpw=(100*e.hp/e.max).toFixed(1)+'%',s=b.querySelector('.sh'); setS(b.querySelector('.fill'),'width',hpw); setS(s,'left',hpw); setS(s,'width',Math.min(100-100*e.hp/e.max,100*sh/e.max).toFixed(1)+'%'); }
+    const hpw=(100*d.hp/d.max).toFixed(1)+'%',s=b.querySelector('.sh'); setS(b.querySelector('.fill'),'width',hpw); setS(s,'left',hpw); setS(s,'width',Math.min(100-100*d.hp/d.max,100*sh/d.max).toFixed(1)+'%'); }
   SKB.forEach(b=>{ const s=b.dataset.s; if(s==='jump'){ b.classList.toggle('off',!canMove(me)||me.z>0.01||!!has(me,'nojump')); return; }
     const k=s==='b'?null:me.c.skills[s]; if(s!=='b'&&!k) return; const fr=practice&&pFree&&s==='ult',used=s==='ult'&&me.ultUsed&&!fr,cd=me.cd[s],ok=fr||(!used&&(!k||!k.can||k.can(me))); if(used){ const n=b.querySelector('.need'); if(n.textContent!=='한 번 씀') n.textContent='한 번 씀'; }
     const usable=canUse(me)||(k&&k.whileChant&&canAct(me))||(s==='b'&&canAct(me)&&me.chant<=now);
@@ -635,8 +635,8 @@ $('p-free').onclick=()=>{ pFree=!pFree; $('p-free').textContent='궁극기 조�
 $('p-heal').onclick=()=>{ me.hp=me.max; foe.hp=foe.max; resume(); };
 $('p-zero').onclick=()=>{ dlog=[]; total=0; best=0; me.dealt={}; resume(); };
 $('p-mute').onclick=()=>{ muted=!muted; $('p-mute').textContent=muted?'소리 켜기':'소리 끄기'; };
-/* 그만두기는 두 번 눌러야 한다 */
-{ let armed=0; $('p-quit').onclick=()=>{ const t=performance.now(); if(t-armed>2600){ armed=t; $('p-quit').textContent='한 번 더 누르면 그만둔다'; setTimeout(()=>{ $('p-quit').textContent='그만두기'; },2600); return; } armed=0; $('p-quit').textContent='그만두기'; $('pause').hidden=true; paused=false; over={winner:null,t:now}; if(typeof netQuit==='function') netQuit(); showResult(); }; }
+/* 그만두기는 두 번 눌러야 한다: 처음 누르면 무엇을 잃는지 보이고(ui/fight.js 멈춤 시트가 _arm을 보고 확인 칸을 연다) 다시 누르면 그만둔다. 시트를 닫으면 처음으로 */
+{ const q=$('p-quit'); q.onclick=()=>{ if(!q._arm){ q._arm=1; q.textContent='그만둔다'; if(window.UI) UI.emit('pz:quit',true); return; } q._arm=0; q.textContent='그만두기'; $('pause').hidden=true; paused=false; over={winner:null,t:now}; if(typeof netQuit==='function') netQuit(); showResult(); }; }
 function info(key){ const c=CH[key],[ttl,nm]=c.name.split(', '); $('i-ttl').textContent=ttl; $('i-title').textContent=nm; $('i-sub').textContent=c.grade+' · '+c.cls+' · 체력 '+c.hp+' / 공격 '+c.atk+' (직업 기준값)';
   if(typeof fmtCard==='function') $('i-text').innerHTML=fmtCard(CARDTEXT[key]); else $('i-text').innerHTML=(CARDTEXT[key]||'').split('\n').map(l=>/^\s*#/.test(l)?'<span style="color:var(--muted)">'+esc(l)+'</span>':/^\s*@/.test(l)?'<span style="color:var(--g-seosa)">'+esc(l)+'</span>':esc(l).replace(/'[^']*'/g,m=>'<span style="color:var(--ok)">'+m+'</span>')).join('\n');
   $('i-map').innerHTML='<tr><th>단추</th><th>스킬</th></tr>'+['n1','n2','aw','ult','crouch','x1','x2','x3','x4'].filter(s=>c.skills[s]).map(s=>'<tr><td>'+String(c.skills[s].kind||KIND[s]||'신화').replace('Active-Awaken','각성').replace('Active','일반').replace('Ultimate','궁극')+(s==='n1'?' ①':s==='n2'?' ②':s[0]==='x'?' '+(+s[1]+4)+'번 칸':'')+'</td><td>'+c.skills[s].name+(c.skills[s].need?' · '+c.skills[s].need:'')+'</td></tr>').join('')+(c.altBasic?'<tr><td>기본기</td><td>카드의 기본 공격 변화</td></tr>':'');

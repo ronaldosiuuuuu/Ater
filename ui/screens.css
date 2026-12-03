@@ -1052,3 +1052,108 @@ body:not(.land) #yh .yh-low>.ae-yend{order:1;flex:none}
   section.ae-net:not(.ae-inroom) .ae-nside>.ae-nchat{display:none}
   .ae-nside>.ae-nchat .ae-clog{min-height:120px}
 }
+
+/* ━━━━ 싸움 HUD(ui/fight.js · 8단계) ━━━━
+   위 한 줄: 나 | 가운데(≡ 자리 · 판 시간) | 상대. 상대 줄은 거울처럼 오른쪽에서 줄어든다. #hud에는 z-index를 주지 않는다(≡는 #hud 밖 고정 단추).
+   스킬 단추: 숨은 단추는 자리를 먹지 않고(빈칸 없음) 줄마다 남은 폭을 나눠 채운다. 이름은 위, 대기 초는 아래 작게, 쓸기는 테 고리로 그린다
+   (--p는 text.js가 3장면마다 · 2% 넘게 바뀔 때만 쓴다. 기본 공격은 얇은 테만, 숫자는 쓰지 않는다). */
+#hud{grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);gap:0 8px;padding:calc(6px + env(safe-area-inset-top)) 10px 5px;align-items:start;background:linear-gradient(var(--bg-2),var(--bg-1))}
+body.qchat:not(.land) #hud,body.qchat #hud{padding-right:10px;grid-template-columns:minmax(0,1fr) 104px minmax(0,1fr)}
+#hb-me{order:-1}#hud>.ae-hmid{order:0}#hb-foe{order:1}
+.ae-hmid{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:56px;padding-bottom:1px}
+#hud>.ae-hmid{position:relative}
+.ae-hmid #ping28{position:absolute;top:100%;left:50%;right:auto;transform:translateX(-50%);margin-top:2px;white-space:nowrap}   /* 손님 지연 시간: 가운데 칸 밑(ui/fight.js가 옮긴다) */
+.ae-hmid .tm{font:800 var(--t1)/1 var(--font-body);color:var(--ink-2);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+#hud .bar{grid-template-columns:minmax(0,1fr);gap:3px;align-items:center;min-width:0;font-size:var(--t1)}
+#hud .bar .nm{font:800 var(--t2)/1.25 var(--font-body);color:var(--ink-1)}
+#hud .bar .tr{grid-column:auto;height:16px;border-radius:5px;clip-path:none;overflow:hidden;background:var(--bar-bg);box-shadow:inset 0 0 0 1px var(--line-1)}
+#hud .bar .fill{border-radius:5px 0 0 5px}
+#hud .bar .hpn{position:absolute;inset:0;z-index:1;display:block;text-align:center;font:800 var(--t1)/16px var(--font-body);color:var(--ink-1);font-variant-numeric:tabular-nums;text-shadow:0 1px 2px var(--shade);white-space:nowrap;overflow:hidden}
+#hud .bar .rs{max-width:none;min-width:0;min-height:1.2em;font:700 var(--t1)/1.2 var(--font-body);color:var(--ink-3)}
+#hud .bar .nm{min-height:1.25em}   /* 글이 비어도 줄 높이는 그대로(판 중에 #hud 높이가 바뀌면 경기장을 다시 재고 그림을 한 번 더 그린다) */
+#hud .bar .stt{grid-column:auto;height:18px}
+#hud .bar .nm{order:0}#hud .bar .tr{order:1}#hud .bar .rs{order:2}#hud .bar .stt{order:3}
+#hb-foe{text-align:right}
+#hb-foe .tr{transform:scaleX(-1)}#hb-foe .hpn{transform:scaleX(-1)}
+#hb-foe .stt{justify-content:flex-end}
+/* ≡: 위 가운데(가로 · 세로 · PC 모두). 빠른 채팅(#qcb)은 그 오른쪽 */
+#menu{left:50%;right:auto;margin-left:-22px;background:var(--bg-3);border-color:var(--line-2);color:var(--ink-1)}
+body.pc #menu{right:auto}
+body.qchat #menu,body.land.qchat #menu{margin-left:-48px}
+body.qchat #qcb,body.pc.qchat #qcb,body.land.qchat #qcb{left:calc(50% + 4px);right:auto}
+/* 가로: 위 한 줄은 그대로 겹쳐 뜨고(경기장 위), 이름과 게이지 글을 한 줄에 */
+body.land #hud{grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);gap:0 8px;padding:calc(4px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:linear-gradient(var(--bar-bg),transparent)}
+body.land.qchat #hud{grid-template-columns:minmax(0,1fr) 104px minmax(0,1fr);column-gap:8px}
+body.land #hud .bar{grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}
+body.land #hud .bar .tr,body.land #hud .bar .stt{grid-column:1 / -1}
+body.land #hud .bar .rs{max-width:24vw}
+body.land #hud .bar .rs{order:0}body.land #hb-foe .nm{order:1}body.land #hb-foe .rs{text-align:left}body.land #hud .bar .tr{order:2}body.land #hud .bar .stt{order:3}
+body.land .ae-hmid{min-height:0;align-self:start;padding-top:46px}
+/* 스킬 단추: 흐름(빈칸 없음). 세로는 한 줄에 셋, 가로는 넷, 기본 공격은 남은 폭을 넓게 */
+#btns{display:flex;flex-wrap:wrap;align-content:stretch;gap:6px}
+#btns .sk[hidden]{display:none}
+#btns .sk{flex:1 1 calc(33.333% - 6px);min-width:0;min-height:44px}
+#btns .sk[data-s="b"]{flex:2 1 calc(66% - 6px)}
+#btns .sk[data-s="aw"]{order:1}#btns .sk[data-s="ult"]{order:2}#btns .sk[data-s="jump"]{order:3}#btns .sk[data-s="n1"]{order:4}#btns .sk[data-s="n2"]{order:5}
+#btns .sk[data-s="x1"]{order:6}#btns .sk[data-s="x2"]{order:7}#btns .sk[data-s="x3"]{order:8}#btns .sk[data-s="x4"]{order:9}#btns .sk[data-s="crouch"]{order:10}#btns .sk[data-s="b"]{order:20}
+body.land #btns .sk{flex-basis:calc(25% - 6px)}
+body.land #btns .sk[data-s="b"]{flex-basis:calc(50% - 6px)}
+/* PC: 한 줄, 1~8 차례(n1 n2 aw ult x1~x4), 그다음 웅크리기 · 점프 · 기본 공격 */
+body.pc #btns{flex-wrap:nowrap}
+body.pc #btns .sk,body.pc #btns .sk[data-s="b"]{flex:1 1 0}
+body.pc #btns .sk[data-s="n1"]{order:1}body.pc #btns .sk[data-s="n2"]{order:2}body.pc #btns .sk[data-s="aw"]{order:3}body.pc #btns .sk[data-s="ult"]{order:4}
+body.pc #btns .sk[data-s="x1"]{order:5}body.pc #btns .sk[data-s="x2"]{order:6}body.pc #btns .sk[data-s="x3"]{order:7}body.pc #btns .sk[data-s="x4"]{order:8}
+body.pc #btns .sk[data-s="crouch"]{order:9}body.pc #btns .sk[data-s="jump"]{order:10}body.pc #btns .sk[data-s="b"]{order:11}
+/* 대기: 이름은 그대로 보이고, 남은 초는 아래 작은 줄(종류 글 자리), 둘레 테가 차오른다 */
+#btns .sk.cool .cd{position:static;display:block;inset:auto;background:none;font:800 .95em/1.1 var(--font-body);color:var(--kc);text-shadow:0 1px 0 var(--shade);letter-spacing:0;font-variant-numeric:tabular-nums;z-index:1}
+#btns .sk.cool small.kind{display:none}
+#btns .sk.cool::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:1;background:conic-gradient(var(--kc) calc((1 - var(--p,0))*1turn),var(--line-1) 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+#btns .sk[data-s="b"].cool .cd{display:none}
+#btns .sk[data-s="b"].cool small.kind{display:block}
+#btns .sk[data-s="b"].cool::after{padding:1px;opacity:.7}
+/* 궁극기: 바깥 금빛 고리(준비되면 빛난다) */
+#btns .sk[data-s="ult"]{box-shadow:0 0 0 2px var(--gold-line)}
+#btns .sk[data-s="ult"].ready{box-shadow:0 0 0 2px var(--gold),0 0 16px var(--gold-glow)}
+
+/* ━━━━ 멈춤 시트(ui/fight.js · 8단계) ━━━━
+   #pause는 아래에서 올라오는 반투명 시트(흐림 효과는 쓰지 않는다: 손님은 멈춤 중에도 그림이 돈다). 차례: 머리 · 판 정보 · 계속 · 걸린 상태 · 스킬 카드와 도구 · 빠른 설정 · 그만두기.
+   손님(.ae-pzg)은 반 높이. 노드 · id는 그대로 두고 차례(order)만 바꾼다. */
+#pause.ae-pz{background:var(--scrim-lo)}
+#pause.ae-pz>.wrap{max-width:620px;max-height:80%;padding-top:8px;gap:8px;align-content:start;background:var(--bg-2);border-color:var(--line-2)}
+#pause.ae-pz>.wrap::before{content:"";grid-column:1 / -1;justify-self:center;width:40px;height:4px;border-radius:var(--r-pill);background:var(--line-2);order:-10}
+#pause.ae-pz>.wrap>header{order:-9;margin:0;padding:2px 0 0}
+#pause.ae-pz>.wrap>header .rule{display:none}
+#pause.ae-pz>.wrap>header h1{font-size:var(--t5)}
+#pause.ae-pz>.wrap>header p{margin:2px 0 0}
+#pause.ae-pz:not(.ae-pzg)>.wrap>header p{display:none}   /* 「스킬과 조작키를 보고…」는 단추가 말한다. 손님은 「싸움은 계속된다」를 보인다 */
+#pause.ae-pz>.wrap>.dock{background:none;border:0;box-shadow:none;padding:0}
+body.land #pause.ae-pz>.wrap>header small{display:none}
+body.land #pause.ae-pz>.wrap>header h1{font-size:var(--t4)}
+.ae-pzi{order:-8;grid-column:1 / -1;margin:0;text-align:center;font:700 var(--t2)/1.4 var(--font-body);color:var(--ink-2);font-variant-numeric:tabular-nums}
+#pause.ae-pz>.wrap>.dock{order:-7;margin:2px 0 0}
+#pause.ae-pz #p-st294{order:-6;margin:0}
+#pause.ae-pz>.wrap>details{order:5}
+#pause.ae-pz>.wrap>.ae-pzq{order:6}
+#pause.ae-pz>.wrap>#p-quit{order:7;margin-top:2px}
+.ae-pzq{grid-column:1 / -1;display:grid;gap:4px;padding:10px 12px;border:1px solid var(--danger);border-radius:var(--r2);background:var(--danger-a)}
+.ae-pzq[hidden]{display:none}
+.ae-pzq b{font:800 var(--t2)/1.3 var(--font-body);color:var(--danger)}
+.ae-pzq span{font:600 var(--t3)/1.45 var(--font-body);color:var(--ink-1)}
+.ae-pzq span::before{content:"· ";color:var(--danger)}
+.ae-pzq button{margin:6px 0 0;min-height:44px}
+#pause.ae-pz #p-quit.ae-arm{background:var(--danger);color:var(--bg-1);border-color:var(--danger)}
+/* 손님: 반 높이 · 싸움은 계속된다 */
+#pause.ae-pz.ae-pzg{background:var(--scrim-xlo)}
+#pause.ae-pz.ae-pzg>.wrap{max-height:55%}
+/* 가로(낮은 화면): 시트를 조금 더 높이 쓴다 */
+body.land #pause.ae-pz>.wrap{max-height:92%}
+body.land #pause.ae-pz.ae-pzg>.wrap{max-height:70%}
+
+/* ━━━━ 끝 도장(ui/fight.js) ━━━━ 판이 끝나는 순간 경기장 가운데. 누르지 않는다 */
+#stage{position:relative}
+.ae-endst{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.ae-endst b{display:grid;place-items:center;width:132px;height:132px;border-radius:50%;border:4px double var(--gold);color:var(--gold-hi);background:radial-gradient(circle,var(--stamp-bg) 55%,var(--stamp-bg-lo));box-shadow:var(--glow-gold);font:800 var(--t-stamp)/1 var(--font-display);letter-spacing:.04em;transform:rotate(-8deg)}
+.ae-endst.lose b{border-color:var(--foe);color:var(--foe);box-shadow:0 0 18px var(--foe-a)}
+@media (prefers-reduced-motion:no-preference){ .ae-endst b{animation:aeEndSt var(--d-moment) var(--ease-pop) both} }
+@keyframes aeEndSt{from{opacity:0;transform:rotate(-8deg) scale(1.8)}to{opacity:1;transform:rotate(-8deg) scale(1)}}
+body.rm .ae-endst b{animation:none}
