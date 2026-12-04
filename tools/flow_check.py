@@ -688,10 +688,10 @@ def favrand_scene(side):
             if not g.click('#ae-dex .favb[data-fav="%s"]' % k):
                 g.must('#list .favb[data-fav="%s"]' % k, '즐겨찾기')
             g.tick(100)
-        if g.click('#ae-dex [data-a="dex-f"]'):   # 거르기 · 무작위 시트의 단추가 옛 #randme · #rand를 누른다(시트를 여는 것은 바로 되므로 시간을 더 흘리지 않는다 · 앞 판과 같은 때)
+        if g.click('#ae-dex [data-a="dex-f"]'):   # 필터 · 무작위 시트의 단추가 옛 #randme · #rand를 누른다(시트를 여는 것은 바로 되므로 시간을 더 흘리지 않는다 · 앞 판과 같은 때)
             g.must('#ae-dexv [data-a="rme"]', '내 캐릭터 무작위')
             g.tick(100)
-            g.must('#ae-dex [data-a="dex-f"]', '거르기 · 무작위')
+            g.must('#ae-dex [data-a="dex-f"]', '필터 · 무작위')
             g.must('#ae-dexv [data-a="rfoe"]', '상대 무작위')
         else:
             g.must('#randme', '내 캐릭터 무작위')

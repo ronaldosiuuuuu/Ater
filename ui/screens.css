@@ -280,6 +280,7 @@ section[data-page="chars"]>#hint:not(.ae-on){display:none}
 .ae-dex-chips .ae-chip small{font:700 var(--t1) var(--font-body);color:var(--ink-3);font-variant-numeric:tabular-nums}
 .ae-dex-chips .ae-chip.on{border-color:var(--aether);background:var(--aether-a);color:var(--aether)}
 .ae-dex-chips .ae-chip.on small{color:var(--aether)}
+.ae-dex-chips .ae-chip .ic{flex:none;width:16px;height:16px}
 .ae-cb{position:absolute;left:12px;right:12px;bottom:6px;height:3px;border-radius:2px;background:var(--line-1);overflow:hidden}
 .ae-cb>i{display:block;height:100%;background:var(--gold)}
 .ae-dex-undo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px;padding:4px 4px 4px 14px;border:1px solid var(--line-2);border-radius:var(--r2);background:var(--bg-4);font-size:var(--t2);color:var(--ink-2)}

@@ -13142,7 +13142,7 @@
    },
    {
     "id": "ae-dexv",
-    "name": "거르기 · 무작위 시트",
+    "name": "필터 · 무작위 시트",
     "kind": "만들고 숨김",
     "group": "창",
     "made_at": "ui/screens/roster.js",
@@ -13151,7 +13151,7 @@
       "#nav button[data-p=\"chars\"]",
       "#ae-dex [data-a=\"dex-f\"]"
      ],
-     "from": "캐릭터 탭 「거르기」",
+     "from": "캐릭터 탭 「필터」",
      "scen": "back",
      "query": "",
      "checked": "4단계: 눌러서 열림",
