@@ -1,11 +1,11 @@
 /* 캐릭터 도감(UI.dex): 캐릭터 탭(section[data-page=chars]) 맨 위에 새 그릇 #ae-dex를 두고 그린다.
-   팀원 칸 줄(#roster) 아래에 놓고, 위에서부터 수집 막대(가진 수 / 모두 · 이정표) → 찾기 칸(옛 #q를 옮겨 담는다) · 거르기 단추 → 칩 줄(전체 · 즐겨찾기 · 최근 · 직업마다 막대) → 캐릭터 칸 격자.
+   팀원 칸 줄(#roster) 아래에 놓고, 위에서부터 수집 막대(가진 수 / 모두 · 이정표) → 찾기 칸(옛 #q를 옮겨 담는다) · 필터 단추 → 칩 줄(전체 · 즐겨찾기 · 최근 · 직업마다 막대) → 캐릭터 칸 격자.
    가진 캐릭터는 문장 카드, 아직 없는 캐릭터는 그림자 칸(이름은 흐리게). 새로 얻고 아직 열어 보지 않은 캐릭터에는 NEW.
    누르면: 캐릭터 탭에서는 상세(info)가 열리고, 「누구로 싸울까」 시트(ui/screens/sheets.js가 이 그릇째 옮겨 담는다) 안에서는 고른다.
            캐릭터 탭에서도 팀원 칸(#roster 칩)을 고른 동안에는 고른다. 길게 누르면 어디서든 상세.
    옛 목록(#list · #tabs · #gf · #recent · #clsline · 무작위 단추 줄 · #rg)은 지우지 않고 숨긴다(엔진이 읽는 순간 묶고, 옛 감싸기가 그 안을 고친다).
    옛 drawSel이 #list를 다시 그릴 때마다(사건 'seldraw') 이 격자도 다시 그린다. 고르기 · 즐겨찾기 · 무작위는 옛 함수 · 옛 단추를 그대로 부른다.
-   「거르기 · 무작위」 시트(#ae-dexv): 등급 거르기(옛 #gf 단추를 대신 누른다) · 무작위로 고르기(옛 #randme · #rand) · 무작위에 나올 등급(옛 #rg).
+   「필터 · 무작위」 시트(#ae-dexv): 등급 필터(옛 #gf 단추를 대신 누른다) · 무작위로 고르기(옛 #randme · #rand) · 무작위에 나올 등급(옛 #rg).
    셈 · 저장 꼴은 건드리지 않는다. 화면 칸에는 NEW를 지운 것(aetherUI seen.ch)만 적는다 */
 (()=>{ 'use strict';
   if(!window.UI||!UI.vm||UI.dex) return;
@@ -73,8 +73,10 @@
       return h`<button type="button" class="${'ae-chip'+(on?' on':'')}" data-dv="${id}" aria-pressed="${String(on)}"><span>${label}</span>${n!=null?h`<small>${n}</small>`:''}${bar!=null?h`<i class="ae-cb" aria-hidden="true"><i style="${'width:'+bar+'%'}"></i></i>`:''}</button>`; };
     const all=pick?null:V.own+'/'+V.all;
     return h`<div class="ae-dex-chips" role="group" aria-label="보기">${one('all','전체',all)}${one('fav','즐겨찾기',String(F.length))}${R.length?one('recent','최근'):''}${V.CLS.filter(c=>V.by[c].all).map(c=>one(c,c,pick?null:V.by[c].own+'/'+V.by[c].all,pick?null:Math.round(100*V.by[c].own/Math.max(1,V.by[c].all))))}</div>`; };
+  const isCls=v=>ORD().includes(v);
+  const fLab=()=>{ const g=gfv(),a=[]; if(g!=='전체') a.push(g); if(isCls(D.view)) a.push(D.view); return a.join(' · ')||'필터'; };
   const tools=()=>{ const g=gfv();
-    return h`<div class="ae-dex-tools"><label class="ae-dex-q" id="ae-dex-q" aria-label="찾기">${ic('search')}</label><button type="button" class="${'ae-btn ae-btn--ghost ae-dex-f'+(g!=='전체'?' on':'')}" data-a="dex-f" aria-label="거르기 · 무작위">${ic('list')}<span>${g!=='전체'?g:'거르기'}</span></button></div>`; };
+    return h`<div class="ae-dex-tools"><label class="ae-dex-q" id="ae-dex-q" aria-label="찾기">${ic('search')}</label><button type="button" class="${'ae-btn ae-btn--ghost ae-dex-f'+(g!=='전체'||isCls(D.view)?' on':'')}" data-a="dex-f" aria-label="필터 · 무작위">${ic('list')}<span>${fLab()}</span></button></div>`; };
 
   /* ── 그리기 ── 칸이 바뀐 곳만(글이 같으면 그대로 둔다) */
   const put=(el,html)=>{ if(!el) return; const s=String(html); if(el.__h!==s){ el.__h=s; el.innerHTML=UI.h`${html}`; } };   /* html은 UI.h로 만든 것(그대로 지나간다). 날글이면 esc된다 */
@@ -88,7 +90,7 @@
   const draw=()=>{ const d=ensure(); if(!d) return; const pick=inPick(),V=UI.vm.dexVM();
     d.classList.toggle('in-pick',pick);
     put($('ae-dex-h'),pick?'':head(V));
-    const t=$('ae-dex-t'); if(t){ const b=t.querySelector('[data-a=dex-f]'),g=gfv(); if(b){ b.classList.toggle('on',g!=='전체'); const sp=b.querySelector('span'); if(sp) sp.textContent=g!=='전체'?g:'거르기'; } }
+    const t=$('ae-dex-t'); if(t){ const b=t.querySelector('[data-a=dex-f]'),g=gfv(); if(b){ b.classList.toggle('on',g!=='전체'||isCls(D.view)); const sp=b.querySelector('span'); if(sp) sp.textContent=fLab(); } }
     if(D.view==='recent'&&!recentL().length) D.view='all';
     put($('ae-dex-c'),qv()?'':chips(V,pick));
     const L=listOf(pick),tp=teamSlot(),showRnd=pick&&!qv()&&D.view==='all';
@@ -130,11 +132,12 @@
       u.hidden=true; u.__w=null; if(tm) clearTimeout(tm);
       try{ if(!QOL.fav.includes(w.k)){ QOL.fav.splice(Math.min(w.i,QOL.fav.length),0,w.k); qolSave(); } drawSel(); }catch(x){ later(x); } }); }
 
-  /* ━━━━ 거르기 · 무작위 시트(#ae-dexv) ━━━━ 옛 단추(#gf · #randme · #rand · #rg)를 대신 누른다 */
+  /* ━━━━ 필터 · 무작위 시트(#ae-dexv) ━━━━ 옛 단추(#gf · #randme · #rand · #rg)를 대신 누른다 */
   const press=sel=>{ const b=document.querySelector(sel); if(b&&!b.disabled){ b.click(); return true; } return false; };
   const sheetHtml=()=>{ const g=gfv(),R=UI.vm.role(),rg=new Set(safe(()=>OPT.rg.split(','),[])),tp=teamSlot();
-    return h`<div class="wrap"><div class="ae-sh"><b>거르기 · 무작위</b><span>${'등급 '+g}</span><button type="button" class="tb-ic" data-a="dexv-x" aria-label="닫기">${ic('x')}</button></div>
+    return h`<div class="wrap"><div class="ae-sh"><b>필터 · 무작위</b><span>${'등급 '+g+' · 직업군 '+(isCls(D.view)?D.view:'전체')}</span><button type="button" class="tb-ic" data-a="dexv-x" aria-label="닫기">${ic('x')}</button></div>
       <section class="ae-ss"><h3>등급</h3><div class="ae-dex-chips wrapc" role="group" aria-label="등급">${GRADES.map(x=>h`<button type="button" class="${'ae-chip'+(g===x?' on':'')}" data-gf="${x}" aria-pressed="${String(g===x)}"><span>${x}</span></button>`)}</div></section>
+      <section class="ae-ss"><h3>직업군</h3><div class="ae-dex-chips wrapc" role="group" aria-label="직업군">${['전체'].concat(safe(()=>UI.vm.dexVM().CLS.filter(c=>UI.vm.dexVM().by[c].all),ORD())).map(x=>{ const on=x==='전체'?!isCls(D.view):D.view===x; return h`<button type="button" class="${'ae-chip'+(on?' on':'')}" data-cf="${x}" aria-pressed="${String(on)}">${x==='전체'?'':ic(CLSI[x]||'person')}<span>${x}</span></button>`; })}</div></section>
       <section class="ae-ss"><h3>무작위로 고르기</h3><p class="ae-note">고르면 이름을 가리고, 싸울 때 정해진다.</p><div class="ae-dexv-row">
         <button type="button" class="ae-btn ae-btn--ghost" data-a="rme">${ic('dice')}<span>내 캐릭터 무작위</span></button>
         ${R.foe&&!safe(()=>RAID(),false)?h`<button type="button" class="ae-btn ae-btn--ghost" data-a="rfoe">${ic('dice')}<span>상대 무작위</span></button>`:''}
@@ -143,8 +146,9 @@
       <div class="ae-sa"><button type="button" class="ghost" data-a="dexv-x">닫기</button></div></div>`; };
   const sheet=()=>{ let d=$('ae-dexv'); if(!d) return; put(d,sheetHtml()); d.hidden=false; };
   const sheetClose=()=>{ const d=$('ae-dexv'); if(!d||d.hidden) return; d.hidden=true; };
-  document.addEventListener('click',e=>{ const t=e.target&&e.target.closest?e.target.closest('#ae-dexv [data-a],#ae-dexv [data-gf],#ae-dexv [data-rg]'):null; if(!t||t.disabled) return; const d=$('ae-dexv');
+  document.addEventListener('click',e=>{ const t=e.target&&e.target.closest?e.target.closest('#ae-dexv [data-a],#ae-dexv [data-gf],#ae-dexv [data-rg],#ae-dexv [data-cf]'):null; if(!t||t.disabled) return; const d=$('ae-dexv');
     if(t.dataset.gf){ press('#gf [data-g="'+t.dataset.gf+'"]'); put(d,sheetHtml()); soon(); return; }
+    if(t.dataset.cf){ const x=t.dataset.cf; if(x==='전체'){ if(isCls(D.view)) D.view='all'; } else D.view=x; put(d,sheetHtml()); soon(); return; }   /* 직업군: 위 칩 줄과 같은 칸(D.view)을 쓴다 */
     if(t.dataset.rg){ press('#rg [data-g="'+t.dataset.rg+'"]'); put(d,sheetHtml()); return; }
     const A=t.dataset.a;
     if(A==='dexv-x'){ sheetClose(); return; }
@@ -158,6 +162,6 @@
   for(const ev of ['pf','qol','sel','room','ready']) UI.on(ev,soon);
   UI.on('page',p=>{ sheetClose(); if(p==='chars') soon(); });
   { const q=$('q'); if(q) q.addEventListener('input',soon); }
-  { const d=document.createElement('div'); d.className='overlay ae-sheetv'; d.id='ae-dexv'; d.hidden=true; d.setAttribute('role','dialog'); d.setAttribute('aria-label','거르기 · 무작위'); document.body.appendChild(d); }
+  { const d=document.createElement('div'); d.className='overlay ae-sheetv'; d.id='ae-dexv'; d.hidden=true; d.setAttribute('role','dialog'); d.setAttribute('aria-label','필터 · 무작위'); document.body.appendChild(d); }
   try{ draw(); }catch(e){ later(e); }
 })();
