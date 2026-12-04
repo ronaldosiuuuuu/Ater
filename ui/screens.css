@@ -1090,28 +1090,30 @@ body.land #hud .bar .tr,body.land #hud .bar .stt{grid-column:1 / -1}
 body.land #hud .bar .rs{max-width:24vw}
 body.land #hud .bar .rs{order:0}body.land #hb-foe .nm{order:1}body.land #hb-foe .rs{text-align:left}body.land #hud .bar .tr{order:2}body.land #hud .bar .stt{order:3}
 body.land .ae-hmid{min-height:0;align-self:start;padding-top:46px}
-/* 스킬 단추: 흐름(빈칸 없음). 세로는 한 줄에 셋, 가로는 넷, 기본 공격은 남은 폭을 넓게 */
-#btns{display:flex;flex-wrap:wrap;align-content:stretch;gap:6px}
+/* 스킬 단추(손가락): 오른손 엄지 자리에 맞춘 칸. 맨 아래 오른쪽이 넓은 기본 공격, 그 위가 점프, 왼쪽에 스킬.
+   추가 스킬(x1~x4)이 있으면 맨 위에 한 줄이 더 생긴다 */
+#btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1fr 1fr;grid-template-areas:"aw ult cr jump" "n1 n2 b b";gap:7px}
+body.xs #btns{grid-template-rows:1fr 1fr 1fr;grid-template-areas:"x1 x2 x3 x4" "aw ult cr jump" "n1 n2 b b"}
 #btns .sk[hidden]{display:none}
-#btns .sk{flex:1 1 calc(33.333% - 6px);min-width:0;min-height:44px}
-#btns .sk[data-s="b"]{flex:2 1 calc(66% - 6px)}
-#btns .sk[data-s="aw"]{order:1}#btns .sk[data-s="ult"]{order:2}#btns .sk[data-s="jump"]{order:3}#btns .sk[data-s="n1"]{order:4}#btns .sk[data-s="n2"]{order:5}
-#btns .sk[data-s="x1"]{order:6}#btns .sk[data-s="x2"]{order:7}#btns .sk[data-s="x3"]{order:8}#btns .sk[data-s="x4"]{order:9}#btns .sk[data-s="crouch"]{order:10}#btns .sk[data-s="b"]{order:20}
-body.land #btns .sk{flex-basis:calc(25% - 6px)}
-body.land #btns .sk[data-s="b"]{flex-basis:calc(50% - 6px)}
+#btns .sk{min-width:0;min-height:44px;border-radius:14px}
+#btns .sk[data-s="aw"]{grid-area:aw}#btns .sk[data-s="ult"]{grid-area:ult}#btns .sk[data-s="crouch"]{grid-area:cr}#btns .sk[data-s="jump"]{grid-area:jump}
+#btns .sk[data-s="n1"]{grid-area:n1}#btns .sk[data-s="n2"]{grid-area:n2}#btns .sk[data-s="b"]{grid-area:b;border-width:2px;border-radius:18px}
+#btns .sk[data-s="x1"]{grid-area:x1}#btns .sk[data-s="x2"]{grid-area:x2}#btns .sk[data-s="x3"]{grid-area:x3}#btns .sk[data-s="x4"]{grid-area:x4}
+#btns .sk[data-s="crouch"][hidden]+.sk[data-s="jump"]{grid-column:3 / 5}   /* 웅크리기가 없으면 점프가 그 자리까지 넓어진다 */
+#btns .sk:active,#btns .sk.aiming{filter:brightness(1.35)}
 /* PC: 한 줄, 1~8 차례(n1 n2 aw ult x1~x4), 그다음 웅크리기 · 점프 · 기본 공격 */
-body.pc #btns{flex-wrap:nowrap}
-body.pc #btns .sk,body.pc #btns .sk[data-s="b"]{flex:1 1 0}
+body.pc #btns{display:flex;flex-wrap:nowrap}
+body.pc #btns .sk,body.pc #btns .sk[data-s="b"]{flex:1 1 0;grid-area:auto;border-radius:10px;border-width:1px;border-top-width:2px}
 body.pc #btns .sk[data-s="n1"]{order:1}body.pc #btns .sk[data-s="n2"]{order:2}body.pc #btns .sk[data-s="aw"]{order:3}body.pc #btns .sk[data-s="ult"]{order:4}
 body.pc #btns .sk[data-s="x1"]{order:5}body.pc #btns .sk[data-s="x2"]{order:6}body.pc #btns .sk[data-s="x3"]{order:7}body.pc #btns .sk[data-s="x4"]{order:8}
 body.pc #btns .sk[data-s="crouch"]{order:9}body.pc #btns .sk[data-s="jump"]{order:10}body.pc #btns .sk[data-s="b"]{order:11}
-/* 대기: 이름은 그대로 보이고, 남은 초는 아래 작은 줄(종류 글 자리), 둘레 테가 차오른다 */
-#btns .sk.cool .cd{position:static;display:block;inset:auto;background:none;font:800 .95em/1.1 var(--font-body);color:var(--kc);text-shadow:0 1px 0 var(--shade);letter-spacing:0;font-variant-numeric:tabular-nums;z-index:1}
-#btns .sk.cool small.kind{display:none}
-#btns .sk.cool::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:1;background:conic-gradient(var(--kc) calc((1 - var(--p,0))*1turn),var(--line-1) 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+/* 대기: 단추가 어두워지고 남은 초가 가운데 크게 뜬다(어두운 부채꼴이 걷히며 찬다). 기본 공격은 짧아서 둘레 테만 */
+#btns .sk.cool .nm,#btns .sk.cool small,#btns .sk.cool .tg,#btns .sk.cool .ic{opacity:.28}
+#btns .sk.cool .cd{font-size:2em;font-family:var(--font-body);font-variant-numeric:tabular-nums}
 #btns .sk[data-s="b"].cool .cd{display:none}
-#btns .sk[data-s="b"].cool small.kind{display:block}
-#btns .sk[data-s="b"].cool::after{padding:1px;opacity:.7}
+#btns .sk[data-s="b"].cool .nm,#btns .sk[data-s="b"].cool small,#btns .sk[data-s="b"].cool .tg{opacity:1}
+#btns .sk[data-s="b"].cool .ic{opacity:.34}
+#btns .sk[data-s="b"].cool::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:1;opacity:.8;background:conic-gradient(var(--kc) calc((1 - var(--p,0))*1turn),var(--line-1) 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 /* 궁극기: 바깥 금빛 고리(준비되면 빛난다) */
 #btns .sk[data-s="ult"]{box-shadow:0 0 0 2px var(--gold-line)}
 #btns .sk[data-s="ult"].ready{box-shadow:0 0 0 2px var(--gold),0 0 16px var(--gold-glow)}
