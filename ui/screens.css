@@ -235,7 +235,7 @@ body.ae-guest section[data-page="play"]>#freeh,body.ae-guest section[data-page="
 .ae-tile,.ae-entry,.ae-vs-slot,.ae-top button{transition:transform var(--d-fast) var(--ease),filter var(--d-fast) var(--ease)}
 body.rm .ae-tile,body.rm .ae-entry,body.rm .ae-vs-slot,body.rm .ae-top button{transition:none}
 /* 모험 탭에는 싸우기 바를 두지 않는다(들어가면 그 화면의 단추로 시작한다) */
-#sel[data-pg="adv"] .main>.dock{display:none}
+#sel[data-pg="adv"] .main>.dock,#sel[data-pg="abyss"] .main>.dock{display:none}   /* 나락 첫 화면에도 대전 「싸우기」 줄은 없다 */
 /* ── 「무엇이 어디로 갔나」 한 장 ── */
 .ae-mv{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
 .ae-mv li{display:grid;grid-template-columns:24px minmax(0,1fr);grid-template-areas:"i a" "i b";column-gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--line-1);border-radius:var(--r2);background:var(--bg-3)}
@@ -1160,3 +1160,6 @@ body.land #pause.ae-pz.ae-pzg>.wrap{max-height:70%}
 @media (prefers-reduced-motion:no-preference){ .ae-endst b{animation:aeEndSt var(--d-moment) var(--ease-pop) both} }
 @keyframes aeEndSt{from{opacity:0;transform:rotate(-8deg) scale(1.8)}to{opacity:1;transform:rotate(-8deg) scale(1)}}
 body.rm .ae-endst b{animation:none}
+/* 4.5.0 유희 결투 위 줄 단추: 보이는 크기는 그대로 두고 누르는 자리만 44px로 넓힌다(줄 높이는 바뀌지 않는다) */
+#yh .yh-top button{position:relative;isolation:isolate;height:var(--tap);min-height:var(--tap);min-width:var(--tap);margin:-6px 0;border:0;background:none}
+#yh .yh-top button::before{content:"";position:absolute;inset:6px 0;z-index:-1;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
