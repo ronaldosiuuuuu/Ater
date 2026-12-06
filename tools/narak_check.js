@@ -42,6 +42,8 @@ for(const f in NK.SET) for(const [n] of NK.SET[f]) ok(NK.descSet(f,n).length>0,'
   const R5=NK.newRun({},'sword',9); R5.tray=[]; R5.floor=3; R5.phase='event'; R5.ev='sprout'; const m0=NK.stats(R5).max; ok(NK.choose(R5,0)!==''&&NK.stats(R5).max===m0+15,'최대 체력 +15');
   const R6=NK.newRun({},'sword',9); R6.tray=[]; R6.floor=3; R6.phase='event'; R6.ev='glow'; ok(NK.choose(R6,0)!==''&&R6.phase==='lvup'&&R6.after==='path'&&NK.okRun(JSON.parse(JSON.stringify(R6))),'사건 경험치 → 레벨 업'); ok(NK.lvPick(R6,0)===''&&R6.phase==='path','고르면 길로'); }
 /* 자동 조작으로 여러 판 */
+{ const Rc=NK.newRun({},'sword',3); Rc.bag[0]={t:'a',id:'k1',p:1}; Rc.bag[7]={t:'t',id:'t1',r:1}; Rc.bag[41]={t:'a',id:'b23'}; const c=NK.bagCode(Rc),B=NK.bagFrom(c);
+  ok(B&&JSON.stringify(B)===JSON.stringify(Rc.bag),'가방 코드는 다시 읽으면 같아야 한다'); ok(NK.bagFrom('NK1:')&&!NK.bagFrom('NK1:azz9')&&!NK.bagFrom('NK1:ak1~1')&&!NK.bagFrom('NK1:ak1+9')&&!NK.bagFrom('x')&&!NK.bagFrom('NK1:'+'.'.repeat(60)),'어긋난 가방 코드는 버린다'); }
 const runs=+process.argv[2]||12; const reach=[]; let steps=0,nan=0,evs=0,lvs=0,alts=0;
 /* 석판 회전: 네 번 돌리면 제자리 · 돌리면 건드리는 칸이 달라진다 */
 { const R=NK.newRun({},'sword',3); R.bag[0]={t:'a',id:Object.keys(NK.A)[0]}; R.bag[1]={t:'t',id:'t6'}; const a=NK.stats(R).lv[0]; ok(NK.rotate(R,['b',1]),'석판 돌리기'); ok(NK.stats(R).lv[0]!==a,'돌리면 레벨이 달라진다'); for(let i=0;i<3;i++) NK.rotate(R,['b',1]); ok(NK.stats(R).lv[0]===a,'네 번이면 제자리'); ok(!NK.canRot('t3')&&!NK.canRot('t26'),'대칭 석판은 돌리지 않는다');
