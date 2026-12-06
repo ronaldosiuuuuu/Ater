@@ -57,7 +57,7 @@ function achSettle(quiet){ PF.achPaid=PF.achPaid||{}; let c=0,s=0,n=0; for(const
 
 }
 /* 저장 내보내기 · 가져오기: 이 앱이 브라우저에 적어 둔 것을 한 덩어리 글로 만든다 */
-const SAVEKEYS=['aether1','aetherProfile','aetherTower','aetherGuide','aetherName','aetherSeen','aetherSound','aetherForge','aetherBuilds','aetherBuildSel','aetherBench','aetherUI'];   /* aetherUI: 화면이 쓰는 칸(ui/base.js UI.store) */
+const SAVEKEYS=['aether1','aetherProfile','aetherTower','aetherGuide','aetherName','aetherSeen','aetherSound','aetherForge','aetherBuilds','aetherBuildSel','aetherBench','aetherUI','aetherNarak'];   /* aetherUI: 화면이 쓰는 칸(ui/base.js UI.store) */
 /* 저장 글 만들기 · 받기. 글로 옮기든 파일로 옮기든 같은 검사를 거친다: 아는 칸만, 꼴이 맞는 것만 받는다(남이 건넨 글에 엉뚱한 것이 섞여 있어도 들어오지 않게) */
 function saveText(){ const o={}; for(const k of SAVEKEYS){ const v=localStorage.getItem(k); if(v!==null) o[k]=v; } return 'AETHER1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
 function saveLoad(v){ v=String(v==null?'':v).trim(); if(!/^AETHER1:/.test(v)||v.length>3e6) throw 0; const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(8))))); if(!o||typeof o!=='object'||Array.isArray(o)||typeof o.aetherProfile!=='string') throw 0;

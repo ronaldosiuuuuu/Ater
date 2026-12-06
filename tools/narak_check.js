@@ -1,0 +1,34 @@
+/* 떨어지는 나락 점검: 자료 꼴 · 가방 셈 · 한 판을 자동 조작으로 끝까지 돌려 보기(node tools/narak_check.js) */
+const NK=require('../game/narak.js'); require('../game/narak-sim.js');
+let bad=0; const ok=(c,m)=>{ if(!c){ bad++; console.log('✗ '+m); } };
+const A=Object.values(NK.A),T=Object.values(NK.T);
+ok(A.length>=100,'유물이 100개 이상이어야 한다: '+A.length); ok(T.length>=30,'석판 30개 이상: '+T.length);
+ok(new Set(A.map(a=>a.n)).size===A.length,'유물 이름이 겹친다'); ok(new Set(T.map(a=>a.n)).size===T.length,'석판 이름이 겹친다');
+for(const f in NK.FAM) ok(A.filter(a=>a.f===f).length===12,'계열마다 12개: '+f);
+for(const a of A){ ok(a.r>=1&&a.r<=4,'등급 '+a.id); ok(NK.descA(a.id,1).length>0,'설명 '+a.id); }
+for(const t of T) ok(NK.descT(t.id).length>0,'석판 설명 '+t.id);
+for(const f in NK.SET) for(const [n] of NK.SET[f]) ok(NK.descSet(f,n).length>0,'덤 설명 '+f+n);
+/* 가방 셈 */
+{ const bag=new Array(30).fill(null); bag[0]={t:'a',id:'k1'}; bag[1]={t:'t',id:'t1'}; bag[2]={t:'a',id:'k2'};
+  let c=NK.calc(bag,12); ok(c.lv[0]===2&&c.lv[2]===2,'받침 석판은 양옆 +1'); ok(c.S.atk===12&&c.S.crit===14,'레벨 2 수치(칼날 덤 +8 포함)'); ok(c.sets.some(s=>s[0]==='blade'&&s[1]===2),'칼날 2개 덤');
+  bag[1]={t:'t',id:'t15'}; c=NK.calc(bag,12); ok(c.lv[0]===2&&c.lv[2]===2,'기반 석판(맨 윗줄)');
+  bag[6]=bag[1]; bag[1]=null; c=NK.calc(bag,12); ok(c.lv[0]===1,'기반 석판은 윗줄이 아니면 꺼진다');
+  bag[6]={t:'t',id:'t24'}; bag[7]={t:'a',id:'f1'}; c=NK.calc(bag,12); ok(c.lv[7]===5&&c.lv[0]===0,'폭군 석판 +4 / -2'); ok(!c.fam.blade||c.fam.blade===1,'꺼진 유물은 계열에서 빠진다'); }
+/* 자동 조작으로 여러 판 */
+const runs=+process.argv[2]||12; const reach=[]; let steps=0,nan=0;
+for(let s=1;s<=runs;s++){ const wp=Object.keys(NK.WP)[s%4]; const R=NK.newRun({},wp,s*7919); let guard=0;
+  while(R.phase!=='end'&&guard++<400){
+    /* 가방 채우기: 보관한 것을 빈칸에 놓는다(석판은 유물 옆 빈칸에) */
+    while(R.tray.length){ const O=[...NK.openSet(R.open)].filter(i=>!R.bag[i]); if(!O.length){ NK.sell(R,['t',0]); continue; } NK.move(R,['t',0],['b',O[0]]); }
+    if(R.phase==='reward'){ if(NK.take(R,0)) NK.skip(R); }
+    else if(R.phase==='path'){ ok(NK.go(R,0),'길 고르기'); }
+    else if(R.phase==='shop'){ for(let i=0;i<R.shop.length;i++) if(R.tray.length<3) NK.buy(R,i); while(R.tray.length){ const O=[...NK.openSet(R.open)].filter(i=>!R.bag[i]); if(!O.length){ NK.sell(R,['t',0]); continue; } NK.move(R,['t',0],['b',O[0]]); } NK.leave(R); }
+    else if(R.phase==='rest'){ NK.rest(R,R.hp<NK.stats(R).max*.6?'heal':'cell')||NK.rest(R,'heal'); }
+    else if(R.phase==='wup'){ NK.wup(R,s%2); }
+    else if(R.phase==='fight'){ const G=NK.sim.make(R,[16,10]); let n=0; while(!G.done&&n++<60*600){ const inp=NK.sim.bot(G); inp.gold0=R.gold; NK.sim.step(G,1/60,inp); steps++; if(!Number.isFinite(G.p.x)||!Number.isFinite(G.p.hp)) { nan++; break; } }
+      ok(G.done,'싸움이 10분 안에 끝나야 한다(층 '+R.floor+')'); NK.fought(R,{win:G.win,hp:G.p.hp,gold:G.gold,kills:G.kills,rev:G.rev}); }
+    ok(NK.okRun(JSON.parse(JSON.stringify(R))),'저장한 판을 다시 읽을 수 있어야 한다('+R.phase+')'); }
+  ok(R.phase==='end','판이 끝나야 한다'); reach.push(R.floor+(R.done?'✓':'')); }
+ok(!nan,'셈에 숫자가 아닌 값'); 
+console.log('나락 점검: 유물 '+A.length+' · 석판 '+T.length+' · 자동 '+runs+'판 도달 층 ['+reach.join(' ')+'] · 걸음 '+steps+(bad?' · 실패 '+bad:' · 통과'));
+process.exit(bad?1:0);
