@@ -181,7 +181,7 @@
   const memo={};
   const motif=a=>{ if(memo[a.id]) return memo[a.id]; const hit=KW.find(x=>x[0].test(a.n)); return memo[a.id]=(hit&&hit[1])||FD[a.f]||'gem'; };
   const icon=it=>{ if(!it) return ''; if(it.t==='a'){ const a=NK.A[it.id]; return a?S0+MO[motif(a)]+'</svg>':''; }
-    const t=NK.T[it.id]; if(!t) return ''; const q=(it.r|0)&3,C=NK.rotC(t.c,q),row=q%2?t.col:t.row,col=q%2?t.row:t.col,far=C.some(c=>Math.abs(c[0])>1||Math.abs(c[1])>1)||row||col,n=far?5:3,s=24/n,h=(n-1)/2; let o='<svg viewBox="0 0 24 24" aria-hidden="true">';
+    const t=NK.T[it.id]; if(!t) return ''; const q=(it.r|0)&3,C=NK.rotC(t.c,q),row=q%2?t.col:t.row,col=(q%2?t.row:t.col)||t.top,far=C.some(c=>Math.abs(c[0])>1||Math.abs(c[1])>1)||row||col,n=far?5:3,s=24/n,h=(n-1)/2; let o='<svg viewBox="0 0 24 24" aria-hidden="true">';
     const M=new Map(); if(row) for(let x=0;x<n;x++) if(x!==h) M.set(x+','+h,1); if(col) for(let y=0;y<n;y++) if(y!==h) M.set(h+','+y,1); for(const c of C){ const x=h+c[0],y=h+c[1]; if(x>=0&&y>=0&&x<n&&y<n) M.set(x+','+y,c[2]); }
     for(let y=0;y<n;y++) for(let x=0;x<n;x++){ const v=M.get(x+','+y),me=x===h&&y===h; o+='<rect x="'+(x*s+.8).toFixed(1)+'" y="'+(y*s+.8).toFixed(1)+'" width="'+(s-1.6).toFixed(1)+'" height="'+(s-1.6).toFixed(1)+'" rx="1.2" class="'+(me?'me':v>0?(v>=3?'p3':v===2?'p2':'p1'):v<0?'mn':'em')+'"/>'; }
     return o+'</svg>'; };

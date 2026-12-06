@@ -2,13 +2,12 @@
 const NK=require('../game/narak.js'); require('../game/narak-sim.js');
 let bad=0; const ok=(c,m)=>{ if(!c){ bad++; console.log('✗ '+m); } };
 const A=Object.values(NK.A),T=Object.values(NK.T);
-ok(A.length>=160,'유물이 160개 이상이어야 한다: '+A.length); ok(T.length>=39,'석판 39개 이상: '+T.length);
+ok(A.length>=260,'유물이 260개 이상이어야 한다: '+A.length); ok(T.length>=41,'석판 41개 이상: '+T.length);
 ok(NK.ZONE.length===NK.N.zones&&NK.N.floors===NK.N.zones*NK.N.chap&&NK.sim.BOSS.length===NK.N.zones&&NK.sim.POOL.length===NK.N.zones&&NK.N.rar.length===NK.N.zones,'구역 수가 서로 맞아야 한다');
 for(const k in NK.WP){ const w=NK.WP[k]; ok(NK.N.wpCost[k]!=null,'무기 값 '+k); ok(w.up.length===3&&w.up.every(t=>t.length===3),'특성 3단계 × 3: '+k); ok(w.sk.length===5,'스킬 꼴 '+k); for(const t of w.up) for(const u of t) for(const e in u[2]) ok(e.startsWith('f_')||NK.ST[e],'모르는 능력치 '+k+' '+e); }
-for(const k in NK.GEN) for(const e in NK.GEN[k][2]) ok(NK.ST[e],'단련 능력치 '+k);
 ok(new Set(A.map(a=>a.n)).size===A.length,'유물 이름이 겹친다'); ok(new Set(T.map(a=>a.n)).size===T.length,'석판 이름이 겹친다');
-for(const f in NK.FAM) ok(A.filter(a=>a.f===f).length===14,'계열마다 14개: '+f);
-for(const a of A){ ok(a.r>=1&&a.r<=4,'등급 '+a.id); ok(NK.descA(a.id,1).length>0,'설명 '+a.id); }
+for(const f in NK.FAM) ok(A.filter(a=>a.f===f).length===22,'계열마다 22개: '+f);
+for(const a of A){ ok(a.r>=1&&a.r<=4,'등급 '+a.id); ok(Number.isInteger(a.mx)&&a.mx>=1&&a.mx<=NK.N.lvMax,'최대 레벨 '+a.id); ok(NK.descA(a.id,a.mx).length>0,'최대 레벨 설명 '+a.id); ok(NK.descA(a.id,1).length>0,'설명 '+a.id); }
 for(const t of T) ok(NK.descT(t.id).length>0,'석판 설명 '+t.id);
 for(const f in NK.SET) for(const [n] of NK.SET[f]) ok(NK.descSet(f,n).length>0,'덤 설명 '+f+n);
 /* 가방 셈 */
@@ -24,12 +23,26 @@ for(const f in NK.SET) for(const [n] of NK.SET[f]) ok(NK.descSet(f,n).length>0,'
   for(let i=0;i<60*40&&!G0.done;i++){ NK.sim.step(G0,1/60,{mx:Math.sin(i/40),my:Math.cos(i/55),atk:true,skill:true,dash:i%90===0}); c=Math.max(c,G0.combo); for(const m of G0.mobs) if(m.af) af=1; }
   for(let i=0;i<60;i++) NK.sim.step(G2,1/60,{mx:0,my:0,atk:false});
   ok(G0.cmax>0&&G0.cmax>=c,'콤보가 쌓인다'); ok(G2.mobs.length&&G0.dep===0&&G2.dep===2,'심도가 싸움에 전해진다'); ok(af||G0.done,'엘리트 특성'); }
-/* 권능 표 · 레벨 */
-{ for(const k in NK.GEN){ const g=NK.GEN[k]; ok(g[0]&&g[1]&&Object.keys(g[2]).every(x=>NK.ST[x]),'권능 꼴 '+k); }
-  const R=NK.newRun({},'sword',9); NK.gainXp(R,NK.lvNeed(1)+NK.lvNeed(2)+3); ok(R.lv===3&&R.lvp===2&&R.xp===3,'경험치 → 레벨'); R.phase='reward'; R.opts=[]; R.after=null;
-  const R2=NK.newRun({},'sword',9); R2.floor=1; R2.room={k:'fight',seed:5}; R2.phase='fight'; R2.hp=100; NK.fought(R2,{win:1,hp:50,xp:NK.lvNeed(1)}); ok(R2.phase==='lvup'&&R2.lopts.length===3&&R2.lopts.every(k=>NK.GEN[k][4]!=='proj'),'레벨이 오르면 권능부터 고른다'); ok(NK.lvPick(R2,0)&&R2.phase==='reward','고르면 보상으로'); }
+/* 레벨 · 유물 최대 레벨 · 강화 제단 · 새 석판 · 옛 저장 */
+{ const R=NK.newRun({},'sword',9); NK.gainXp(R,NK.lvNeed(1)+NK.lvNeed(2)+3); ok(R.lv===3&&R.lvp===2&&R.xp===3,'경험치 → 레벨');
+  const R2=NK.newRun({},'sword',9); R2.floor=1; R2.room={k:'fight',seed:5}; R2.phase='fight'; R2.hp=50; NK.fought(R2,{win:1,hp:50,xp:NK.lvNeed(1)}); ok(R2.phase==='lvup'&&R2.lopts.length===3&&R2.lopts.every(it=>NK.item(it)),'레벨이 오르면 유물 · 석판부터 고른다');
+  const n=R2.tray.length; ok(NK.lvPick(R2,0)===''&&R2.phase==='reward'&&R2.tray.length===n+1&&R2.hp>50,'고르면 보관함으로 · 체력 회복 · 보상으로');
+  const R3=NK.newRun({},'sword',9); R3.floor=1; R3.room={k:'fight',seed:5}; R3.phase='fight'; R3.hp=50; NK.fought(R3,{win:1,hp:50,xp:NK.lvNeed(1)}); R3.tray=[{t:'a',id:'k1'},{t:'a',id:'k2'},{t:'a',id:'k3'},{t:'a',id:'k4'}]; ok(NK.lvPick(R3,0)!==''&&R3.phase==='lvup','보관함이 차면 못 받는다'); const g=R3.gold; ok(NK.lvSkip(R3)&&R3.gold>g&&R3.phase==='reward','건너뛰면 골드');
+  /* 최대 레벨: 석판을 아무리 붙여도 넘지 않는다 */
+  const bag=new Array(30).fill(null); bag[7]={t:'a',id:'s19'}; bag[1]={t:'t',id:'t24',r:1}; bag[6]={t:'t',id:'t13'}; bag[8]={t:'t',id:'t1'}; let c=NK.calc(bag,30); ok(c.lv[7]===NK.A.s19.mx&&c.lv[7]===2,'최대 레벨에서 멈춘다: '+c.lv[7]);
+  /* 제단 */
+  const R4=NK.newRun({},'sword',9); R4.tray=[]; R4.bag[0]={t:'a',id:'k1'}; R4.bag[1]={t:'a',id:'s19',p:1}; R4.floor=5; R4.phase='path'; R4.paths=[{k:'altar'}]; ok(NK.go(R4,0)&&R4.phase==='altar'&&R4.alt===NK.N.altar.n,'제단에 들어선다'); ok(NK.okRun(JSON.parse(JSON.stringify(R4))),'제단 저장');
+  ok(NK.enchant(R4,['b',1])!==''&&R4.alt===NK.N.altar.n,'최대 레벨은 못 올린다'); const a0=NK.stats(R4).S.atk; ok(NK.enchant(R4,['b',0])===''&&R4.bag[0].p===1&&NK.stats(R4).lv[0]===2&&NK.stats(R4).S.atk>a0,'제단 +1'); NK.move(R4,['b',0],['b',2]); ok(NK.stats(R4).lv[2]===2,'옮겨도 남는다'); ok(NK.enchant(R4,['b',2])===''&&R4.phase==='path','횟수를 다 쓰면 길로');
+  /* 새 석판 */
+  const b2=new Array(30).fill(null); b2[0]={t:'t',id:'t40'}; b2[6]={t:'a',id:'k1'}; b2[12]={t:'a',id:'k2'}; c=NK.calc(b2,30); ok(c.lv[6]===2&&c.lv[12]===4,'메아리 석판 +1 / +3');
+  const b3=new Array(30).fill(null); b3[26]={t:'t',id:'t41'}; b3[0]={t:'a',id:'k1'}; b3[5]={t:'a',id:'k2'}; b3[6]={t:'a',id:'k3'}; c=NK.calc(b3,30); ok(c.lv[0]===2&&c.lv[5]===2&&c.lv[6]===1,'성장의 석판은 맨 윗줄 +1'); b3[20]=b3[26]; b3[26]=null; ok(NK.calc(b3,30).lv[0]===1,'맨 아랫줄이 아니면 꺼진다');
+  /* 옛 저장(권능이 있던 판)은 권능만 걷어 내고 잇는다 */
+  const O=JSON.parse(JSON.stringify(NK.newRun({},'sword',4))); O.v=2; delete O.bhp; O.wup=[['g','atk'],['s',0,1],['g','dashn']]; O.phase='lvup'; O.after='reward'; O.lopts=['atk','def','hp']; ok(NK.okRun(O)&&O.v===3&&O.wup.length===1&&O.phase==='reward','옛 저장 잇기');
+  /* 사건: 경험치 · 최대 체력 */
+  const R5=NK.newRun({},'sword',9); R5.tray=[]; R5.floor=3; R5.phase='event'; R5.ev='sprout'; const m0=NK.stats(R5).max; ok(NK.choose(R5,0)!==''&&NK.stats(R5).max===m0+15,'최대 체력 +15');
+  const R6=NK.newRun({},'sword',9); R6.tray=[]; R6.floor=3; R6.phase='event'; R6.ev='glow'; ok(NK.choose(R6,0)!==''&&R6.phase==='lvup'&&R6.after==='path'&&NK.okRun(JSON.parse(JSON.stringify(R6))),'사건 경험치 → 레벨 업'); ok(NK.lvPick(R6,0)===''&&R6.phase==='path','고르면 길로'); }
 /* 자동 조작으로 여러 판 */
-const runs=+process.argv[2]||12; const reach=[]; let steps=0,nan=0,evs=0,lvs=0;
+const runs=+process.argv[2]||12; const reach=[]; let steps=0,nan=0,evs=0,lvs=0,alts=0;
 /* 석판 회전: 네 번 돌리면 제자리 · 돌리면 건드리는 칸이 달라진다 */
 { const R=NK.newRun({},'sword',3); R.bag[0]={t:'a',id:Object.keys(NK.A)[0]}; R.bag[1]={t:'t',id:'t6'}; const a=NK.stats(R).lv[0]; ok(NK.rotate(R,['b',1]),'석판 돌리기'); ok(NK.stats(R).lv[0]!==a,'돌리면 레벨이 달라진다'); for(let i=0;i<3;i++) NK.rotate(R,['b',1]); ok(NK.stats(R).lv[0]===a,'네 번이면 제자리'); ok(!NK.canRot('t3')&&!NK.canRot('t26'),'대칭 석판은 돌리지 않는다');
   for(const k in NK.EV){ const E=NK.EV[k]; ok(E[0]&&E[1]&&E[2].every(o=>o[0]&&o[1]&&typeof o[2]==='object'),'사건 꼴 '+k); } }
@@ -42,12 +55,13 @@ for(let s=1;s<=runs;s++){ const wp=Object.keys(NK.WP)[s%Object.keys(NK.WP).lengt
     else if(R.phase==='shop'){ for(let i=R.shop.length-1;i>=0;i--) if(R.tray.length<3) NK.buy(R,i); while(R.tray.length){ const O=[...NK.openSet(R.open)].filter(i=>!R.bag[i]); if(!O.length){ NK.sell(R,['t',0]); continue; } NK.move(R,['t',0],['b',O[0]]); } NK.leave(R); }
     else if(R.phase==='rest'){ NK.rest(R,R.hp<NK.stats(R).max*.6?'heal':s%2?'forge':'cell')||NK.rest(R,'heal'); }
     else if(R.phase==='event'){ const E=NK.EV[R.ev]; ok(E&&E[2].length>=2,'사건 자료'); let i=(s+R.floor)%E[2].length; if(NK.evNo(R,i)) i=E[2].findIndex((o,j)=>!NK.evNo(R,j)); ok(i>=0&&NK.choose(R,i)!=='','사건 고르기('+R.ev+')'); evs++; }
-    else if(R.phase==='lvup'){ const n=R.wup.length; if(s%5===0&&R.dice>0) ok(NK.lvReroll(R),'권능 다시 뽑기'); ok(R.lopts.every(k=>NK.perkLv(R,k)<NK.perkMax(k)),'다 오른 권능은 나오지 않는다'); ok(NK.lvPick(R,(s+R.floor)%R.lopts.length)&&R.wup.length===n+1,'권능 고르기'); lvs++; }
+    else if(R.phase==='lvup'){ if(s%5===0&&R.dice>0) ok(NK.lvReroll(R),'레벨 업 다시 뽑기'); if((s+R.floor)%7===0) ok(NK.lvSkip(R),'레벨 업 건너뛰기'); else ok(NK.lvPick(R,(s+R.floor)%R.lopts.length)==='','레벨 업 고르기'); lvs++; }
+    else if(R.phase==='altar'){ alts++; let g2=0; while(R.phase==='altar'&&g2++<6){ const L=R.bag.map((it,i)=>[it,i]).filter(x=>x[0]&&x[0].t==='a'&&NK.baseLv(x[0])<NK.A[x[0].id].mx); if(!L.length||NK.enchant(R,['b',L[(s+g2)%L.length][1]])!=='') { NK.altarLeave(R); } } }
     else if(R.phase==='wup'){ ok(NK.wup(R,s%3),'무기 강화 고르기'); }
     else if(R.phase==='fight'){ const G=NK.sim.make(R,[16,10]); let n=0; while(!G.done&&n++<60*600){ const inp=NK.sim.bot(G); inp.gold0=R.gold; inp.potion=G.p.hp<G.p.max*.35; NK.sim.step(G,1/60,inp); steps++; if(!Number.isFinite(G.p.x)||!Number.isFinite(G.p.hp)) { nan++; break; } }
       ok(G.done,'싸움이 10분 안에 끝나야 한다(층 '+R.floor+')'); ok(G.pot>=0&&G.pot<=NK.N.pot.max,'물약 수'); NK.fought(R,{win:G.win,hp:G.p.hp,gold:G.gold,kills:G.kills,rev:G.rev,pot:G.pot,dm:G.dm,xp:G.xp,cmax:G.cmax}); ok(G.p.dn>=0&&G.p.dn<=G.p.dmax,'대시 횟수'); }
     ok(NK.okRun(JSON.parse(JSON.stringify(R))),'저장한 판을 다시 읽을 수 있어야 한다('+R.phase+')'); }
   ok(R.phase==='end','판이 끝나야 한다'); reach.push(wp+' '+R.floor+(R.done?'✓':'')); }
 ok(!nan,'셈에 숫자가 아닌 값'); 
-console.log('나락 점검: 유물 '+A.length+' · 석판 '+T.length+' · 자동 '+runs+'판 도달 층 ['+reach.join(' ')+'] · 사건 '+evs+' · 권능 '+lvs+' · 걸음 '+steps+(bad?' · 실패 '+bad:' · 통과'));
+console.log('나락 점검: 유물 '+A.length+' · 석판 '+T.length+' · 자동 '+runs+'판 도달 층 ['+reach.join(' ')+'] · 사건 '+evs+' · 레벨 업 '+lvs+' · 제단 '+alts+' · 걸음 '+steps+(bad?' · 실패 '+bad:' · 통과'));
 process.exit(bad?1:0);
