@@ -18,7 +18,7 @@
         ${card('story','book','이야기','★ '+v.story.st+' / '+v.story.sm,'장마다 정해진 싸움 · 별 둘까지',{off:!R.story})}
         ${card('daily','flame','오늘의 도전',v.daily.done?(v.daily.win?'오늘 이겼다'+(v.daily.rank?' · '+v.daily.rank:''):'오늘 졌다'):'아직 안 했다',v.daily.streak?'연속 '+v.daily.streak+'일':'',{off:!R.daily,cls:v.daily.done?'':'ae-new'})}
         ${card('yuhui','cards','유희','카드 결투 · 덱 고치기 · 친구 결투','',{})}
-        ${(()=>{ const n=UI.narak?UI.narak.info():{best:0,floor:0}; return card('abyss','skull','떨어지는 나락',n.floor?'이어서 '+n.floor+'층':'가장 깊이 '+n.best+'층','유물과 석판을 가방에 놓아 서른 층을 내려간다',{off:role!=='solo'}); })()}
+        ${(()=>{ const n=UI.narak?UI.narak.info():{best:0,floor:0}; return card('abyss','skull','떨어지는 나락',n.floor?'이어서 '+n.floor+'층':'가장 깊이 '+n.best+'층','유물과 석판으로 가방을 꾸려 일곱 구역 35층을 내려간다',{off:role!=='solo'}); })()}
       </div>`;
     if(el.__h!==String(html)){ el.__h=String(html); el.innerHTML=html; } };
 

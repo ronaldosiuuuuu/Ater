@@ -1,7 +1,7 @@
 /* 떨어지는 나락(ui/screens/narak.js)의 모양: 첫 화면(#abyss) · 한 판 화면(#nkv) · 싸움(#nk-fight). 색은 토큰, 계열 색만 여기서 정한다 */
-#abyss,#nkv{--f-fire:#ff8a5c;--f-frost:#8fd8ff;--f-bolt:#ffe46b;--f-venom:#9be36a;--f-blade:#e8ecff;--f-guard:#9fb4ff;--f-life:#ff8fa3;--f-swift:#7ff0d0;--f-greed:#e3c377;--f-abyss:#c79bff}
+#abyss,#nkv{--f-fire:#ff8a5c;--f-frost:#8fd8ff;--f-bolt:#ffe46b;--f-venom:#9be36a;--f-blade:#e8ecff;--f-guard:#9fb4ff;--f-life:#ff8fa3;--f-swift:#7ff0d0;--f-greed:#e3c377;--f-abyss:#c79bff;--f-star:#fff3a8;--f-dragon:#ff6f6f}
 [data-f="fire"]{--fc:var(--f-fire)}[data-f="frost"]{--fc:var(--f-frost)}[data-f="bolt"]{--fc:var(--f-bolt)}[data-f="venom"]{--fc:var(--f-venom)}[data-f="blade"]{--fc:var(--f-blade)}
-[data-f="guard"]{--fc:var(--f-guard)}[data-f="life"]{--fc:var(--f-life)}[data-f="swift"]{--fc:var(--f-swift)}[data-f="greed"]{--fc:var(--f-greed)}[data-f="abyss"]{--fc:var(--f-abyss)}
+[data-f="guard"]{--fc:var(--f-guard)}[data-f="life"]{--fc:var(--f-life)}[data-f="swift"]{--fc:var(--f-swift)}[data-f="greed"]{--fc:var(--f-greed)}[data-f="abyss"]{--fc:var(--f-abyss)}[data-f="star"]{--fc:var(--f-star)}[data-f="dragon"]{--fc:var(--f-dragon)}
 .nk-home,.nk-run,.nk-sheet{max-width:640px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .nk-hd{text-align:center;padding:18px 0 8px}
 .nk-hd small{font:700 var(--t1) var(--font-body);letter-spacing:.3em;color:var(--ink-3)}
@@ -113,3 +113,9 @@ p.nk-info{font-size:var(--t1);color:var(--ink-3)}
 @media (max-width:380px){.nk-sum{grid-template-columns:repeat(2,minmax(0,1fr))}.nk-wps{grid-template-columns:1fr}}
 /* 누운 화면: 가방이 화면 높이를 넘지 않게 좁힌다 */
 @media (orientation:landscape) and (max-height:520px){.nk-grid,.nk-tray{max-width:calc((100vh - 96px)*1.2);margin-left:auto;margin-right:auto}}
+/* 세계관 글(유물 · 계열 · 무기의 한 줄)과 구역에 들어설 때의 글 */
+.nk-lore{margin:4px 0 0;font-size:var(--t1);line-height:1.5;color:var(--ink-3);font-style:italic}
+small.nk-lore{display:block}
+.nk-zone{margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--gold);background:var(--bg-2);border-radius:var(--r-2,8px);font-size:var(--t1);line-height:1.55;color:var(--ink-2)}
+.nk-zone b{display:block;margin-bottom:2px;color:var(--gold);font-size:var(--t2)}
+.nk-hd p{max-width:34em;margin-left:auto;margin-right:auto}
