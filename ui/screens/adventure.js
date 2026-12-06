@@ -1,4 +1,4 @@
-/* 모험 탭(UI.adv): 혼자 하는 놀이의 입구를 한 곳에 모은다. 등반 · 이야기 · 오늘의 도전 · 유희 · 떨어지는 나락(곧 열림).
+/* 모험 탭(UI.adv): 혼자 하는 놀이의 입구를 한 곳에 모은다. 등반 · 이야기 · 오늘의 도전 · 유희 · 떨어지는 나락.
    들어가면 옛 화면(#tower의 등반 · 이야기 · 도전, 유희 쪽, 나락 쪽)이 그대로 열린다. 셈 · 저장은 건드리지 않는다.
    방 안이면 세 갈래 표(UI.vm.ROLE)를 따른다: 방장은 등반이 「함께 등반」이 되고 이야기 · 도전은 흐리게, 손님은 유희 말고 흐리게 */
 (()=>{ 'use strict';
@@ -18,7 +18,7 @@
         ${card('story','book','이야기','★ '+v.story.st+' / '+v.story.sm,'장마다 정해진 싸움 · 별 둘까지',{off:!R.story})}
         ${card('daily','flame','오늘의 도전',v.daily.done?(v.daily.win?'오늘 이겼다'+(v.daily.rank?' · '+v.daily.rank:''):'오늘 졌다'):'아직 안 했다',v.daily.streak?'연속 '+v.daily.streak+'일':'',{off:!R.daily,cls:v.daily.done?'':'ae-new'})}
         ${card('yuhui','cards','유희','카드 결투 · 덱 고치기 · 친구 결투','',{})}
-        ${card('abyss','skull','떨어지는 나락','곧 열린다','',{cls:'ae-soon'})}
+        ${(()=>{ const n=UI.narak?UI.narak.info():{best:0,floor:0}; return card('abyss','skull','떨어지는 나락',n.floor?'이어서 '+n.floor+'층':'가장 깊이 '+n.best+'층','유물과 석판을 가방에 놓아 서른 층을 내려간다',{off:role!=='solo'}); })()}
       </div>`;
     if(el.__h!==String(html)){ el.__h=String(html); el.innerHTML=html; } };
 

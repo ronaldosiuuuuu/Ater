@@ -43,6 +43,7 @@
     ['yh-sheet','sheet',  {name:'유희 덱 고치기 · 규칙 · 도감', close:press('#yh-sheet [data-yclose]','yh-sheet')}],
     ['yh',      'sheet',  {name:'유희 결투', keep:duel, close:duelEnd,
                            back:()=>{ if(duel()){ if(typeof toast==='function') toast('결투 중이다 · 나가려면 위의 「그만두기」를 누른다',2200); return; } duelEnd(); }}],   /* 결투 중에는 지킨다. 띠는 시트(50): 친구 결투가 받아들여져 열리면 먼저 열어 둔 시트(캐릭터 상세 · 조작키 · 보유 · 주시 도감) 위에 온다(3.4.1처럼 결투가 위) */
+    ['nkv',     'screen', {name:'떨어지는 나락(한 판 · 싸움)', made:false, close:()=>{ if(UI.narak) UI.narak.close(); }, back:()=>{ if(UI.narak) UI.narak.back(); }}],   /* ui/screens/narak.js · 닫아도 하던 판은 저장되어 있다 */
     ['chatv',   'sheet',  {name:'채팅', made:true, close:press('#cv-x','chatv',true)}],
     ['ae-roomv','sheet',  {name:'방 시트(사람 · 채팅 · 준비)', made:true, close:press('#ae-roomv [data-a="room-x"]','ae-roomv',true)}],   /* ui/screens/together.js · 방을 나가면 저절로 닫힌다 */
     ['ae-setv', 'sheet',  {name:'판 설정(옛 칸을 옮겨 담는다)', close:()=>{ if(UI.sheet) UI.sheet.close('ae-setv'); }}],    /* ui/screens/sheets.js · 닫으면 옮긴 칸을 제자리로 */
