@@ -119,3 +119,13 @@ small.nk-lore{display:block}
 .nk-zone{margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--gold);background:var(--bg-2);border-radius:var(--r-2,8px);font-size:var(--t1);line-height:1.55;color:var(--ink-2)}
 .nk-zone b{display:block;margin-bottom:2px;color:var(--gold);font-size:var(--t2)}
 .nk-hd p{max-width:34em;margin-left:auto;margin-right:auto}
+
+/* 4.1.0 보강: 구역 진행 줄 · 물약 · 사건 · 석판 방향 · 피해 기록 */
+.nk-map{display:flex;align-items:center;gap:6px;padding:6px 2px 2px}.nk-map small{font-size:var(--t1);color:var(--ink-3);white-space:nowrap}.nk-map small:last-child{color:var(--danger)}
+.nk-map i{flex:1;height:6px;border-radius:3px;background:var(--bg-4);border:1px solid var(--line-1)}.nk-map i.done{background:var(--aether);border-color:var(--aether)}.nk-map i.now{background:var(--gold);border-color:var(--gold)}.nk-map i.boss{flex:1.6;border-color:var(--danger)}
+.nk-pot{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--line-2);background:var(--bg-3);font:700 var(--t2) var(--font-body);color:var(--f-venom)}.nk-pot:disabled{opacity:.45}
+.nk-path.k-event{border-top-color:var(--f-abyss)}
+.nk-gl.q1{transform:rotate(90deg)}.nk-gl.q2{transform:rotate(180deg)}.nk-gl.q3{transform:rotate(270deg)}
+.nk-b.sm{width:58px;height:58px;font-size:var(--t1);border-color:var(--f-venom)}.nk-b.sm em{position:absolute;right:6px;top:4px;font:800 var(--t2) var(--font-body);font-style:normal;color:var(--f-venom)}.nk-b.sm.none{opacity:.4}
+.nk-dm{margin:10px 0}.nk-dm p{display:grid;grid-template-columns:minmax(0,9em) 1fr 3em;align-items:center;gap:8px;margin:4px 0;font-size:var(--t2);color:var(--ink-2)}
+.nk-dm i{height:8px;border-radius:4px;background:var(--bg-4);overflow:hidden}.nk-dm u{display:block;height:100%;background:var(--gold)}.nk-dm b{text-align:right;color:var(--ink-1);font-variant-numeric:tabular-nums}

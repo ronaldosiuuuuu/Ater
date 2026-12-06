@@ -247,7 +247,7 @@ def run_one(ctx, base, key, scen):
             step('title', "()=>{ const t=document.getElementById('title'); if(t) t.dispatchEvent(new PointerEvent('pointerup',{bubbles:true})); }", 800)
             step('nick', "()=>{ const i=document.getElementById('nk-in'),b=document.getElementById('nk-ok'); if(i&&b){ i.value='시험이'; b.click(); } }", 200)
             step('patch', "()=>{ const b=document.getElementById('pv-ok'); if(b) b.click(); }", 150)
-            step('welcome', "()=>{ const w=document.querySelector('#welcome:not([hidden]),[data-cid=welcome]:not([hidden])'); if(w){ const b=w.querySelector('#w-close,[data-cid=w-close]')||[...w.querySelectorAll('.dock button')].find(x=>x.textContent.trim()==='알겠다'); if(b) b.click(); } }", 100)
+            step('welcome', "()=>{ const w=document.querySelector('#welcome:not([hidden]),[data-cid=welcome]:not([hidden])'); if(w){ const b=w.querySelector('#w-close,[data-cid=w-close]')||[...w.querySelectorAll('.dock button')].find(x=>x.textContent.trim()==='확인'); if(b) b.click(); } }", 100)
         out['landing'] = pg.evaluate("()=>{ try{ return typeof page==='string'?page:'?'; }catch(e){ return '?'; } }")
         for t in TABS:
             step('tab:' + t, "([t,i])=>{ const nav=document.querySelector('#nav,[data-cid=nav]'); const b=document.querySelector('#nav button[data-p=\"'+t+'\"]')||document.querySelector('button[data-p=\"'+t+'\"]')||(nav&&nav.querySelectorAll('button')[i]); if(b) b.click(); }", 70, [t, NAV_ORDER.index(t)])
