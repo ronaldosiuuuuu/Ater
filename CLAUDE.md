@@ -7,6 +7,7 @@
 - `index.html`: 화면 뼈대, 스크립트 · CSS 읽는 순서, 보안 정책(CSP). 안에 스크립트를 직접 쓰지 않는다(`<style>`도 없다. 모양은 `ui/`의 CSS)
 - `boot.js`: 맨 먼저 읽는다(예전 기록 지우기 같은 것 · 조사 고르기 `josa(낱말,'이/가')` · 켤 때 주소 `BOOTQ`: 초대 방 코드 `room` · `bc` · 자동 시험 `auto`). 이름 뒤 조사는 「(이)가」로 쓰지 말고 `josa`로 고른다
 - `engine.js`: 엔진(경기장 · 캐릭터 · 스킬 · 판 진행 · 고르는 화면). 1.8.3까지 `index.html` 안에 있던 것
+- `pix.js`: 전투 화면 도트 그리기(5.3.0). `engine.js` 바로 뒤에 읽는다. `draw()`가 그릴 곳을 낮은 해상도의 층으로 잠깐 바꾼다(`pxBegin` → `pxCam` → `pxTo(0 바닥 · 1 효과 · 2 캐릭터)` → `pxMid` → `pxEnd`). 캐릭터 층은 외곽선과 명암을 입히고, 글자 · 이름표는 적어 두었다가 원래 해상도로 다시 그린다. 도트 크기 `PXU`(한 칸의 도트 수) · 바닥 `pxFloor` · 끄는 설정 `OPT.px`. 그리기 속 난수 횟수는 바꾸지 않는다(지문이 그대로여야 한다). 나락 전투의 도트는 `ui/screens/narak-fx.js`의 `PX`
 - `start.js`: 맨 나중에 읽는다(서비스 워커 걸기 · 새 판 알림 · 다 읽힘 표시 `body.ready`와 UI 사건 `ready`)
 - `cardtext*.js`, `chars.js`, `seosa*.js`, `jeon*.js`, `sinhwa.js`, `rebirth.js`, `igril.js`(1.9.6 이그릴 · 카드 원문 포함): 카드 원문과 캐릭터
 - `brain*.js`: 컴퓨터 조작, `kits.js` · `wkits*.js` · `pkits.js` · `build.js`: 스킬 꾸러미

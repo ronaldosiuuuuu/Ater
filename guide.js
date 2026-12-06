@@ -18,8 +18,8 @@ function gdMark(id){ if(!GD.on) return; const t=GD.tasks.find(x=>x.id===id&&!x.o
 on('cast',(e,slot)=>{ if(e===me) gdMark(slot); });
 on('hit',(s,t,amt,label,o)=>{ if(s===me&&t!==me&&o&&o.basic) gdMark('b'); });
 on('draw:screen',()=>{ if(!GD.on||!practice||!me) return; if(GD.doneT&&now-GD.doneT>3){ GD.on=false; return; } const T=GD.tasks,lh=.5,w=Math.min(7.6,VW*.56),x=VW-w-.25,y0=TOPC+2.55,nx=T.find(q=>!q.ok); g.fillStyle='rgba(6,9,23,.74)'; g.fillRect(x,y0,w,.72+T.length*lh);
-  g.textAlign='left'; g.font='700 .36px "Gothic A1",sans-serif'; g.fillStyle='#e3c377'; g.fillText('길잡이 · 하나씩 해 본다',x+.2,y0+.46);
-  T.forEach((q,i)=>{ const y=y0+.95+i*lh; g.font=(q===nx?'700':'500')+' .34px "Gothic A1",sans-serif'; g.fillStyle=q.ok?'#7fe3b5':q===nx?'#ffffff':'#97a1cf'; let s=(q.ok?'✔ ':q===nx?'▶ ':'○ ')+q.t; while(g.measureText(s).width>w-.35&&s.length>6) s=s.slice(0,-2)+'…'; g.fillText(s,x+.2,y); });
-  if(nx&&nx.id==='ult'){ g.font='500 .3px "Gothic A1",sans-serif'; g.fillStyle='#f0b458'; g.fillText('≡ 메뉴 → 궁극기 조건 무시를 켜면 바로 써 볼 수 있다',x+.2,y0+1+T.length*lh); } });
+  g.textAlign='left'; g.font='700 .36px "Galmuri11","Gothic A1",sans-serif'; g.fillStyle='#e3c377'; g.fillText('길잡이 · 하나씩 해 본다',x+.2,y0+.46);
+  T.forEach((q,i)=>{ const y=y0+.95+i*lh; g.font=(q===nx?'700':'500')+' .34px "Galmuri11","Gothic A1",sans-serif'; g.fillStyle=q.ok?'#7fe3b5':q===nx?'#ffffff':'#97a1cf'; let s=(q.ok?'✔ ':q===nx?'▶ ':'○ ')+q.t; while(g.measureText(s).width>w-.35&&s.length>6) s=s.slice(0,-2)+'…'; g.fillText(s,x+.2,y); });
+  if(nx&&nx.id==='ult'){ g.font='500 .3px "Galmuri11","Gothic A1",sans-serif'; g.fillStyle='#f0b458'; g.fillText('≡ 메뉴 → 궁극기 조건 무시를 켜면 바로 써 볼 수 있다',x+.2,y0+1+T.length*lh); } });
 /* 조작법 한 장: 설정 › 도움말에서 연다. 처음 온 사람에게 저절로 띄우지 않는다(닉네임을 정하면 첫 판 안내가 바로 시작된다 · game/v1.0-1.2.js) */
 { const open=()=>{ $('welcome').hidden=false; $('welcome').scrollTop=0; }; $('w-close').onclick=()=>{ $('welcome').hidden=true; try{ localStorage.setItem('aetherSeen','1'); }catch(x){} }; $('helpb').onclick=open; }

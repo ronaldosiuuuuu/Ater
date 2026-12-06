@@ -15,7 +15,7 @@
 
   /* [이름, 아이콘, 설정 열쇠, 옮겨 올 칸 이름] */
   const SETG=[
-    ['화면','eye',['view','ori','full','uiz','q','cap','fps','rm']],
+    ['화면','eye',['view','ori','full','uiz','q','px','cap','fps','rm']],
     ['조작','target',['ui','lefty','fst','guide']],
     ['전투 표시','swords',['tele','log','nums','edge','imp','shake','stop','rdy','cb']],
     ['소리와 진동','bell',['vol','els','vib'],'sound'],

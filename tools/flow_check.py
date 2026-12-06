@@ -1284,6 +1284,8 @@ def save_340_scene(side):
         got = g.js('ks=>{ const o={}; for(const k of ks){ const v=localStorage.getItem(k); if(v!==null) o[k]=v; } return o; }', sorted(sent))
         want = {k: canon(v) for k, v in sent.items() if k in acc}
         dd = diff(want, {k: canon(v) for k, v in got.items() if k in acc})
+        skip = set(load_known()[2])  # 화면만 쓰는 설정(새로 생긴 기본값)은 견주지 않는다
+        dd = [x for x in dd if x[0] not in skip]
         checks = [('3.4.0 꼴 저장 글(마지막 탭 날글 포함)을 가져와 다시 열린다', ok, '마지막 탭 %r' % sent.get('aetherTab')),
                   ('가져온 칸이 글과 같다(%d칸)' % len(want), ok and not dd, '; '.join('%s: %s → %s' % (p, short(a, 40), short(b, 40)) for p, a, b in dd[:6]) or '같음')]
         pf = g.js('()=>({coin:PF.coin,w:PF.w,name:localStorage.getItem("aetherName"),tab:localStorage.getItem("aetherTab")})')

@@ -100,8 +100,13 @@
       c.strokeStyle='rgba(255,255,255,'+(.5*q)+')'; c.lineWidth=3; c.beginPath(); c.arc(x,y,R0,p.sa-w/2,p.sa+w/2); c.stroke(); }
     c.fillStyle='rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(x,y+r*.95,r*.9,r*.3,0,0,TAU); c.fill();
     c.globalAlpha=p.inv>0?(.5+.3*Math.sin(t*40)):1; const ang=Math.atan2(p.fy,p.fx);
-    const g=c.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r); g.addColorStop(0,'#c8f6ff'); g.addColorStop(1,'#3fb6d8'); c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,TAU); c.fill(); c.strokeStyle='#fff'; c.lineWidth=2; c.stroke();
-    c.fillStyle='#16324a'; c.beginPath(); c.arc(x+p.fx*r*.25,y+p.fy*r*.25-r*.05,r*.5,0,TAU); c.fill(); c.fillStyle='#c8f6ff'; c.beginPath(); c.arc(x+p.fx*r*.42-r*.14,y+p.fy*r*.42-r*.05,r*.1,0,TAU); c.arc(x+p.fx*r*.42+r*.14,y+p.fy*r*.42-r*.05,r*.1,0,TAU); c.fill();
+    if(PX.on){ /* 도트 주인공: 두건 · 얼굴 · 망토 · 허리띠 · 다리. 도트 칸에 맞춰 네모로 찍는다 */ const q=U/PX.u,dx=p.fx<0?-1:1,X0=Math.round(x/q)*q,Y0=Math.round((y+r)/q)*q,mv=ST.mx!==undefined&&(Math.abs(p.x-ST.mx)+Math.abs(p.y-ST.my)>.002),stp=mv?(Math.floor(t*9)&1):-1; ST.mx=p.x; ST.my=p.y;
+      const B=(ax,ay,w,h,col)=>{ c.fillStyle=col; c.fillRect(X0+(dx>0?ax:-ax-w)*q,Y0+ay*q,w*q,h*q); };
+      B(-3,-3,2,stp===0?2:3,'#16324a'); B(1,-3,2,stp===1?2:3,'#16324a');
+      B(-5,-9,10,6,'#2b86b8'); B(-6,-8,1,4+(stp===0?1:0),'#2b86b8'); B(-5,-9,10,1,'#3fb6d8'); B(-5,-5,10,1,'#e3c377'); B(-1,-5,2,1,'#fff6d6'); B(2,-8,2,3,'#f0d2b0');
+      B(-4,-15,8,6,'#8fe9ff'); B(-5,-14,1,3,'#8fe9ff'); B(-4,-15,8,1,'#c8f6ff'); B(-1,-13,5,4,'#f0d2b0'); B(0,-12,1,2,'#16324a'); B(3,-12,1,2,'#16324a'); B(-4,-10,3,1,'#3fb6d8'); }
+    else { const g=c.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r); g.addColorStop(0,'#c8f6ff'); g.addColorStop(1,'#3fb6d8'); c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,TAU); c.fill(); c.strokeStyle='#fff'; c.lineWidth=2; c.stroke();
+    c.fillStyle='#16324a'; c.beginPath(); c.arc(x+p.fx*r*.25,y+p.fy*r*.25-r*.05,r*.5,0,TAU); c.fill(); c.fillStyle='#c8f6ff'; c.beginPath(); c.arc(x+p.fx*r*.42-r*.14,y+p.fy*r*.42-r*.05,r*.1,0,TAU); c.arc(x+p.fx*r*.42+r*.14,y+p.fy*r*.42-r*.05,r*.1,0,TAU); c.fill(); }
     c.save(); c.translate(x,y); c.rotate(p.swing>0?p.sa+(1-p.swing/.16)*.9-.45:ang); (WPD[G.wp]||WPD.sword)(c,r,t); c.restore(); c.globalAlpha=1;
     if(p.sh>0){ c.strokeStyle='rgba(159,180,255,.9)'; c.lineWidth=2; c.beginPath(); c.arc(x,y,r+5+Math.sin(t*5),0,TAU); c.stroke(); c.fillStyle='rgba(159,180,255,.10)'; c.fill(); } };
   const drawTele=E=>{ const c=E.c,G=E.G,U=E.U,X=x=>E.OX+x*U,Y=y=>E.OY+y*U;
@@ -134,7 +139,7 @@
       else if(f.k==='crack'){ c.strokeStyle=f.c; c.lineWidth=2; for(const j of f.j) ln(c,X(f.x),Y(f.y),X(f.x+j[0]*f.r*Math.min(1,q*3)),Y(f.y+j[1]*f.r*Math.min(1,q*3))); } }
     c.globalAlpha=1; };
   /* 도트 그리기(시험): 낮은 해상도 세 겹에 그린 뒤 번짐을 없애고(몸에는 외곽선) 크게 붙인다. 숫자는 제 해상도로 */
-  const PX={on:false,u:16,m:2,k:1.25,L:null};
+  const PX={on:true,u:16,m:2,k:1.25,L:null};
   /* 뒤처리: 몸 겹(ol)은 번짐을 없애고 왼쪽 위 테두리를 밝게 · 오른쪽 아래를 어둡게 한 뒤 1px 외곽선. 나머지 겹의 반투명은 망점으로 */
   const pxPost=(x,w,h,ol)=>{ const im=x.getImageData(0,0,w,h),d=im.data,n=w*h; if(!PX.b||PX.b.length!==n) PX.b=new Uint8Array(n); const o=PX.b;
     if(!ol){ for(let i=0;i<n;i++){ const a=d[i*4+3]; if(a>=200) d[i*4+3]=255; else if(a<24) d[i*4+3]=0; else { const xx=i%w,yy=(i/w)|0; d[i*4+3]=(a<110?(!(xx&1)&&!(yy&1)):!((xx+yy)&1))?255:0; } } x.putImageData(im,0,0); return; }

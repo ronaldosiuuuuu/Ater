@@ -52,7 +52,7 @@ on('hit',(src,t,amt)=>{ if(!OPT.els||muted||!AC) return; if(src!==me&&t!==me) re
 on('cast',(e,slot)=>{ if(!me||e.team===me.team||(slot!=='ult'&&!(slot[0]==='x'))) return; if(slot==='ult'){ warnT=now; if(OPT.els){ for(let i=0;i<3;i++){ tone(988,.11,'square',.07,740,i*.16); } tone(110,.5,'sawtooth',.06,55); } buzz([30,40,30]); }
   else if(OPT.els){ tone(740,.1,'square',.05,520); tone(740,.1,'square',.05,520,.14); } });
 on('draw:screen',()=>{ const q=(now-warnT)/1.1; if(q<0||q>=1) return; const a=(1-q)*(.35+.25*Math.sin(now*22)); g.fillStyle='rgba(255,60,80,'+a.toFixed(3)+')'; g.fillRect(0,0,VW,.22); g.fillRect(0,VH-.22,VW,.22);
-  g.font='800 .5px "Gothic A1",sans-serif'; g.textAlign='center'; g.globalAlpha=Math.min(1,(1-q)*2); g.fillStyle='#ff7d8c'; g.fillText('⚠ 상대 궁극기',VW/2,TOPC+1.75); g.globalAlpha=1; });
+  g.font='800 .5px "Galmuri11","Gothic A1",sans-serif'; g.textAlign='center'; g.globalAlpha=Math.min(1,(1-q)*2); g.fillStyle='#ff7d8c'; g.fillText('⚠ 상대 궁극기',VW/2,TOPC+1.75); g.globalAlpha=1; });
 
 /* ───── 타격 이펙트: 맞는 자리 · 투사체 꼬리 · 스킬 번쩍임 · 착지 먼지 · 쓰러짐 ───── */
 /* 기존 스킬 연출(fxs.js) 위에 한 겹 얹는다. 밝은 것끼리 겹치면 더 밝아지게(lighter) 그린다. */
