@@ -160,3 +160,25 @@ body.rm .nk-c.on{transform:none}
 .nk-c.dsrc{opacity:.35}
 .nk-c.drop{outline:2px solid var(--aether);outline-offset:1px;background:var(--bg-4)}
 .nk-c.has{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+
+/* ── 4.3.0: 세트 효과 보기 · 레벨과 권능 · 대시 게이지 ── */
+button.nk-fam{min-height:32px;background:var(--bg-3);cursor:pointer}
+button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 1px var(--fc)}
+.nk-setp{margin:8px 0 0;padding:10px 12px;border:1px solid var(--line-2);border-left:3px solid var(--fc);border-radius:10px;background:var(--bg-3)}
+.nk-setp p.on{color:var(--ink-1);font-weight:700}
+.nk-famh{margin:4px 0 0}
+.nk-xpr{display:flex;align-items:center;gap:8px;margin:6px 0 0}
+.nk-xpr b{flex:none;font:800 var(--t1) var(--font-body);color:var(--gold)}
+.nk-xpr span{flex:1 1 auto;height:6px;border-radius:var(--r-pill);background:var(--bg-2);box-shadow:inset 0 0 0 1px var(--line-2);overflow:hidden}
+.nk-xpr span i{display:block;height:100%;background:var(--gold)}
+.nk-xpr small{flex:none;font-size:var(--t1);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.nk-path.k-lv{border-color:var(--gold-line)}
+.nk-path.k-lv b{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.nk-path.k-lv b em{flex:none;font:700 var(--t1) var(--font-body);font-style:normal;color:var(--gold)}
+.nk-path .nk-pm{color:var(--ink-3)}
+.nk-xpb{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--bg-2)}
+.nk-xpb u{display:block;height:100%;width:0;background:var(--gold)}
+.nk-dg{position:absolute;right:0;bottom:calc(100% + 6px);width:92px;display:flex;gap:4px;pointer-events:none}
+.nk-dg i{flex:1 1 0;height:8px;border-radius:var(--r-pill);background:var(--bg-2);box-shadow:inset 0 0 0 1px var(--line-2);overflow:hidden}
+.nk-dg i u{display:block;height:100%;width:0;background:var(--ink-3)}
+.nk-dg i.full u{background:var(--aether)}
