@@ -229,3 +229,12 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 .nk-labin{flex:1 1 0;width:0;min-width:0;min-height:var(--tap);padding:0 10px;border:1px solid var(--line-1);border-radius:8px;background:var(--bg-1);color:var(--ink-1);font-size:var(--t3)}
 .nk-labc>button{flex:0 0 auto;width:auto;min-height:var(--tap);padding:0 14px}
 @media (min-width:700px){.nk-labl{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* 5.0.0: 고유 딱지 · 할인 · 주력 계열 · 차림 */
+.nk-uq{color:var(--gold);border-color:var(--gold)}
+.nk-opt small u{text-decoration:none;font-weight:700;padding:0 5px;border:1px solid currentColor;border-radius:999px;white-space:nowrap}
+.nk-uqm{color:var(--gold)}.nk-salem{color:var(--danger)}.nk-mainm{color:var(--aether)}
+.nk-dupn{color:var(--danger);font-size:var(--t1)}
+.nk-garbs{grid-template-columns:repeat(3,minmax(0,1fr))}.nk-garb{min-height:60px}
+@media (max-width:520px){.nk-garbs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:380px){.nk-garbs{grid-template-columns:1fr}}

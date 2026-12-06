@@ -6,7 +6,7 @@ ok(A.length>=260,'유물이 260개 이상이어야 한다: '+A.length); ok(T.len
 ok(NK.ZONE.length===NK.N.zones&&NK.N.floors===NK.N.zones*NK.N.chap&&NK.sim.BOSS.length===NK.N.zones&&NK.sim.POOL.length===NK.N.zones&&NK.N.rar.length===NK.N.zones,'구역 수가 서로 맞아야 한다');
 for(const k in NK.WP){ const w=NK.WP[k]; ok(NK.N.wpCost[k]!=null,'무기 값 '+k); ok(w.up.length===3&&w.up.every(t=>t.length===3),'특성 3단계 × 3: '+k); ok(w.sk.length===5,'스킬 꼴 '+k); for(const t of w.up) for(const u of t) for(const e in u[2]) ok(e.startsWith('f_')||NK.ST[e],'모르는 능력치 '+k+' '+e); }
 ok(new Set(A.map(a=>a.n)).size===A.length,'유물 이름이 겹친다'); ok(new Set(T.map(a=>a.n)).size===T.length,'석판 이름이 겹친다');
-for(const f in NK.FAM) ok(A.filter(a=>a.f===f).length===23,'계열마다 23개: '+f);
+for(const f in NK.FAM) ok(A.filter(a=>a.f===f).length===25,'계열마다 25개: '+f);
 for(const a of A){ ok(a.r>=1&&a.r<=4,'등급 '+a.id); ok(Number.isInteger(a.mx)&&a.mx>=1&&a.mx<=NK.N.lvMax,'최대 레벨 '+a.id); ok(NK.descA(a.id,a.mx).length>0,'최대 레벨 설명 '+a.id); ok(NK.descA(a.id,1).length>0,'설명 '+a.id); }
 for(const t of T) ok(NK.descT(t.id).length>0,'석판 설명 '+t.id);
 for(const f in NK.SET) for(const [n] of NK.SET[f]) ok(NK.descSet(f,n).length>0,'덤 설명 '+f+n);
