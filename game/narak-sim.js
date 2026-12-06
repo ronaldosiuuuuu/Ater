@@ -4,7 +4,7 @@
    밸런스 표: 적 NK.sim.MOB · 문지기 NK.sim.BOSS · 층 배율 NK.sim.K. 난수는 방의 씨앗으로 돈다 */
 (()=>{ 'use strict';
   const NK_=typeof module!=='undefined'?require('./narak.js'):NK;
-  const K={hp:f=>1+.24*(f-1)+.026*(f-1)*(f-1),dmg:f=>1+.1*(f-1),boss:i=>1+.08*i,elite:[2.6,1.3],speed:4.3,dash:[.2,12,1.2,.28],r:.36};   /* dash: [시간, 속도, 재사용, 무적] */
+  const K={hp:f=>1+.24*(f-1)+.034*(f-1)*(f-1),dmg:f=>1+.115*(f-1),boss:i=>1+.14*i,elite:[2.6,1.3],speed:4.3,dash:[.2,12,1.2,.28],r:.36};   /* dash: [시간, 속도, 재사용, 무적] */
   /* 적: hp · 속도 · 반지름 · 색 · 공격(k) */
   const MOB={ghoul:{n:'망령',hp:34,sp:2.2,r:.38,c:'#b9a7ff',atk:'bite',dmg:9,g:2},
     rusher:{n:'돌격병',hp:46,sp:1.7,r:.42,c:'#ff9d6b',atk:'charge',dmg:14,g:3},
