@@ -202,3 +202,9 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 .nk-warn{display:flex;align-items:center;gap:8px;margin:8px 0 0;padding:8px 10px;border:1px solid var(--gold);border-radius:8px;font-size:var(--t1);line-height:1.5;color:var(--gold)}
 .nk-warn>span{flex:1 1 auto;min-width:0}
 .nk-warn>button{flex:none;min-height:var(--tap);padding:0 14px}
+/* 4.6.0 용어 풀이 */
+.nk-kw{margin:8px 0 0;padding:8px 10px;border-left:2px solid var(--aether);background:var(--bg-2);border-radius:0 8px 8px 0;text-align:left}
+.nk-kw>small{display:block;margin:0 0 4px;font-size:var(--t1);color:var(--ink-3)}
+.nk-kw>p{margin:0;font-size:var(--t1);line-height:1.55;color:var(--ink-2)}
+.nk-kw>p+p{margin-top:4px}
+.nk-kw>p>b{margin-right:6px;color:var(--aether)}

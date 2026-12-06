@@ -1,10 +1,10 @@
-/* 떨어지는 나락(4.1.0) 자료와 셈: 유물 264 · 석판 41 · 계열 12(세트 효과 2/4/6) · 무기 여덟과 강화(특성 · 제련) · 가방 셈 · 한 판의 흐름(경로 · 보상 · 상점 · 휴식처).
+/* 떨어지는 나락(4.1.0) 자료와 셈: 유물 264 · 석판 41 · 계열 12(세트 효과 2/4/6/8) · 무기 여덟과 강화(특성 · 제련) · 가방 셈 · 한 판의 흐름(경로 · 보상 · 상점 · 휴식처).
    일곱 구역 × 다섯 층 = 35층. 화면과 떨어진 순수 계산이라 node로도 돈다(tools/narak_check.js). 싸움은 game/narak-sim.js, 화면은 ui/screens/narak.js.
    밸런스는 이 파일의 표만 고친다: 유물 NK.A · 석판 NK.T · 세트 NK.SET · 무기 NK.WP · 구역 NK.ZONE · 수치 NK.N.
    세계관 글(구역 · 계열 · 무기 · 유물의 한 줄)은 초안이며, 이미 세계관에 적힌 낱말만 빌렸다.
    난수는 판마다의 씨앗(R.rs)으로 돌린다(싸움 셈의 Math.random과 섞이지 않는다). */
 const NK=(()=>{ 'use strict';
-  const N={ W:6,H:5,open0:12,tray:4,floors:35,chap:5,zones:7,lvMax:9,
+  const N={ W:6,H:7,open0:24,bossCell:2,tray:4,floors:35,chap:5,zones:7,lvMax:9,
     hp:100,heal:{boss:.3,rest:.4,potion:.3},pot:{max:3,start:1},
     depth:{max:5,hp:[0,25,50,80,115,155],dmg:[0,12,24,38,54,72],stone:[0,30,60,95,135,180],elite:3},   /* 심도: 단계별 적 체력% · 적 피해% · 나락석% · 3단계부터는 일반 방의 마지막 웨이브에도 엘리트가 나온다. 완주하면 다음 단계가 열린다 */
     lv:{base:45,step:45,heal:.05,up:1},   /* 레벨: 다음 레벨까지 경험치 = 45 + 45 × (레벨 - 1) · 오르면 유물 · 석판 셋 가운데 하나(등급 덤 1) · 고르면 체력 5% 회복 */
@@ -329,13 +329,13 @@ n22|진룡의 심장|4/4|hpp:14:5,fullatk:20:8,elite:20:8`);
   tb('t36','꺾쇠 석판',1,[[1,0,1],[0,1,1]]); tb('t37','계단 석판',1,[[1,-1,1],[-1,1,1]]);
   tb('t40','메아리 석판',3,[[0,1,1],[0,2,3]]); tb('t41','성장의 석판',4,[],{cond:'bottom',top:1});
   tb('t38','성좌의 석판',2,mk(O4,2),{fam:'star'}); tb('t39','용의 석판',2,mk(O4,2),{fam:'dragon'});
-  /* 세트 효과: 같은 계열 유물(발동 중인 것)이 2 · 4 · 6개일 때 */
-  const SET={fire:[[2,{burnx:30}],[4,{boom:60}],[6,{burnx:100,burn:30}]],frost:[[2,{chill:15}],[4,{slowd:25}],[6,{nova:120,novacd:40}]],
-    bolt:[[2,{chain:10}],[4,{chainn:2}],[6,{bolt:150,boltcd:40}]],venom:[[2,{poisonx:30}],[4,{spread:1}],[6,{poisonx:100,poison:8}]],
-    blade:[[2,{crit:8}],[4,{critd:40}],[6,{echo:50}]],guard:[[2,{shield:20}],[4,{def:12}],[6,{shieldatk:30}]],
-    life:[[2,{hp:40}],[4,{killheal:2}],[6,{revive:1}]],swift:[[2,{mv:10}],[4,{dashcd:25}],[6,{dashhaste:50}]],
-    greed:[[2,{gold:25}],[4,{price:20}],[6,{goldatk:2}]],abyss:[[2,{atk:15,hpp:-10}],[4,{lowatk:50}],[6,{exec:12}]],
-    star:[[2,{skilld:20}],[4,{skillcd:20}],[6,{echo:30,crit:10}]],dragon:[[2,{hp:40}],[4,{elite:30}],[6,{atk:35,area:15}]]};
+  /* 세트 효과: 같은 계열 유물(발동 중인 것)이 2 · 4 · 6 · 8개일 때 */
+  const SET={fire:[[2,{burnx:30}],[4,{boom:60}],[6,{burnx:100,burn:30}],[8,{aura:80,burnd:30}]],frost:[[2,{chill:15}],[4,{slowd:25}],[6,{nova:120,novacd:40}],[8,{slowd:40,chill:15}]],
+    bolt:[[2,{chain:10}],[4,{chainn:2}],[6,{bolt:150,boltcd:40}],[8,{chain:25,chaind:60}]],venom:[[2,{poisonx:30}],[4,{spread:1}],[6,{poisonx:100,poison:8}],[8,{toxd:40,poison:10}]],
+    blade:[[2,{crit:8}],[4,{critd:40}],[6,{echo:50}],[8,{crit:12,critd:60}]],guard:[[2,{shield:20}],[4,{def:12}],[6,{shieldatk:30}],[8,{def:10,thorns:200}]],
+    life:[[2,{hp:40}],[4,{killheal:2}],[6,{revive:1}],[8,{hpp:25,regen:2}]],swift:[[2,{mv:10}],[4,{dashcd:25}],[6,{dashhaste:50}],[8,{aspd:25,dashn:1}]],
+    greed:[[2,{gold:25}],[4,{price:20}],[6,{goldatk:2}],[8,{gold:40,luck:3}]],abyss:[[2,{atk:15,hpp:-10}],[4,{lowatk:50}],[6,{exec:12}],[8,{lowatk:60,ls:3}]],
+    star:[[2,{skilld:20}],[4,{skillcd:20}],[6,{echo:30,crit:10}],[8,{skilld:60,skillcd:15}]],dragon:[[2,{hp:40}],[4,{elite:30}],[6,{atk:35,area:15}],[8,{atk:25,elite:30}]]};
   /* 무기: 기본 공격과 스킬(sk = [이름, 설명, 쿨타임, 피해, 종류]). 강화는 셋으로 나뉜다.
      특성(up) = 2 · 4 · 6번째 보스 뒤에 셋 중 하나(1 · 3 · 5번째 보스는 유물 고르기를 한 번 더 준다) · 제련 = 골드로 +1 ~ +10 */
   const WP={sword:{n:'무명검',d:'넓게 휩쓰는 근접 무기',lore:'이름은 없어도 날은 서 있다.',dmg:22,cd:.45,range:1.6,arc:1.9,sk:['회전 베기','주변을 한 바퀴 벤다',7,60,'spin'],
@@ -370,13 +370,58 @@ n22|진룡의 심장|4/4|hpp:14:5,fullatk:20:8,elite:20:8`);
       up:[[['빠른 주먹','공격 속도 +20%',{aspd:20}],['묵직한 주먹','공격력 +18%',{atk:18}],['발놀림','이동 속도 +12% · 회피 확률 +5%',{mv:12,dodge:5}]],
           [['연타','추가 타격 확률 +30%',{echo:30}],['급소','치명타 확률 +15%',{crit:15}],['기합','보호막 +40 · 받는 피해 -6%',{shield:40,def:6}]],
           [['폭풍 연타','스킬 피해 +100%',{skilld:100}],['흘려보내기','대시 쿨타임 -35% · 대시로 스친 적에게 공격력의 150% 피해',{dashcd:35,dashd:150}],['투지','잃은 체력만큼 공격력 증가(최대 +45%)',{lowatk:45}]]]}};
+  /* 계약(4.6.0): 내려가기 전에 셋 가운데 하나를 고른다(안 골라도 된다). 능력치는 판 내내 더해지고, dice · open · g0 · pot은 고를 때 한 번 준다 */
+  const PACT={blade:['검의 계약','한 번 더 휘두른다. 그만큼만 바란다.',{aspd:20}],wall:['방벽의 계약','버티는 한 벽은 벽이다.',{hpp:30}],
+    frenzy:['광기의 계약','더 세게 치고, 더 아프게 맞는다.',{atk:25,def:-15}],thunder:['벼락의 계약','번개가 옆으로, 또 옆으로 번진다.',{chain:15,bolt:60}],
+    dice:['도박의 계약','주사위를 얻고 몸을 내준다.',{dice:5,hpp:-15}],shade:['그림자의 계약','보이지 않는 곳에서 벤다.',{crit:10,dodge:8}],
+    hunt:['사냥의 계약','급소만 노린다.',{critd:40}],rime:['서리의 계약','얼어붙은 것은 느려진다.',{chill:15,mv:8}],
+    ember:['불씨의 계약','태울 것이 남아 있는 한 꺼지지 않는다.',{burn:25,burnx:25}],bane:['독의 계약','서두를 것 없다.',{poison:8,poisonx:25}],
+    gale:['질풍의 계약','먼저 움직인 자가 먼저 벤다.',{dashn:1,dashcd:15}],porter:['짐꾼의 계약','더 많이 지고, 덜 세게 친다.',{open:6,atk:-10}],
+    star:['별의 계약','떨어진 뒤에도 빛은 남는다.',{skilld:40,skillcd:10}],gold:['황금의 계약','금화는 주인이 매일 바뀐다.',{gold:40,g0:60}],
+    dragon:['용의 계약','큰 것을 잡는 법을 안다.',{elite:25}],flask:['약병의 계약','한 모금이 한 목숨이다.',{pot:2,regen:1}]};
+  const PONCE={dice:'주사위',open:'가방 칸',g0:'시작 골드',pot:'물약'};
+  const descPact=k=>{ const e=PACT[k][2]; return Object.keys(e).map(x=>PONCE[x]?PONCE[x]+' +'+e[x]:fmt(x,e[x])).join(' · '); };
+  const pactPick=(R,i)=>{ if(R.phase!=='pact') return false; const k=i<0?null:R.popts&&R.popts[i]; if(i>=0&&!PACT[k]) return false;
+    if(k){ const e=PACT[k][2]; R.pact=k; if(e.dice) R.dice+=e.dice; if(e.open) R.open=Math.min(ORDER.length,R.open+e.open); if(e.g0) R.gold+=e.g0; if(e.pot) R.pot=Math.min(N.pot.max,(R.pot|0)+e.pot); R.hp=stats(R).max; }
+    R.popts=null; R.phase='reward'; return true; };
+  /* 용어(4.6.0): [이름, 뜻, 관련 능력치…]. 화면은 유물 · 세트 · 계약 글에 나온 능력치로 이 표를 찾아 뜻을 함께 보여 준다 */
+  const KW={burn:['화상','공격이 맞은 적에게 3초 동안 불이 붙어 매초 피해를 준다. 다시 맞히면 3초가 새로 시작된다. 피해는 내 공격력을 따른다.','burn','burnd','burnx'],
+    aura:['화염 오라','내 주변 가까이에 있는 모든 적이 매초 피해를 입는다. 공격하지 않아도 계속 나간다.','aura'],
+    boom:['처치 폭발','적을 처치하면 그 자리에서 터져 주변 적에게 피해를 준다. 폭발로 죽은 적도 다시 터진다.','boom'],
+    chill:['둔화','공격이 맞은 적이 2.2초 동안 느려진다. 수치가 클수록 더 느려지고(최대 70%), 보스에게도 통한다.','chill','slowd'],
+    nova:['냉기 폭발','5초마다 내 주변으로 냉기가 터져 가까운 적 모두에게 피해를 준다.','nova','novacd'],
+    chain:['연쇄 번개','공격이 맞을 때 확률로 번개가 가까운 다른 적에게 튄다. 처음에는 한 명에게 튀고, 「연쇄 번개 대상」이 늘면 그만큼 더 이어진다. 피해는 무기 피해의 60%에서 시작한다.','chain','chaind','chainn'],
+    bolt:['낙뢰','3초마다 적 하나의 머리 위로 벼락이 떨어진다. 내가 공격하지 않아도 떨어지며, 피해는 내 공격력을 따른다.','bolt','boltcd'],
+    poison:['중독','공격이 맞을 때마다 독이 한 겹씩 쌓인다(5겹까지). 겹마다 매초 피해를 주므로 빨리 여러 번 치는 무기와 잘 맞는다.','poison','toxd','poisonx','spread'],
+    orbit:['회전 칼날','내 둘레를 도는 칼날이 닿는 적을 벤다. 개수가 늘수록 빈틈이 줄어든다.','orbit','orbd'],
+    echo:['추가 타격','공격이 맞을 때 확률로 60% 피해를 한 번 더 준다.','echo'],
+    exec:['처형','체력이 기준 아래로 떨어진 적은 그 자리에서 쓰러진다. 보스에게는 통하지 않는다.','exec'],
+    shield:['보호막','전투를 시작할 때 생긴다. 체력보다 먼저 깎이고, 다 깎이면 그 전투에서는 돌아오지 않는다.','shield','shieldatk'],
+    thorns:['반사','적에게 맞으면 때린 적에게 피해를 돌려준다. 탄환을 쏜 적에게는 돌아가지 않는다.','thorns'],
+    ls:['흡혈','준 피해의 일부만큼 체력을 회복한다.','ls'],
+    dodge:['회피','확률로 적의 공격을 아예 받지 않는다(최대 50%).','dodge'],
+    def:['받는 피해 감소','받는 모든 피해가 그만큼 줄어든다(최대 75%).','def'],
+    crit:['치명타','확률로 공격이 더 큰 피해를 준다. 「치명타 피해」가 그 크기를 늘린다.','crit','critd'],
+    dash:['대시','짧게 돌진하는 동안에는 피해를 받지 않는다. 횟수만큼 연달아 쓸 수 있고 시간이 지나면 다시 찬다.','dashcd','dashn','dashd','dashhaste'],
+    skill:['스킬','무기마다 하나씩 있는 큰 기술이다. 쿨타임이 돌면 다시 쓸 수 있다.','skilld','skillcd'],
+    elite:['엘리트 · 보스','엘리트는 테두리가 빛나는 강한 적이고, 보스는 구역의 마지막 층에 나온다.','elite'],
+    low:['잃은 체력 비례','체력이 줄어들수록 공격력이 오른다. 체력이 거의 없을 때 적힌 수치만큼 오른다.','lowatk'],
+    full:['가득한 체력','체력이 가득 차 있는 동안에만 적용된다. 한 대라도 맞으면 회복할 때까지 꺼진다.','fullatk'],
+    luck:['행운','보상과 상점에 높은 등급 유물이 더 자주 나온다.','luck'],
+    revive:['부활','쓰러지면 그 자리에서 체력 절반으로 일어난다. 한 판에 적힌 횟수만큼만 된다.','revive'],
+    goldatk:['황금의 힘','가진 골드가 많을수록 공격력이 오른다(최대 60%). 골드를 쓰면 그만큼 내려간다.','goldatk']};
+  const KWOF=(()=>{ const o={}; for(const k in KW) for(const s of KW[k].slice(2)) o[s]=k; return o; })();
+  const kwOf=keys=>{ const L=[]; for(const k of keys){ const w=KWOF[k]; if(w&&!L.includes(w)) L.push(w); } return L; };
+  /* 계열마다 먼저 알아 둘 용어 */
+  const FAMKW={fire:['burn','aura','boom'],frost:['chill','nova'],bolt:['chain','bolt'],venom:['poison'],blade:['crit','echo','orbit'],guard:['shield','def','thorns'],life:['ls','revive'],swift:['dash'],greed:['goldatk','luck'],abyss:['low','exec'],star:['skill','echo'],dragon:['elite']};
   const lvNeed=lv=>N.lv.base+N.lv.step*(Math.max(1,lv|0)-1);
   /* 난수(판마다의 씨앗) */
   const rnd=R=>{ let t=(R.rs=(R.rs+0x6D2B79F5)>>>0); t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; };
   const pick=(R,L)=>L[Math.floor(rnd(R)*L.length)];
   const wpick=(R,W)=>{ let s=0; for(const w of W) s+=w; let x=rnd(R)*s; for(let i=0;i<W.length;i++){ x-=W[i]; if(x<0) return i; } return W.length-1; };
-  /* ── 가방판 ── 칸 번호 = y × W + x. 처음에는 왼쪽 위 4 × 3이 열려 있고 오른쪽 → 아래로 열린다 */
-  const ORDER=(()=>{ const L=[]; for(let y=0;y<3;y++) for(let x=0;x<4;x++) L.push(y*N.W+x); for(let x=4;x<6;x++) for(let y=0;y<3;y++) L.push(y*N.W+x); for(let y=3;y<5;y++) for(let x=0;x<6;x++) L.push(y*N.W+x); return L; })();
+  /* ── 가방판 ── 칸 번호 = y × W + x. 처음에는 위 네 줄이 열려 있고 아래로 열린다 */
+  const ORDER=(()=>{ const L=[]; for(let i=0;i<N.W*N.H;i++) L.push(i); return L; })();   /* 4.6.0: 처음에 위 네 줄(가로 6 × 세로 4 = 24칸)이 열려 있고, 그 아래로 한 칸씩 왼쪽부터 열린다(가로 6 × 세로 7 = 42칸까지) */
+  const lastRow=open=>Math.max(0,Math.ceil(Math.max(1,Math.min(ORDER.length,open))/N.W)-1);   /* 열린 칸이 있는 맨 아랫줄 */
   const openSet=n=>new Set(ORDER.slice(0,Math.max(0,Math.min(ORDER.length,n))));
   const item=it=>it?(it.t==='a'?A[it.id]:T[it.id]):null;
   /* 석판 회전: r = 0~3(시계 방향 90도씩). 오른쪽(1,0) → 아래(0,1) */
@@ -385,7 +430,7 @@ n22|진룡의 심장|4/4|hpp:14:5,fullatk:20:8,elite:20:8`);
   /* 석판 하나가 건드리는 칸 [칸, 더하기] · on = 조건을 채웠는가 */
   const reach=(bag,open,i)=>{ const it=bag[i],t=it&&it.t==='t'?T[it.id]:null; if(!t) return {on:false,L:[]};
     const x=i%N.W,y=Math.floor(i/N.W),O=openSet(open); let on=true;
-    if(t.cond==='top') on=y===0; else if(t.cond==='left') on=x===0; else if(t.cond==='bottom') on=y===N.H-1; else if(t.cond==='corner') on=(x===0||x===N.W-1)&&(y===0||y===N.H-1);
+    if(t.cond==='top') on=y===0; else if(t.cond==='left') on=x===0; else if(t.cond==='bottom') on=y===lastRow(open); else if(t.cond==='corner') on=(x===0||x===N.W-1)&&(y===0||y===lastRow(open));
     else if(t.cond==='alone') on=!O4.concat(D4).some(p=>{ const xx=x+p[0],yy=y+p[1]; if(xx<0||yy<0||xx>=N.W||yy>=N.H) return false; const b=bag[yy*N.W+xx]; return b&&b.t==='t'; });
     const L=[]; const add=(xx,yy,v)=>{ if(xx<0||yy<0||xx>=N.W||yy>=N.H) return; const j=yy*N.W+xx; if(j===i||!O.has(j)) return; L.push([j,v]); };
     const q=(it.r|0)&3,row=q%2?t.col:t.row,col=q%2?t.row:t.col;
@@ -410,14 +455,14 @@ n22|진룡의 심장|4/4|hpp:14:5,fullatk:20:8,elite:20:8`);
   const cellsN=L=>{ const K=L.map(x=>x[0]+','+x[1]).sort().join(' '),is=a=>a.map(x=>x[0]+','+x[1]).sort().join(' ')===K;
     if(is(O4.concat(D4))) return '둘레 여덟'; if(is(O4)) return '상하좌우 네'; if(is(D4)) return '대각선 네'; if(is(O4.map(x=>[x[0]*2,x[1]*2]))) return '상하좌우로 한 칸씩 건너뛴 네';
     if(L.length===8&&L.every(x=>Math.abs(x[0])+Math.abs(x[1])===3)) return '체스의 나이트가 가는 자리 여덟'; return L.map(x=>cellN(x[0],x[1])).join(' · '); };
-  const descT=(id,r)=>{ const t0=T[id],q=(r|0)&3,t=q?Object.assign({},t0,{c:rotC(t0.c,q),row:q%2?t0.col:t0.row,col:q%2?t0.row:t0.col}):t0,c=t.cond==='top'?'맨 윗줄에 놓아야 발동한다. ':t.cond==='bottom'?'맨 아랫줄에 놓아야 발동한다. ':t.cond==='left'?'맨 왼쪽 세로줄에 놓아야 발동한다. ':t.cond==='corner'?'가방 전체(가로 6 × 세로 5)의 네 귀퉁이 중 한 곳에 놓아야 발동한다. ':t.cond==='alone'?'둘레 여덟 칸(대각선 포함)에 다른 석판이 없어야 발동한다. ':'';
+  const descT=(id,r)=>{ const t0=T[id],q=(r|0)&3,t=q?Object.assign({},t0,{c:rotC(t0.c,q),row:q%2?t0.col:t0.row,col:q%2?t0.row:t0.col}):t0,c=t.cond==='top'?'맨 윗줄에 놓아야 발동한다. ':t.cond==='bottom'?'열린 칸의 맨 아랫줄에 놓아야 발동한다. ':t.cond==='left'?'맨 왼쪽 세로줄에 놓아야 발동한다. ':t.cond==='corner'?'열린 가방의 네 귀퉁이(맨 윗줄 · 열린 맨 아랫줄의 양 끝) 중 한 곳에 놓아야 발동한다. ':t.cond==='alone'?'둘레 여덟 칸(대각선 포함)에 다른 석판이 없어야 발동한다. ':'';
     const w=t.top?'맨 윗줄의 모든 유물 레벨 +1':t.row?'같은 가로줄의 유물 레벨 +1':t.col?'같은 세로줄의 유물 레벨 +1':t.fam?'상하좌우의 '+FAM[t.fam][0]+' 유물 레벨 +2(다른 계열은 오르지 않는다)':(()=>{ const G={}; for(const x of t.c) (G[x[2]]=G[x[2]]||[]).push(x); return Object.keys(G).map(Number).sort((a,b)=>b-a).map(d=>(t.cond==='corner'?'맞닿은':cellsN(G[d]))+' 칸의 유물 레벨 '+(d>0?'+':'')+d).join(' · '); })();
     return c+w; };
   const descSet=(f,n)=>{ const e=SET[f].find(x=>x[0]===n)[1]; return Object.keys(e).map(k=>k==='spread'?'중독된 적을 처치하면 독이 주변으로 퍼진다':fmt(k,e[k])).join(' · ')+(f==='venom'&&n===6?' · 중독이 10겹까지 쌓인다':''); };
   /* ── 한 판 ── */
   const metaOf=M=>{ M=M||{}; const u=M.up||{}; const g=k=>Math.max(0,Math.min(N.meta[k][1],u[k]|0))*N.meta[k][0]; return {hp:g('hp'),atk:g('atk'),dice:g('dice'),slot:g('slot'),gold:g('gold')}; };
   const stats=R=>{ const c=calc(R.bag,R.open),S=Object.assign({},c.S),m=R.m||{}; const add=(k,v)=>{ S[k]=(S[k]||0)+v; };
-    add('atk',m.atk||0); add('gold',m.gold||0); for(const u of R.wup||[]){ const e=wupOf(R,u)[2]; for(const k in e) if(!k.startsWith('f_')) add(k,e[k]); }
+    add('atk',m.atk||0); add('gold',m.gold||0); if(R.pact&&PACT[R.pact]){ const e=PACT[R.pact][2]; for(const k in e) if(ST[k]) add(k,e[k]); } for(const u of R.wup||[]){ const e=wupOf(R,u)[2]; for(const k in e) if(!k.startsWith('f_')) add(k,e[k]); }
     for(const lv in N.forge.mile) if((R.wlv|0)>=+lv){ const e=N.forge.mile[lv]; for(const k in e) add(k,e[k]); }
     const max=Math.max(20,Math.round((N.hp+(m.hp||0)+(R.bhp|0)+(S.hp||0))*(1+(S.hpp||0)/100)));
     S.def=Math.max(-50,Math.min(75,S.def||0)); S.dodge=Math.min(50,S.dodge||0); S.crit=Math.min(100,S.crit||0); S.price=Math.min(60,S.price||0);
@@ -429,7 +474,7 @@ n22|진룡의 심장|4/4|hpp:14:5,fullatk:20:8,elite:20:8`);
   const newRun=(M,wp,seed)=>{ const m=metaOf(M); if(!WP[wp]) wp='sword';
     const R={v:3,bhp:0,rs:(seed>>>0)||1,floor:0,wp,wup:[],wlv:0,wopts:null,pot:N.pot.start,ev:null,dm:{},bag:new Array(N.W*N.H).fill(null),open:N.open0+m.slot,tray:[],gold:0,dice:1+m.dice,m,hp:0,lv:1,xp:0,lvp:0,lopts:null,after:null,dep:Math.max(0,Math.min(N.depth.max,M&&M.dep|0,M&&M.dsel|0)),cmax:0,
       phase:'path',opts:null,paths:null,room:null,kills:0,bosses:0,cells:0,seen:[],rev:0,done:0};
-    R.hp=stats(R).max; R.paths=[{k:'fight'}]; R.opts=offer(R,3,0,1); R.phase='reward'; R.first=1; return R; };
+    R.hp=stats(R).max; R.paths=[{k:'fight'}]; R.opts=offer(R,3,0,1); R.first=1; const P=Object.keys(PACT),L=[]; while(L.length<3){ const k=pick(R,P); if(!L.includes(k)) L.push(k); } R.popts=L; R.phase='pact'; return R; };
   const owned=R=>{ const s=new Set(); for(const it of R.bag.concat(R.tray)) if(it&&it.t==='a') s.add(it.id); return s; };
   const rollItem=(R,up,forceT)=>{ const W=N.rar[Math.max(0,chapOf(Math.max(1,R.floor))-1)].slice(),L=(stats(R).S.luck||0); W[2]+=L*2+up*10; W[3]+=L+up*5; W[0]=Math.max(5,W[0]-L*3-up*15);
     const r=wpick(R,W)+1, isT=forceT||rnd(R)<.3;
@@ -494,7 +539,7 @@ n22|진룡의 심장|4/4|hpp:14:5,fullatk:20:8,elite:20:8`);
     if(!o.win){ R.hp=0; R.phase='end'; return; } R.hp=Math.max(1,Math.round(o.hp)); const k=R.room.k,S=stats(R).S;
     const g=Math.round((N.gold.room[0]+N.gold.room[1]*R.floor)*(k==='boss'?N.gold.boss:k==='elite'?N.gold.elite:1)*(1+(S.gold||0)/100)); R.gold+=g; R.lastGold=g+(o.gold|0);
     gainXp(R,o.xp); let trait=false;
-    if(k==='boss'){ R.bosses++; heal(R,N.heal.boss); R.open=Math.min(ORDER.length,R.open+3); if(R.floor<N.floors){ R.rk='boss'; if(R.bosses%2===1||R.bosses>6||!WP[R.wp].up[wupTier(R)]) R.lvp=(R.lvp|0)+1; else { R.phase='wup'; R.wopts=null; trait=true; } } }
+    if(k==='boss'){ R.bosses++; heal(R,N.heal.boss); R.open=Math.min(ORDER.length,R.open+N.bossCell); if(R.floor<N.floors){ R.rk='boss'; if(R.bosses%2===1||R.bosses>6||!WP[R.wp].up[wupTier(R)]) R.lvp=(R.lvp|0)+1; else { R.phase='wup'; R.wopts=null; trait=true; } } }
     if(!trait){ R.opts=offer(R,3,k==='boss'?2:k==='elite'?1:0); if(k==='elite'&&!R.opts.some(x=>x.t==='t')) R.opts[2]=rollItem(R,1,1); R.rk=k; R.phase='reward'; }
     lvGate(R); };
   /* 레벨: 경험치가 차면 레벨이 오르고, 오른 만큼 유물 · 석판 셋 가운데 하나를 고른다(싸움이 끝난 뒤 보상보다 먼저) */
@@ -524,12 +569,14 @@ n22|진룡의 심장|4/4|hpp:14:5,fullatk:20:8,elite:20:8`);
   const payout=R=>{ const f=R.done?N.floors:Math.max(0,R.floor-1); return {floor:R.floor,stone:Math.round((f*N.pay.stone[0]+R.bosses*N.pay.stone[1]+(R.done?N.pay.stone[2]:0))*(1+N.depth.stone[R.dep|0]/100)),coin:f*N.pay.coin[0]+R.bosses*N.pay.coin[1]}; };
   /* 저장에서 읽은 판이 온전한가(깨졌으면 버린다) */
   const okRun=R=>{ try{ if(R&&typeof R==='object'&&R.v===2&&Array.isArray(R.wup)){ R.wup=R.wup.filter(u=>Array.isArray(u)&&u[0]==='s'); R.wopts=null; if(R.phase==='lvup'){ R.phase=['reward','wup'].includes(R.after)?R.after:'reward'; R.lopts=null; R.after=null; } if(R.phase==='wup'&&!WP[R.wp].up[wupTier(R)]){ R.phase='reward'; } if(R.phase==='reward'&&!R.opts) R.opts=offer(R,3,0); R.v=3; }
+      if(R&&typeof R==='object'&&R.v===3&&Array.isArray(R.bag)&&R.bag.length===30){ while(R.bag.length<N.W*N.H) R.bag.push(null); R.open=Math.max(N.open0,R.open|0); }   /* 4.5.0까지의 판(가로 6 × 세로 5): 칸 번호는 그대로이고 위 네 줄을 모두 연다 */
+      if(R&&R.phase==='pact'&&!(Array.isArray(R.popts)&&R.popts.length&&R.popts.every(k=>PACT[k]))) return false; if(R&&R.pact!=null&&!PACT[R.pact]) return false;
       if(R&&R.phase==='event'&&!EV[R.ev]) return false; if(!R||typeof R!=='object'||R.v!==3||!WP[R.wp]||!Array.isArray(R.bag)||R.bag.length!==N.W*N.H||!Array.isArray(R.tray)) return false;
       for(const it of R.bag.concat(R.tray)) if(it&&(!item(it)||(it.p!=null&&!(it.t==='a'&&it.p>=0&&it.p<N.lvMax&&Number.isInteger(it.p))))) return false; if(!Number.isFinite(R.hp)||!Number.isFinite(R.gold)||!Number.isFinite(R.floor)||R.floor<0||R.floor>N.floors) return false;
-      if(!['path','fight','reward','shop','rest','wup','lvup','altar','event','end'].includes(R.phase)) return false; if(R.phase==='lvup'&&(!Array.isArray(R.lopts)||!R.lopts.length||R.lopts.some(it=>!item(it))||!['reward','wup','path'].includes(R.after))) return false; if(R.phase==='altar'&&!(R.alt>0)) return false; if(R.bhp!=null&&!(R.bhp>=0&&R.bhp<=999)) return false; if(!Array.isArray(R.wup)||R.wup.some(u=>!Array.isArray(u)||u[0]!=='s'||!WP[R.wp].up[u[1]]||!WP[R.wp].up[u[1]][u[2]])) return false;
+      if(!['path','fight','reward','shop','rest','wup','lvup','altar','event','end','pact'].includes(R.phase)) return false; if(R.phase==='lvup'&&(!Array.isArray(R.lopts)||!R.lopts.length||R.lopts.some(it=>!item(it))||!['reward','wup','path'].includes(R.after))) return false; if(R.phase==='altar'&&!(R.alt>0)) return false; if(R.bhp!=null&&!(R.bhp>=0&&R.bhp<=999)) return false; if(!Array.isArray(R.wup)||R.wup.some(u=>!Array.isArray(u)||u[0]!=='s'||!WP[R.wp].up[u[1]]||!WP[R.wp].up[u[1]][u[2]])) return false;
       if(!(R.wlv>=0&&R.wlv<=N.forge.max)) return false; if(R.dep!=null&&!(R.dep>=0&&R.dep<=N.depth.max)) return false; if(R.phase==='wup'&&!WP[R.wp].up[wupTier(R)]) return false;
       if(R.opts&&(!Array.isArray(R.opts)||R.opts.some(it=>!item(it)))) return false; if(R.shop&&(!Array.isArray(R.shop)||R.shop.some(it=>!it||(!it.k&&!item(it))))) return false;
       stats(R); return true; }catch(e){ return false; } };
-  return {N,ZONE,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,forgeCost,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
+  return {N,ZONE,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,forgeCost,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
 })();
 if(typeof module!=='undefined') module.exports=NK;

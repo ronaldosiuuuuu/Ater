@@ -50,6 +50,7 @@ for(let s=1;s<=runs;s++){ const wp=Object.keys(NK.WP)[s%Object.keys(NK.WP).lengt
   while(R.phase!=='end'&&guard++<400){
     /* 가방 채우기: 보관한 것을 빈칸에 놓는다(석판은 유물 옆 빈칸에) */
     while(R.tray.length){ const O=[...NK.openSet(R.open)].filter(i=>!R.bag[i]); if(!O.length){ NK.sell(R,['t',0]); continue; } NK.move(R,['t',0],['b',O[0]]); }
+    if(R.phase==='pact'){ NK.pactPick(R,s%3===0?-1:0); continue; }
     if(R.phase==='reward'){ if(NK.take(R,0)) NK.skip(R); }
     else if(R.phase==='path'){ ok(NK.go(R,0),'길 고르기'); }
     else if(R.phase==='shop'){ for(let i=R.shop.length-1;i>=0;i--) if(R.tray.length<3) NK.buy(R,i); while(R.tray.length){ const O=[...NK.openSet(R.open)].filter(i=>!R.bag[i]); if(!O.length){ NK.sell(R,['t',0]); continue; } NK.move(R,['t',0],['b',O[0]]); } NK.leave(R); }
