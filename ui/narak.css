@@ -208,3 +208,15 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 .nk-kw>p{margin:0;font-size:var(--t1);line-height:1.55;color:var(--ink-2)}
 .nk-kw>p+p{margin-top:4px}
 .nk-kw>p>b{margin-right:6px;color:var(--aether)}
+/* 4.7.0 석판이 닿는 칸 · 보상 카드 덧줄 · 길잡이 · 영구 강화 단계 보상 */
+.nk-c.rz{box-shadow:inset 0 0 0 1px var(--aether-lo)}
+.nk-c.rzm{box-shadow:inset 0 0 0 1px var(--danger)}
+.nk-own{margin:4px 0 0;font-size:var(--t1);color:var(--gold)}
+.nk-guide{margin:0 0 8px;padding:8px 10px;border:1px dashed var(--aether-lo);border-radius:8px;font-size:var(--t1);line-height:1.5;color:var(--ink-2)}
+.nk-guide>b{margin-right:6px;color:var(--aether)}
+.nk-mile{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.nk-mile>li{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line-1);border-radius:8px;font-size:var(--t1);color:var(--ink-3)}
+.nk-mile>li>span{flex:1 1 auto;min-width:0}
+.nk-mile>li.on{color:var(--ink-1);border-color:var(--gold)}
+.nk-mile>li.on>small{color:var(--gold)}
+.nk-mile>li>small{font-size:var(--t1)}
