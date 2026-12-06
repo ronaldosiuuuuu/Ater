@@ -95,7 +95,8 @@
   function ln(c,a,b,d,e){ c.beginPath(); c.moveTo(a,b); c.lineTo(d,e); c.stroke(); }
   const drawMe=E=>{ const c=E.c,G=E.G,U=E.U,p=G.p,x=E.OX+p.x*U,y=E.OY+p.y*U,r=p.r*U,t=G.t;
     if(p.dt>0&&!E.rm){ ST.trail.push({x:p.x,y:p.y,t:.25}); } for(const a of ST.trail){ a.t-=E.dt; if(a.t>0){ c.fillStyle='rgba(127,233,255,'+(a.t*1.4)+')'; c.beginPath(); c.arc(E.OX+a.x*U,E.OY+a.y*U,r*.95,0,TAU); c.fill(); } } ST.trail=ST.trail.filter(a=>a.t>0).slice(-14);
-    if(p.swing>0){ const R0=(p.sr||1.5)*U,w=(p.sw||1.9),q=Math.min(1,p.swing/.16); const g=c.createRadialGradient(x,y,R0*.35,x,y,R0); g.addColorStop(0,'rgba(232,236,255,0)'); g.addColorStop(.75,'rgba(232,236,255,'+(.10+.25*q)+')'); g.addColorStop(1,'rgba(127,233,255,'+(.25+.45*q)+')'); c.fillStyle=g; c.beginPath(); c.moveTo(x,y); c.arc(x,y,R0,p.sa-w/2,p.sa+w/2); c.closePath(); c.fill();
+    if(p.swing>0&&PX.on){ const R0=(p.sr||1.5)*U,w=(p.sw||1.9),q=Math.min(1,p.swing/.16),a1=p.sa+w/2,a0=a1-w*(.35+.65*q); c.fillStyle='#fff'; c.beginPath(); c.arc(x,y,R0,a0,a1); c.arc(x,y,R0*(1-.34*q),a1,a0,true); c.closePath(); c.fill(); c.beginPath(); c.arc(x,y,R0*.6,a0+w*.2,a1-w*.1); c.arc(x,y,R0*(.6-.1*q),a1-w*.1,a0+w*.2,true); c.closePath(); c.fill(); }
+    else if(p.swing>0){ const R0=(p.sr||1.5)*U,w=(p.sw||1.9),q=Math.min(1,p.swing/.16); const g=c.createRadialGradient(x,y,R0*.35,x,y,R0); g.addColorStop(0,'rgba(232,236,255,0)'); g.addColorStop(.75,'rgba(232,236,255,'+(.10+.25*q)+')'); g.addColorStop(1,'rgba(127,233,255,'+(.25+.45*q)+')'); c.fillStyle=g; c.beginPath(); c.moveTo(x,y); c.arc(x,y,R0,p.sa-w/2,p.sa+w/2); c.closePath(); c.fill();
       c.strokeStyle='rgba(255,255,255,'+(.5*q)+')'; c.lineWidth=3; c.beginPath(); c.arc(x,y,R0,p.sa-w/2,p.sa+w/2); c.stroke(); }
     c.fillStyle='rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(x,y+r*.95,r*.9,r*.3,0,0,TAU); c.fill();
     c.globalAlpha=p.inv>0?(.5+.3*Math.sin(t*40)):1; const ang=Math.atan2(p.fy,p.fx);
@@ -112,7 +113,7 @@
   const SHOTC={staff:'#c79bff',bow:'#e3c377',dagger:'#e8ecff',spear:'#9fe8ff'};
   /* 세계 그리기 세 겹: 바닥 · 몸(적 · 탄 · 나) · 이펙트(md 0 모두 · 1 숫자 빼고 · 2 숫자만) */
   const wBg=(E)=>{ const c=E.c,G=E.G,U=E.U,p=G.p,X=x=>E.OX+x*U,Y=y=>E.OY+y*U;
-    c.drawImage(floor(E),E.OX,E.OY); c.strokeStyle='rgba('+ST.V.ac+',.55)'; c.lineWidth=2; c.strokeRect(E.OX,E.OY,G.W*U,G.H*U); ambient(E); drawTele(E);
+    if(!PX.on){ c.drawImage(floor(E),E.OX,E.OY); c.strokeStyle='rgba('+ST.V.ac+',.55)'; c.lineWidth=2; c.strokeRect(E.OX,E.OY,G.W*U,G.H*U); } ambient(E); drawTele(E);
     if(G.S.aura){ const pu=.5+.5*Math.sin(G.t*5); c.strokeStyle='rgba(255,138,92,'+(.25+.2*pu)+')'; c.lineWidth=3; c.beginPath(); c.arc(X(p.x),Y(p.y),2.2*U,0,TAU); c.stroke(); c.fillStyle='rgba(255,138,92,.05)'; c.fill(); } };
   const wSp=(E)=>{ const c=E.c,G=E.G,U=E.U,p=G.p,X=x=>E.OX+x*U,Y=y=>E.OY+y*U;
     if(G.S.orbit>=1){ const n=Math.floor(G.S.orbit); for(let i=0;i<n;i++){ const a=G.orb+i/n*TAU,bx=X(p.x+Math.cos(a)*1.5),by=Y(p.y+Math.sin(a)*1.5); c.save(); c.translate(bx,by); c.rotate(a+G.t*10); c.fillStyle='#e8ecff'; c.beginPath(); c.moveTo(0,-U*.3); c.lineTo(U*.1,0); c.lineTo(0,U*.3); c.lineTo(-U*.1,0); c.closePath(); c.fill(); c.restore(); } }
@@ -137,10 +138,20 @@
     for(let i=0;i<n;i++){ const a=d[i*4+3]; if(ol){ o[i]=a>=96?1:0; d[i*4+3]=o[i]?255:0; if(o[i]){ d[i*4]=Math.min(255,Math.round(d[i*4]/36)*36); d[i*4+1]=Math.min(255,Math.round(d[i*4+1]/36)*36); d[i*4+2]=Math.min(255,Math.round(d[i*4+2]/36)*36); } } else d[i*4+3]=a<50?0:a<150?120:255; }
     if(ol) for(let y=0;y<h;y++) for(let xx=0;xx<w;xx++){ const i=y*w+xx; if(o[i]) continue; if((xx>0&&o[i-1])||(xx<w-1&&o[i+1])||(y>0&&o[i-w])||(y<h-1&&o[i+w])){ d[i*4]=14; d[i*4+1]=8; d[i*4+2]=24; d[i*4+3]=255; } }
     x.putImageData(im,0,0); };
+  const mix=(h,r,g,b,k)=>{ const n=parseInt(h.slice(1),16); return 'rgb('+Math.round((n>>16)*(1-k)+r*k)+','+Math.round((n>>8&255)*(1-k)+g*k)+','+Math.round((n&255)*(1-k)+b*k)+')'; };
+  /* 도트 바닥: 칸마다 납작한 색 두 가지(길 · 풀밭처럼 덩어리로) + 구역 빛깔의 작은 무늬. 번짐 없음 */
+  const pxFloor=E=>{ const G=E.G,u=PX.u,key=G.W+'x'+G.H+'@'+u+'z'+ST.z; if(PX.fl&&PX.fk===key) return PX.fl; const V=ST.V,cv=document.createElement('canvas'); cv.width=Math.ceil(G.W*u); cv.height=Math.ceil(G.H*u); const c=cv.getContext('2d'),ac=V.ac.split(',').map(Number);
+    const A=V.fl,B=V.f2,A2=mix(V.fl,ac[0],ac[1],ac[2],.05),D=mix(V.fl,0,0,0,.45),T=mix(V.fl,ac[0],ac[1],ac[2],.30);
+    const blob=(x,y)=>(h2(Math.floor(x/3)+ST.z*13,Math.floor(y/3))*.6+h2(x+ST.z*31,y)*.4)<.42;
+    for(let y=0;y<Math.ceil(G.H);y++) for(let x=0;x<Math.ceil(G.W);x++){ const pa=blob(x,y); c.fillStyle=pa?B:((x+y)&1?A:A2); c.fillRect(x*u,y*u,u,u);
+      if(pa){ c.fillStyle=D; if(!blob(x,y-1)) c.fillRect(x*u,y*u,u,1); if(!blob(x-1,y)) c.fillRect(x*u,y*u,1,u); if(!blob(x+1,y)) c.fillRect(x*u+u-1,y*u,1,u); if(!blob(x,y+1)) c.fillRect(x*u,y*u+u-1,u,1); }
+      else { const r2=h2(x*7+3,y*5+ST.z); if(r2<.16){ const tx=x*u+2+Math.floor(r2*40)%(u-6),ty=y*u+3+Math.floor(r2*97)%(u-7); c.fillStyle=T; c.fillRect(tx,ty+1,1,3); c.fillRect(tx+2,ty,1,4); c.fillRect(tx+4,ty+2,1,2); } } }
+    c.fillStyle=D; c.fillRect(0,0,cv.width,1); c.fillRect(0,cv.height-1,cv.width,1); c.fillRect(0,0,1,cv.height); c.fillRect(cv.width-1,0,1,cv.height);
+    PX.fl=cv; PX.fk=key; return cv; };
   const drawPx=E=>{ const c=E.c,G=E.G,U=E.U,u=PX.u,m=PX.m,w=Math.ceil((G.W+m*2)*u),h=Math.ceil((G.H+m*2)*u),s=u/U;
     if(!PX.L||PX.L[0].width!==w||PX.L[0].height!==h) PX.L=[0,1,2].map(()=>{ const k=document.createElement('canvas'); k.width=w; k.height=h; return k; });
     const fns=[wBg,wSp,e=>wFx(e,1)]; for(let i=0;i<3;i++){ const x=PX.L[i].getContext('2d',{willReadFrequently:i>0}); x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; x.clearRect(0,0,w,h); x.setTransform(s,0,0,s,m*u,m*u); fns[i](Object.assign({},E,{c:x,OX:0,OY:0})); x.setTransform(1,0,0,1,0,0); if(i) pxPost(x,w,h,i===1); }
-    c.imageSmoothingEnabled=false; for(const k of PX.L) c.drawImage(k,E.OX-m*U,E.OY-m*U,w/s,h/s); c.imageSmoothingEnabled=true; wFx(E,2); };
+    c.imageSmoothingEnabled=false; c.drawImage(pxFloor(E),E.OX,E.OY,G.W*U,G.H*U); for(const k of PX.L) c.drawImage(k,E.OX-m*U,E.OY-m*U,w/s,h/s); c.imageSmoothingEnabled=true; wFx(E,2); };
   const draw=E=>{ if(!ST||ST.G!==E.G) init(E); const c=E.c,G=E.G,U=E.U,cv=E.cv,p=G.p,V=ST.V,X=x=>E.OX+x*U,Y=y=>E.OY+y*U; ST.t+=E.dt;
     c.setTransform(1,0,0,1,0,0); c.globalAlpha=1; c.fillStyle=V.bg; c.fillRect(0,0,cv.width,cv.height);
     if(E.shake>0&&!E.rm) c.translate((rnd()-.5)*E.shake*U*.5,(rnd()-.5)*E.shake*U*.5);
