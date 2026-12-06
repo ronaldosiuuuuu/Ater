@@ -25,7 +25,7 @@ function uniqName(n,p){ const used=new Set(NET.players.filter(x=>x!==p).map(x=>x
 const loadPeer=()=>new Promise((ok,no)=>{ if(window.Peer) return ok(); const s=document.createElement('script'); s.src='peerjs.min.js'; s.onload=()=>window.Peer?ok():no(new Error('PeerJS')); s.onerror=()=>no(new Error('연결 도구를 불러오지 못했다')); document.head.appendChild(s); });
 const ROOM=c=>'aether-room-'+c;
 /* 서로 같은 판이어야 화면이 맞는다. 파일을 고쳐 내보낼 때 sw.js의 V와 함께 올린다 */
-const APPV=5200;
+const APPV=5201;
 /* 길 찾기(STUN)는 여러 곳에 묻는다. 직접 길이 안 뚫리면 relay.json에 적힌 곳에서 중계 서버(TURN) 접속 정보를 받아 거친다. relay.json이 없으면 직접 연결만 쓴다 */
 let relayP=null;
 const relayGet=()=>relayP||(relayP=fetch('relay.json',{cache:'no-cache',credentials:'same-origin'}).then(q=>q.ok?q.json():null).then(r=>(r&&typeof r.url==='string'&&/^https:\/\/[A-Za-z0-9.-]+(\/[^\s]*)?$/.test(r.url)&&r.url.length<300)?{url:r.url}:null).catch(()=>null).then(r=>{ if(!r) relayP=null; return r; }));
@@ -191,7 +191,7 @@ function netLeave(quiet){ if(NET.tx){ if(!quiet){ try{ if(NET.host) sendAll({t:'
 { /* 방 코드: 헷갈리는 글자(0 O 1 I)를 뺀 32자 가운데 여섯 자. 남이 어림짐작으로 들어오기 어렵게 암호용 난수를 쓴다 */
   const CODE=()=>{ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint8Array(6); try{ crypto.getRandomValues(r); }catch(x){ for(let i=0;i<6;i++) r[i]=Math.random()*256; } let s=''; for(let i=0;i<6;i++) s+=A[r[i]&31]; return s; };
   try{ $('n-name').value=localStorage.getItem('aetherName')||''; }catch(x){} $('n-name').addEventListener('change',()=>{ try{ localStorage.setItem('aetherName',cleanName($('n-name').value)); }catch(x){} NET.pick(); });
-  $('n-host').onclick=async()=>{ if(NET.host||NET.client) return; NET.ban=new Set(); netStat('방을 여는 중…'); for(let i=0;i<3;i++){ const code=CODE(); try{ await hostOpen(code); NET.host=true; NET.code=code; NET.players=[{pid:'host',host:true,team:0,name:NET.name(),key:sel.me,re:false}]; if(practice) setMode(1); netStat('방을 열었다. 코드를 알려 주고, 다 모이면 고르는 화면에서 전투 시작을 누른다.'); lobbyOut(); return; }catch(x){ if(netFlaky(x)&&i<2){ await new Promise(r=>setTimeout(r,900)); continue; } if(!(x&&x.type==='unavailable-id')){ netStat('방을 열지 못했다'+((x&&/[가-힣]/.test(x.message||''))?': '+x.message:' · 잠시 뒤 다시 해 본다')); return; } } } netStat('방 코드를 얻지 못했다. 다시 눌러 본다.'); };
+  $('n-host').onclick=async()=>{ if(NET.host||NET.client) return; NET.ban=new Set(); netStat('방을 여는 중…'); for(let i=0;i<3;i++){ const code=CODE(); try{ await hostOpen(code); NET.host=true; NET.code=code; NET.players=[{pid:'host',host:true,team:0,name:NET.name(),key:sel.me,re:false}]; if(practice) setMode(1); netStat('방을 열었다. 코드를 알려 주고 다 모이면 고르는 화면에서 전투 시작을 누른다.'); lobbyOut(); return; }catch(x){ if(netFlaky(x)&&i<2){ await new Promise(r=>setTimeout(r,900)); continue; } if(!(x&&x.type==='unavailable-id')){ netStat('방을 열지 못했다'+((x&&/[가-힣]/.test(x.message||''))?': '+x.message:' · 잠시 뒤 다시 해 본다')); return; } } } netStat('방 코드를 얻지 못했다. 다시 눌러 본다.'); };
   $('n-join').onclick=async()=>{ if(NET.host||NET.client) return; const code=($('n-join-code').value||'').trim().toUpperCase(); if(code.length<4) return netStat('방 코드를 적는다.'); if(!/^[A-Z0-9]{4,6}$/.test(code)) return netStat('방 코드는 영문 · 숫자 4~6자다.'); netStat('들어가는 중…');
     NET.retry=0; joinFlow(code,false); };
   $('n-leave').onclick=()=>{ const cl=NET.client; netLeave(); netStat('방에서 나왔다.'); if(cl&&running){ running=false; $('menu').style.display='none'; $('sel').hidden=false; drawSel(); } };

@@ -30,7 +30,7 @@ const SETTINGS=[
  {k:'lefty',name:'손 배치',opts:[[0,'오른손 (스틱 왼쪽)'],[1,'왼손 (스틱 오른쪽)']],apply:()=>uiApply()},
  {k:'fst',name:'이동 스틱',opts:[[1,'떠다님'],[0,'제자리']],note:'떠다님: 화면 왼쪽 아무 데나 누르면 그 자리가 스틱이 된다.',apply:()=>document.body.classList.toggle('fst',!!OPT.fst)},
  {k:'els',name:'속성 타격음·궁극기 경고음',opts:[[1,'켬'],[0,'끔']]},
- {k:'cap',name:'장면 수',opts:[[60,'매끄럽게 (60)'],[30,'절전 (30)']],note:'절전은 초당 30장면만 그린다. 배터리와 발열이 줄고, 느린 기기에서 끊김이 덜하다.'},
+ {k:'cap',name:'장면 수',opts:[[60,'매끄럽게 (60)'],[30,'절전 (30)']],note:'절전은 초당 30장면만 그린다. 배터리와 발열이 줄고 느린 기기에서 끊김이 덜하다.'},
  {k:'q',name:'그래픽 품질',opts:[['auto','자동'],['high','높음'],['low','낮음']],note:'자동은 버벅이면 해상도를 스스로 낮춘다. 낮음은 입자와 꾸밈을 줄인다. 휴대폰에서 빛 번짐은 높음일 때만 켜진다.',apply:()=>{ qAuto=1; if(running) fit(); }},
  {k:'tele',name:'스킬 윤곽선',opts:[[0,'끔'],[1,'상대 것만'],[2,'모두']],note:'스킬이 실제로 맞는 범위에 또렷한 선을 덧그린다.'},
  {k:'imp',name:'타격 이펙트',opts:[[1,'켬'],[0,'끔']],note:'맞는 자리의 베임·불꽃·충격 고리, 투사체 꼬리, 스킬이 터지는 순간의 번쩍임, 착지 먼지, 쓰러질 때의 빛기둥.'},
@@ -38,7 +38,7 @@ const SETTINGS=[
  {k:'log',name:'스킬 사용 표시',opts:[['auto','자동'],['all','왼쪽 기록에 모두'],['under','캐릭터 밑에만']],note:'자동: 1대1은 왼쪽 기록에, 다인전은 내 것만 왼쪽에 적고 남의 것은 그 캐릭터 밑에 작게 띄운다. 궁극기는 늘 왼쪽에도 적는다.'},
  {k:'shake',name:'화면 흔들림',opts:[[0,'끔'],[.5,'약하게'],[1,'보통']]},
  {k:'stop',name:'타격 멈칫',opts:[[1,'켬'],[0,'끔']],note:'큰 피해를 주거나 받을 때 아주 잠깐 멈춘다.'},
- {k:'edge',name:'피격·위험 테두리',opts:[[1,'켬'],[0,'끔']],note:'맞으면 화면 가장자리가 붉게 번쩍이고, 체력이 25% 아래면 계속 붉게 뛴다.'},
+ {k:'edge',name:'피격·위험 테두리',opts:[[1,'켬'],[0,'끔']],note:'맞으면 화면 가장자리가 붉게 번쩍이고 체력이 25% 아래면 계속 붉게 뛴다.'},
  {k:'nums',name:'피해 숫자',opts:[[1,'켬'],[0,'끔']]},
  {k:'vib',name:'진동',opts:[[1,'켬'],[0,'끔']]},
  {k:'fps',name:'초당 장면 수 표시',opts:[[0,'끔'],[1,'켬']]}
@@ -462,7 +462,7 @@ function draw(){ g.setTransform(dpr*cell,0,0,dpr*cell,0,0); g.fillStyle='#060917
     { const bw=e.rad?e.rad*2.4:1.2; g.fillStyle='#2a3566'; g.fillRect(e.x-bw/2,by-rr-.42,bw,.1); g.fillStyle=col; g.fillRect(e.x-bw/2,by-rr-.42,bw*Math.max(0,e.hp/e.max),.1); }
     { /* 이름표: 흰 글씨 닉네임 + 회색 (캐릭터명). 컴퓨터가 모는 캐릭터는 캐릭터명만. 글자는 한 번 그려 둔 작은 그림을 붙인다 */ const nk=(e.boss?'♛ ':'')+(e===me?(typeof nickOf==='function'?nickOf():'나'):(e.pname||'')),nm='('+short(e)+')',P=plate(nk,nm,e===me); if(P) g.drawImage(P.c,e.x-P.w/2,by-rr-.56-P.a,P.w,P.h); }
     if(e.boss){ g.strokeStyle='rgba(255,90,110,.75)'; g.lineWidth=3/cell; g.setLineDash([.25,.15]); g.beginPath(); g.ellipse(e.x,e.y+.06,1.15,.72,now*.6%6.283,0,7); g.stroke(); g.setLineDash([]); }
-    if(e.z>.3){ g.font='600 .4px sans-serif'; g.fillStyle='#97a1cf'; g.fillText('↑'+e.z.toFixed(1),e.x+rr+.55,by+.1); }
+    if(e.z>.3){ g.font='600 .4px "Galmuri11",sans-serif'; g.fillStyle='#97a1cf'; g.fillText('↑'+e.z.toFixed(1),e.x+rr+.55,by+.1); }
     const names=[...new Set(e.st.filter(s=>SNAME[s.k]&&!QUIET.has(s.k)&&s.k!=='focus').map(s=>SNAME[s.k]))]; if(names.length){ g.font='600 .44px "Galmuri11","Gothic A1",sans-serif'; g.fillStyle='#f0b458'; g.fillText(names.slice(0,3).join(' '),e.x,e.y+R+.66); }
     if(e.tag&&now-e.tag.t0<1.5&&now>=e.tag.t0){ const q=(now-e.tag.t0)/1.5,ty=e.y+R+(names.length?1.12:.62); g.globalAlpha*=Math.min(1,(1-q)*3); g.font='700 .36px "Galmuri11","Gothic A1",sans-serif'; g.lineWidth=.07; g.lineJoin='round'; g.strokeStyle='rgba(6,9,23,.9)'; g.strokeText(e.tag.n,e.x,ty); g.fillStyle=e.team?'#ffc4cb':'#c4f3ff'; g.fillText(e.tag.n,e.x,ty); }
     g.globalAlpha=1; }
@@ -591,7 +591,7 @@ $('reb').onclick=()=>{ if(xs(slot)||!CH[sel[slot]+'_r']) return; sel[slot+'R']=!
 $('rebi').onclick=()=>{ if(!xs(slot)&&CH[sel[slot]+'_r']) info(sel[slot]+'_r'); };
 $('calls').textContent=CALLS;
 function modeNote(){ const T=practice?1:teamN; $('raid').hidden=!(mode===5&&!practice); $('monrow').hidden=!RAID(); if(RAID()&&typeof drawMon==='function') drawMon(); $('size').style.visibility=mode===5&&!practice?'hidden':'visible'; $('mode').querySelector('[data-m="1"]').textContent=T>1?'섬멸전':'단판'; $('mode').querySelector('[data-m="3"]').textContent=T>1?(3*T)+'처치 선취':'5판 3선승'; $('size').style.opacity=practice?.4:1;
-  $('modenote').textContent=RAID()?'우리 팀 '+T+'명이 보스 몬스터 하나와 싸운다. '+Math.round(RAIDT/60)+'분 안에 쓰러뜨리면 이기고, 시간이 다 되면 진다. 쓰러지면 10초 뒤 부활하지만 데스카운트를 하나 쓴다. 데스카운트는 팀 전체가 나눠 쓰고, 레이드 난이도마다 다르다(소란 1 · 집결 2 · 결속 2 · 군주 3 · 위신 3). 다 쓴 뒤 모두 쓰러지면 진다. 보스의 큰 스킬은 쓰기 전에 범위가 먼저 보이니 그 사이에 벗어난다. 보스는 밀려나거나 뜨지 않고, 기절·침묵·둔화 같은 상태이상은 절반만 간다.':mode===5&&!practice?'다섯이 싸운다: 용사 넷과 마왕 하나. 마왕은 체력이 5배이고 재사용 대기시간이 절반이며, 체력 비례 피해를 절반만 받는다. 용사는 마왕을 쓰러뜨리면, 마왕은 용사를 모두 쓰러뜨리면 이긴다. 부활은 없다. '+(raidBoss()?'상대 칸이 용사 하나, 상대 팀 칸 셋이 나머지 용사다.':'상대 칸이 마왕, 우리 팀 칸 셋이 동료 용사다.')+' 안 고른 칸은 컴퓨터가 무작위로 채운다. 신화 캐릭터는 마왕이 될 수 없다.':mode===4&&!practice?'맵 가운데에 점령 지점이 생긴다. 한 팀만 올라서 있으면 1초에 1점, '+CAPGOAL+'점을 먼저 모으면 이긴다. 쓰러져도 3초 뒤 부활한다.'+(T>1?' 팀원 칸을 눌러 직접 고를 수 있다.':''):practice?'상대 칸의 캐릭터가 샌드백이 된다(1대1). 쓰러지면 바로 다시 선다. 끝내려면 싸우는 중 ≡ 버튼.':T>1?(mode===1?'부활 없음. 상대 팀 '+T+'명을 모두 쓰러뜨리면 이긴다. 쓰러지면 남은 아군을 따라 관전한다.':'쓰러져도 3초 뒤 부활. 팀 합계 '+(3*T)+'번 먼저 처치하면 이긴다.')+' 팀원 칸을 눌러 직접 고를 수 있고, 안 고른 칸은 무작위로 채운다.':(mode===1?'먼저 쓰러뜨리면 이긴다.':'쓰러져도 3초 뒤 부활. 3번 먼저 처치하면 이긴다.'); if($('hint')) drawSel(); }
+  $('modenote').textContent=RAID()?'우리 팀 '+T+'명이 보스 몬스터 하나와 싸운다. '+Math.round(RAIDT/60)+'분 안에 쓰러뜨리면 이기고 시간이 다 되면 진다. 쓰러지면 10초 뒤 부활하지만 데스카운트를 하나 쓴다. 데스카운트는 팀 전체가 나눠 쓰고, 레이드 난이도마다 다르다(소란 1 · 집결 2 · 결속 2 · 군주 3 · 위신 3). 다 쓴 뒤 모두 쓰러지면 진다. 보스의 큰 스킬은 쓰기 전에 범위가 먼저 보이니 그 사이에 벗어난다. 보스는 밀려나거나 뜨지 않고 기절·침묵·둔화 같은 상태이상은 절반만 간다.':mode===5&&!practice?'다섯이 싸운다: 용사 넷과 마왕 하나. 마왕은 체력이 5배이고 재사용 대기시간이 절반이며 체력 비례 피해를 절반만 받는다. 용사는 마왕을 쓰러뜨리면, 마왕은 용사를 모두 쓰러뜨리면 이긴다. 부활은 없다. '+(raidBoss()?'상대 칸이 용사 하나, 상대 팀 칸 셋이 나머지 용사다.':'상대 칸이 마왕, 우리 팀 칸 셋이 동료 용사다.')+' 안 고른 칸은 컴퓨터가 무작위로 채운다. 신화 캐릭터는 마왕이 될 수 없다.':mode===4&&!practice?'맵 가운데에 점령 지점이 생긴다. 한 팀만 올라서 있으면 1초에 1점, '+CAPGOAL+'점을 먼저 모으면 이긴다. 쓰러져도 3초 뒤 부활한다.'+(T>1?' 팀원 칸을 눌러 직접 고를 수 있다.':''):practice?'상대 칸의 캐릭터가 샌드백이 된다(1대1). 쓰러지면 바로 다시 선다. 끝내려면 싸우는 중 ≡ 버튼.':T>1?(mode===1?'부활 없음. 상대 팀 '+T+'명을 모두 쓰러뜨리면 이긴다. 쓰러지면 남은 아군을 따라 관전한다.':'쓰러져도 3초 뒤 부활. 팀 합계 '+(3*T)+'번 먼저 처치하면 이긴다.')+' 팀원 칸을 눌러 직접 고를 수 있고 안 고른 칸은 무작위로 채운다.':(mode===1?'먼저 쓰러뜨리면 이긴다.':'쓰러져도 3초 뒤 부활. 3번 먼저 처치하면 이긴다.'); if($('hint')) drawSel(); }
 $('size').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; teamN=+b.dataset.n; $('size').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); modeNote(); save(); };
 $('gf').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; gf=b.dataset.g; $('gf').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); drawSel(); save(); };
 function setMode(m){ practice=m===0; mode=m||1; modeNote(); $('mode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.m===m)); $('popt').hidden=!practice; $('start').textContent=practice?'연습 시작':'전투 시작'; save(); }

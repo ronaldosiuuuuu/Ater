@@ -20,9 +20,9 @@
     const row=(name,sub,btn)=>h`<li class="ae-yfr"><span class="ae-pav" aria-hidden="true">${ic('person')}</span><span class="t"><b>${name}</b>${sub?h`<small>${sub}</small>`:''}</span>${btn}</li>`;
     let body='';
     if(room) body+=L.length?h`<ul class="ae-yfl">${L.map(p=>row(p.name||'손님',p.host?'방장':'같은 방',h`<button type="button" class="ae-chip ae-chip--gold" data-yask="${String(p.pid||'')}">결투 신청</button>`))}</ul>`
-      :h`<p class="note">방에 아직 다른 사람이 없다. 「함께」 탭에서 초대 링크를 보내거나, 아래에서 친구를 부른다.</p>`;
+      :h`<p class="note">방에 아직 다른 사람이 없다. 「함께」 탭에서 초대 링크를 보내거나 아래에서 친구를 부른다.</p>`;
     if(FL.length) body+=h`${room?h`<p class="sub ae-ysub">친구 부르기</p>`:''}<ul class="ae-yfl">${FL.map(f=>row(f.n,room?'방에 없다':'',h`<button type="button" class="ae-chip" data-ycall="${String(f.c||'')}">${room?'이 방으로 부르기':'결투 신청'}</button>`))}</ul>`;
-    if(!room&&!FL.length) body=h`<p class="note">「함께」 탭에서 방을 만들고 친구가 들어오면, 여기에 그 사람이 표시되고 바로 결투를 신청할 수 있다. 친구로 등록해 두면 방이 없어도 여기서 한 번에 부를 수 있다.</p>`;
+    if(!room&&!FL.length) body=h`<p class="note">「함께」 탭에서 방을 만들고 친구가 들어오면 여기에 그 사람이 뜨고 바로 결투를 신청할 수 있다. 친구로 등록해 두면 방이 없어도 여기서 한 번에 부를 수 있다.</p>`;
     return h`<section class="${'ae-card ae-ysec'+(room?' ae-yroom':'')}"><div class="ae-yhd"><b>${ic('people')}친구와 결투</b>${room?h`<small>${'방 '+safe(()=>NET.code,'')}</small>`:''}</div>${raw(String(body))}</section>`; };
 
   const home=()=>{ const el=$('yuhui'); if(!el) return; if(typeof YHD==='undefined'||typeof YH==='undefined') return;

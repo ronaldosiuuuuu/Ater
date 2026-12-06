@@ -53,7 +53,7 @@
     const modeName=()=>{ try{ if(practice) return '연습'; if(towerOn()) return '등반 '+TW.floor+'층'; if(NET.client&&NET.twFight) return '함께 등반'; if(typeof RAID==='function'&&RAID()) return '레이드'; if(mode===7) return '태그매치'; const n=typeof TN==='function'?TN():1; return n+' 대 '+n; }catch(x){ return ''; } };
     const loss=()=>{ const L=[];
       if(NET.client) L.push('이 판에서 빠진다. 방의 전투는 계속된다');
-      else if(towerOn()) L.push('패배로 처리되고, 등반이 여기서 끝난다');
+      else if(towerOn()) L.push('패배로 처리되고 등반이 여기서 끝난다');
       else if(practice) L.push('연습 판을 끝낸다');
       else { L.push('이 판은 승리로 인정되지 않고 끝난다'); if(NET.host) L.push('방의 판도 함께 끝난다'); }
       return L; };

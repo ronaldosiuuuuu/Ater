@@ -47,7 +47,7 @@
     const grow=h`<section class="ae-gsec" id="ae-ggrow"><h3>곧 재림 · 곧 완성 ${V.ready?h`<em class="ae-tag ae-tag--new">${'지금 '+V.ready}</em>`:''}</h3>
       ${G.length?h`<p class="ae-gsub">원래 캐릭터로 15승 · 중복 캐릭터(고화 3 · 서사 2 · 전설 1) · 별무리의 흔적. 이름을 누르면 상세 정보를 본다</p><ul class="ae-grl">${show.map(g=>growRow(g,V))}</ul>
         ${G.length>show.length||S.allGrow&&G.length>4?h`<button type="button" class="ae-more" data-a="ga-more" data-w="grow">${S.allGrow?'접기':'모두 보기 '+G.length}</button>`:''}`
-       :h`<p class="ae-gsub">아직 대상이 없다. 가진 캐릭터로 싸워 이기고, 중복을 모으면 여기에 뜬다.</p>`}</section>`;
+       :h`<p class="ae-gsub">아직 대상이 없다. 가진 캐릭터로 싸워 이기고 중복을 모으면 여기에 뜬다.</p>`}</section>`;
     const SH=V.shard,shs=S.allShard?SH:SH.slice(0,8);
     const shard=h`<section class="ae-gsec"><h3>파편 <small>${V.SN+'개면 캐릭터(가진 캐릭터면 중복 하나)'}</small></h3>
       ${SH.length?h`<ul class="ae-shl">${shs.map(k=>{ const c=CH[k],n=safe(()=>PF.shard[k],0); return h`<li style="${'--g:'+gcol(c.grade)}"><button type="button" data-i2="${k}"><b>${nm(k)}</b><small>${n+' / '+V.SN+(safe(()=>PF.own[k],0)?'':' · 없는 캐릭터')}</small><i class="ae-mb"><i style="${'width:'+Math.min(100,Math.round(100*n/V.SN))+'%'}"></i></i></button></li>`; })}</ul>

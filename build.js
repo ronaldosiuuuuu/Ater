@@ -171,7 +171,7 @@ function buildChar(B){ buildFix(B); const key='b_'+B.id,pw=powersOf(B).concat(ge
     onFatal(e,src){ for(const id of pw){ const W=POWERS[id]; if(W.onFatal&&W.onFatal(e,src,e.r._w[id])) return true; } return false; },
     basicBonus(e,t){ each('basic',(W,id)=>{ if(!t.dead) W.basic(e,t,e.r._w[id]); }); },
     onCast(e,s){ each('onCast',(W,id)=>W.onCast(e,s,e.r._w[id])); },
-    skills, note:'조합 캐릭터다. '+(srcs.size?'가져온 스킬은 원래 캐릭터의 패시브가 따라오지 않아, 조건이나 강화가 원래와 다르게 움직일 수 있다. ':'')+'권능·특전은 2026년 카드의 수치 그대로다(영혼의 그릇의 보상 판정처럼 시험장에 없는 줄은 빠졌다).'};
+    skills, note:'조합 캐릭터다. '+(srcs.size?'가져온 스킬은 원래 캐릭터의 패시브가 따라오지 않아 조건이나 강화가 원래와 다르게 움직일 수 있다. ':'')+'권능·특전은 2026년 카드의 수치 그대로다(영혼의 그릇의 보상 판정처럼 시험장에 없는 줄은 빠졌다).'};
   CH[key]=c; CARDTEXT[key]=card.join('\n'); LOOK[key]={el:'steel',w:{전사:'sword',수호자:'mace',마법사:'wand',암살자:'dagger',지원가:'ringstaff',척후병:'bow'}[B.cls]||'sword',hair:'hsl('+(+B.hue||0)+',60%,70%)',acc:pw.length?['cape']:[],cape:'hsl('+(+B.hue||0)+',50%,30%)'}; return key; }
 /* ───── 화면 ───── */
 { let B=blank(); const load=()=>{ try{ const L=JSON.parse(localStorage.getItem('aetherBuilds')||'[]'); return Array.isArray(L)?L.map(buildFix).filter(Boolean):[]; }catch(x){ return []; } },store=L=>{ try{ localStorage.setItem('aetherBuilds',JSON.stringify(L)); }catch(x){} };
