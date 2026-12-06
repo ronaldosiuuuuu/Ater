@@ -2,9 +2,12 @@
 const NK=require('../game/narak.js'); require('../game/narak-sim.js');
 let bad=0; const ok=(c,m)=>{ if(!c){ bad++; console.log('✗ '+m); } };
 const A=Object.values(NK.A),T=Object.values(NK.T);
-ok(A.length>=100,'유물이 100개 이상이어야 한다: '+A.length); ok(T.length>=30,'석판 30개 이상: '+T.length);
+ok(A.length>=160,'유물이 160개 이상이어야 한다: '+A.length); ok(T.length>=39,'석판 39개 이상: '+T.length);
+ok(NK.ZONE.length===NK.N.zones&&NK.N.floors===NK.N.zones*NK.N.chap&&NK.sim.BOSS.length===NK.N.zones&&NK.sim.POOL.length===NK.N.zones&&NK.N.rar.length===NK.N.zones,'구역 수가 서로 맞아야 한다');
+for(const k in NK.WP){ const w=NK.WP[k]; ok(NK.N.wpCost[k]!=null,'무기 값 '+k); ok(w.up.length===3&&w.up.every(t=>t.length===3),'특성 3단계 × 3: '+k); ok(w.sk.length===5,'스킬 꼴 '+k); for(const t of w.up) for(const u of t) for(const e in u[2]) ok(e.startsWith('f_')||NK.ST[e],'모르는 능력치 '+k+' '+e); }
+for(const k in NK.GEN) for(const e in NK.GEN[k][2]) ok(NK.ST[e],'단련 능력치 '+k);
 ok(new Set(A.map(a=>a.n)).size===A.length,'유물 이름이 겹친다'); ok(new Set(T.map(a=>a.n)).size===T.length,'석판 이름이 겹친다');
-for(const f in NK.FAM) ok(A.filter(a=>a.f===f).length===12,'계열마다 12개: '+f);
+for(const f in NK.FAM) ok(A.filter(a=>a.f===f).length===14,'계열마다 14개: '+f);
 for(const a of A){ ok(a.r>=1&&a.r<=4,'등급 '+a.id); ok(NK.descA(a.id,1).length>0,'설명 '+a.id); }
 for(const t of T) ok(NK.descT(t.id).length>0,'석판 설명 '+t.id);
 for(const f in NK.SET) for(const [n] of NK.SET[f]) ok(NK.descSet(f,n).length>0,'덤 설명 '+f+n);
@@ -16,19 +19,19 @@ for(const f in NK.SET) for(const [n] of NK.SET[f]) ok(NK.descSet(f,n).length>0,'
   bag[6]={t:'t',id:'t24'}; bag[7]={t:'a',id:'f1'}; c=NK.calc(bag,12); ok(c.lv[7]===5&&c.lv[0]===0,'폭군 석판 +4 / -2'); ok(!c.fam.blade||c.fam.blade===1,'꺼진 유물은 계열에서 빠진다'); }
 /* 자동 조작으로 여러 판 */
 const runs=+process.argv[2]||12; const reach=[]; let steps=0,nan=0;
-for(let s=1;s<=runs;s++){ const wp=Object.keys(NK.WP)[s%4]; const R=NK.newRun({},wp,s*7919); let guard=0;
+for(let s=1;s<=runs;s++){ const wp=Object.keys(NK.WP)[s%Object.keys(NK.WP).length]; const R=NK.newRun({},wp,s*7919); let guard=0;
   while(R.phase!=='end'&&guard++<400){
     /* 가방 채우기: 보관한 것을 빈칸에 놓는다(석판은 유물 옆 빈칸에) */
     while(R.tray.length){ const O=[...NK.openSet(R.open)].filter(i=>!R.bag[i]); if(!O.length){ NK.sell(R,['t',0]); continue; } NK.move(R,['t',0],['b',O[0]]); }
     if(R.phase==='reward'){ if(NK.take(R,0)) NK.skip(R); }
     else if(R.phase==='path'){ ok(NK.go(R,0),'길 고르기'); }
-    else if(R.phase==='shop'){ for(let i=0;i<R.shop.length;i++) if(R.tray.length<3) NK.buy(R,i); while(R.tray.length){ const O=[...NK.openSet(R.open)].filter(i=>!R.bag[i]); if(!O.length){ NK.sell(R,['t',0]); continue; } NK.move(R,['t',0],['b',O[0]]); } NK.leave(R); }
-    else if(R.phase==='rest'){ NK.rest(R,R.hp<NK.stats(R).max*.6?'heal':'cell')||NK.rest(R,'heal'); }
-    else if(R.phase==='wup'){ NK.wup(R,s%2); }
+    else if(R.phase==='shop'){ for(let i=R.shop.length-1;i>=0;i--) if(R.tray.length<3) NK.buy(R,i); while(R.tray.length){ const O=[...NK.openSet(R.open)].filter(i=>!R.bag[i]); if(!O.length){ NK.sell(R,['t',0]); continue; } NK.move(R,['t',0],['b',O[0]]); } NK.leave(R); }
+    else if(R.phase==='rest'){ NK.rest(R,R.hp<NK.stats(R).max*.6?'heal':s%2?'forge':'cell')||NK.rest(R,'heal'); }
+    else if(R.phase==='wup'){ ok(NK.wup(R,s%3),'무기 강화 고르기'); }
     else if(R.phase==='fight'){ const G=NK.sim.make(R,[16,10]); let n=0; while(!G.done&&n++<60*600){ const inp=NK.sim.bot(G); inp.gold0=R.gold; NK.sim.step(G,1/60,inp); steps++; if(!Number.isFinite(G.p.x)||!Number.isFinite(G.p.hp)) { nan++; break; } }
       ok(G.done,'싸움이 10분 안에 끝나야 한다(층 '+R.floor+')'); NK.fought(R,{win:G.win,hp:G.p.hp,gold:G.gold,kills:G.kills,rev:G.rev}); }
     ok(NK.okRun(JSON.parse(JSON.stringify(R))),'저장한 판을 다시 읽을 수 있어야 한다('+R.phase+')'); }
-  ok(R.phase==='end','판이 끝나야 한다'); reach.push(R.floor+(R.done?'✓':'')); }
+  ok(R.phase==='end','판이 끝나야 한다'); reach.push(wp+' '+R.floor+(R.done?'✓':'')); }
 ok(!nan,'셈에 숫자가 아닌 값'); 
 console.log('나락 점검: 유물 '+A.length+' · 석판 '+T.length+' · 자동 '+runs+'판 도달 층 ['+reach.join(' ')+'] · 걸음 '+steps+(bad?' · 실패 '+bad:' · 통과'));
 process.exit(bad?1:0);

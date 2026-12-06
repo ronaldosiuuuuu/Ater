@@ -9,31 +9,33 @@
   const MOB={ghoul:{n:'망령',hp:34,sp:2.2,r:.38,c:'#b9a7ff',atk:'bite',dmg:9,g:2},
     rusher:{n:'돌격병',hp:46,sp:1.7,r:.42,c:'#ff9d6b',atk:'charge',dmg:14,g:3},
     archer:{n:'사수',hp:28,sp:1.8,r:.34,c:'#8fe3b0',atk:'shot',dmg:10,g:3},
-    bomber:{n:'폭탄충',hp:22,sp:2.9,r:.32,c:'#ffd166',atk:'blast',dmg:16,g:2},
+    bomber:{n:'자폭충',hp:22,sp:2.9,r:.32,c:'#ffd166',atk:'blast',dmg:16,g:2},
     hexer:{n:'주술사',hp:36,sp:1.5,r:.36,c:'#e58bff',atk:'hex',dmg:13,g:4},
-    brute:{n:'거한',hp:120,sp:1.3,r:.6,c:'#c9b39a',atk:'slam',dmg:18,g:6},
+    brute:{n:'거구',hp:120,sp:1.3,r:.6,c:'#c9b39a',atk:'slam',dmg:18,g:6},
     slime:{n:'분열체',hp:50,sp:1.9,r:.46,c:'#7fd6c2',atk:'bite',dmg:8,g:3,split:'mite'},
-    mite:{n:'조각',hp:14,sp:2.8,r:.26,c:'#7fd6c2',atk:'bite',dmg:5,g:1},
-    caller:{n:'부름꾼',hp:44,sp:1.4,r:.4,c:'#ff8fb5',atk:'call',dmg:0,g:5},
+    mite:{n:'분열 조각',hp:14,sp:2.8,r:.26,c:'#7fd6c2',atk:'bite',dmg:5,g:1},
+    caller:{n:'소환사',hp:44,sp:1.4,r:.4,c:'#ff8fb5',atk:'call',dmg:0,g:5},
     bat:{n:'박쥐',hp:12,sp:3.6,r:.24,c:'#9aa7d8',atk:'bite',dmg:6,g:1},
-    turret:{n:'눈알 기둥',hp:70,sp:0,r:.5,c:'#ff7d8c',atk:'burst',dmg:9,g:5}};
-  /* 문지기: 무늬를 차례로 쓴다. 체력이 절반 아래면 쉬는 틈이 줄어든다 */
-  const BOSS=[{n:'녹슨 문지기',hp:900,r:.9,c:'#d9a066',sp:1.5,pat:['charge3','radial','summon:ghoul:4']},
-    {n:'서리 어미',hp:1500,r:1,c:'#8fd8ff',sp:1.3,pat:['rain','aim','radial2','summon:bat:6']},
-    {n:'쌍둥이 벼락',hp:2200,r:.85,c:'#ffe46b',sp:2,pat:['spokes','charge3','aim','rain']},
-    {n:'썩은 왕',hp:3200,r:1.1,c:'#9be36a',sp:1.2,pat:['summon:slime:3','rain','radial2','spokes']},
-    {n:'검은 기사',hp:4400,r:.9,c:'#e8ecff',sp:2.3,pat:['charge3','spokes','aim','radial2','charge3']},
-    {n:'나락의 눈',hp:6200,r:1.2,c:'#c79bff',sp:1.1,pat:['radial2','rain','spokes','summon:hexer:3','aim','radial']}];
-  /* 장마다 나오는 적 */
-  const POOL=[['ghoul','bat','rusher'],['ghoul','archer','bomber','rusher'],['archer','hexer','slime','bat','rusher'],['brute','bomber','hexer','slime','caller'],['brute','archer','caller','turret','rusher','hexer'],['brute','turret','caller','hexer','bomber','slime','archer']];
+    turret:{n:'감시탑',hp:70,sp:0,r:.5,c:'#ff7d8c',atk:'burst',dmg:9,g:5}};
+  /* 보스: 구역마다 하나(이름은 NK.ZONE). 패턴을 차례로 쓴다. 체력이 절반 아래로 내려가면 쉬는 틈이 줄어든다 */
+  const BOSS=[{hp:900,r:.9,c:'#d9a066',sp:1.5,pat:['charge3','radial','summon:ghoul:4']},
+    {hp:1400,r:1.1,c:'#9be36a',sp:1.2,pat:['rain','summon:slime:2','radial2','aim']},
+    {hp:2200,r:1,c:'#8fd8ff',sp:1.3,pat:['rain','aim','radial2','summon:bat:6']},
+    {hp:3200,r:1.2,c:'#ff6f6f',sp:1.8,pat:['charge3','spokes','radial2','rain']},
+    {hp:4400,r:.9,c:'#9fb4ff',sp:2.3,pat:['charge3','spokes','aim','radial2','charge3']},
+    {hp:5800,r:1,c:'#fff3a8',sp:1.6,pat:['spokes','rain','aim','radial2','summon:turret:2']},
+    {hp:7600,r:1.2,c:'#c79bff',sp:1.4,pat:['radial2','rain','spokes','summon:hexer:3','aim','charge3','radial']}];
+  BOSS.forEach((b,i)=>{ b.n=NK_.ZONE[i][2]; });
+  /* 구역마다 나오는 적 */
+  const POOL=[['ghoul','bat','rusher'],['ghoul','slime','bomber','rusher'],['archer','hexer','slime','bat','rusher'],['brute','bomber','archer','rusher','caller'],['brute','hexer','caller','ghoul','archer','bat'],['brute','archer','caller','turret','rusher','hexer'],['brute','turret','caller','hexer','bomber','slime','archer']];
   const rnd=G=>{ let t=(G.rs=(G.rs+0x6D2B79F5)>>>0); t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; };
   const hyp=Math.hypot, clamp=(v,a,b)=>v<a?a:v>b?b:v;
   /* 방을 만든다. R = 한 판(NK), dim = [가로, 세로](칸) */
-  const make=(R,dim)=>{ const st=NK_.stats(R),S=st.S,f=R.floor,k=R.room.k,ch=NK_.chapOf(f),w=NK_.WP[R.wp];
+  const make=(R,dim)=>{ const st=NK_.stats(R),S=st.S,f=R.floor,k=R.room.k,ch=NK_.chapOf(f),w=Object.assign({},NK_.WP[R.wp]); w.dmg*=1+NK_.N.forge.dmg/100*(R.wlv|0);
     const G={rs:R.room.seed>>>0||1,W:dim[0],H:dim[1],t:0,f,k,S,wp:R.wp,w,flags:{},done:0,win:0,ev:[],gold:0,kills:0,rev:0,
       p:{x:dim[0]/2,y:dim[1]*.7,r:K.r,hp:R.hp,max:st.max,sh:S.shield||0,fx:0,fy:-1,acd:0,scd:1.5,dcd:0,dt:0,inv:0,dvx:0,dvy:0,haste:0,swing:0,sa:0,revs:(S.revive||0)-(R.rev|0)},
       mobs:[],shots:[],eshots:[],tele:[],waves:[],wi:0,wt:.6,orb:0,boltT:1.5,novaT:2.5,auraT:0,regenT:0,id:1};
-    for(const u of R.wup||[]){ const e=w.up[u[0]][u[1]][2]; for(const x in e) if(x.startsWith('f_')) G.flags[x]=1; }
+    for(const u of R.wup||[]){ const e=NK_.wupOf(R,u)[2]; for(const x in e) if(x.startsWith('f_')) G.flags[x]=1; }
     const P=POOL[ch-1];
     if(k==='boss') G.waves=[[['boss',ch-1]]];
     else { const nw=k==='elite'?3:2+(f%5>=3?1:0),base=4+Math.floor(f/3)+(k==='elite'?1:0);
@@ -74,13 +76,18 @@
   const shoot=(G,ang,sp,dmg,o)=>{ G.shots.push(Object.assign({x:G.p.x,y:G.p.y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,r:.16,dmg,pierce:0,life:1.2,hit:[]},o||{})); };
   const attack=(G,tg)=>{ const p=G.p,S=G.S,w=G.w,a=atkOf(G),ang=tg?Math.atan2(tg.y-p.y,tg.x-p.x):Math.atan2(p.fy,p.fx); p.fx=Math.cos(ang); p.fy=Math.sin(ang);
     const area=1+(S.area||0)/100,rng=1+(S.range||0)/100,dmg=w.dmg*a; G.ev.push(['atk',p.x,p.y]);
-    if(w.proj&&!0||G.flags.f_shuri){ const n=1+(S.proj||0),sp=w.proj||13,rg=(w.proj?w.range:6)*rng; for(let i=0;i<n;i++){ const off=(i-(n-1)/2)*.16; shoot(G,ang+off,sp,dmg,{pierce:(w.pierce||0)+(S.pierce||0),life:rg/sp,splash:w.splash?w.splash*area:0,r:.16*Math.sqrt(area)}); } }
-    else { swing(G,ang,w.range*area,w.arc,dmg); if(G.flags.f_wave) shoot(G,ang,10,dmg*.6,{pierce:3,life:.6,r:.4,wave:1}); if(S.proj) for(let i=0;i<S.proj;i++) shoot(G,ang+(i%2?1:-1)*.3*(1+Math.floor(i/2)),11,dmg*.5,{life:.5}); }
+    if(w.proj&&!0||G.flags.f_shuri){ const n=1+Math.floor(S.proj||0),sp=w.proj||13,rg=(w.proj?w.range:6)*rng; for(let i=0;i<n;i++){ const off=(i-(n-1)/2)*.16; shoot(G,ang+off,sp,dmg,{pierce:(w.pierce||0)+(S.pierce||0),life:rg/sp,splash:w.splash?w.splash*area:0,r:.16*Math.sqrt(area)}); } }
+    else { if(w.slam){ const d0=tg?Math.min(w.range*area,hyp(tg.x-p.x,tg.y-p.y)):w.range,cx=p.x+Math.cos(ang)*d0,cy=p.y+Math.sin(ang)*d0,rr=w.slam*area; p.swing=.16; p.sa=ang; p.sr=d0+rr; p.sw=w.arc; G.ev.push(['boom',cx,cy,rr]); for(const m of G.mobs.slice()) if(m.hp>0&&m.st!=='in'&&hyp(m.x-cx,m.y-cy)<rr+m.r) hit(G,m,dmg); }
+      else swing(G,ang,w.range*area,w.arc,dmg); if(G.flags.f_wave) shoot(G,ang,10,dmg*.6,{pierce:3,life:.6,r:.4,wave:1}); if(S.proj>=1) for(let i=0;i<Math.floor(S.proj);i++) shoot(G,ang+(i%2?1:-1)*.3*(1+Math.floor(i/2)),11,dmg*.5,{life:.5}); }
     p.acd=w.cd/((1+(S.aspd||0)/100)*(p.haste>0?1+(S.dashhaste||0)/100:1)); };
   const skill=(G,tg)=>{ const p=G.p,S=G.S,w=G.w,a=atkOf(G)*(1+(S.skilld||0)/100),sk=w.sk,area=1+(S.area||0)/100; G.ev.push(['skill',p.x,p.y,G.wp]);
-    if(G.wp==='sword'){ swing(G,0,2.3*area,7,sk[3]*a,{c:'skill'}); p.sw=6.3; }
-    else if(G.wp==='dagger'){ const t=tg||nearest(G,p.x,p.y,7); if(t){ const dx=t.x-p.x,dy=t.y-p.y,d=hyp(dx,dy)||1; p.x=clamp(t.x-dx/d*(t.r+.5),.4,G.W-.4); p.y=clamp(t.y-dy/d*(t.r+.5),.4,G.H-.4); p.inv=Math.max(p.inv,.4); for(let i=0;i<3;i++) if(t.hp>0) hit(G,t,sk[3]*a,{c:'skill'}); } else return false; }
-    else if(G.wp==='staff'){ const n=G.flags.f_meteor3?3:1; for(let i=0;i<n;i++){ const t=i?nearest(G,p.x+(rnd(G)-.5)*6,p.y+(rnd(G)-.5)*6):tg; const x=t?t.x:p.x+p.fx*3,y=t?t.y:p.y+p.fy*3; tele(G,{k:'circ',x,y,r:1.8*area,T:.55+i*.15,mine:1,dmg:sk[3]*a}); } }
+    const kt=sk[4]; if(kt==='spin'){ swing(G,0,2.3*area,7,sk[3]*a,{c:'skill'}); p.sw=6.3; }
+    else if(kt==='leap'){ const t=tg||nearest(G,p.x,p.y,7); if(t){ const dx=t.x-p.x,dy=t.y-p.y,d=hyp(dx,dy)||1; p.x=clamp(t.x-dx/d*(t.r+.5),.4,G.W-.4); p.y=clamp(t.y-dy/d*(t.r+.5),.4,G.H-.4); p.inv=Math.max(p.inv,.4); for(let i=0;i<3;i++) if(t.hp>0) hit(G,t,sk[3]*a,{c:'skill'}); } else return false; }
+    else if(kt==='meteor'){ const n=G.flags.f_meteor3?3:1; for(let i=0;i<n;i++){ const t=i?nearest(G,p.x+(rnd(G)-.5)*6,p.y+(rnd(G)-.5)*6):tg; const x=t?t.x:p.x+p.fx*3,y=t?t.y:p.y+p.fy*3; tele(G,{k:'circ',x,y,r:1.8*area,T:.55+i*.15,mine:1,dmg:sk[3]*a}); } }
+    else if(kt==='pierce'){ const ang=tg?Math.atan2(tg.y-p.y,tg.x-p.x):Math.atan2(p.fy,p.fx); shoot(G,ang,17,sk[3]*a,{pierce:99,life:.65,r:.5*Math.sqrt(area),wave:1}); }
+    else if(kt==='quake'){ const rr=3.2*area; G.ev.push(['boom',p.x,p.y,rr]); for(const m of G.mobs.slice()) if(m.hp>0&&m.st!=='in'&&hyp(m.x-p.x,m.y-p.y)<rr+m.r){ hit(G,m,sk[3]*a,{c:'skill'}); if(m.hp>0&&!m.boss&&m.st==='move'){ m.st='wind'; m.tt=1.3; } } }
+    else if(kt==='reap'){ const n=swing(G,0,2.9*area,7,sk[3]*a,{c:'skill'}); p.sw=6.3; p.hp=Math.min(p.max,p.hp+p.max*.025*Math.min(8,n)); }
+    else if(kt==='flurry'){ const t=tg||nearest(G,p.x,p.y,6); if(!t) return false; const dx=t.x-p.x,dy=t.y-p.y,d=hyp(dx,dy)||1,ang=Math.atan2(dy,dx); p.x=clamp(t.x-dx/d*(t.r+.5),.4,G.W-.4); p.y=clamp(t.y-dy/d*(t.r+.5),.4,G.H-.4); p.inv=Math.max(p.inv,.5); for(let i=0;i<6;i++) swing(G,ang,1.7*area,2.4,sk[3]*a,{c:'skill'}); }
     else { const ang=tg?Math.atan2(tg.y-p.y,tg.x-p.x):Math.atan2(p.fy,p.fx); for(let i=0;i<12;i++) shoot(G,ang+(i-5.5)*.09,14,sk[3]*a,{pierce:1+(S.pierce||0),life:.7}); }
     p.scd=sk[2]*Math.max(.3,1-(S.skillcd||0)/100); return true; };
   /* ── 적의 움직임 ── */
@@ -131,7 +138,7 @@
     p.x=clamp(p.x,p.r,G.W-p.r); p.y=clamp(p.y,p.r,G.H-p.r);
     const rng=(G.w.proj||G.flags.f_shuri?(G.w.proj?G.w.range:6)*(1+(S.range||0)/100):G.w.range*(1+(S.area||0)/100))+.2, tg=nearest(G,p.x,p.y,rng);
     if(inp.atk&&p.acd<=0&&(tg||inp.manual)) attack(G,tg);
-    if(inp.skill&&p.scd<=0){ const far=nearest(G,p.x,p.y,9); if(far||G.wp==='sword') skill(G,far); }
+    if(inp.skill&&p.scd<=0){ const far=nearest(G,p.x,p.y,9); const kt=G.w.sk[4],near=kt==='spin'||kt==='quake'||kt==='reap'; if(near?nearest(G,p.x,p.y,2.6):far) skill(G,far); }
     if(S.regen){ p.hp=Math.min(p.max,p.hp+S.regen*dt); }
     /* 유물이 스스로 하는 일 */
     const a=atkOf(G)*G.w.dmg;
