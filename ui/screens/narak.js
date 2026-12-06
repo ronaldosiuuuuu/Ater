@@ -45,7 +45,7 @@
     </div>`); };
 
   /* ── 한 판 화면 ── */
-  let R=null,sel=null,view='run',pickI=-1,armK='',famK='',hp0=0;
+  let keyTip=0,R=null,sel=null,view='run',pickI=-1,armK='',famK='',hp0=0,lastK='';
   const V=()=>$('nkv');
   const gl=it=>UI.nkfx?raw(UI.nkfx.icon(it)):it.t==='a'?NK.FAM[NK.item(it).f][2]:'▦';
   const cellHtml=(i,st,O,RE,RA)=>{ const it=R.bag[i],open=O.has(i),d=NK.item(it),on=sel&&sel[0]==='b'&&sel[1]===i,re=RE?RE.get(i):null;
@@ -60,7 +60,7 @@
     let RA=null; if(!RE){ RA=new Map(); for(let i=0;i<R.bag.length;i++) if(R.bag[i]&&R.bag[i].t==='t'&&O.has(i)){ const r=NK.reach(R.bag,R.open,i); if(r.on) for(const [j,v] of r.L) RA.set(j,(RA.get(j)||0)+v); } }
     const cells=[],rows=Math.min(N.H,NK.lastRow(R.open)+(R.open%N.W===0?2:1)); for(let i=0;i<N.W*rows;i++) cells.push(cellHtml(i,st,O,RE,RA));
     const tray=[]; for(let i=0;i<N.tray;i++){ const it=R.tray[i],d=NK.item(it),on=sel&&sel[0]==='t'&&sel[1]===i;
-      tray.push(h`<button type="button" class="${'nk-c tr'+(it?' has r'+d.r:'')+(it&&it.t==='t'?' tb':'')+(on?' on':'')}" data-nk="tray" data-i="${i}"${it&&it.t==='a'?raw(' data-f="'+d.f+'"'):''} aria-label="${it?d.n:'빈 보관함 칸'}">${it?h`<i class="nk-gl">${gl(it)}</i>`:''}</button>`); }
+      tray.push(h`<button type="button" class="${'nk-c tr'+(it?' has r'+d.r:'')+(it&&it.t==='t'?' tb':'')+(on?' on':'')}" data-nk="tray" data-i="${i}" title="${it?d.n:''}"${it&&it.t==='a'?raw(' data-f="'+d.f+'"'):''} aria-label="${it?d.n:'빈 보관함 칸'}">${it?h`<i class="nk-gl">${gl(it)}</i>`:''}</button>`); }
     const fam=Object.keys(st.fam).sort((a,b)=>st.fam[b]-st.fam[a]).map(f=>{ const n=st.fam[f],nx=NK.SET[f].find(x=>x[0]>n); return h`<button type="button" class="${'nk-fam'+(famK===f?' on':'')}" data-nk="fam" data-k="${f}" data-f="${f}" aria-expanded="${String(famK===f)}" aria-label="${NK.FAM[f][0]+' 세트 효과 보기'}"><b>${NK.FAM[f][2]+' '+NK.FAM[f][0]}</b><em>${n+(nx?' / '+nx[0]:'')}</em></button>`; });
     const famP=famK&&st.fam[famK]?h`<div class="nk-setl nk-setp" data-f="${famK}"><b>${NK.FAM[famK][2]+' '+NK.FAM[famK][0]+' 세트 · 가방에 '+st.fam[famK]+'개'}</b>${NK.SET[famK].map(s=>h`<p class="${st.fam[famK]>=s[0]?'on':''}">${'('+s[0]+') '+NK.descSet(famK,s[0])+(st.fam[famK]>=s[0]?' · 발동 중':'')}</p>`)}<p class="nk-lore">${NK.FAM[famK][3]}</p>${kwHtml(NK.FAMKW[famK],NK.FAM[famK][0]+' 계열의 용어')}</div>`:'';
     return h`<div class="nk-bd"><p class="nk-hint nk-cap">${'가방 '+R.open+' / '+NK.ORDER.length+'칸'+(R.open<NK.ORDER.length?' · 보스 처치 · 상점 · 휴식처에서 더 열린다':'')}</p><div class="nk-grid" role="group" aria-label="가방">${cells}</div>
@@ -172,12 +172,12 @@
       <div class="nk-labc"><input type="text" id="nk-labcode" class="nk-labin" maxlength="1200" autocomplete="off" spellcheck="false" aria-label="가방 코드" placeholder="받은 가방 코드를 여기에 붙여 넣는다"><button type="button" class="ghost" data-nk="labload">불러오기</button></div>${labMsg?h`<p class="nk-hint" role="status">${labMsg}</p>`:''}</section>`; };
   const copyCode=c=>{ const done=()=>say('가방 코드를 복사했다',1500),fall=()=>{ const el=$('nk-labcode'); if(el){ el.value=c; el.focus(); el.select(); say('코드를 칸에 적어 두었다 · 길게 눌러 복사한다',2200); } else say(c,4000); };
     try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(c).then(done,fall); else fall(); }catch(e){ fall(); } };
-  const render=()=>{ const v=V(); if(!v||v.hidden) return; const sc=v.querySelector('.nk-run'),y=sc?sc.scrollTop:0;
+  const render=()=>{ const v=V(); if(!v||v.hidden) return; const ys=['.nk-colA','.nk-colB'].map(q=>{ const e=v.querySelector(q); return e?e.scrollTop:0; }),k0=R?R.phase+'|'+view:'';
     let html; if(view==='dex') html=dexHtml(); else if(view==='help') html=helpHtml(); else if(!R) return; else if(view==='stats') html=statsHtml();
     else if(R.phase==='end') html=h`<div class="nk-run">${endHtml()}</div>`;
-    else if(R.lab) html=h`<div class="nk-run">${labTop()}${labPanel()}${board()}</div>`;
-    else html=h`<div class="nk-run">${status()}${panel()}${board()}</div>`;
-    put($('nk-body'),html); const s2=v.querySelector('.nk-run'); if(s2) s2.scrollTop=y;
+    else if(R.lab) html=h`<div class="nk-run two">${labTop()}<div class="nk-cols"><div class="nk-colA">${labPanel()}</div><div class="nk-colB">${board()}</div></div></div>`;
+    else html=h`<div class="nk-run two">${status()}<div class="nk-cols"><div class="nk-colA">${panel()}</div><div class="nk-colB">${board()}</div></div></div>`;
+    put($('nk-body'),html); const same=k0===lastK; lastK=k0; ['.nk-colA','.nk-colB'].forEach((q,j)=>{ const e=v.querySelector(q); if(e) e.scrollTop=q==='.nk-colA'&&!same?0:ys[j]; });
     v.querySelectorAll('[data-w]').forEach(i=>{ i.style.width=i.dataset.w+'%'; }); };
   const openV=w=>{ const v=V(); if(!v) return; view=w||'run'; sel=null; pickI=-1; v.hidden=false; $('nk-fight').hidden=true; $('nk-body').hidden=false; render(); };
   const closeV=()=>{ const v=V(); if(!v||v.hidden) return; stopFight(true); v.hidden=true; if(R&&R.lab){ M.lab=NK.bagCode(R); save(); R=M.run||null; } else if(R&&R.phase!=='end'){ M.run=R; save(); } home(); if(UI.emit) UI.emit('tower'); };
@@ -273,13 +273,16 @@
   const inp={mx:0,my:0,dash:false,skill:false,potion:false}, keys={}; let stick=null;
   const rm=()=>document.body.classList.contains('rm');
   /* 싸움터가 위 띠 · 보스 체력 줄 · 단추에 가리지 않게 비워 둘 자리(세로 화면은 아래, 가로 화면은 오른쪽) */
+  /* 마우스와 키보드가 있는 기기: 단추 자리를 비워 두지 않고 경기장을 화면 가득 쓴다 */
+  const fine=()=>!!(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches);
   const pads=(box,r,boss)=>{ const fh=box.querySelector('.nk-fh'),fb=box.querySelector('.nk-fb'),a=fh?fh.getBoundingClientRect():null,b=fb?fb.getBoundingClientRect():null,land=r.width>=r.height;
-    const t=(a&&a.height?a.bottom-r.top:44)+(boss?56:0), bt=!land&&b&&b.height?r.bottom-b.top+22:0, rt=land&&b&&b.width?r.right-b.left+6:0; return {t:Math.min(t,r.height*.25),b:Math.min(bt,r.height*.3),rt:Math.min(rt,r.width*.3)}; };
+    const t=(a&&a.height?a.bottom-r.top:44)+(boss?56:0), bt=!land&&b&&b.height?r.bottom-b.top+22:0, rt=land&&!fine()&&b&&b.width?r.right-b.left+6:0; return {t:Math.min(t,r.height*.25),b:Math.min(bt,r.height*.3),rt:Math.min(rt,r.width*.3)}; };
   const size=()=>{ const box=$('nk-fight'); if(!cv||!box) return; const r=box.getBoundingClientRect(),dpr=Math.min(dprCap,window.devicePixelRatio||1); cv.width=Math.max(2,Math.round(r.width*dpr)); cv.height=Math.max(2,Math.round(r.height*dpr));
     if(G){ const P=pads(box,r,G.k==='boss'),k=cv.width/Math.max(1,r.width),w=cv.width-P.rt*k,hh=cv.height-(P.t+P.b)*k; U=Math.min(w/G.W,hh/G.H); OX=(w-G.W*U)/2; OY=P.t*k+(hh-G.H*U)/2; } };
   const startFight=()=>{ if(!R||R.phase!=='fight') return; const box=$('nk-fight'); $('nk-body').hidden=true; box.hidden=false; cv=$('nk-cv'); cx=cv.getContext('2d');
     const r=box.getBoundingClientRect(),P=pads(box,r,R.room&&R.room.k==='boss'),uw=Math.max(1,r.width-P.rt),uh=Math.max(1,r.height-P.t-P.b),land=uw>=uh,short=10,long=Math.max(11,Math.min(18,Math.round(short*(land?uw/uh:uh/uw)*10)/10));
     G=NK.sim.make(R,land?[long,short]:[short,long]); hp0=R.hp; size(); FX=[]; shake=0; paused=false; endT=0; acc=0; last=0; inp.mx=inp.my=0; inp.dash=inp.skill=false; stick=null;
+    if(!keyTip&&fine()){ keyTip=1; say('이동 WASD · 대시 Space · 스킬 E · 물약 Q · 일시정지 P',3200); }
     if(UI.nkfx) UI.nkfx.start(G,R,FX); $('nk-pz').hidden=true; hud(); raf=requestAnimationFrame(loop); };
   const stopFight=quiet=>{ if(raf) cancelAnimationFrame(raf); raf=0; if(!quiet) G=null; };
   const pause=v=>{ if(!G||G.done) return; paused=v==null?!paused:!!v; const p=$('nk-pz'); p.hidden=!paused; if(paused){ const q=p.querySelector('[data-nk="pz-quit"]'); if(q){ q.dataset.sure=''; q.textContent='포기하기'; } } else { last=0; if(!raf) raf=requestAnimationFrame(loop); } };
@@ -311,7 +314,11 @@
   for(const ev of ['pointerup','pointercancel']) document.addEventListener(ev,e=>{ if(stick&&e.pointerId===stick.id) stick=null; });
   document.addEventListener('pointerdown',e=>{ const b=e.target&&e.target.closest?e.target.closest('#nk-fight [data-nkb]'):null; if(!b||!G) return; const a=b.dataset.nkb; if(a==='dash') inp.dash=true; else if(a==='skill') inp.skill=true; else if(a==='potion') inp.potion=true; else if(a==='pause') pause(); e.preventDefault(); });
   const fighting=()=>!!G&&!G.done&&!V().hidden&&!$('nk-fight').hidden;
-  document.addEventListener('keydown',e=>{ if(!fighting()) return; const k=e.key.toLowerCase(); if(k===' '){ inp.dash=true; e.preventDefault(); } else if(k==='e'||k==='k'){ inp.skill=true; } else if(k==='q'||k==='r'){ inp.potion=true; } else if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){ keys[k]=true; e.preventDefault(); } },true);
+  document.addEventListener('keydown',e=>{ if(!fighting()) return; const k=e.key.toLowerCase(); if(k===' '){ inp.dash=true; e.preventDefault(); } else if(k==='e'||k==='k'){ inp.skill=true; } else if(k==='q'||k==='r'){ inp.potion=true; } else if(k==='p'&&!e.repeat){ pause(); } else if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){ keys[k]=true; e.preventDefault(); } },true);
+  document.addEventListener('keydown',e=>{ const v=V(); if(!v||v.hidden||fighting()||view!=='run'||!R||e.ctrlKey||e.metaKey||e.altKey) return; const a=document.activeElement,tg=a&&a.tagName; if(tg==='INPUT'||tg==='TEXTAREA') return;
+    if(UI.reg&&UI.reg.top&&safe(()=>UI.reg.top(),null)&&safe(()=>UI.reg.top(),null)!=='nkv') return;
+    if(/^[1-9]$/.test(e.key)){ const L=v.querySelectorAll('.nk-colA .nk-paths>button,.nk-colA .nk-opts>button'),b=L[+e.key-1]; if(b&&!b.disabled){ e.preventDefault(); b.click(); const n=v.querySelectorAll('.nk-colA .nk-paths>button,.nk-colA .nk-opts>button')[+e.key-1]; if(n&&n.scrollIntoView) n.scrollIntoView({block:'nearest'}); } }
+    else if(e.key==='Enter'&&!(tg==='BUTTON'&&v.contains(a))){ const b=v.querySelector('.nk-colA .go:not([disabled])'); if(b){ e.preventDefault(); b.click(); } } });
   document.addEventListener('keyup',e=>{ const k=(e.key||'').toLowerCase(); if(keys[k]) keys[k]=false; });
   addEventListener('resize',()=>{ if(G&&cv) size(); });
   document.addEventListener('visibilitychange',()=>{ if(document.hidden&&fighting()) pause(true); });
@@ -321,8 +328,8 @@
     d.innerHTML=UI.h`<div id="nk-body"></div><div id="nk-fight" hidden><canvas id="nk-cv"></canvas>
       <div class="nk-fh"><button type="button" class="tb-ic" data-nkb="pause" aria-label="일시정지">${ic('pause')}</button><span class="nk-hp"><i id="nk-hpf"></i><u id="nk-shf"></u><b id="nk-hpt"></b></span><small id="nk-wv"></small><i class="nk-xpb"><u id="nk-xpf"></u></i></div>
       <div class="nk-bossb" id="nk-boss" hidden><b></b><span><i></i></span></div>
-      <div class="nk-fb"><span class="nk-dg" id="nk-dg" role="img" aria-label="남은 대시"></span><button type="button" class="nk-b sm" id="nk-b-pot" data-nkb="potion"><b>물약</b><em></em></button><button type="button" class="nk-b" id="nk-b-skill" data-nkb="skill"><b>스킬</b><span class="cd"></span></button><button type="button" class="nk-b big" id="nk-b-dash" data-nkb="dash"><b>대시</b><span class="cd"></span></button></div>
-      <div class="nk-pz" id="nk-pz" hidden><div><b>일시정지</b><button type="button" class="go" data-nk="pz-go">계속하기</button><button type="button" class="ghost" data-nk="pz-quit">포기하기</button></div></div></div>`;
+      <div class="nk-fb"><span class="nk-dg" id="nk-dg" role="img" aria-label="남은 대시"></span><button type="button" class="nk-b sm" id="nk-b-pot" data-nkb="potion"><b>물약</b><kbd>Q</kbd><em></em></button><button type="button" class="nk-b" id="nk-b-skill" data-nkb="skill"><b>스킬</b><kbd>E</kbd><span class="cd"></span></button><button type="button" class="nk-b big" id="nk-b-dash" data-nkb="dash"><b>대시</b><kbd>Space</kbd><span class="cd"></span></button></div>
+      <div class="nk-pz" id="nk-pz" hidden><div><b>일시정지</b><p class="nk-keys">이동 WASD · 방향키 / 대시 Space / 스킬 E / 물약 Q / 일시정지 P · Esc</p><button type="button" class="go" data-nk="pz-go">계속하기</button><button type="button" class="ghost" data-nk="pz-quit">포기하기</button></div></div></div>`;
     document.body.appendChild(d); }
 
   UI.narak={ home, open:()=>{ if(M.run){ R=M.run; openV('run'); } }, close:closeV, isOpen:()=>!V().hidden,
