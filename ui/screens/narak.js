@@ -27,13 +27,13 @@
   /* ── 첫 화면(#abyss) ── */
   const put=(el,html)=>{ if(!el) return; const s=String(html); if(el.__h!==s){ el.__h=s; el.innerHTML=UI.h`${html}`; } };
   const home=()=>{ const el=$('abyss'); if(!el) return; const R=M.run,inRoom=safe(()=>UI.vm.roomRole()!=='solo',false);
-    const wps=Object.keys(NK.WP).map(k=>{ const w=NK.WP[k],own=M.wp.includes(k),on=M.pick===k; return h`<button type="button" class="${'nk-wp'+(on?' on':'')+(own?'':' lock')}" data-nk="wp" data-k="${k}" aria-pressed="${String(on)}"><b>${w.n}</b><small>${own?w.d:'나락석 '+N.wpCost[k]+'개로 해금'}</small><em>${own?'스킬 · '+w.sk[0]:ic('lock')}</em></button>`; });
+    const wps=Object.keys(NK.WP).map(k=>{ const w=NK.WP[k],own=M.wp.includes(k),on=M.pick===k; return h`<button type="button" class="${'nk-wp'+(on?' on':'')+(own?'':' lock')}" data-nk="wp" data-k="${k}" aria-pressed="${String(on)}"><b>${w.n}</b><small>${own?w.d:armK===k?'한 번 더 누르면 나락석 '+N.wpCost[k]+'개로 해금한다':'나락석 '+N.wpCost[k]+'개로 해금'}</small><small>${'스킬 · '+w.sk[0]+' — '+w.sk[1]+' (쿨타임 '+w.sk[2]+'초)'}</small>${own?'':h`<em>${ic('lock')}</em>`}</button>`; });
     const ups=Object.keys(N.meta).map(k=>{ const m=N.meta[k],lv=M.up[k]|0,full=lv>=m[1],cost=m[2]*(lv+1),nm={hp:'최대 체력 +'+m[0],atk:'공격력 +'+m[0]+'%',dice:'시작 주사위 +'+m[0],slot:'시작 가방 칸 +'+m[0],gold:'골드 획득 +'+m[0]+'%'}[k];
       return h`<button type="button" class="nk-up" data-nk="up" data-k="${k}"${full||M.stone<cost?raw(' disabled'):''}><span><b>${nm}</b><small>${'Lv.'+lv+' / '+m[1]}</small></span><em>${full?'최대':'나락석 '+cost}</em></button>`; });
     put(el,h`<div class="nk-home">
-      <header class="nk-hd"><small>ABYSS</small><h1>떨어지는 나락</h1><p>세상이 버린 것들은 전부 아래로 떨어진다. 소모라의 밑바닥에서 이계의 틈까지, 일곱 구역 서른다섯 층.</p></header>
+      <header class="nk-hd"><small>NARAK</small><h1>떨어지는 나락</h1><p>세상이 버린 것들은 전부 아래로 떨어진다. 소모라의 밑바닥에서 이계의 틈까지, 일곱 구역 서른다섯 층.</p></header>
       <div class="nk-sum"><span><b>${M.best}</b><small>최고 기록(층)</small></span><span><b>${M.clears}</b><small>완주</small></span><span><b>${M.stone}</b><small>나락석</small></span><span><b>${M.seen.length+' / '+Object.keys(NK.A).length}</b><small>발견한 유물</small></span></div>
-      ${inRoom?h`<p class="note">방에 들어가 있는 동안에는 나락에 내려갈 수 없다.</p>`:''}
+      ${inRoom?h`<p class="note">방에 들어가 있는 동안에는 나락으로 내려갈 수 없다.</p>`:''}
       ${R?h`<div class="nk-go"><button type="button" class="go" data-nk="resume"${inRoom?raw(' disabled'):''}>${'이어서 하기 · '+Math.max(1,R.floor)+'층'}</button><button type="button" class="ghost" data-nk="drop">포기하기</button></div>`
         :h`<h3 class="nk-h3">무기</h3><div class="nk-wps">${wps}</div><p class="nk-lore">${NK.WP[M.pick].lore}</p><div class="nk-go"><button type="button" class="go" data-nk="start"${inRoom?raw(' disabled'):''}>내려가기</button></div>`}
       <h3 class="nk-h3">영구 강화 <small>${'나락석 '+M.stone+'개'}</small></h3><div class="nk-ups">${ups}</div>
@@ -41,7 +41,7 @@
     </div>`); };
 
   /* ── 한 판 화면 ── */
-  let R=null,sel=null,view='run',pickI=-1;
+  let R=null,sel=null,view='run',pickI=-1,armK='';
   const V=()=>$('nkv');
   const cellHtml=(i,st,O,RE)=>{ const it=R.bag[i],open=O.has(i),d=NK.item(it),on=sel&&sel[0]==='b'&&sel[1]===i,re=RE?RE.get(i):null;
     let inner=''; if(!open) inner=h`<i class="nk-lk">${ic('lock')}</i>`;
@@ -59,9 +59,9 @@
     return h`<div class="nk-bd"><div class="nk-grid" role="group" aria-label="가방">${cells}</div>
       <div class="nk-tray"><small>${'보관함 '+R.tray.length+' / '+N.tray}</small>${tray}</div>
       ${fam.length?h`<div class="nk-fams">${fam}</div>`:''}${infoHtml(st)}</div>`; };
-  const forgeText=R=>{ const n=(R.wlv|0)+1,m=N.forge.mile[n]; return '무기 피해 +'+N.forge.dmg+'%(지금 +'+N.forge.dmg*(R.wlv|0)+'%)'+(m?' · '+Object.keys(m).map(k=>NK.fmt(k,m[k])).join(' · '):''); };
+  const forgeText=R=>{ const n=(R.wlv|0)+1,m=N.forge.mile[n]; return '기본 공격 피해 +'+N.forge.dmg+'%(지금 +'+N.forge.dmg*(R.wlv|0)+'%)'+(m?' · '+Object.keys(m).map(k=>NK.fmt(k,m[k])).join(' · '):''); };
   const itemText=(it,lv)=>{ const d=NK.item(it); if(it.t==='t') return NK.descT(it.id); return NK.descA(it.id,lv||1); };
-  const infoHtml=st=>{ const it=sel&&(sel[0]==='b'?R.bag[sel[1]]:R.tray[sel[1]]); if(!it) return h`<p class="nk-info nk-hint">칸을 누른 다음 다른 칸을 누르면 자리를 옮긴다. 석판은 주변 유물의 레벨을 올려 준다.</p>`;
+  const infoHtml=st=>{ const it=sel&&(sel[0]==='b'?R.bag[sel[1]]:R.tray[sel[1]]); if(!it) return h`<p class="nk-info nk-hint">보관함이나 가방의 물건을 누른 다음 놓을 칸을 누르면 옮겨진다. 물건이 있는 칸을 누르면 서로 자리를 바꾼다. 가방에 놓인 석판을 누르면 레벨을 올려 주는 칸에 +숫자가 보인다.</p>`;
     const d=NK.item(it),lv=sel[0]==='b'&&it.t==='a'?st.lv[sel[1]]:1;
     return h`<div class="nk-info"><div class="nk-in"><b class="${'r'+d.r}">${d.n}</b><em class="ae-tag">${NK.RAR[d.r]}</em>${it.t==='a'?h`<em class="ae-tag nk-ft" data-f="${d.f}">${NK.FAM[d.f][0]}</em><em class="ae-tag">${lv<=0?'비활성':'Lv.'+lv}</em>`:h`<em class="ae-tag">석판</em>`}</div>
       <p>${itemText(it,Math.max(1,lv))}</p>${d.lore?h`<p class="nk-lore">${d.lore}</p>`:''}${it.t==='a'&&lv<N.lvMax?h`<p class="nk-nx">${'다음 레벨 → '+NK.descA(it.id,Math.max(1,lv)+1)}</p>`:''}
@@ -75,26 +75,26 @@
   const panel=()=>{ const p=R.phase;
     if(p==='reward'){ const ttl=R.first?'나락의 입구 · 첫 유물을 고른다':R.rk==='chest'?'보물 상자 · 하나를 고른다':R.rk==='boss'?'보스 처치 · 보상을 고른다':'전투 승리 · 보상을 고른다';
       return h`<section class="nk-ph"><h3>${ttl}${R.lastGold&&!R.first&&R.rk!=='chest'?h`<small>${'골드 +'+R.lastGold}</small>`:''}</h3><div class="nk-opts">${R.opts.map((it,i)=>optCard(it,i))}</div>
-        <div class="nk-act"><button type="button" class="go" data-nk="take"${pickI<0?raw(' disabled'):''}>${pickI<0?'보상을 선택한다':'선택한 보상 받기'}</button><button type="button" class="ghost" data-nk="reroll"${R.dice>0?'':raw(' disabled')}>${'새로고침 · 주사위 '+R.dice}</button><button type="button" class="ghost" data-nk="skip">${'건너뛰기 · 골드 +'+N.gold.skip}</button></div></section>`; }
+        <div class="nk-act"><button type="button" class="go" data-nk="take"${pickI<0?raw(' disabled'):''}>${pickI<0?'보상을 먼저 선택한다':'선택한 보상 받기'}</button><button type="button" class="ghost" data-nk="reroll"${R.dice>0?'':raw(' disabled')}>${'다시 뽑기 · 주사위 '+R.dice}</button><button type="button" class="ghost" data-nk="skip">${'건너뛰기 · 골드 +'+N.gold.skip}</button></div></section>`; }
     if(p==='path'){ const over=R.tray.length>N.tray;
       return h`<section class="nk-ph"><h3>${'다음 경로'}<small>${(R.floor+1)+'층'}</small></h3>${R.floor%N.chap===0?h`<p class="nk-zone"><b>${'제'+NK.chapOf(R.floor+1)+'구역 · '+NK.ZONE[NK.chapOf(R.floor+1)-1][0]}</b>${NK.ZONE[NK.chapOf(R.floor+1)-1][1]}</p>`:''}<div class="nk-paths">${R.paths.map((x,i)=>h`<button type="button" class="${'nk-path k-'+x.k}" data-nk="go" data-i="${i}"${over?raw(' disabled'):''}><b>${NK.PATHN[x.k][0]}</b><small>${NK.PATHN[x.k][1]}</small></button>`)}</div></section>`; }
-    if(p==='shop') return h`<section class="nk-ph"><h3>상점<small>${'골드 '+R.gold}</small></h3><div class="nk-opts">${R.shop.map((it,i)=>it.k?h`<button type="button" class="${'nk-opt util'+(it.sold?' sold':'')}" data-nk="buy" data-i="${i}"${it.sold?raw(' disabled'):''}><i class="nk-gl">${it.k==='potion'?'♥':it.k==='dice'?'⚂':it.k==='forge'?'⚒':'＋'}</i><span><b>${it.k==='potion'?'회복 물약':it.k==='dice'?'주사위':it.k==='forge'?'무기 제련 +'+((R.wlv|0)+1):'가방 확장'}</b><p>${it.k==='potion'?'체력을 30% 회복한다':it.k==='dice'?'보상 목록을 한 번 새로고침할 수 있다':it.k==='forge'?forgeText(R):'가방 칸을 하나 연다'}</p></span><em>${it.sold?'최대':'골드 '+NK.priceOf(R,it)}</em></button>`:optCard(it,i,NK.priceOf(R,it),it.sold))}</div>
-        <div class="nk-act"><button type="button" class="go" data-nk="buysel"${pickI<0?raw(' disabled'):''}>${pickI<0?'물건을 선택한다':'선택한 물건 구매'}</button><button type="button" class="ghost" data-nk="leave">상점 나가기</button></div></section>`;
+    if(p==='shop') return h`<section class="nk-ph"><h3>상점<small>${'골드 '+R.gold}</small></h3><div class="nk-opts">${R.shop.map((it,i)=>it.k?h`<button type="button" class="${'nk-opt util'+(it.sold?' sold':'')}" data-nk="buy" data-i="${i}"${it.sold?raw(' disabled'):''}><i class="nk-gl">${it.k==='potion'?'♥':it.k==='dice'?'⚂':it.k==='forge'?'⚒':'＋'}</i><span><b>${it.k==='potion'?'회복 물약':it.k==='dice'?'주사위':it.k==='forge'?'무기 제련 +'+((R.wlv|0)+1):'가방 확장'}</b><p>${it.k==='potion'?'체력을 30% 회복한다':it.k==='dice'?'보상을 한 번 다시 뽑을 수 있다':it.k==='forge'?forgeText(R):'가방 칸을 하나 연다'}</p></span><em>${it.sold?'최대':'골드 '+NK.priceOf(R,it)}</em></button>`:optCard(it,i,NK.priceOf(R,it),it.sold))}</div>
+        <div class="nk-act"><button type="button" class="go" data-nk="buysel"${pickI<0?raw(' disabled'):''}>${pickI<0?'물건을 먼저 선택한다':'선택한 물건 구매'}</button><button type="button" class="ghost" data-nk="leave">상점 나가기</button></div></section>`;
     if(p==='rest') return h`<section class="nk-ph"><h3>휴식처<small>하나를 고른다</small></h3><div class="nk-paths"><button type="button" class="nk-path k-rest" data-nk="rest" data-k="heal"><b>휴식</b><small>체력을 40% 회복한다</small></button><button type="button" class="nk-path k-chest" data-nk="rest" data-k="cell"${R.open>=NK.ORDER.length?raw(' disabled'):''}><b>가방 확장</b><small>가방 칸을 하나 연다</small></button><button type="button" class="nk-path k-shop" data-nk="rest" data-k="tablet"${R.tray.length>=N.tray?raw(' disabled'):''}><b>석판 제작</b><small>무작위 석판 하나를 얻는다</small></button><button type="button" class="nk-path k-elite" data-nk="rest" data-k="forge"${(R.wlv|0)>=N.forge.max?raw(' disabled'):''}><b>${'무기 제련 +'+Math.min(N.forge.max,(R.wlv|0)+1)}</b><small>${forgeText(R)}</small></button></div></section>`;
     if(p==='wup'){ const gen=!!R.wopts,t=NK.wupTier(R),U=gen?R.wopts.map(k=>NK.GEN[k]):NK.WP[R.wp].up[t];
-      return h`<section class="nk-ph"><h3>${(gen?'무기 단련 · ':'무기 특성 · ')+NK.WP[R.wp].n}<small>${gen?'기본 강화':'특성 '+(t+1)+' / 3'}</small></h3><div class="nk-paths">${U.map((u,i)=>h`<button type="button" class="nk-path k-elite" data-nk="wup" data-i="${i}"><b>${u[0]}</b><small>${u[1]}</small></button>`)}</div><p class="nk-hint">보스를 쓰러뜨려 체력이 30% 회복되고 가방 칸 3개가 열렸다.</p></section>`; }
+      return h`<section class="nk-ph"><h3>${(gen?'무기 단련 · ':'무기 특성 · ')+NK.WP[R.wp].n}<small>${gen?'기본 강화':'특성 '+(t+1)+' / 3'}</small></h3><div class="nk-paths">${U.map((u,i)=>h`<button type="button" class="nk-path k-elite" data-nk="wup" data-i="${i}"><b>${u[0]}</b><small>${u[1]}</small></button>`)}</div><p class="nk-hint">보스를 처치해 체력을 30% 회복하고 가방 칸 3개가 열렸다.</p></section>`; }
     if(p==='fight') return h`<section class="nk-ph"><h3>${NK.PATHN[R.room.k][0]}<small>${R.floor+'층'}</small></h3><div class="nk-act"><button type="button" class="go" data-nk="fight">전투 시작</button></div><p class="nk-hint">${R.room.k==='boss'?NK.ZONE[NK.chapOf(R.floor)-1][2]+'. 이 구역의 주인이 기다린다.':'공격은 가장 가까운 적에게 자동으로 나간다. 붉은 경고 범위를 피하고, 대시와 스킬을 활용한다.'}</p></section>`;
     return ''; };
-  const endHtml=()=>{ const P=R.pay||NK.payout(R),st=NK.stats(R); return h`<div class="nk-end"><header class="nk-hd"><small>${R.done?'CLEAR':'FALLEN'}</small><h1>${R.done?'나락의 바닥에 닿았다':R.floor+'층에서 쓰러졌다'}</h1><p>${R.done?'더 떨어질 곳은 없다. 이제 올라갈 일만 남았다.':NK.ZONE[NK.chapOf(Math.max(1,R.floor))-1][0]+' · 떨어진 것은 다시 떨어질 수 있다.'}</p></header>
-      <div class="nk-sum"><span><b>${R.floor}</b><small>도달 층</small></span><span><b>${R.kills}</b><small>처치한 적</small></span><span><b>${R.bosses}</b><small>처치한 보스</small></span><span><b>${R.bag.filter(x=>x&&x.t==='a').length}</b><small>장착한 유물</small></span></div>
+  const endHtml=()=>{ const P=R.pay||NK.payout(R),st=NK.stats(R); return h`<div class="nk-end"><header class="nk-hd"><small>${R.done?'CLEAR':'FALLEN'}</small><h1>${R.done?'나락의 바닥에 닿았다':R.floor+'층에서 쓰러졌다'}</h1><p>${R.done?'여기가 내려갈 수 있는 끝이다. 이 아래는 이계다. 이제 올라갈 일만 남았다.':NK.ZONE[NK.chapOf(Math.max(1,R.floor))-1][0]+' · 떨어진 것은 다시 떨어질 수 있다.'}</p></header>
+      <div class="nk-sum"><span><b>${R.floor}</b><small>도달 층</small></span><span><b>${R.kills}</b><small>처치한 적</small></span><span><b>${R.bosses}</b><small>처치한 보스</small></span><span><b>${R.bag.filter(x=>x&&x.t==='a').length}</b><small>가방에 놓은 유물</small></span></div>
       <div class="nk-pay"><span>${'나락석 +'+P.stone}</span><span>${'코인 +'+P.coin.toLocaleString()}</span></div>
       ${st.sets.length?h`<p class="nk-hint">${'발동한 세트 효과: '+st.sets.map(s=>NK.FAM[s[0]][0]+' '+s[1]).join(' · ')}</p>`:''}
       <div class="nk-act"><button type="button" class="go" data-nk="endok">돌아가기</button></div></div>`; };
   const statsHtml=()=>{ const st=NK.stats(R),S=st.S,ks=Object.keys(S).filter(k=>S[k]&&NK.ST[k]&&k!=='hp'&&k!=='hpp');
     return h`<div class="nk-sheet"><div class="ae-sh"><b>능력치</b><span>${NK.WP[R.wp].n+((R.wlv|0)?' +'+R.wlv:'')}</span><button type="button" class="tb-ic" data-nk="back" aria-label="닫기">${ic('x')}</button></div>
-      <ul class="nk-st"><li>${'최대 체력 '+st.max}</li>${(R.wlv|0)?h`<li>${'무기 피해 +'+N.forge.dmg*R.wlv+'% (제련)'}</li>`:''}${ks.map(k=>h`<li>${NK.fmt(k,S[k])}</li>`)}</ul>
+      <ul class="nk-st"><li>${'최대 체력 '+st.max}</li>${(R.wlv|0)?h`<li>${'기본 공격 피해 +'+N.forge.dmg*R.wlv+'% (제련)'}</li>`:''}${ks.map(k=>h`<li>${NK.fmt(k,S[k])}</li>`)}</ul>
       ${R.wup.length?h`<h3 class="nk-h3">무기 강화</h3><ul class="nk-st">${R.wup.map(u=>{ const w=NK.wupOf(R,u); return h`<li>${(u[0]==='g'?'단련 · ':'특성 · ')+w[0]+' — '+w[1]}</li>`; })}</ul>`:''}
-      <h3 class="nk-h3">세트 효과</h3>${Object.keys(st.fam).length?Object.keys(st.fam).map(f=>h`<div class="nk-setl" data-f="${f}"><b>${NK.FAM[f][2]+' '+NK.FAM[f][0]+' '+st.fam[f]}</b>${NK.SET[f].map(s=>h`<p class="${st.fam[f]>=s[0]?'on':''}">${'('+s[0]+') '+NK.descSet(f,s[0])}</p>`)}</div>`):h`<p class="nk-hint">같은 계열 유물을 2 · 4 · 6개 장착하면 세트 효과가 발동한다.</p>`}
+      <h3 class="nk-h3">세트 효과</h3>${Object.keys(st.fam).length?Object.keys(st.fam).map(f=>h`<div class="nk-setl" data-f="${f}"><b>${NK.FAM[f][2]+' '+NK.FAM[f][0]+' '+st.fam[f]}</b>${NK.SET[f].map(s=>h`<p class="${st.fam[f]>=s[0]?'on':''}">${'('+s[0]+') '+NK.descSet(f,s[0])}</p>`)}</div>`):h`<p class="nk-hint">같은 계열 유물을 가방에 2 · 4 · 6개 놓으면 세트 효과가 발동한다.</p>`}
       <div class="nk-act"><button type="button" class="ghost" data-nk="back">닫기</button></div></div>`; };
   const dexHtml=()=>h`<div class="nk-sheet"><div class="ae-sh"><b>도감</b><span>${'유물 '+M.seen.length+' / '+Object.keys(NK.A).length+' · 석판 '+Object.keys(NK.T).length}</span><button type="button" class="tb-ic" data-nk="close" aria-label="닫기">${ic('x')}</button></div>
       ${Object.keys(NK.FAM).map(f=>h`<h3 class="nk-h3 nk-ft" data-f="${f}">${NK.FAM[f][2]+' '+NK.FAM[f][0]}<small>${NK.SET[f].map(s=>'('+s[0]+') '+NK.descSet(f,s[0])).join(' / ')}</small></h3><p class="nk-lore">${NK.FAM[f][3]}</p><ul class="nk-dex">${Object.values(NK.A).filter(a=>a.f===f).map(a=>M.seen.includes(a.id)?h`<li class="${'r'+a.r}"><b>${a.n}</b><small>${NK.descA(a.id,1)}</small>${a.lore?h`<small class="nk-lore">${a.lore}</small>`:''}</li>`:h`<li class="un"><b>???</b><small>${NK.RAR[a.r]+' · 미발견'}</small></li>`)}</ul>`)}
@@ -102,12 +102,14 @@
       <div class="nk-act"><button type="button" class="ghost" data-nk="close">닫기</button></div></div>`;
   const helpHtml=()=>h`<div class="nk-sheet"><div class="ae-sh"><b>도움말</b><span></span><button type="button" class="tb-ic" data-nk="close" aria-label="닫기">${ic('x')}</button></div>
       <ul class="nk-help"><li><b>진행</b> 층마다 경로를 고른다. 전투 · 엘리트 · 보물 상자 · 상점 · 휴식처가 있고, 5층마다 그 구역의 보스가 나온다. 일곱 구역, 35층이 끝이다.</li>
-      <li><b>가방</b> 유물은 가방에 놓아야 효과가 적용된다. 보관함에 둔 것은 효과가 없다.</li>
-      <li><b>석판</b> 석판 자체에는 효과가 없고, 정해진 모양대로 주변 유물의 레벨을 올려 준다. 강한 석판은 일부 칸의 레벨을 내리기도 한다. 레벨이 0이 된 유물은 비활성화된다.</li>
-      <li><b>세트 효과</b> 같은 계열 유물을 2 · 4 · 6개 장착하면 세트 효과가 발동한다.</li>
-      <li><b>무기 강화</b> 보스를 잡을 때마다 단련(기본 강화)과 특성(무기 고유 강화)을 번갈아 고른다. 상점과 휴식처에서는 제련으로 무기 피해를 +10까지 올릴 수 있다.</li>
-      <li><b>전투</b> 공격은 가장 가까운 적에게 자동으로 나간다. 적의 공격은 붉은 경고 범위가 먼저 표시된다. 대시 중에는 피해를 받지 않는다.</li>
-      <li><b>조작</b> 화면을 드래그해 이동하고, 오른쪽 버튼으로 대시와 스킬을 쓴다. 키보드는 WASD · 스페이스(대시) · E(스킬) · Esc(일시정지).</li>
+      <li><b>가방</b> 받은 유물과 석판은 먼저 보관함(4칸)에 들어온다. 보관함의 물건을 누른 다음 가방의 열린 칸을 누르면 놓인다. 가방에 놓아야 효과가 적용되고 보관함에 둔 것은 효과가 없다. 보관함이 가득 차면 새 보상을 받을 수 없으니 가방에 놓거나 판매한다. 자물쇠 칸은 보스를 잡거나 상점 · 휴식처에서 연다.</li>
+      <li><b>석판</b> 석판은 가방 칸을 하나 차지하고 그 자체로는 효과가 없다. 석판마다 정해진 방향의 칸에 놓인 유물의 레벨을 올려 준다. 여러 석판이 같은 유물을 가리키면 더해지고, 유물 레벨은 9까지 오른다. 강한 석판은 일부 칸의 레벨을 내리기도 한다. 레벨이 0이 된 유물은 「비활성」이 되어 효과가 없고 세트 개수에도 들지 않는다. 조건이 붙은 석판은 조건이 맞지 않으면 「비활성」으로 뜬다. 가방에 놓인 석판을 누르면 건드리는 칸에 +숫자 · -숫자가 보인다.</li>
+      <li><b>세트 효과</b> 같은 계열 유물을 가방에 2 · 4 · 6개 놓으면 세트 효과가 발동한다. 단계는 겹쳐서 모두 적용된다. 비활성 유물과 보관함의 유물은 세지 않는다.</li>
+      <li><b>무기 강화</b> 보스를 처치할 때마다 단련(기본 강화)과 특성(무기 고유 강화)을 번갈아 고른다. 상점과 휴식처에서는 무기를 +10까지 제련할 수 있고, 제련할 때마다 기본 공격 피해가 6%씩 오른다(스킬 피해는 오르지 않는다). 상점에서는 골드가 들고 휴식처에서는 값이 없다.</li>
+      <li><b>전투</b> 공격은 가장 가까운 적에게 자동으로 나간다. 적이 공격하기 전에 붉은 경고 범위가 먼저 표시된다. 대시 중에는 피해를 받지 않는다. 적의 몸에 닿는 것만으로는 다치지 않는다. 스킬은 적이 닿는 거리에 있을 때만 나가고, 헛나가도 쿨타임은 돌지 않는다.</li>
+      <li><b>상태 이상</b> 화상 · 중독 · 둔화 · 흡혈은 기본 공격과 스킬이 맞았을 때만 걸린다(오라 · 낙뢰 · 폭발 · 연쇄 번개로는 걸리지 않는다). 중독은 맞을 때마다 한 겹씩 5겹까지 쌓이고, 4초 동안 다시 맞히지 않으면 풀린다. 둔화는 70%까지만 적용되고, 보스는 이동만 조금 느려진다.</li>
+      <li><b>상한</b> 받는 피해 감소 75% · 회피 50% · 상점 할인 60% · 스킬과 대시 쿨타임 감소 70%. 넘는 수치는 적용되지 않는다.</li>
+      <li><b>조작</b> 화면을 누른 채 끌면 그 자리가 조종간이 되어 움직인다. 화면 오른쪽 아래의 「대시」 · 「스킬」 단추를 눌러 쓴다. 키보드는 WASD나 방향키 · 스페이스(대시) · E나 K(스킬) · Esc(일시정지).</li>
       <li><b>쓰러지면</b> 그 판은 끝난다. 내려간 만큼 나락석과 코인을 받고, 나락석으로 영구 강화를 올리거나 새 무기를 해금한다.</li></ul>
       <div class="nk-act"><button type="button" class="ghost" data-nk="close">닫기</button></div></div>`;
   const render=()=>{ const v=V(); if(!v||v.hidden) return; const sc=v.querySelector('.nk-run'),y=sc?sc.scrollTop:0;
@@ -127,7 +129,7 @@
   /* ── 누름 ── */
   document.addEventListener('click',e=>{ const t=e.target&&e.target.closest?e.target.closest('#abyss [data-nk],#nkv [data-nk]'):null; if(!t||t.disabled) return; const A=t.dataset.nk,i=+t.dataset.i,k=t.dataset.k;
     try{
-      if(A==='wp'){ if(M.wp.includes(k)) M.pick=k; else { const c=N.wpCost[k]; if(M.stone<c) return say('나락석이 부족하다 · '+(c-M.stone)+'개 더 필요하다'); M.stone-=c; M.wp.push(k); M.pick=k; } save(); home(); return; }
+      if(A==='wp'){ if(M.wp.includes(k)) M.pick=k; else { const c=N.wpCost[k]; if(M.stone<c) return say('나락석이 부족하다 · '+(c-M.stone)+'개 더 필요하다'); if(armK!==k){ armK=k; home(); return; } armK=''; M.stone-=c; M.wp.push(k); M.pick=k; } save(); home(); return; }
       if(A==='up'){ const m=N.meta[k],lv=M.up[k]|0,c=m[2]*(lv+1); if(lv>=m[1]||M.stone<c) return; M.stone-=c; M.up[k]=lv+1; save(); home(); snd('ui'); return; }
       if(A==='start'){ if(M.run) return; R=NK.newRun(M,M.pick,UI.rand?Math.floor(UI.rand()*4294967296):Date.now()); commit(); openV('run'); return; }
       if(A==='resume'){ if(!M.run) return home(); R=M.run; openV('run'); return; }
@@ -148,7 +150,7 @@
       if(A==='take'){ if(pickI<0) return; const r=NK.take(R,pickI); if(r) return say(r,2200); snd('ui'); afterAct(); return; }
       if(A==='skip'){ NK.skip(R); afterAct(); return; }
       if(A==='reroll'){ if(NK.reroll(R)){ pickI=-1; commit(); render(); } return; }
-      if(A==='go'){ if(NK.go(R,i)) afterAct(); else say('보관함을 먼저 정리한다'); return; }
+      if(A==='go'){ if(NK.go(R,i)) afterAct(); else say('보관함이 넘쳤다 · 먼저 가방에 놓거나 판매한다'); return; }
       if(A==='buy'){ const r=NK.buy(R,i); if(r) say(r,2000); else snd('ui'); commit(); render(); return; }
       if(A==='buysel'){ if(pickI<0) return; const r=NK.buy(R,pickI); if(r) say(r,2000); else { snd('ui'); pickI=-1; } commit(); render(); return; }
       if(A==='leave'){ NK.leave(R); afterAct(); return; }

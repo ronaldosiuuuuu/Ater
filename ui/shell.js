@@ -40,7 +40,7 @@
       rp=roomPill(),
       coin=h`<button type="button" class="tb-cur" data-p="bag" aria-label="${'코인 '+fmt(v.coin)+' · 뽑기로'}">${ic('coin')}<b>${fmt(v.coin)}</b></button>`,
       star=h`<button type="button" class="tb-cur tb-star" data-p="bag" aria-label="${'별무리 '+fmt(v.star)+' · 뽑기로'}">${ic('spark')}<b>${fmt(v.star)}</b></button>`,
-      bell=h`<button type="button" class="tb-ic" data-a="bell" aria-label="${'임무'+(UI.vm.role().todo?(ms?' · 받을 보상 '+ms:''):' · 방을 나간 뒤에 본다')}"${UI.vm.role().todo?'':raw(' aria-disabled="true"')}>${ic('bell')}${ms?h`<i class="ae-bdg">${ms}</i>`:''}</button>`,
+      bell=h`<button type="button" class="tb-ic" data-a="bell" aria-label="${'임무'+(UI.vm.role().todo?(ms?' · 받을 보상 '+ms:''):' · 방을 나간 뒤에 볼 수 있다')}"${UI.vm.role().todo?'':raw(' aria-disabled="true"')}>${ic('bell')}${ms?h`<i class="ae-bdg">${ms}</i>`:''}</button>`,
       gear=h`<button type="button" class="tb-ic" data-p="opts" aria-label="설정"${p==='opts'?raw(' aria-current="page"'):''}>${ic('gear')}</button>`;
     const html=UI.h`${lv}${me}${rp}${coin}${star}${bell}${gear}`;
     if(el.__h!==String(html)){ el.__h=String(html); el.innerHTML=html; } };
@@ -79,7 +79,7 @@
   document.addEventListener('click',e=>{ const t=e.target&&e.target.closest?e.target.closest('#topbar [data-p],#topbar [data-a],#ae-subh [data-p]'):null; if(!t||t.disabled) return;
     const P=t.dataset.p,A=t.dataset.a;
     if(P){ if(typeof goPage==='function') goPage(P); return; }
-    if(A==='bell'){ if(t.getAttribute('aria-disabled')==='true'){ if(typeof toast==='function') toast('임무는 방을 나간 뒤에 본다',1800); return; } if(UI.box) UI.box.open(); else if(typeof missionScreen==='function') missionScreen(); return; }
+    if(A==='bell'){ if(t.getAttribute('aria-disabled')==='true'){ if(typeof toast==='function') toast('임무는 방을 나간 뒤에 볼 수 있다',1800); return; } if(UI.box) UI.box.open(); else if(typeof missionScreen==='function') missionScreen(); return; }
     if(A==='room'){ S.room(true); return; }
     if(A==='chat'){ if(typeof chatSheet==='function') chatSheet(true); S.draw(); return; } });
 
@@ -108,11 +108,11 @@
         const b=$('start'); if(b&&!b.disabled&&b.offsetParent){ lastGo=now; e.preventDefault(); b.click(); } } }); }
 
   /* ── 「무엇이 어디로 갔나」 한 장: 돌아온 사람에게 한 번(이 기기 aetherUiDev.moved). 초대 링크 · ?bc · 자동 시험에서는 띄우지 않는다 ── */
-  const MOVED=[['adv','등반 · 이야기 · 오늘의 도전 · 유희 · 나락','아래 「모험」 탭'],['trophy','내 정보 · 기록','왼쪽 위 레벨 고리'],['gear','설정','오른쪽 위 톱니'],['bell','임무','위 띠의 종 · 홈 「오늘 할 일」'],['person','나 · 상대 고르기','홈 큰 카드를 누른다'],['list','방식 · 맵 · 컴퓨터 실력','홈 「판 설정」 줄 → 시트']];
-  const movedSheet=()=>{ if($('ae-movedv')) return; const d=document.createElement('div'); d.className='overlay ae-sheetv'; d.id='ae-movedv'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','무엇이 어디로 갔나');
-    const html=UI.h`<div class="wrap"><div class="ae-sh"><b>화면이 새로워졌다</b><span>무엇이 어디로 갔나</span><button type="button" class="tb-ic" data-a="moved-x" aria-label="닫기">${ic('x')}</button></div>
+  const MOVED=[['adv','등반 · 이야기 · 오늘의 도전 · 유희 · 나락','아래 「모험」 탭'],['trophy','내 정보 · 기록','왼쪽 위 레벨 표시'],['gear','설정','오른쪽 위 톱니바퀴'],['bell','임무','위쪽 바의 종 · 홈 「오늘 할 일」'],['person','내 캐릭터 · 상대 선택','홈의 큰 카드를 누른다'],['list','모드 · 맵 · 컴퓨터 난이도','홈 「판 설정」 줄을 누른다']];
+  const movedSheet=()=>{ if($('ae-movedv')) return; const d=document.createElement('div'); d.className='overlay ae-sheetv'; d.id='ae-movedv'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','바뀐 메뉴 위치');
+    const html=UI.h`<div class="wrap"><div class="ae-sh"><b>화면이 새로워졌다</b><span>바뀐 메뉴 위치</span><button type="button" class="tb-ic" data-a="moved-x" aria-label="닫기">${ic('x')}</button></div>
       <ul class="ae-mv">${MOVED.map(([i,a,b])=>h`<li>${ic(i)}<b>${a}</b><span>${b}</span></li>`)}</ul>
-      <div class="ae-sa"><button type="button" class="go" data-a="moved-x">알겠다</button></div></div>`;
+      <div class="ae-sa"><button type="button" class="go" data-a="moved-x">확인</button></div></div>`;
     d.innerHTML=html; document.body.appendChild(d); };
   const movedClose=()=>{ const d=$('ae-movedv'); if(d) d.remove(); UI.store.put('dev',o=>{ o.moved=Object.assign({},o.moved,{v4:1}); }); };
   S.moved=movedSheet; S.movedClose=movedClose;

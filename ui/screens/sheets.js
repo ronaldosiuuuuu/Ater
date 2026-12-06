@@ -26,7 +26,7 @@
   const isOpen=id=>{ const d=$(id); return !!d&&!d.hidden; };
 
   /* ━━━━ 판 설정 시트 ━━━━ */
-  const ACC=[['acc-mode','방식'],['acc-map','맵'],['acc-diff','컴퓨터 실력']];
+  const ACC=[['acc-mode','모드'],['acc-map','맵'],['acc-diff','컴퓨터 난이도']];
   const practiceOn=()=>safe(()=>!!practice,false);
   const CHIPM=[1,3,4,7];   /* 최근 칩에 담는 방식: 단판 · 5판 3선승(킬 선취) · 점령전 · 태그매치(보스 · 연습 · 대돌격은 칸이 많아 담지 않는다) */
   const recentL=()=>safe(()=>UI.store.get('ui').pre,[]).filter(o=>o&&typeof o==='object'&&CHIPM.includes(o.m)&&[1,2,3,5].includes(o.n)&&[0,1,2].includes(o.d)&&typeof o.map==='string'&&typeof o.l==='string');
@@ -69,13 +69,13 @@
   let was=null;
   const pickHead=()=>{ const el=$('ae-pick-h'); if(!el) return; const s=safe(()=>slot,'me'),R=UI.vm.role(),raid=safe(()=>RAID(),false),human=safe(()=>$('slot-foe').classList.contains('humanfoe'),false);
     const two=R.foe&&!raid&&!human&&(s==='me'||s==='foe');
-    const t=s==='me'?'누구로 싸울까':s==='foe'?'상대 고르기':'팀원 고르기';
+    const t=s==='me'?'누구로 싸울까':s==='foe'?'상대 선택':'팀원 선택';
     const html=UI.h`<div class="ae-sh"><b>${t}</b><span>${safe(()=>$('hint').textContent,'')}</span><button type="button" class="tb-ic" data-a="pick-x" aria-label="닫기">${ic('x')}</button></div>${two?h`<div class="ae-seg" role="tablist" aria-label="고르는 칸"><button type="button" role="tab" data-a="pk-me" aria-selected="${String(s==='me')}">나</button><button type="button" role="tab" data-a="pk-foe" aria-selected="${String(s==='foe')}">상대</button></div>`:''}`;
     if(el.__h!==String(html)){ el.__h=String(html); el.innerHTML=html; } };
   const setSlot=w=>{ try{ slot=w; const k=sel[w]; if(CH[k]) tab=CH[k].cls; drawSel(); }catch(e){ later(e); } was=safe(()=>sel[w],null); pickHead(); };
   S.pick=w=>{ w=w==='foe'?'foe':'me';
     if(w==='foe'&&safe(()=>RAID(),false)){ if(typeof info==='function') info(OPT.mon); return; }
-    const d=shell('ae-pickv','캐릭터 고르기'),sec=SEC(); if(!sec) return;
+    const d=shell('ae-pickv','캐릭터 선택'),sec=SEC(); if(!sec) return;
     if(!isOpen('ae-pickv')){ const html=UI.h`<div class="wrap"><div id="ae-pick-h"></div><div class="ae-pickb" id="ae-pick-b"></div></div>`; d.innerHTML=html;
       move('ae-pickv',[...sec.children],d.querySelector('#ae-pick-b')); d.hidden=false; }
     setSlot(w); const wr=d.querySelector('.wrap'); if(wr) wr.scrollTop=0; };
@@ -101,5 +101,5 @@
   S.close=id=>{ if(id==='ae-setv') setupClose(); else if(id==='ae-pickv') pickClose(); };
   S.recent=recentL;
   UI.sheet=S;
-  shell('ae-setv','판 설정'); shell('ae-pickv','캐릭터 고르기');
+  shell('ae-setv','판 설정'); shell('ae-pickv','캐릭터 선택');
 })();

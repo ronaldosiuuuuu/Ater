@@ -78,8 +78,8 @@
       ${X.up?h`<div class="ae-lvup">${ic('spark')}<b>${'레벨 '+X.b}</b>${nx}</div>`:''}</section>`; };
   const progRow=p=>{
     if(p.k==='ms') return h`<div class="pr"><span class="${'pr-ic'+(p.ready||p.claimed?' ok':'')}">${ic(p.ready||p.claimed?'check':'list')}</span><div class="pr-b"><span><b>${(p.week?'이번 주 · ':'임무 · ')+p.txt}</b> ${fmt(p.p)+'/'+fmt(p.n)}</span>${p.ready||p.claimed?'':h`<span class="ae-bar ae-bar--thin"><i style="${'--w:'+Math.round(100*p.p/p.n)+'%'}"></i></span>`}</div>${p.ready?h`<button type="button" class="ae-claim" data-a="r-claim" data-k="${p.id}">${'받기 '+fmt(p.coin)}</button>`:p.claimed?h`<span class="num-t">받음</span>`:h`<span class="num-t">${coinI()}${fmt(p.coin)}</span>`}</div>`;
-    if(p.k==='mast') return h`<div class="pr"><span class="pr-ic gd">${ic('star')}</span><div class="pr-b"><span><b>${'숙련 · '+p.name}</b> ${p.next?'★'.repeat(p.n+1)+'까지 '+(p.next-p.w)+'승':'★★★ 다 찼다'}</span><span class="ae-bar ae-bar--thin ae-bar--gold"><i style="${'--w:'+p.pct+'%'}"></i></span></div><span class="num-t">${p.next?p.w+'/'+p.next:String(p.w)}</span></div>`;
-    if(p.k==='streak') return h`<div class="pr"><span class="pr-ic wr">${ic('flame')}</span><div class="pr-b"><span><b>${p.n+'연승'}</b>${p.next?' · '+p.next.name+'까지 '+(p.next.n-p.n):''}</span></div></div>`;
+    if(p.k==='mast') return h`<div class="pr"><span class="pr-ic gd">${ic('star')}</span><div class="pr-b"><span><b>${'숙련 · '+p.name}</b> ${p.next?'★'.repeat(p.n+1)+'까지 '+(p.next-p.w)+'승':'★★★ 달성'}</span><span class="ae-bar ae-bar--thin ae-bar--gold"><i style="${'--w:'+p.pct+'%'}"></i></span></div><span class="num-t">${p.next?p.w+'/'+p.next:String(p.w)}</span></div>`;
+    if(p.k==='streak') return h`<div class="pr"><span class="pr-ic wr">${ic('flame')}</span><div class="pr-b"><span><b>${p.n+'연승'}</b>${p.next?' · '+p.next.name+'까지 '+(p.next.n-p.n)+'승':''}</span></div></div>`;
     return ''; };
   const sum4=S=>h`<div class="ae-sum4">${S.map(x=>h`<div class="s4"><b>${fmt(x.v)+(x.u||'')}</b><span>${x.l}</span></div>`)}</div>`;
 

@@ -21,9 +21,9 @@ function tw25Tidy(box){ if(!box) return;
     if(own.length&&(inv||box.id==='co-mine')){ const d=document.createElement('details'); d.className='tw25-own'; const s=document.createElement('summary'); s.textContent='가진 권능 · 장비 한눈에 보기'; d.appendChild(s);
       const cards=box.querySelectorAll('.bcard'),dock=box.querySelector('.dock'); if(cards.length){ let at=cards[cards.length-1]; if(at.nextElementSibling&&at.nextElementSibling.matches('[data-syct]')) at=at.nextElementSibling; at.after(d); } else if(dock) dock.before(d); else box.appendChild(d); for(const p of own) d.appendChild(p); } }
   /* 층 화면: 컴퓨터 실력 · 상대 강화 수치를 딱지로 */
-  if(!box.querySelector('.tw25-chips')){ for(const p of box.querySelectorAll('p.note')){ if(p.closest('details')) continue; const m=/컴퓨터 실력 (쉬움|보통|어려움)((?: · [^·.]+? \+[\d.]+%)*)\.\s*/.exec(p.textContent); if(!m||p.children.length) continue;
+  if(!box.querySelector('.tw25-chips')){ for(const p of box.querySelectorAll('p.note')){ if(p.closest('details')) continue; const m=/컴퓨터 난이도 (쉬움|보통|어려움)((?: · [^·.]+? \+[\d.]+%)*)\.\s*/.exec(p.textContent); if(!m||p.children.length) continue;
       const chips=document.createElement('div'); chips.className='tw25-chips'; const add=(a,b,c)=>{ const sp=document.createElement('span'); if(c) sp.className=c; sp.append(a+' '); const bb=document.createElement('b'); bb.textContent=b; sp.appendChild(bb); chips.appendChild(sp); };
-      add('컴퓨터 실력',m[1],m[1]==='어려움'?'d2':''); for(const x of m[2].split(' · ').filter(Boolean)){ const q=/^(.+?) (\+[\d.]+%)$/.exec(x.trim()); if(q) add(q[1],q[2]); }
+      add('컴퓨터 난이도',m[1],m[1]==='어려움'?'d2':''); for(const x of m[2].split(' · ').filter(Boolean)){ const q=/^(.+?) (\+[\d.]+%)$/.exec(x.trim()); if(q) add(q[1],q[2]); }
       p.textContent=(p.textContent.slice(0,m.index)+p.textContent.slice(m.index+m[0].length)).trim(); p.before(chips); if(!p.textContent) p.remove(); break; } } }
 
 { const ts=towerScreen; towerScreen=function(lost){ const r=ts.apply(this,arguments); try{ if(!lost&&typeof TW!=='undefined'&&TW) tw25Tidy($('tw-body')); }catch(x){ console.error('등반 화면 2.5',x); } return r; }; }

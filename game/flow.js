@@ -17,10 +17,10 @@ function sgDraw(g){ const L=gachaPool(g).filter(k=>!PF.own[k]); if(!L.length){ t
   if(PF.star<SDRAW[g]){ toast('별무리의 흔적이 모자라다 ('+PF.star+' / '+SDRAW[g]+')'); return null; }
   const k=L[Math.floor(Math.random()*L.length)]; PF.star-=SDRAW[g]; PF.own[k]=Date.now(); pfSave(); sfx('win'); return {k,g,dup:false}; }
 
-function reOpen(k){ const n=reNeed(k); if(PF.re[k]) return false; if(!n.ok){ toast('조건이 모자라다'); return false; }
+function reOpen(k){ const n=reNeed(k); if(PF.re[k]) return false; if(!n.ok){ toast('조건이 부족하다'); return false; }
   PF.star-=n.st; PF.dup[k]=(PF.dup[k]||0)-n.nd; PF.re[k]=Date.now(); pfSave(); sfx('win'); toast(CH[k+'_r'].name+' · 재림했다',3600); achCheck({}); return true; }
 
-function doneOpen(k){ const n=reNeed(k); if(!canDone(k)||isDone(k)) return false; if(!n.ok){ toast('조건이 모자라다'); return false; }
+function doneOpen(k){ const n=reNeed(k); if(!canDone(k)||isDone(k)) return false; if(!n.ok){ toast('조건이 부족하다'); return false; }
   PF.star-=n.st; PF.dup[k]=(PF.dup[k]||0)-n.nd; PF.done[k]=Date.now(); pfSave(); sfx('win'); toast(CH[k].name+' · 완성했다',3600); achCheck({}); return true; }
 
 function msClaim(k){ const M=msRoll(),m=(String(k)[0]==='d'?M.dl:M.wl)[+String(k).slice(1)]; if(!m||m.c||m.p<m.n) return null;

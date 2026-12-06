@@ -39,13 +39,13 @@
       <div class="ae-pity"><span>${ic('spark')}<b>${'전설 보장까지 '+V.left+'번'}</b><small>${'천장 '+V.pity}</small></span><i class="ae-mb"><i style="${'width:'+pp+'%'}"></i></i></div>
       <div class="ae-gpull"><button type="button" data-pull="1" class="${'ae-gp'+(V.coin<V.pull?' low':'')}"><b>1번 뽑기</b><small>${ic('coin')}${fmt(V.pull)}</small></button>
         <button type="button" data-pull="10" class="${'ae-gp ae-gp--10'+(V.coin<V.pull10?' low':'')}"><b>10번 뽑기</b><small>${ic('coin')}${fmt(V.pull10)+' · 서사 이상 1'}</small></button></div></section>`;
-    const open=V.open?h`<p class="ae-gnote">${ic('info')}<span>모든 캐릭터가 열려 있다(보상 코드) · 같은 코드를 다시 적으면 원래대로 돌아간다</span></p>`:'';
-    const sg=h`<section class="ae-gsec"><h3>별무리 뽑기 <small>${'별무리의 흔적 '+fmt(V.star)}</small></h3><p class="ae-gsub">고른 등급에서 아직 없는 캐릭터 하나를 데려온다(누가 나올지는 정할 수 없다)</p>
+    const open=V.open?h`<p class="ae-gnote">${ic('info')}<span>모든 캐릭터가 열려 있다(보상 코드) · 같은 코드를 다시 입력하면 원래대로 돌아간다</span></p>`:'';
+    const sg=h`<section class="ae-gsec"><h3>별무리 뽑기 <small>${'별무리의 흔적 '+fmt(V.star)}</small></h3><p class="ae-gsub">고른 등급에서 아직 없는 캐릭터 하나를 얻는다(누가 나올지는 고를 수 없다)</p>
       <ul class="ae-sgl">${V.sg.map(x=>{ const left=x.all-x.hv,ok=left>0&&V.star>=x.cost; return h`<li style="${'--g:'+gcol(x.g)}"><span class="ae-sgn"><b>${x.g}</b><small>${x.hv+' / '+x.all}</small><i class="ae-mb"><i style="${'width:'+(x.all?Math.round(100*x.hv/x.all):0)+'%'}"></i></i></span>
         ${left?h`<button type="button" class="${'ae-btn '+(ok?'ae-btn--main':'ae-btn--ghost')}" data-sg="${x.g}">${ic('spark')}<span>${fmt(x.cost)}</span></button>`:h`<em class="ae-tag">모두 가졌다</em>`}</li>`; })}</ul></section>`;
     const G=V.grow,ok=G.filter(g=>g.n.ok),show=S.allGrow?G:ok.concat(G.filter(g=>!g.n.ok).slice(0,Math.max(0,4-ok.length)));
     const grow=h`<section class="ae-gsec" id="ae-ggrow"><h3>곧 재림 · 곧 완성 ${V.ready?h`<em class="ae-tag ae-tag--new">${'지금 '+V.ready}</em>`:''}</h3>
-      ${G.length?h`<p class="ae-gsub">원래 캐릭터로 15승 · 중복 캐릭터(고화 3 · 서사 2 · 전설 1) · 별무리의 흔적. 이름을 누르면 상세</p><ul class="ae-grl">${show.map(g=>growRow(g,V))}</ul>
+      ${G.length?h`<p class="ae-gsub">원래 캐릭터로 15승 · 중복 캐릭터(고화 3 · 서사 2 · 전설 1) · 별무리의 흔적. 이름을 누르면 상세 정보를 본다</p><ul class="ae-grl">${show.map(g=>growRow(g,V))}</ul>
         ${G.length>show.length||S.allGrow&&G.length>4?h`<button type="button" class="ae-more" data-a="ga-more" data-w="grow">${S.allGrow?'접기':'모두 보기 '+G.length}</button>`:''}`
        :h`<p class="ae-gsub">아직 대상이 없다. 가진 캐릭터로 싸워 이기고, 중복을 모으면 여기에 뜬다.</p>`}</section>`;
     const SH=V.shard,shs=S.allShard?SH:SH.slice(0,8);
@@ -56,7 +56,7 @@
     const link=h`<button type="button" class="ae-glink" data-a="ga-dex">${ic('person')}<span>${'캐릭터 도감 '+D.own+' / '+D.all}</span>${ic('chev')}</button>`;
     const rule=h`<details class="ae-gsec ae-grule"><summary>확률 · 규칙</summary><ul>${V.rate.map(([g,p])=>h`<li>${g+' '+p+'%'}</li>`)}</ul>
       <p>신화 · 히든은 뽑기에서 나오지 않는다. 처음 나온 캐릭터는 그 자리에서 바로 얻는다. 이미 가진 캐릭터가 나오면 파편이 3~5개 나온다.</p>
-      <p>${'파편 '+V.SN+'개는 「중복」 하나가 되고, 재림 · 완성에 쓴다. '+V.pity+'번 안에 전설이 한 번은 나온다(지금 '+V.left+'번 남음). 10번 뽑기는 서사 이상이 하나는 나온다.'}</p></details>`;
+      <p>${'파편 '+V.SN+'개는 「중복」 하나가 되고, 재림 · 완성에 쓴다. '+V.pity+'번 안에 전설이 한 번은 나온다(지금 '+V.left+'번 남음). 10번 뽑기에서는 서사 이상이 하나 이상 나온다.'}</p></details>`;
     const html=h`<div class="ae-ga">${ban}${open}${grow}${sg}${shard}${link}${rule}</div>`;
     const s=String(html); if(el.__h!==s){ const op=el.querySelector('.ae-grule'),wasOpen=!!(op&&op.open); el.__h=s; el.innerHTML=UI.h`${html}`; if(wasOpen){ const n=el.querySelector('.ae-grule'); if(n) n.open=true; } } };
 
@@ -104,7 +104,7 @@
     const cnt={}; for(const r of res) cnt[r.g]=(cnt[r.g]||0)+1;
     const nw=res.filter(r=>r.got==='new').length,dp=res.filter(r=>r.got==='dup').length;
     const chips=h`<div class="ae-gcnt">${['전설','서사','고화'].filter(g=>cnt[g]).map(g=>h`<span style="${'--g:'+gcol(g)}"><i></i>${g+' '+cnt[g]}</span>`)}${nw?h`<span class="new">${'새 캐릭터 '+nw}</span>`:''}${dp?h`<span>${'중복 +'+dp}</span>`:''}</div>`;
-    const row=r=>{ const c=CH[r.k]; return h`<li style="${'--g:'+gcol(r.g)}"><button type="button" data-i2="${r.k}"><span class="ae-gsn"><b>${nm(r.k)}</b><small>${r.g+' '+c.cls}</small></span><span class="${'ae-gsr'+(r.got==='new'?' new':r.got==='dup'?' dup':'')}">${r.direct?'별무리로 데려옴 · ':r.first?'':'파편 +'+r.n+' · '}${r.got==='new'?'캐릭터 획득':r.got==='dup'?'중복 +1':r.have+' / '+V.SN}</span></button></li>`; };
+    const row=r=>{ const c=CH[r.k]; return h`<li style="${'--g:'+gcol(r.g)}"><button type="button" data-i2="${r.k}"><span class="ae-gsn"><b>${nm(r.k)}</b><small>${r.g+' '+c.cls}</small></span><span class="${'ae-gsr'+(r.got==='new'?' new':r.got==='dup'?' dup':'')}">${r.direct?'별무리로 획득 · ':r.first?'':'파편 +'+r.n+' · '}${r.got==='new'?'캐릭터 획득':r.got==='dup'?'중복 +1':r.have+' / '+V.SN}</span></button></li>`; };
     const nb=news&&news.length?h`<div class="ae-gnews"><b>${ic('bell')}받은 소식</b><ul>${news.map(t=>h`<li>${t}</li>`)}</ul></div>`:'';
     el.innerHTML=UI.h`${raw(head('GACHA','뽑기 결과','코인 '+fmt(V.coin)+' · 별무리의 흔적 '+fmt(V.star)+' · 전설 이상 보장까지 '+V.left+'번'))}${chips}<ul class="ae-gsl">${L.map(row)}</ul>${nb}
       <div class="ae-gpull ae-gpull--again"><button type="button" data-pull="1" class="${'ae-gp'+(V.coin<V.pull?' low':'')}"><b>1번 더</b><small>${ic('coin')}${fmt(V.pull)}</small></button><button type="button" data-pull="10" class="${'ae-gp ae-gp--10'+(V.coin<V.pull10?' low':'')}"><b>10번 더</b><small>${ic('coin')}${fmt(V.pull10)}</small></button></div>
@@ -117,12 +117,12 @@
     const re=kind==='re',a=re&&CH[k+'_r']?CH[k+'_r']:null,hp=safe(()=>DONEHP,50),at=safe(()=>DONEATK,2);
     const A={hp:c.hp,atk:c.atk},B=re&&a?{hp:a.hp,atk:a.atk}:{hp:c.hp+hp,atk:c.atk+at};
     const card=(t,ttl,st,after)=>h`<div class="${'ae-mo-c'+(after?' after':'')}" style="${'--g:'+gcol(c.grade)}"><small>${t}</small><b>${ttl}</b>
-      <ul><li style="--i:0"><span>체력</span><b>${st.hp}</b></li><li style="--i:1"><span>기본 공격</span><b>${st.atk}</b></li>${!re?h`<li style="--i:2"><span>재사용 대기</span><b>${after?'-10%':'—'}</b></li>`:''}</ul></div>`;
+      <ul><li style="--i:0"><span>체력</span><b>${st.hp}</b></li><li style="--i:1"><span>기본 공격</span><b>${st.atk}</b></li>${!re?h`<li style="--i:2"><span>재사용 대기시간</span><b>${after?'-10%':'—'}</b></li>`:''}</ul></div>`;
     const d=document.createElement('div'); d.className='overlay ae-sheetv ae-mov'; d.id='ae-momentv'; d.setAttribute('role','dialog'); d.setAttribute('aria-label',re?'재림했다':'완성했다');
     d.innerHTML=UI.h`<div class="wrap"><div class="ae-sh"><b>${re?'재림했다':'완성했다'}</b><span>${nm(k)}</span><button type="button" class="tb-ic" data-a="mo-x" aria-label="닫기">${ic('x')}</button></div>
       <div class="ae-mo">${card('전',String(c.name).split(', ')[0],A,false)}<span class="ae-mo-ar" aria-hidden="true">${ic('chev')}</span>${card('후',re&&a?String(a.name).split(', ')[0]:'완성',B,true)}</div>
-      <p class="ae-gsub">${re?'캐릭터를 고를 때 「재림 켜기」로 재림한 모습으로 싸운다':'완성한 캐릭터로 싸우면 늘 더해진다'}</p>
-      <div class="ae-sa"><button type="button" class="go" data-a="mo-x">좋다</button></div></div>`;
+      <p class="ae-gsub">${re?'캐릭터를 고를 때 「재림 켜기」를 켜면 재림한 모습으로 싸운다':'완성한 캐릭터로 싸우면 항상 적용된다'}</p>
+      <div class="ae-sa"><button type="button" class="go" data-a="mo-x">확인</button></div></div>`;
     document.body.appendChild(d); if(!rm()) requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on'))); else d.classList.add('on'); };
 
   /* ── 옛 gachaScreen이 부르는 곳 ── */

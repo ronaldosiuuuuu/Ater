@@ -22,15 +22,15 @@
     ${m.ready?h`<button type="button" class="ae-claim" data-a="box-claim" data-k="${m.id}">${'받기 '+fmt(m.coin)}</button>`:m.c?h`<span class="num-t">받음</span>`:h`<span class="num-t">${coinI()}${fmt(m.coin)}${m.star?h` ${ic('spark')}${String(m.star)}`:''}</span>`}</div>`;
   const body=()=>{ const V=UI.vm.boxVM();
     const all=V.ready>=2?h`<button type="button" class="go" data-a="box-all">${'모두 받기 ('+V.ready+')'}</button>`:'';
-    const news=V.log.length?h`<ul class="ae-news">${V.log.map(x=>h`<li><span>${x.t}</span><small>${ago(x.at)}</small></li>`)}</ul>`:h`<p class="note">아직 없다. 판 결과나 뽑기 연출 동안 미뤄 둔 소식이 여기에 남는다.</p>`;
-    return h`<div class="wrap"><div class="ae-sh"><b>보상함</b><span>${V.ready?'받을 것 '+V.ready:'받을 것 없음'}</span><button type="button" class="tb-ic" data-a="box-x" aria-label="닫기">${ic('x')}</button></div>
-      <section class="ae-card ae-bms"><div class="bh"><b>오늘</b><small>${V.dayLeft+' 뒤 바뀐다'}</small></div>${V.day.map(row)}</section>
-      <section class="ae-card ae-bms"><div class="bh"><b>이번 주</b><small>${V.weekLeft+' 뒤 바뀐다'}</small></div>${V.week.map(row)}</section>
-      <p class="note">연습은 세지 않는다.</p>
+    const news=V.log.length?h`<ul class="ae-news">${V.log.map(x=>h`<li><span>${x.t}</span><small>${ago(x.at)}</small></li>`)}</ul>`:h`<p class="note">아직 없다. 경기 결과나 뽑기 연출 중에 미뤄 둔 소식이 여기에 남는다.</p>`;
+    return h`<div class="wrap"><div class="ae-sh"><b>보상함</b><span>${V.ready?'받을 보상 '+V.ready:'받을 보상 없음'}</span><button type="button" class="tb-ic" data-a="box-x" aria-label="닫기">${ic('x')}</button></div>
+      <section class="ae-card ae-bms"><div class="bh"><b>오늘</b><small>${V.dayLeft+' 뒤 초기화된다'}</small></div>${V.day.map(row)}</section>
+      <section class="ae-card ae-bms"><div class="bh"><b>이번 주</b><small>${V.weekLeft+' 뒤 초기화된다'}</small></div>${V.week.map(row)}</section>
+      <p class="note">연습 경기는 임무에 반영되지 않는다.</p>
       <section class="ae-bnews"><div class="bh"><b>받은 소식</b>${V.fresh?h`<span class="ae-badge">${String(V.fresh)}</span>`:''}</div>${news}</section>
       <div class="ae-sa">${all}<button type="button" class="ghost" data-a="box-x">닫기</button></div></div>`; };
   const draw=()=>{ const d=$('ae-boxv'); if(!d) return; const s=String(body()); if(d.__h===s) return; const sc=d.querySelector('.wrap'),top=sc?sc.scrollTop:0; d.__h=s; d.innerHTML=UI.h`${UI.raw(s)}`; const w=d.querySelector('.wrap'); if(w) w.scrollTop=top; };
-  B.open=()=>{ if(UI.vm&&!UI.vm.role().todo){ if(typeof toast==='function') toast('임무는 방을 나간 뒤에 본다',1800); return; }
+  B.open=()=>{ if(UI.vm&&!UI.vm.role().todo){ if(typeof toast==='function') toast('임무는 방을 나간 뒤에 볼 수 있다',1800); return; }
     let d=$('ae-boxv'); if(!d){ d=document.createElement('div'); d.className='overlay ae-sheetv'; d.id='ae-boxv'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','보상함'); document.body.appendChild(d); }
     d.hidden=false; d.__h=''; draw();
     safe(()=>UI.store.put('ui',u=>{ u.seen.news=String(Date.now()); }),0); };
@@ -63,9 +63,9 @@
     for(const c of C){ if(cat>=0&&cat!==c.i) continue; const L=c.L.filter(st); if(!L.length&&cat<0) continue; const n=c.L.filter(a=>safe(()=>!!PF.ach[a[0]],false)).length;
       list+=String(h`<h2>${c.name} <small>${n+' / '+c.L.length}</small></h2>${L.length?L.map(a=>arow(a,since)):h`<p class="sub">여기에는 아직 없다.</p>`}`); }
     return h`<div class="wrap"><div class="ae-sh"><b>업적</b><span>${got+' / '+all.length+' 달성'}</span><button type="button" class="tb-ic" data-a="ach-x" aria-label="닫기">${ic('x')}</button></div>
-      <section class="ae-card ae-atop">${ring(got,all.length,'big')}<div class="nl">${near.length?near.map(x=>h`<div class="al"><div class="at"><b>${x.name}</b><span>${fmt(x.cur)+'/'+fmt(x.n)}</span><span class="rw">${coinI()}${fmt(x.pay[0])}</span></div><span class="ae-bar ae-bar--thin ae-bar--gold"><i style="${'--w:'+x.pct+'%'}"></i></span></div>`):h`<p class="sub">거의 다 된 업적이 여기에 보인다.</p>`}</div></section>
-      <div class="ae-acat" id="ach-cat" role="group" aria-label="묶음"><button type="button" data-c="-1" aria-pressed="${String(cat<0)}">전체</button>${C.map(c=>{ const n=c.L.filter(a=>safe(()=>!!PF.ach[a[0]],false)).length; return h`<button type="button" data-c="${String(c.i)}" aria-pressed="${String(cat===c.i)}" class="${n===c.L.length&&n?'full':''}">${ring(n,c.L.length)}<span>${c.name}</span></button>`; })}</div>
-      <div class="ae-seg2" id="ach-tab" role="group" aria-label="보기"><button type="button" data-t="all" aria-pressed="${String(tab==='all')}">전체</button><button type="button" data-t="todo" aria-pressed="${String(tab==='todo')}">${'남은 것 '+(all.length-got)}</button><button type="button" data-t="done" aria-pressed="${String(tab==='done')}">${'달성 '+got}</button></div>
+      <section class="ae-card ae-atop">${ring(got,all.length,'big')}<div class="nl">${near.length?near.map(x=>h`<div class="al"><div class="at"><b>${x.name}</b><span>${fmt(x.cur)+'/'+fmt(x.n)}</span><span class="rw">${coinI()}${fmt(x.pay[0])}</span></div><span class="ae-bar ae-bar--thin ae-bar--gold"><i style="${'--w:'+x.pct+'%'}"></i></span></div>`):h`<p class="sub">달성이 가까운 업적이 여기에 표시된다.</p>`}</div></section>
+      <div class="ae-acat" id="ach-cat" role="group" aria-label="분류"><button type="button" data-c="-1" aria-pressed="${String(cat<0)}">전체</button>${C.map(c=>{ const n=c.L.filter(a=>safe(()=>!!PF.ach[a[0]],false)).length; return h`<button type="button" data-c="${String(c.i)}" aria-pressed="${String(cat===c.i)}" class="${n===c.L.length&&n?'full':''}">${ring(n,c.L.length)}<span>${c.name}</span></button>`; })}</div>
+      <div class="ae-seg2" id="ach-tab" role="group" aria-label="보기"><button type="button" data-t="all" aria-pressed="${String(tab==='all')}">전체</button><button type="button" data-t="todo" aria-pressed="${String(tab==='todo')}">${'미달성 '+(all.length-got)}</button><button type="button" data-t="done" aria-pressed="${String(tab==='done')}">${'달성 '+got}</button></div>
       <div class="ae-alist">${UI.raw(list||String(h`<p class="sub">여기에는 아직 없다.</p>`))}</div>
       <div class="dock"><button class="go shut" id="ach-out" type="button">닫기</button></div></div>`; };
   const adraw=()=>{ const d=$('achv'); if(!d) return; const w=d.querySelector('.wrap'),top=w?w.scrollTop:0; d.innerHTML=UI.h`${abody()}`; const w2=d.querySelector('.wrap'); if(w2) w2.scrollTop=top; };
