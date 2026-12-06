@@ -25,10 +25,10 @@ function coStatDraw(){ try{ const body=$('tw-body'); if(!body||$('tower').hidden
 { const cs=coState; coState=function(p){ const d=cs.apply(this,arguments); try{ d.ph=coPhase(); }catch(x){} return d; }; }
 /* 방장: 손님이 고르기를 마치면 알린다 */
 { const ca=coAct; coAct=function(pid,d){ let before=null; try{ before=coOn()&&!TW.on?coPending():null; }catch(x){} const r=ca.apply(this,arguments);
-    try{ if(before&&coOn()&&!TW.on){ const now2=coPending(),done=before.filter(n=>!now2.includes(n)); if(done.length){ sfx('ui'); toast(done.join(' · ')+' 님이 고르기를 마쳤다'+(!now2.length&&!TW.rew?' · 모두 준비됐다':''),2600); } coStatDraw(); } }catch(x){} return r; }; }
+    try{ if(before&&coOn()&&!TW.on){ const now2=coPending(),done=before.filter(n=>!now2.includes(n)); if(done.length){ sfx('ui'); toast(done.join(' · ')+' 님이 선택을 마쳤다'+(!now2.length&&!TW.rew?' · 모두 준비됐다':''),2600); } coStatDraw(); } }catch(x){} return r; }; }
 /* 손님: 받은 상태가 바뀌면 알린다 */
 onMsg('client',{post(d){ if(!d||!NET.client||d.t!=='twme') return; try{ const was=NET.coWas||{wait:[],all:true},wait=d.wait.slice(),all=!wait.length&&!d.rew&&d.ph==='next',me0=(NET.players.find(p=>p.pid===NET.pid)||{}).name;
-      const done=was.wait.filter(n=>!wait.includes(n)&&n!==me0); if(!running&&!$('tower').hidden){ if(all&&!was.all){ sfx('ui'); toast('모두 준비됐다 · 방장이 올라가면 시작한다',2800); } else if(done.length) toast(done.join(' · ')+' 님이 고르기를 마쳤다',2200); }
+      const done=was.wait.filter(n=>!wait.includes(n)&&n!==me0); if(!running&&!$('tower').hidden){ if(all&&!was.all){ sfx('ui'); toast('모두 준비됐다 · 방장이 올라가면 시작한다',2800); } else if(done.length) toast(done.join(' · ')+' 님이 선택을 마쳤다',2200); }
       NET.coWas={wait,all}; coStatDraw(); }catch(x){ console.error('함께 등반 알림',x); } }});
 /* 채팅: 고르는 동안에도 열 수 있고, 새 말이 오면 칸의 마지막 줄이 바뀐다 */
 document.addEventListener('click',e=>{ const t=e.target&&e.target.closest?e.target.closest('#co-chat,#co-stat [data-coq]'):null; if(!t) return; if(t.id==='co-chat') return chatSheet(true); const q=t.dataset.coq; if(q==='준비됐다'||q==='잠깐만'){ chatSend(q); t.disabled=true; setTimeout(()=>{ if(t.isConnected) t.disabled=false; },1500); } });

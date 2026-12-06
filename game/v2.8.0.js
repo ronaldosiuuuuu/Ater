@@ -58,7 +58,7 @@ setInterval(()=>{ try{ if(running&&ST28.on&&combo.n>ST28.cb) ST28.cb=combo.n; }c
 /* ── 5) 스킬 준비 알림 ── */
 let RDY28=0;
 { const prev={}; let who=null; UI.on('hud:tick',()=>{ try{ if(!running||!me||me.dead||OPT.rdy===0||me!==who){ for(const k in prev) delete prev[k]; who=running?me:null; return; } for(const b of document.querySelectorAll('.sk')){ const s=b.dataset.s; if(!s||s==='jump'||s==='b') continue; const v=+(me.cd&&me.cd[s])||0; if(v>0.25){ prev[s]=1; continue; } /* 0.25초 넘게 돌던 것이 다 돌았을 때만 */ const was=prev[s]||0; if(v<=0) prev[s]=0; if(was&&v<=0&&!b.hidden&&b.animate){ /* 단추의 class는 화면을 그릴 때마다 다시 적히므로 class 대신 움직임(animate)으로 반짝인다 */ b.animate([{boxShadow:'0 0 0 0 rgba(143,233,255,.95), inset 0 0 22px rgba(143,233,255,.85)',transform:'scale(1.06)'},{boxShadow:'0 0 0 14px rgba(143,233,255,0), inset 0 0 0 rgba(143,233,255,0)',transform:'scale(1)'}],{duration:560,easing:'ease-out'}); RDY28++; } } }catch(x){} }); }   /* 0.25초마다(game/v1.3-1.5.js의 한 시계) */
-SETTINGS.push({k:'rdy',name:'스킬 준비 알림',opts:[[1,'켬'],[0,'끔']],note:'재사용 대기시간이 끝난 스킬 단추가 한 번 반짝인다.',apply:()=>{}});
+SETTINGS.push({k:'rdy',name:'스킬 준비 알림',opts:[[1,'켬'],[0,'끔']],note:'재사용 대기시간이 끝난 스킬 버튼이 한 번 반짝인다.',apply:()=>{}});
 
 /* ── 6) 핑(손님) ── */
 { const el=document.createElement('div'); el.id='ping28'; el.hidden=true; document.body.appendChild(el);
@@ -69,7 +69,7 @@ SETTINGS.push({k:'ping',name:'지연 시간 표시(함께 하기 손님)',opts:[
 { const t0=tone,n0=noise,V=()=>{ const v=+OPT.vol; return Number.isFinite(v)?Math.max(0,Math.min(1,v)):1; };
   tone=function(f,d,type,vol,to,delay){ const v=V(); if(v<=0) return; return t0.call(this,f,d,type,(vol||.12)*v,to,delay); };
   noise=function(d,vol,freq,q,delay){ const v=V(); if(v<=0) return; return n0.call(this,d,(vol||.12)*v,freq,q,delay); }; }
-SETTINGS.push({k:'vol',name:'소리 크기',opts:[[1,'100%'],[.7,'70%'],[.4,'40%'],[.2,'20%']],note:'효과음의 크기다. 아예 끄려면 멈춤 창의 「소리 끄기」를 쓴다.',apply:()=>{ try{ sfx('ui'); }catch(x){} }});
+SETTINGS.push({k:'vol',name:'음량',opts:[[1,'100%'],[.7,'70%'],[.4,'40%'],[.2,'20%']],note:'효과음의 크기다. 아예 끄려면 일시정지 창의 「소리 끄기」를 쓴다.',apply:()=>{ try{ sfx('ui'); }catch(x){} }});
 const CB28={0:['255,125,140','#ff7d8c'],1:['255,170,70','#ffaa46'],2:['255,226,90','#ffe25a']};
 function cbApply(){ const c=CB28[OPT.cb]||CB28[0]; TC[1]=c[0]; try{ if(OPT.cb) document.documentElement.style.setProperty('--foe',c[1]); else document.documentElement.style.removeProperty('--foe'); }catch(x){} }
 SETTINGS.push({k:'cb',name:'상대 색',opts:[[0,'붉은색'],[1,'주황'],[2,'노랑']],note:'붉은색과 청록이 잘 구분되지 않으면 바꾼다. 상대의 테두리 · 체력 줄 · 이름 색이 바뀐다.',apply:cbApply});

@@ -25,7 +25,7 @@ function uniqName(n,p){ const used=new Set(NET.players.filter(x=>x!==p).map(x=>x
 const loadPeer=()=>new Promise((ok,no)=>{ if(window.Peer) return ok(); const s=document.createElement('script'); s.src='peerjs.min.js'; s.onload=()=>window.Peer?ok():no(new Error('PeerJS')); s.onerror=()=>no(new Error('연결 도구를 불러오지 못했다')); document.head.appendChild(s); });
 const ROOM=c=>'aether-room-'+c;
 /* 서로 같은 판이어야 화면이 맞는다. 파일을 고쳐 내보낼 때 sw.js의 V와 함께 올린다 */
-const APPV=5100;
+const APPV=5110;
 /* 길 찾기(STUN)는 여러 곳에 묻는다. 직접 길이 안 뚫리면 relay.json에 적힌 곳에서 중계 서버(TURN) 접속 정보를 받아 거친다. relay.json이 없으면 직접 연결만 쓴다 */
 let relayP=null;
 const relayGet=()=>relayP||(relayP=fetch('relay.json',{cache:'no-cache',credentials:'same-origin'}).then(q=>q.ok?q.json():null).then(r=>(r&&typeof r.url==='string'&&/^https:\/\/[A-Za-z0-9.-]+(\/[^\s]*)?$/.test(r.url)&&r.url.length<300)?{url:r.url}:null).catch(()=>null).then(r=>{ if(!r) relayP=null; return r; }));
@@ -78,7 +78,7 @@ function hostBase(pid,d){ if(!NET.host||!d) return; let p=NET.players.find(x=>x.
   if(d.t==='pz'){ if(p){ const m={t:'pz',who:pid,name:p.name||'손님',on:!!d.on}; for(const q of others()) if(q.pid!==pid) NET.tx.send(q.pid,m); pzShow(m); } return; }
   if(d.t==='chat'){ const t=performance.now(),text=cleanText(d.text,80); if(p&&text&&!(t-(p.chatT||0)<600)){ p.chatT=t; const m={t:'chat',name:p.name||'손님',team:p.team,text,pid}; sendAll(m); chatShow(m); } return; }   /* 채팅은 0.6초에 한 번까지 */
   if(d.t==='hello'){ const bye=(why)=>{ NET.tx.send(pid,{t:'bye',why,final:1}); setTimeout(()=>{ if(NET.drop) NET.drop(pid); },400); };
-    if(d.v!==APPV) return bye('서로 판이 다르다 (방장 v'+APPV+', 나 v'+(+d.v||'?')+'). 둘 다 새로고침한 뒤 다시 들어온다');
+    if(d.v!==APPV) return bye('서로 버전이 다르다 (방장 v'+APPV+', 나 v'+(+d.v||'?')+'). 둘 다 새로고침한 뒤 다시 들어온다');
     const tk=typeof d.tok==='string'&&/^[A-Za-z0-9]{8,32}$/.test(d.tok)?d.tok:''; if(tk&&NET.ban&&NET.ban.has(tk)) return bye('방장이 내보낸 방이다');
     if(!p){ if(NET.players.length>=10) return bye('방이 가득 찼다'); p={pid,name:'',key:'ei',re:false,team:tk&&NET.seatTeam&&(NET.seatTeam[tk]===0||NET.seatTeam[tk]===1)?NET.seatTeam[tk]:others().length%2?0:1,tok:tk||newTok()}; NET.players.push(p); }
     p.name=uniqName(cleanName(d.name)||'손님',p); if(okKey(d.key)){ p.key=d.key; p.re=!!d.re; } lobbyOut(); if(NET.live) reseat(p); return; }
@@ -176,22 +176,22 @@ NET.frame=dt=>{ if(!me) return; if(NET.hp) dt=0;   /* 방장이 메뉴를 연 �
   if(mAim&&!me.dead) mouseAim(); const t=performance.now(); if(t-NET.lastIn>33&&NET.tx){ NET.lastIn=t; NET.tx.send({t:'in',mv:[r2(stick.x),r2(stick.y)],hb:!!held.b&&!paused,aim:mAim?[r2(me.aim.x),r2(me.aim.y)]:0}); }
   if(!paused&&!over) for(const s in held) if(held[s]&&s!=='b') NET.cast(s); };
 NET.cast=slot=>{ if(!NET.tx||!me||over) return; const t=performance.now(); if(t-(NET.lastC[slot]||0)<90) return; NET.lastC[slot]=t; NET.tx.send({t:'cast',s:slot,aim:(me.aimMan>now||mAim)?[r2(me.aim.x),r2(me.aim.y)]:0}); };
-NET.wait=()=>{ toast('방장이 싸우기를 누르면 함께 시작한다.'); };
+NET.wait=()=>{ toast('방장이 전투 시작을 누르면 함께 시작한다.'); };
 NET.pick=()=>{ if(NET.host&&NET.tx) lobbyOut(); else if(NET.client&&NET.tx){ const me0=NET.players.find(p=>p.pid===NET.pid); if(!okKey(sel.me)) return toast('만든 캐릭터는 친구와 함께에서 쓸 수 없다'); NET.tx.send({t:'pick',key:sel.me,re:!!(sel.meR&&CH[sel.me+'_r']),name:NET.name(),team:me0?me0.team:undefined,tag:[sel.al[0],sel.al[1]].filter(k=>k&&okKey(k))}); } };
 NET.name=()=>cleanName($('n-name').value)||(NET.host?'방장':'손님');
 
 /* ───────── 화면 ───────── */
 function netStat(t){ $('n-stat').textContent=t||''; $('n-stat').style.display=t?'block':'none'; if(t&&(page!=='net'||$('sel').hidden)) toast(t,2800); if(window.UI) UI.emit('netstat'); }   /* 함께 탭 맨 위 상태 줄(ui/screens/together.js)이 다시 그린다 */
-function drawNet(){ if(window.UI) UI.emit('room');   /* 방 상태를 다시 그린다고 화면 쪽(UI 사건)에 알린다. 방 밖이면 아래에서 일찍 돌아가므로 맨 앞에 둔다 */ const on=NET.host||NET.client; $('nav').querySelector('[data-p="net"]').classList.toggle('dot',on); $('n-off').hidden=on; $('n-on').hidden=!on; const bar=$('netbar'); bar.hidden=!on; $('start').textContent=NET.client?'방장을 기다리는 중':(practice?'연습 시작':'싸우기'); $('again').textContent=NET.client?'방장을 기다리는 중':'다시'; if(!on) return;
+function drawNet(){ if(window.UI) UI.emit('room');   /* 방 상태를 다시 그린다고 화면 쪽(UI 사건)에 알린다. 방 밖이면 아래에서 일찍 돌아가므로 맨 앞에 둔다 */ const on=NET.host||NET.client; $('nav').querySelector('[data-p="net"]').classList.toggle('dot',on); $('n-off').hidden=on; $('n-on').hidden=!on; const bar=$('netbar'); bar.hidden=!on; $('start').textContent=NET.client?'방장을 기다리는 중':(practice?'연습 시작':'전투 시작'); $('again').textContent=NET.client?'방장을 기다리는 중':'다시'; if(!on) return;
   $('n-role').textContent=NET.host?'내가 방장 · 이 코드를 알려 준다':'들어온 방'; $('n-code').textContent=NET.code; bar.textContent='방 '+NET.code+' · '+NET.players.length+'명'+(NET.host?' · 내가 방장':'')+(NET.client&&NET.rtt?' · '+NET.rtt+'ms':'')+(NET.client&&NET.kind?' · '+NET.kind:'');
   const mine=NET.players.find(p=>NET.host?p.host:p.pid===NET.pid); $('n-team').style.display=NET.host?'none':'flex'; $('n-team').previousElementSibling.style.display=NET.host?'none':'block'; $('n-team').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',!!mine&&+b.dataset.v===mine.team));
-  $('n-list').innerHTML=NET.players.map(p=>{ const c=CH[p.re&&CH[p.key+'_r']?p.key+'_r':p.key]||CH.ei; return '<div class="pl t'+(p.team?1:0)+'"><b>'+esc(p.name||'손님')+(p.host?' (방장)':'')+(p===mine?' · 나':'')+'</b><span>'+c.name.split(', ')[1]+(c.re?' 재림':'')+'</span><span style="color:var(--muted)">'+(p.team?'상대 편':'방장 편')+'</span></div>'; }).join(''); }
+  $('n-list').innerHTML=NET.players.map(p=>{ const c=CH[p.re&&CH[p.key+'_r']?p.key+'_r':p.key]||CH.ei; return '<div class="pl t'+(p.team?1:0)+'"><b>'+esc(p.name||'손님')+(p.host?' (방장)':'')+(p===mine?' · 나':'')+'</b><span>'+c.name.split(', ')[1]+(c.re?' 재림':'')+'</span><span style="color:var(--muted)">'+(p.team?'상대 팀':'방장 팀')+'</span></div>'; }).join(''); }
 function netLeave(quiet){ if(NET.tx){ if(!quiet){ try{ if(NET.host) sendAll({t:'bye',why:'방장이 방을 닫았다'}); else NET.tx.send({t:'bye'}); }catch(x){} } const tx=NET.tx; NET.tx=null; setTimeout(()=>{ try{ tx.close(); }catch(x){} },150); }
   for(const e of ents) if(e&&e.net){ e.net=null; } unpatchClient(); NET.host=false; NET.client=false; NET.live=false; NET.playing=false; NET.players=[]; NET.code=''; NET.flip=false; drawNet(); }
 { /* 방 코드: 헷갈리는 글자(0 O 1 I)를 뺀 32자 가운데 여섯 자. 남이 어림짐작으로 들어오기 어렵게 암호용 난수를 쓴다 */
   const CODE=()=>{ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint8Array(6); try{ crypto.getRandomValues(r); }catch(x){ for(let i=0;i<6;i++) r[i]=Math.random()*256; } let s=''; for(let i=0;i<6;i++) s+=A[r[i]&31]; return s; };
   try{ $('n-name').value=localStorage.getItem('aetherName')||''; }catch(x){} $('n-name').addEventListener('change',()=>{ try{ localStorage.setItem('aetherName',cleanName($('n-name').value)); }catch(x){} NET.pick(); });
-  $('n-host').onclick=async()=>{ if(NET.host||NET.client) return; NET.ban=new Set(); netStat('방을 여는 중…'); for(let i=0;i<3;i++){ const code=CODE(); try{ await hostOpen(code); NET.host=true; NET.code=code; NET.players=[{pid:'host',host:true,team:0,name:NET.name(),key:sel.me,re:false}]; if(practice) setMode(1); netStat('방을 열었다. 코드를 알려 주고, 다 모이면 고르는 화면에서 싸우기를 누른다.'); lobbyOut(); return; }catch(x){ if(netFlaky(x)&&i<2){ await new Promise(r=>setTimeout(r,900)); continue; } if(!(x&&x.type==='unavailable-id')){ netStat('방을 열지 못했다'+((x&&/[가-힣]/.test(x.message||''))?': '+x.message:' · 잠시 뒤 다시 해 본다')); return; } } } netStat('방 코드를 얻지 못했다. 다시 눌러 본다.'); };
+  $('n-host').onclick=async()=>{ if(NET.host||NET.client) return; NET.ban=new Set(); netStat('방을 여는 중…'); for(let i=0;i<3;i++){ const code=CODE(); try{ await hostOpen(code); NET.host=true; NET.code=code; NET.players=[{pid:'host',host:true,team:0,name:NET.name(),key:sel.me,re:false}]; if(practice) setMode(1); netStat('방을 열었다. 코드를 알려 주고, 다 모이면 고르는 화면에서 전투 시작을 누른다.'); lobbyOut(); return; }catch(x){ if(netFlaky(x)&&i<2){ await new Promise(r=>setTimeout(r,900)); continue; } if(!(x&&x.type==='unavailable-id')){ netStat('방을 열지 못했다'+((x&&/[가-힣]/.test(x.message||''))?': '+x.message:' · 잠시 뒤 다시 해 본다')); return; } } } netStat('방 코드를 얻지 못했다. 다시 눌러 본다.'); };
   $('n-join').onclick=async()=>{ if(NET.host||NET.client) return; const code=($('n-join-code').value||'').trim().toUpperCase(); if(code.length<4) return netStat('방 코드를 적는다.'); if(!/^[A-Z0-9]{4,6}$/.test(code)) return netStat('방 코드는 영문 · 숫자 4~6자다.'); netStat('들어가는 중…');
     NET.retry=0; joinFlow(code,false); };
   $('n-leave').onclick=()=>{ const cl=NET.client; netLeave(); netStat('방에서 나왔다.'); if(cl&&running){ running=false; $('menu').style.display='none'; $('sel').hidden=false; drawSel(); } };
@@ -203,7 +203,7 @@ function netLeave(quiet){ if(NET.tx){ if(!quiet){ try{ if(NET.host) sendAll({t:'
   /* 살아 있는지 2초마다 묻는다. 8초 동안 아무 소식이 없으면 알리고, 15초면 끊긴 것으로 보고 다시 잇는다 */
   setInterval(()=>{ if(!NET.client||!NET.tx) return; NET.tx.send({t:'pg',ts:performance.now()}); const q=performance.now()-(NET.seen||0); if(q>15000) clientLost('방장에게서 소식이 없다',true); else if(q>8000) netStat('연결이 불안정하다 · 방장 기기의 화면이 꺼졌거나 다른 앱으로 넘어갔을 수 있다'); },2000);
   /* 방장 화면이 가려지면 싸움이 멈춘다(브라우저가 그리기를 멈춘다). 돌아오면 알린다 */
-  document.addEventListener('visibilitychange',()=>{ if(NET.host&&NET.live&&!document.hidden) toast('돌아왔다 · 화면이 가려진 동안 싸움이 멈춰 있었다',3000); });
+  document.addEventListener('visibilitychange',()=>{ if(NET.host&&NET.live&&!document.hidden) toast('돌아왔다 · 화면이 가려진 동안 전투가 멈춰 있었다',3000); });
   /* 초대 링크: 주소 뒤에 ?room=코드. 받은 사람은 열기만 하면 들어간다 */
   const web=/^https?:$/.test(location.protocol),link=()=>location.origin+location.pathname+'?room='+NET.code;
   /* 예전 판에서 적어 둔 중계 서버 정보는 지운다(이제 사이트의 relay.json만 쓴다). 주소 뒤의 #r= · #t= 도 읽지 않고 지운다 */
@@ -236,7 +236,7 @@ function netLeave(quiet){ if(NET.tx){ if(!quiet){ try{ if(NET.host) sendAll({t:'
 
 /* ───────── 누가 메뉴를 열었는지 알리기 ─────────
    방장이 메뉴를 열면 싸움이 실제로 멈추므로 모두의 화면 가운데에 크게 알린다. 손님이 열면 싸움은 계속되고, 위쪽에 작게 알린다. */
-{ /* 모양(CSS)은 ui/legacy.css로 옮겼다 */ const big=document.createElement('div'); big.id='pzb'; big.innerHTML='<div><b></b><span>잠깐 멈춤 · 곧 이어진다</span></div>'; const small=document.createElement('div'); small.id='pzs'; document.body.appendChild(big); document.body.appendChild(small);
+{ /* 모양(CSS)은 ui/legacy.css로 옮겼다 */ const big=document.createElement('div'); big.id='pzb'; big.innerHTML='<div><b></b><span>잠깐 일시정지 · 곧 이어진다</span></div>'; const small=document.createElement('div'); small.id='pzs'; document.body.appendChild(big); document.body.appendChild(small);
   const open=new Map(); const draw=()=>{ const on=(NET.host||NET.client)&&running&&!over; const h=on&&[...open.values()].find(x=>x.host); NET.hp=!!h&&NET.client; big.classList.toggle('on',!!h); if(h) big.querySelector('b').innerHTML='<i></i>'+esc(h.name)+' 님이 메뉴를 보는 중이다'; small.innerHTML=on?[...open.values()].filter(x=>!x.host).map(x=>'<div>'+esc(x.name)+' 님이 메뉴를 보는 중</div>').join(''):''; };
   window.pzReset=()=>{ open.clear(); NET.hp=false; draw(); };
   window.pzShow=m=>{ if(!m) return; const k=m.who||'host'; if(m.on) open.set(k,{name:String(m.name||'').slice(0,13),host:!!m.host}); else open.delete(k); draw(); };

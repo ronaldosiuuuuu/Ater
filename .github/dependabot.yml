@@ -1,0 +1,16 @@
+# 자동 점검에 쓰는 GitHub Actions를 주마다 살펴 새 버전이 나오면 PR을 연다
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Seoul"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "[안정성]"
+    groups:
+      actions:
+        patterns: ["*"]

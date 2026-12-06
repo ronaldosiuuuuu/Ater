@@ -27,7 +27,7 @@
       <section class="ae-card ae-bms"><div class="bh"><b>오늘</b><small>${V.dayLeft+' 뒤 초기화된다'}</small></div>${V.day.map(row)}</section>
       <section class="ae-card ae-bms"><div class="bh"><b>이번 주</b><small>${V.weekLeft+' 뒤 초기화된다'}</small></div>${V.week.map(row)}</section>
       <p class="note">연습 경기는 임무에 반영되지 않는다.</p>
-      <section class="ae-bnews"><div class="bh"><b>받은 소식</b>${V.fresh?h`<span class="ae-badge">${String(V.fresh)}</span>`:''}</div>${news}</section>
+      <section class="ae-bnews"><div class="bh"><b>알림 내역</b>${V.fresh?h`<span class="ae-badge">${String(V.fresh)}</span>`:''}</div>${news}</section>
       <div class="ae-sa">${all}<button type="button" class="ghost" data-a="box-x">닫기</button></div></div>`; };
   const draw=()=>{ const d=$('ae-boxv'); if(!d) return; const s=String(body()); if(d.__h===s) return; const sc=d.querySelector('.wrap'),top=sc?sc.scrollTop:0; d.__h=s; d.innerHTML=UI.h`${UI.raw(s)}`; const w=d.querySelector('.wrap'); if(w) w.scrollTop=top; };
   B.open=()=>{ if(UI.vm&&!UI.vm.role().todo){ if(typeof toast==='function') toast('임무는 방을 나간 뒤에 볼 수 있다',1800); return; }

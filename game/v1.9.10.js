@@ -74,7 +74,7 @@ on('begin',()=>{ if(!twOn()||!SYN.length) return; const ids=twIds(),L=synOn(ids)
   msg([['시너지 ','#e3c377'],[L.map(s=>s.name).join(' · '),'#fff6d6']],0,true); });
 /* 보유 권능 및 장비 창의 꼬리표 · 시너지 칸 */
 function synHtml(ids){ const n=tagCount(ids),keys=TAGS.filter(t=>n[t]),L=synOn(ids);
-  return '<h2>꼬리표 · 시너지</h2>'+(keys.length?'<div class="tw-tgs">'+keys.map(t=>'<span class="tw-tg">'+esc(t)+' '+n[t]+'</span>').join('')+'</div>':'<p class="note">아직 꼬리표가 없다.</p>')
+  return '<h2>태그 · 시너지</h2>'+(keys.length?'<div class="tw-tgs">'+keys.map(t=>'<span class="tw-tg">'+esc(t)+' '+n[t]+'</span>').join('')+'</div>':'<p class="note">아직 태그가 없다.</p>')
     +'<p class="note">'+(SYN.length?(L.length?'켜진 시너지: '+L.map(s=>esc(s.name)+' · '+esc(s.text||'')).join(' / '):'켜진 시너지가 없다.'):'시너지는 다음 업데이트에서 추가된다.')+'</p>'; }
 
 /* ── 함께 등반 손님 화면: 방장이 고를 칸은 글만 받으므로 앞의 등급 이름을 딱지로 다시 그린다 ── */

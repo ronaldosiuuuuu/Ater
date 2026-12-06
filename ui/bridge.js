@@ -31,25 +31,25 @@
     ['title',   'boot',   {name:'제목 화면', made:true, back:false, keep:true}],             /* 다 읽히면 1초 뒤 저절로 · 누르기 · Enter로 넘어간다(game/meta.js) */
     ['nickv',   'dialog', {name:'닉네임 정하기', made:true, back:false, keep:true}],        /* 이름을 정해야 닫힌다(꼭 거칠 창) */
     ['patchv',  'dialog', {name:'패치 내역', made:true, close:press('#pv-ok','patchv',true)}],
-    ['pause',   'pause',  {name:'멈춤', close:press('#p-resume','pause'), all:hide('pause')}],   /* 뒤로 = 「계속」 */
+    ['pause',   'pause',  {name:'일시정지', close:press('#p-resume','pause'), all:hide('pause')}],   /* 뒤로 = 「계속」 */
     ['res',     'screen', {name:'결과', close:resBack, all:hide('res')}],
     ['info',    'sheet',  {name:'캐릭터 상세', close:press('#i-close','info')}],
     ['tower',   'screen', {name:'등반 · 이야기 · 도전 · 임무 · 뽑기 결과', close:press('#tower #tw-out','tower'), all:hide('tower')}],
     ['twinv',   'sheet',  {name:'보유 권능 및 장비', close:press('#twinv-x','twinv')}],
-    ['sywin',   'sheet',  {name:'시너지 · 스킬 설명 · 권능 고르기', close:()=>{ if(typeof PLW!=='undefined') PLW=null; press('#sywin-x','sywin')(); }}],   /* 고르던 「버릴 권능」은 없던 일로 */
+    ['sywin',   'sheet',  {name:'시너지 · 스킬 설명 · 권능 선택', close:()=>{ if(typeof PLW!=='undefined') PLW=null; press('#sywin-x','sywin')(); }}],   /* 고르던 「버릴 권능」은 없던 일로 */
     ['jwv',     'sheet',  {name:'주시 도감 · 가호 보기', close:press('#jwv [data-jw="close"]','jwv')}],
     ['achv',    'sheet',  {name:'업적', made:true, close:press('#ach-out','achv',true)}],
     ['keysv',   'sheet',  {name:'조작키', made:true, close:press('#kv-out','keysv',true)}],
     ['yh-sheet','sheet',  {name:'유희 덱 편집 · 규칙 · 도감', close:press('#yh-sheet [data-yclose]','yh-sheet')}],
     ['yh',      'sheet',  {name:'유희 결투', keep:duel, close:duelEnd,
                            back:()=>{ if(duel()){ if(typeof toast==='function') toast('결투 중이다 · 나가려면 위의 「그만두기」를 누른다',2200); return; } duelEnd(); }}],   /* 결투 중에는 지킨다. 띠는 시트(50): 친구 결투가 받아들여져 열리면 먼저 열어 둔 시트(캐릭터 상세 · 조작키 · 보유 · 주시 도감) 위에 온다(3.4.1처럼 결투가 위) */
-    ['nkv',     'screen', {name:'떨어지는 나락(한 판 · 싸움)', made:false, close:()=>{ if(UI.narak) UI.narak.close(); }, back:()=>{ if(UI.narak) UI.narak.back(); }}],   /* ui/screens/narak.js · 닫아도 하던 판은 저장되어 있다 */
+    ['nkv',     'screen', {name:'떨어지는 나락(한 판 · 전투)', made:false, close:()=>{ if(UI.narak) UI.narak.close(); }, back:()=>{ if(UI.narak) UI.narak.back(); }}],   /* ui/screens/narak.js · 닫아도 하던 판은 저장되어 있다 */
     ['chatv',   'sheet',  {name:'채팅', made:true, close:press('#cv-x','chatv',true)}],
     ['ae-roomv','sheet',  {name:'방 시트(사람 · 채팅 · 준비)', made:true, close:press('#ae-roomv [data-a="room-x"]','ae-roomv',true)}],   /* ui/screens/together.js · 방을 나가면 저절로 닫힌다 */
     ['ae-setv', 'sheet',  {name:'판 설정(옛 칸을 옮겨 담는다)', close:()=>{ if(UI.sheet) UI.sheet.close('ae-setv'); }}],    /* ui/screens/sheets.js · 닫으면 옮긴 칸을 제자리로 */
     ['ae-pickv','sheet',  {name:'누구로 싸울까(캐릭터 선택)', close:()=>{ if(UI.sheet) UI.sheet.close('ae-pickv'); }}],
     ['ae-dexv', 'sheet',  {name:'캐릭터 필터 · 무작위', close:()=>{ if(UI.dex) UI.dex.close(); }}],   /* ui/screens/roster.js */
-    ['ae-boxv', 'sheet',  {name:'보상함(임무 · 받은 소식)', made:true, close:press('#ae-boxv [data-a="box-x"]','ae-boxv',true)}],   /* ui/screens/box.js */
+    ['ae-boxv', 'sheet',  {name:'보상함(임무 · 알림 내역)', made:true, close:press('#ae-boxv [data-a="box-x"]','ae-boxv',true)}],   /* ui/screens/box.js */
     ['ae-momentv','dialog',{name:'재림 · 완성 전후 카드', made:true, close:()=>{ if(UI.collect) UI.collect.close(); }}],   /* ui/screens/collect.js */
     ['ae-movedv','dialog',{name:'바뀐 메뉴 위치(한 번)', made:true, close:press('#ae-movedv [data-a="moved-x"]','ae-movedv',true)}],   /* ui/shell.js */
     ['invv',    'banner', {name:'친구 초대 받기(위 띠 카드)', made:true, close:press('#inv-no','invv',true)}],   /* 「나중에」: 놓친 초대로 남긴다(ui/screens/together.js) */
