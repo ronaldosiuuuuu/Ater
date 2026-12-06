@@ -13,9 +13,9 @@
   N('메아리','메아리',9,['마탑'],null,'스킬 피해의 30%가 한 번 더 들어간다.',{onDeal(e,t,a,l,o){ if((o&&(o.amp||o.basic))||t.dead||!(a>0)) return; damage(e,t,a*.3,'메아리',{amp:true}); }});
   N('수집가','수집가',8,[],null,'켜진 시너지 하나마다 주는 피해 3% 증가, 받는 피해 2% 감소.',{modDeal:(e,t,a)=>a*(1+.03*nSy(e)),modTake:(e,src,a)=>src===e?a:a*Math.max(.5,1-.02*nSy(e))});
   N('일격필살','일격필살',8,['선봉','사냥'],null,'체력이 가득 찬 적에게 주는 첫 타격이 3배가 된다.',{modDeal(e,t,a,l,o){ if((o&&o.amp)||t._op) return a; if(t.hp>=t.max-.5){ t._op=true; return a*3; } t._op=true; return a; }});
-  N('불사의 심장','불사의 심장',9,['생명','역경'],null,'싸움마다 한 번, 쓰러지면 최대 체력의 50%로 일어나고 둘레 3칸에 기본 공격의 300% 피해.',{onFatal(e,src,P){ if(!P||P.u) return false; P.u=1; e.hp=Math.round(e.max*.5); add(e,'invuln',1,0,{self:true}); after(.01,()=>{ if(!e.dead) for(const f of foes(e)) if(dist(e,f)<=3.5) damage(e,f,e.atk*3,'불사의 심장',{amp:true}); }); proc(e,'불사의 심장','체력 50%'); return true; }});
+  N('불사의 심장','불사의 심장',9,['생명','역경'],null,'전투마다 한 번, 쓰러지면 최대 체력의 50%로 일어나고 둘레 3칸에 기본 공격의 300% 피해.',{onFatal(e,src,P){ if(!P||P.u) return false; P.u=1; e.hp=Math.round(e.max*.5); add(e,'invuln',1,0,{self:true}); after(.01,()=>{ if(!e.dead) for(const f of foes(e)) if(dist(e,f)<=3.5) damage(e,f,e.atk*3,'불사의 심장',{amp:true}); }); proc(e,'불사의 심장','체력 50%'); return true; }});
   N('시간 왜곡','시간 왜곡',8,['연마','질풍'],{cdr:15},'스킬을 쓰면 2초간 이동속도 20% 증가.',{onCast(e,s){ if(s==='b'||s==='crouch'||s==='jump') return; add(e,'haste',2,.2,{self:true}); }});
-  N('쌍둥이 별','쌍둥이 별',9,['성좌'],null,'싸움마다 별자리 축복을 하나 더 받는다. (성좌 시너지가 없어도 하나)');
+  N('쌍둥이 별','쌍둥이 별',9,['성좌'],null,'전투마다 별자리 축복을 하나 더 받는다. (성좌 시너지가 없어도 하나)');
   N('거인 사냥꾼','거인 사냥꾼',7,['사냥'],null,'보스 · 마왕 · 정예에게 주는 피해 25% 증가.',{modDeal:(e,t,a)=>(t.boss||(t.c&&t.c.mon)||(t.team===1&&typeof TW!=='undefined'&&TW&&TW.next&&TW.next.elite))?a*1.25:a});
   /* 두 시너지를 엮는 권능 */
   N('증기 폭발','증기 폭발',6,['화염','서리'],null,'화상과 냉기가 함께 걸린 적에게 주는 피해 20% 증가.',{modDeal:(e,t,a)=>t._burn&&t._burn.until>now&&t._cold&&t._cold.until>now?a*1.2:a});
@@ -41,7 +41,7 @@ Object.assign(TWSET,{심연:{name:'심연의 사도',t2:'주는 피해 6% 증가
   G('t',4,'피 묻은 왕관',{deal:20},['맹공'],'저주: 받는 피해 12% 증가',{gear:{curse:true},hooks:{modTake:(e,src,a)=>src===e?a:a*1.12}});
   G('w',4,'굶주린 검',{atk:36},['혈','맹공'],'저주: 매초 최대 체력의 0.5%를 잃는다',{gear:{curse:true},hooks:{tick(e,dt,P){ if(!P) return; P.a=(P.a||0)+dt; if(P.a>=1){ P.a-=1; if(e.hp>1) e.hp=Math.max(1,e.hp-e.max*.005); } }}});
   G('a',4,'족쇄 갑옷',{hp:350,take:10},['철벽'],'저주: 이동속도 12% 감소',{gear:{curse:true},hooks:{speed:()=>.88}});
-  G('t',4,'도박꾼의 주사위',{hp:10},['소모라'],'저주: 싸움마다 주사위를 굴린다. 60% 확률로 주는 피해 30% 증가, 40% 확률로 10% 감소',{gear:{curse:true},hooks:{init(P){ P.m=Math.random()<.6?1.3:.9; },modDeal:(e,t,a,l,o,P)=>a*((P&&P.m)||1),tick(e,dt,P){ if(P&&!P.said&&now>1){ P.said=1; say(e,P.m>1?'주사위: 피해 +30%':'주사위: 피해 -10%',P.m>1?'#e3c377':'#c98a8a'); } }}}); }
+  G('t',4,'도박꾼의 주사위',{hp:10},['소모라'],'저주: 전투마다 주사위를 굴린다. 60% 확률로 주는 피해 30% 증가, 40% 확률로 10% 감소',{gear:{curse:true},hooks:{init(P){ P.m=Math.random()<.6?1.3:.9; },modDeal:(e,t,a,l,o,P)=>a*((P&&P.m)||1),tick(e,dt,P){ if(P&&!P.said&&now>1){ P.said=1; say(e,P.m>1?'주사위: 피해 +30%':'주사위: 피해 -10%',P.m>1?'#e3c377':'#c98a8a'); } }}}); }
 
 /* ── 시너지 스킬 6개 더(2단계에 붙는다) ── */
 syKit('sy_fstorm','화염 폭풍',{name:'화염 폭풍',cd:16,r:5,txt:'둘레 4칸에 기본 공격의 150% 피해와 3초 화상.',ai:(e,d)=>d<=4,cast(e){ S.circle(e,4,e.atk*1.5,'화염 폭풍',{knock:0,v:'flame',el:'fire',post:t=>{ if(!t.dead){ t._burn={until:now+3,by:e,k:.6,acc:0}; if(!has(t,'syburn')) add(t,'syburn',3,0,{self:true,end:()=>{}}); } }}); }});

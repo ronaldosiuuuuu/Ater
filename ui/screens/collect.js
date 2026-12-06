@@ -105,7 +105,7 @@
     const nw=res.filter(r=>r.got==='new').length,dp=res.filter(r=>r.got==='dup').length;
     const chips=h`<div class="ae-gcnt">${['전설','서사','고화'].filter(g=>cnt[g]).map(g=>h`<span style="${'--g:'+gcol(g)}"><i></i>${g+' '+cnt[g]}</span>`)}${nw?h`<span class="new">${'새 캐릭터 '+nw}</span>`:''}${dp?h`<span>${'중복 +'+dp}</span>`:''}</div>`;
     const row=r=>{ const c=CH[r.k]; return h`<li style="${'--g:'+gcol(r.g)}"><button type="button" data-i2="${r.k}"><span class="ae-gsn"><b>${nm(r.k)}</b><small>${r.g+' '+c.cls}</small></span><span class="${'ae-gsr'+(r.got==='new'?' new':r.got==='dup'?' dup':'')}">${r.direct?'별무리로 획득 · ':r.first?'':'파편 +'+r.n+' · '}${r.got==='new'?'캐릭터 획득':r.got==='dup'?'중복 +1':r.have+' / '+V.SN}</span></button></li>`; };
-    const nb=news&&news.length?h`<div class="ae-gnews"><b>${ic('bell')}받은 소식</b><ul>${news.map(t=>h`<li>${t}</li>`)}</ul></div>`:'';
+    const nb=news&&news.length?h`<div class="ae-gnews"><b>${ic('bell')}알림 내역</b><ul>${news.map(t=>h`<li>${t}</li>`)}</ul></div>`:'';
     el.innerHTML=UI.h`${raw(head('GACHA','뽑기 결과','코인 '+fmt(V.coin)+' · 별무리의 흔적 '+fmt(V.star)+' · 전설 이상 보장까지 '+V.left+'번'))}${chips}<ul class="ae-gsl">${L.map(row)}</ul>${nb}
       <div class="ae-gpull ae-gpull--again"><button type="button" data-pull="1" class="${'ae-gp'+(V.coin<V.pull?' low':'')}"><b>1번 더</b><small>${ic('coin')}${fmt(V.pull)}</small></button><button type="button" data-pull="10" class="${'ae-gp ae-gp--10'+(V.coin<V.pull10?' low':'')}"><b>10번 더</b><small>${ic('coin')}${fmt(V.pull10)}</small></button></div>
       <div class="dock"><button class="go" id="tw-out" type="button">뽑기로</button></div>`;

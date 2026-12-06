@@ -93,7 +93,7 @@ const PLBTN=(id)=>'<button class="ghost" id="'+id+'" type="button" style="width:
 let PLW=null;
 function plWin(mode,ctx){ const ids=mode==='drop'?TW.pw.slice():plUp(); if(!ids.length) return; PLW=Object.assign({mode},ctx||{});
   const row=id=>{ const P=POWERS[id],lv=plHas(id)?plOf(id):0; return '<button type="button" class="bcard pl-pick" data-plpick="'+esc(id)+'" style="color:var(--ink);font:inherit;border-left-color:'+(mode==='drop'?'var(--foe)':'var(--gold)')+'"><b>'+esc(P.name)+'</b>'+(lv?plTag(lv,lv>=PLMAX?'max':''):'<span class="pl-tag new">'+(id.slice(0,3)==='sg:'?'문장':'레벨 없음')+'</span>')+(mode==='lv'?' <small style="color:var(--muted)">→ Lv.'+(lv+1)+' (효과 '+plPct(lv)+' → '+plPct(lv+1)+')</small>':'')+'<p class="note">'+esc(String(P.text||'').split('\n').filter(l=>l[0]!=='#').join(' ').slice(0,90))+'</p></button>'; };
-  syWin.open(head('TOWER',mode==='drop'?'버릴 권능 고르기':'레벨을 올릴 권능',mode==='drop'?'권능 칸이 꽉 찼다 · 하나를 버리고 새 권능을 얻는다':'보상을 포기하고 하나를 Lv.+1')+(mode==='drop'&&ctx&&ctx.id?'<p class="note">새로 얻는 권능: '+esc(POWERS[ctx.id].name)+' (Lv.1) · 버린 권능은 되찾지 못한다. 닫으면 고르지 않은 것으로 돌아간다.</p>':'')+ids.map(row).join('')); }
+  syWin.open(head('TOWER',mode==='drop'?'버릴 권능 선택':'레벨을 올릴 권능',mode==='drop'?'권능 칸이 꽉 찼다 · 하나를 버리고 새 권능을 얻는다':'보상을 포기하고 하나를 Lv.+1')+(mode==='drop'&&ctx&&ctx.id?'<p class="note">새로 얻는 권능: '+esc(POWERS[ctx.id].name)+' (Lv.1) · 버린 권능은 되찾지 못한다. 닫으면 고르지 않은 것으로 돌아간다.</p>':'')+ids.map(row).join('')); }
 document.addEventListener('click',e=>{ const t=e.target&&e.target.closest?e.target.closest('[data-rw],[data-buy],[data-crw],[data-cbuy],#tw-lv,#co-lv,[data-plpick]'):null; if(!t||t.disabled) return; const D=t.dataset,stop=()=>{ e.stopPropagation(); e.stopImmediatePropagation(); e.preventDefault(); };
   try{ const guest=!!(NET.client&&NET.twMe&&NET.tx);
     if(D.plpick){ if(!PLW||!t.closest('#sywin')) return; stop(); const id=D.plpick,W=PLW; PLW=null; syWin.close(); if(!hasK(POWERS,id)) return;
@@ -107,5 +107,5 @@ document.addEventListener('click',e=>{ const t=e.target&&e.target.closest?e.targ
     const need=(it)=>it&&it.t==='pw'&&!it.sold&&!TW.pw.includes(it.id);
     if(D.rw!==undefined||D.buy!==undefined){ if(NET.client||typeof TW==='undefined'||!TW||TW.on) return; const i=+(D.rw!==undefined?D.rw:D.buy),it=D.rw!==undefined?(TW.rew&&TW.rew[i]):(TW.shop&&TW.shop[i]); if(!need(it)||TW.pw.length<plCap(TW.floor)) return; if(D.buy!==undefined&&(TW.gold|0)<it.price) return; stop(); return plWin('drop',{kind:D.rw!==undefined?'rw':'buy',i,id:it.id}); }
     if(D.crw!==undefined||D.cbuy!==undefined){ if(!guest||running) return; const d=NET.twMe,i=+(D.crw!==undefined?D.crw:D.cbuy),it=D.crw!==undefined?(d.rew&&d.rew[i]):(d.shop&&d.shop[i]); if(!it||it.t!=='pw'||it.sold||d.pw.includes(it.id)||d.pw.length<(d.cap||plCap(d.floor))) return; if(D.cbuy!==undefined&&d.gold<it.price) return; stop(); return coAsMe(()=>plWin('drop',{kind:D.crw!==undefined?'crw':'cbuy',i,id:it.id,guest:true})); }
-  }catch(x){ console.error('권능 고르기',x); } },true);
+  }catch(x){ console.error('권능 선택',x); } },true);
 { backStep.on.push(()=>{ if(syWin.on&&PLW){ PLW=null; } return false; });   /* 고르던 「버릴 권능」을 비우고 다음 처리기로 넘긴다 */ }

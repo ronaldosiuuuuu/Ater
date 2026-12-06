@@ -64,11 +64,11 @@ const TUT={on:false};
 const tutPC=()=>matchMedia('(pointer:fine)').matches;
 const TSTEP=[
  {t:'움직이기',d:()=>tutPC()?'W · A · S · D로 이리저리 움직여 본다.':'화면 '+(OPT.lefty?'오른쪽':'왼쪽')+' 아래를 누르고 밀면 그쪽으로 걷는다. 이리저리 움직여 본다.',hi:'#stick',ok:()=>TUT.mv>=6},
- {t:'기본 공격',d:()=>tutPC()?'샌드백 가까이 가서 왼쪽 클릭(또는 J)으로 세 번 친다.':'샌드백 가까이 가서 「기본 공격」 단추로 세 번 친다. 누르고 있으면 계속 친다.',hi:'.sk[data-s="b"]',ok:()=>TUT.hits>=3},
- {t:'스킬',d:()=>'스킬 단추를 하나 써 본다. 단추의 숫자는 다시 쓰기까지 기다리는 초다.'+(tutPC()?' (1 · 2 · 3, 마우스로 조준)':' 단추를 누른 채 밀면 쓸 방향을 정한다.'),hi:'.sk[data-s="n1"]',ok:()=>TUT.sk},
- {t:'점프',d:()=>(tutPC()?'Space로':'「점프」 단추로')+' 뛰어 본다. 땅을 타고 오는 공격은 뛰어서 피할 수 있다.',hi:'.sk[data-s="jump"]',ok:()=>TUT.jp},
- {t:'궁극기',d:()=>'궁극기는 단추 아래 적힌 조건을 채워야 쓸 수 있고, 발밑의 금색 고리가 차면 준비된 것이다. 지금은 조건 없이 한 번 써 본다.'+(tutPC()?' (4)':''),hi:'.sk[data-s="ult"]',ok:()=>TUT.ult,enter:()=>{ pFree=true; $('p-free').textContent='궁극기 조건 무시: 켬'; }},
- {t:'멈춤',d:()=>'위쪽 가운데 ≡ 단추'+(tutPC()?'(또는 Esc)':'')+'로 언제든 멈추고 내 · 상대 스킬 원문을 볼 수 있다. 한 번 열었다가 「계속」으로 돌아온다.',hi:'#menu',ok:()=>TUT.menu&&$('pause').hidden}
+ {t:'기본 공격',d:()=>tutPC()?'샌드백 가까이 가서 왼쪽 클릭(또는 J)으로 세 번 친다.':'샌드백 가까이 가서 「기본 공격」 버튼으로 세 번 친다. 누르고 있으면 계속 친다.',hi:'.sk[data-s="b"]',ok:()=>TUT.hits>=3},
+ {t:'스킬',d:()=>'스킬 버튼을 하나 써 본다. 버튼의 숫자는 다시 쓰기까지 기다리는 초다.'+(tutPC()?' (1 · 2 · 3, 마우스로 조준)':' 버튼을 누른 채 밀면 쓸 방향을 정한다.'),hi:'.sk[data-s="n1"]',ok:()=>TUT.sk},
+ {t:'점프',d:()=>(tutPC()?'Space로':'「점프」 버튼으로')+' 뛰어 본다. 땅을 타고 오는 공격은 뛰어서 피할 수 있다.',hi:'.sk[data-s="jump"]',ok:()=>TUT.jp},
+ {t:'궁극기',d:()=>'궁극기는 버튼 아래 적힌 조건을 채워야 쓸 수 있고, 발밑의 금색 고리가 차면 준비된 것이다. 지금은 조건 없이 한 번 써 본다.'+(tutPC()?' (4)':''),hi:'.sk[data-s="ult"]',ok:()=>TUT.ult,enter:()=>{ pFree=true; $('p-free').textContent='궁극기 조건 무시: 켬'; }},
+ {t:'일시정지',d:()=>'위쪽 가운데 ≡ 버튼'+(tutPC()?'(또는 Esc)':'')+'로 언제든 멈추고 내 · 상대 스킬 원문을 볼 수 있다. 한 번 열었다가 「계속」으로 돌아온다.',hi:'#menu',ok:()=>TUT.menu&&$('pause').hidden}
 ];
 function tutStart(){ if(NET.host||NET.client) return toast('친구와 함께 하는 중에는 할 수 없다'); if(running||TUT.on||TUT.active||(typeof starting!=='undefined'&&starting)) return;
   keepSet(); TUT.keep={sandHp,sandInf,sandAct}; setMode(0); sel.me='ei'; sel.meR=false; sel.foe='vira'; sel.foeR=false; sandInf=true; sandAct=0; OPT.map='basic';
@@ -77,9 +77,9 @@ function tutEnd(){ TUT.on=false; const c=document.getElementById('coach'); if(c)
 /* 빌려 온 설정(방식 · 캐릭터 · 맵 · 샌드백)을 되돌린다. 방식 단추 · 연습 칸 · 싸우기 단추 글자까지 */
 function tutRestore(){ if(!TUT.active) return; TUT.active=false; if(TUT.keep){ sandHp=TUT.keep.sandHp; sandInf=TUT.keep.sandInf; sandAct=TUT.keep.sandAct; TUT.keep=null; } keepBack(); try{ setMode(practice?0:mode); $('sinf').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===(sandInf?1:0))); $('sact').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===sandAct)); drawSel(); }catch(x){} }
 function tutDraw(){ let el=document.getElementById('coach'); if(!TUT.on||!running){ if(el) el.remove(); return; } if(!el){ el=document.createElement('div'); el.id='coach'; document.body.appendChild(el);
-    el.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; e.stopPropagation(); if(b.dataset.c==='skip'){ tutNext(); } else if(b.dataset.c==='quit'||b.dataset.c==='done'){ tutQuit(); } else if(b.dataset.c==='more'){ tutEnd(); toast('계속 연습한다 · ≡ 단추의 그만두기로 끝낸다',3000); } }); }
+    el.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; e.stopPropagation(); if(b.dataset.c==='skip'){ tutNext(); } else if(b.dataset.c==='quit'||b.dataset.c==='done'){ tutQuit(); } else if(b.dataset.c==='more'){ tutEnd(); toast('계속 연습한다 · ≡ 버튼의 그만두기로 끝낸다',3000); } }); }
   document.querySelectorAll('.coach-hi').forEach(x=>x.classList.remove('coach-hi'));
-  if(TUT.i>=TSTEP.length){ const h='<b>다 해 봤다!</b><p>이제 대전 화면에서 「싸우기」를 누르면 컴퓨터와 겨룬다. 3대3 태그매치(셋이서 교대), 레이드(보스), 등반(층 오르기), 이야기도 있다.'+(TUT.paid?' <em>코인 +1,000</em>':PF.tut?'':' <em style="color:var(--muted)">(건너뛰지 않고 넷 이상 해내면 코인 +1,000)</em>')+'</p><div><button type="button" data-c="done" class="cg">끝내기</button><button type="button" data-c="more">계속 연습</button></div>'; if(el.__h!==h){ el.__h=h; el.innerHTML=h; } return; }
+  if(TUT.i>=TSTEP.length){ const h='<b>다 해 봤다!</b><p>이제 대전 화면에서 「전투 시작」을 누르면 컴퓨터와 겨룬다. 3대3 태그매치(셋이서 교대), 레이드(보스), 등반(층 오르기), 이야기도 있다.'+(TUT.paid?' <em>코인 +1,000</em>':PF.tut?'':' <em style="color:var(--muted)">(건너뛰지 않고 넷 이상 해내면 코인 +1,000)</em>')+'</p><div><button type="button" data-c="done" class="cg">끝내기</button><button type="button" data-c="more">계속 연습</button></div>'; if(el.__h!==h){ el.__h=h; el.innerHTML=h; } return; }
   const S=TSTEP[TUT.i],hi=document.querySelector(S.hi); if(hi) hi.classList.add('coach-hi');
   const h='<small>첫 판 안내 · '+(TUT.i+1)+' / '+TSTEP.length+'</small><b>'+S.t+'</b><p>'+S.d()+'</p><div><button type="button" data-c="skip">건너뛰기</button><button type="button" data-c="quit">그만두기</button></div>'; if(el.__h!==h){ el.__h=h; el.innerHTML=h; } }
 function tutNext(){ TUT.i++; sfx('win'); if(TUT.i<TSTEP.length&&TSTEP[TUT.i].enter) TSTEP[TUT.i].enter(); if(TUT.i>=TSTEP.length&&!PF.tut&&TUT.real>=4){ PF.tut=Date.now(); PF.coin+=1000; TUT.paid=true; pfSave(); } tutDraw(); }
@@ -89,9 +89,9 @@ on('hit',(s,t,amt,label,o)=>{ if(TUT.on&&s===me&&o&&o.basic) TUT.hits++; });
 on('cast',(e,slot)=>{ if(!TUT.on||e!==me) return; if(slot==='ult') TUT.ult=true; else if(['n1','n2','aw','x1','x2','x3','x4'].includes(slot)) TUT.sk=true; });
 on('step',()=>{ if(!TUT.on||!me) return; if(Math.hypot(stick.x,stick.y)>.2&&TUT.lx!=null) TUT.mv+=Math.hypot(me.x-TUT.lx,me.y-TUT.ly); TUT.lx=me.x; TUT.ly=me.y; 
   if(TUT.i<TSTEP.length&&TSTEP[TUT.i].ok()){ TUT.real++; tutNext(); } TUT.uT=(TUT.uT||0)-1; if(TUT.uT<=0){ TUT.uT=10; tutDraw(); } });
-document.addEventListener('click',e=>{ if(TUT.on&&e.target.closest('#menu')&&TSTEP[TUT.i]&&TSTEP[TUT.i].t==='멈춤') TUT.menu=true; },true);
+document.addEventListener('click',e=>{ if(TUT.on&&e.target.closest('#menu')&&TSTEP[TUT.i]&&TSTEP[TUT.i].t==='일시정지') TUT.menu=true; },true);
 /* 멈춤 화면에서 「계속」으로 돌아오면 멈춤 단계가 끝난다 */
-document.addEventListener('click',e=>{ if(TUT.on&&e.target.closest('#p-resume')&&TUT.menu&&TUT.i<TSTEP.length&&TSTEP[TUT.i].t==='멈춤') setTimeout(()=>{ if(TUT.on&&TSTEP[TUT.i]&&TSTEP[TUT.i].ok()){ TUT.real++; tutNext(); } },50); });
+document.addEventListener('click',e=>{ if(TUT.on&&e.target.closest('#p-resume')&&TUT.menu&&TUT.i<TSTEP.length&&TSTEP[TUT.i].t==='일시정지') setTimeout(()=>{ if(TUT.on&&TSTEP[TUT.i]&&TSTEP[TUT.i].ok()){ TUT.real++; tutNext(); } },50); });
 { const sr10=showResult; showResult=function(){ const was=TUT.active; if(TUT.on) tutEnd(); const r=sr10(); if(was){ tutRestore(); $('res').hidden=true; $('sel').hidden=false; goPage('play'); hubCard(); } return r; }; }
 { /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
   /* 들어가는 곳: 모험 칸 맨 위(처음 끝낼 때까지) · 첫 방문 안내 화면 · 설정 → 도구 */
@@ -119,23 +119,23 @@ function roomDraw(){ let el=document.getElementById('roomb'); const on=inRoom()&
   if(!el){ const vs=document.querySelector('#sel .main .vs'); if(!vs) return; el=document.createElement('div'); el.id='roomb'; vs.insertAdjacentElement('afterend',el); el.addEventListener('click',roomClick); }
   el.hidden=!on; if(!on){ const rc=document.getElementById('roomc'); if(rc) rc.hidden=true; return; }   /* 방 밖(나간 뒤)이면 대전 탭의 「함께 하는 방」 칸도 숨긴다(3.4.1은 여기서 돌아가 그 칸이 남았다) */ const mine=myP(),my=mine?mine.team:0,hs=NET.host?roomHS():(NET.hs||{}),tagOn=NET.host?(mode===7&&!practice):NET.hm===7,[r,n]=readyN();
   const chip=p=>{ const k=p.re&&CH[p.key+'_r']?p.key+'_r':p.key,tl=(p.host&&NET.host?[sel.al[0],sel.al[1]]:(p.tag||[])).filter(x=>x&&CH[x]); return '<button type="button" class="rchip'+(p===mine?' me':'')+(p.host||p.ready?' ok':'')+'" data-pid="'+esc(p.pid||'host')+'"><b>'+(p.host?'♛ ':'')+esc(p.name||'손님')+(p===mine?' · 나':'')+'</b><span>'+esc(pName(k))+(p.done&&p.done===p.key&&!p.re?' ★':'')+(tagOn?' + '+(tl.length?tl.map(pName).join(' + '):'무작위 둘'):'')+'</span><i>'+(p.host?'방장':p.ready?'✔ 준비':'준비 중')+'</i></button>'; };
-  const row=t=>{ const L=NET.players.filter(p=>p.team===t),cpu=hs.m===6?(t===my?'':'보스'+(hs.mon?' · '+esc(hs.mon):'')):'컴퓨터'; return '<div class="rrow2'+(t!==my?' foe':'')+'"><em>'+(t===my?'우리 편':'상대 편')+'</em>'+(L.length?L.map(chip).join(''):'')+(!L.length&&cpu?'<span class="rcpu">'+cpu+'</span>':'')+'</div>'; };
+  const row=t=>{ const L=NET.players.filter(p=>p.team===t),cpu=hs.m===6?(t===my?'':'보스'+(hs.mon?' · '+esc(hs.mon):'')):'컴퓨터'; return '<div class="rrow2'+(t!==my?' foe':'')+'"><em>'+(t===my?'우리 팀':'상대 팀')+'</em>'+(L.length?L.map(chip).join(''):'')+(!L.length&&cpu?'<span class="rcpu">'+cpu+'</span>':'')+'</div>'; };
   const h='<div class="rhd"><b>방 '+esc(NET.code||'')+'</b><span>'+esc(hs.sum||'')+'</span><span class="rr">'+(n?'준비 '+r+'/'+n:'혼자 있다 · 초대 링크로 부른다')+'</span></div>'+row(my)+row(1-my);
   if(el.__h!==h){ el.__h=h; el.innerHTML=h; } roomCard(); }
 function roomClick(e){ const b=e.target.closest('.rchip'); if(!b) return; const pid=b.dataset.pid,mine=myP(),p=NET.players.find(q=>(q.pid||'host')===pid); if(!p) return;
   if(p===mine){ slot='me'; goPage('chars'); return; }
-  if(NET.host&&!p.host){ p.team=p.team?0:1; p.prevTeam=null; lobbyOut(); toast((p.name||'손님')+' → '+(p.team?'상대 편':'방장 편'),1800); sfx('ui'); return; }
-  toast(NET.host?'방장은 자기 편을 바꿀 수 없다':'캐릭터는 그 사람이, 편은 방장이 고른다',1800); }
+  if(NET.host&&!p.host){ p.team=p.team?0:1; p.prevTeam=null; lobbyOut(); toast((p.name||'손님')+' → '+(p.team?'상대 팀':'방장 팀'),1800); sfx('ui'); return; }
+  toast(NET.host?'방장은 자기 팀을 바꿀 수 없다':'캐릭터는 그 사람이, 팀은 방장이 고른다',1800); }
 /* 대전 탭의 '함께 하는 방' 칸 */
 function roomCard(){ const sec=document.querySelector('section[data-page="play"]'); if(!sec) return; let el=document.getElementById('roomc'); const on=inRoom()&&!running;
   if(!el){ el=document.createElement('div'); el.id='roomc'; el.className='bcard'; const tw=$('twcard'); (tw||sec.firstChild).insertAdjacentElement('beforebegin',el);
     el.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.rq!==undefined){ chatSend(RQ[+b.dataset.rq]); return; } if(b.id==='rc-go'){ const i=$('rc-in'); chatSend(i.value); i.value=''; return; }
-      const qa=b.dataset.qa; if(!qa||!NET.host) return; if(qa==='invite'){ const sh=$('n-share'); if(sh) sh.click(); return; } if(qa==='raid') $('n-qraid').click(); else if(qa==='tower') $('n-qtower').click(); else if(qa==='split'){ NET.players.forEach((p,i)=>{ p.team=i%2; p.prevTeam=null; }); roomFitN(Math.ceil(NET.players.length/2)); lobbyOut(); toast('편을 고루 나눴다',1600); } else if(qa==='same'){ NET.players.forEach(p=>{ p.team=0; p.prevTeam=null; }); roomFitN(NET.players.length); lobbyOut(); toast('모두 같은 편 · 컴퓨터와 겨룬다',1800); } });
+      const qa=b.dataset.qa; if(!qa||!NET.host) return; if(qa==='invite'){ const sh=$('n-share'); if(sh) sh.click(); return; } if(qa==='raid') $('n-qraid').click(); else if(qa==='tower') $('n-qtower').click(); else if(qa==='split'){ NET.players.forEach((p,i)=>{ p.team=i%2; p.prevTeam=null; }); roomFitN(Math.ceil(NET.players.length/2)); lobbyOut(); toast('팀을 고루 나눴다',1600); } else if(qa==='same'){ NET.players.forEach(p=>{ p.team=0; p.prevTeam=null; }); roomFitN(NET.players.length); lobbyOut(); toast('모두 같은 팀 · 컴퓨터와 겨룬다',1800); } });
     el.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.id==='rc-in'){ e.preventDefault(); chatSend(e.target.value); e.target.value=''; } }); }
   el.hidden=!on; if(!on) return; const hs=NET.host?roomHS():(NET.hs||{}),log=NET.chatLog.slice(-4),mine=myP();
   const h='<div class="rch"><b>함께 하는 방</b><span>'+(NET.host?'모드 · 맵은 아래에서 내가 고른다':'방장이 정한 판')+'</span></div><p class="rsum">'+esc(hs.sum||'')+'</p>'
    /* 「초대 링크 보내기」는 .row 밖에 둔다(.row의 단추 꾸밈이 금빛 .go를 덮어 꺼진 단추처럼 보였다) */ +(NET.host&&NET.players.length<2?'<div class="rqa"><button type="button" data-qa="invite" class="go" style="min-height:44px;font-size:15px;letter-spacing:.1em">초대 링크 보내기</button></div>':'')
-   +(NET.host?'<div class="row rqa"><button type="button" data-qa="split">편 고루 나누기</button><button type="button" data-qa="same">모두 같은 편</button><button type="button" data-qa="raid">함께 레이드</button><button type="button" data-qa="tower">함께 등반</button></div>':'<p class="note" style="margin:6px 0 0">아래 「준비하기」를 누르면 방장 화면에 ✔가 뜬다. 캐릭터는 캐릭터 탭에서 바꾼다.</p>')
+   +(NET.host?'<div class="row rqa"><button type="button" data-qa="split">팀 고루 나누기</button><button type="button" data-qa="same">모두 같은 팀</button><button type="button" data-qa="raid">함께 레이드</button><button type="button" data-qa="tower">함께 등반</button></div>':'<p class="note" style="margin:6px 0 0">아래 「준비하기」를 누르면 방장 화면에 ✔가 뜬다. 캐릭터는 캐릭터 탭에서 바꾼다.</p>')
    +'<div class="rlog">'+(log.length?log.map(m=>'<div><b style="color:rgb('+TC[mine&&m.team!==mine.team?1:0]+')">'+esc(m.name||'')+'</b> '+esc(m.text)+'</div>').join(''):'<div class="none">채팅이 여기에 뜬다</div>')+'</div>'
    +'<div class="rqk">'+RQ.map((t,i)=>'<button type="button" data-rq="'+i+'">'+t+'</button>').join('')+'</div>'
    +'<div class="row rin"><input id="rc-in" type="text" maxlength="80" placeholder="채팅 · Enter로 보낸다" autocomplete="off"><button type="button" id="rc-go">보내기</button></div>';
@@ -144,27 +144,27 @@ function roomCard(){ const sec=document.querySelector('section[data-page="play"]
 /* 채팅: 대기실에서는 '함께 하는 방' 칸에, 싸우는 중에는 왼쪽 아래에 뜬다 */
 { const cs0=window.chatShow; window.chatShow=m=>{ if(!m||!m.text) return; NET.chatLog.push({name:m.name,text:String(m.text).slice(0,80),team:m.team}); if(NET.chatLog.length>30) NET.chatLog.shift(); if(running) cs0(m); else { roomCard(); if(page!=='play'){ toast('💬 '+(m.name||'')+': '+String(m.text).slice(0,40),2400); } sfx('ui'); } if(window.UI) UI.emit('chat');   /* 채팅이 왔다고 화면 쪽(UI 사건)에 알린다. 싸우는 중이든 아니든 모든 채팅이 이 겹(채팅 기록)을 지난다 */ }; }
 /* 알림: 대기실 명단이 바뀌면(들어옴 · 나감 · 캐릭터 · 편 · 준비) */
-function roomDiff(){ const cur=new Map(NET.players.map(p=>[p.pid||'host',{name:p.name||'손님',key:p.key,team:p.team,ready:!!p.ready}])),prev=roomDiff.prev,mine=myP(),me0=mine?(mine.pid||'host'):''; roomDiff.prev=cur; const fresh=roomDiff.code!==NET.code; roomDiff.code=NET.code; if(!prev||fresh||!prev.size||running) return; const out=[]; { const a=prev.get(me0),b=cur.get(me0); if(a&&b&&a.team!==b.team) out.push('내 편이 바뀌었다 → '+(b.team===0?'방장 편':'상대 편')); }
-  for(const [id,p] of cur){ if(id===me0) continue; const q=prev.get(id); if(!q){ out.push(p.name+' 님이 들어왔다'); continue; } if(q.key!==p.key) out.push(p.name+' → '+pName(p.key)); if(q.team!==p.team) out.push(p.name+' → '+(mine&&p.team===mine.team?'우리 편':'상대 편')); if(!q.ready&&p.ready&&!NET.host) out.push(p.name+' 준비 완료'); }
+function roomDiff(){ const cur=new Map(NET.players.map(p=>[p.pid||'host',{name:p.name||'손님',key:p.key,team:p.team,ready:!!p.ready}])),prev=roomDiff.prev,mine=myP(),me0=mine?(mine.pid||'host'):''; roomDiff.prev=cur; const fresh=roomDiff.code!==NET.code; roomDiff.code=NET.code; if(!prev||fresh||!prev.size||running) return; const out=[]; { const a=prev.get(me0),b=cur.get(me0); if(a&&b&&a.team!==b.team) out.push('내 팀이 바뀌었다 → '+(b.team===0?'방장 팀':'상대 팀')); }
+  for(const [id,p] of cur){ if(id===me0) continue; const q=prev.get(id); if(!q){ out.push(p.name+' 님이 들어왔다'); continue; } if(q.key!==p.key) out.push(p.name+' → '+pName(p.key)); if(q.team!==p.team) out.push(p.name+' → '+(mine&&p.team===mine.team?'우리 팀':'상대 팀')); if(!q.ready&&p.ready&&!NET.host) out.push(p.name+' 준비 완료'); }
   for(const [id,q] of prev) if(!cur.has(id)&&id!==me0) out.push(q.name+' 님이 나갔다');
   if(out.length){ toast(out.join(' · '),2600); sfx('ui'); } }
 { const dn4=drawNet; drawNet=function(){ dn4(); const on=NET.host||NET.client; if(!on){ roomDiff.prev=null; roomDraw(); return; } roomDiff(); roomDraw();
     /* 큰 단추 · 결과 화면 단추 이름 */ if(!running){ const mine=myP(),[r,n]=readyN(); if(NET.client){ $('start').textContent=mine&&mine.ready?'✔ 준비 완료':'준비하기'; $('netbar').textContent+=mine&&mine.ready?' · 방장이 시작하면 함께 들어간다':' · 준비하기를 눌러 알린다'; $('again').textContent=mine&&mine.ready?'✔ 준비 완료':'한 판 더 · 준비'; } else if(NET.host&&n){ $('again').textContent='다시 · 준비 '+r+'/'+n; } }
-    /* 함께 탭 명단: 방장은 사람을 눌러 편을 바꾼다 */ if(NET.host){ const L=$('n-list'); if(L&&!L.dataset.rt){ L.dataset.rt=1; L.addEventListener('click',e=>{ const row=e.target.closest('.pl'); if(!row||!NET.host) return; const i=[...L.querySelectorAll('.pl')].indexOf(row),p=NET.players[i]; if(!p||p.host) return; p.team=p.team?0:1; p.prevTeam=null; lobbyOut(); toast((p.name||'손님')+' → '+(p.team?'상대 편':'방장 편'),1800); }); } if(L&&!$('n-lhint')) L.insertAdjacentHTML('afterend','<p class="note" id="n-lhint" style="margin-top:4px">방장은 사람을 눌러 편을 바꾼다. 내보내기는 두 번 누른다.</p>'); } }; }
+    /* 함께 탭 명단: 방장은 사람을 눌러 편을 바꾼다 */ if(NET.host){ const L=$('n-list'); if(L&&!L.dataset.rt){ L.dataset.rt=1; L.addEventListener('click',e=>{ const row=e.target.closest('.pl'); if(!row||!NET.host) return; const i=[...L.querySelectorAll('.pl')].indexOf(row),p=NET.players[i]; if(!p||p.host) return; p.team=p.team?0:1; p.prevTeam=null; lobbyOut(); toast((p.name||'손님')+' → '+(p.team?'상대 팀':'방장 팀'),1800); }); } if(L&&!$('n-lhint')) L.insertAdjacentHTML('afterend','<p class="note" id="n-lhint" style="margin-top:4px">방장은 사람을 눌러 팀을 바꾼다. 내보내기는 두 번 누른다.</p>'); } }; }
 /* 손님: 방장이 정한 판 정보를 받는다 */
 { onMsg('client',{pre(d){ if(d&&d.t==='lobby') NET.hs=d.hs||NET.hs; },post(d){ if(d&&d.t==='lobby'&&NET.client) try{ drawSum(); }catch(x){} }}); }
 /* 방장: 방식 · 맵 · 실력을 바꾸면 손님에게 바로 알린다 */
 { const sv2=save; save=function(){ const r=sv2(); if(NET.host&&NET.tx&&!running){ clearTimeout(save.t); save.t=setTimeout(()=>{ try{ lobbyOut(); }catch(x){} },150); } return r; }; }
 /* 모두 준비되면 방장에게 알린다 */
-{ onMsg('host',{post(pid,d){ if(d&&d.t==='rdy'&&NET.host&&!running){ const [a,n]=readyN(); if(n&&a===n) setTimeout(()=>{ toast('모두 준비됐다 · 싸우기를 누른다',2800); sfx('win'); },300); } }}); }
+{ onMsg('host',{post(pid,d){ if(d&&d.t==='rdy'&&NET.host&&!running){ const [a,n]=readyN(); if(n&&a===n) setTimeout(()=>{ toast('모두 준비됐다 · 전투 시작을 누른다',2800); sfx('win'); },300); } }}); }
 /* 큰 단추: 손님 = 준비, 방장 = 아직 준비 안 한 사람이 있으면 한 번 더 눌러 시작 */
 /* 방장이 한 번 더 눌러 시작하는 것(startOk) · 손님 준비는 game/flow.js의 fightPress · againPress에 있다 */
 
 
 /* 방장 화면의 '상대' 칸: 상대 편에 사람이 있으면 그 사람의 캐릭터를 보여 준다(누르면 안내) */
-{ const ds2=drawSel; drawSel=function(){ ds2(); const f=$('slot-foe'); if(!f) return; f.classList.remove('humanfoe'); { const em=f.querySelector('em'); if(em&&em.textContent==='상대 편 · 사람') em.textContent='상대'; } if(NET.host&&inRoom()&&mode!==6){ const L=NET.players.filter(p=>p.team===1); if(L.length&&f.querySelector('b')){ f.classList.add('humanfoe'); f.querySelector('em').textContent='상대 편 · 사람'; f.querySelector('b').textContent=L.map(p=>pName(p.key)).join(' · '); f.querySelector('span').textContent=L.map(p=>p.name||'손님').join(' · '); } }
+{ const ds2=drawSel; drawSel=function(){ ds2(); const f=$('slot-foe'); if(!f) return; f.classList.remove('humanfoe'); { const em=f.querySelector('em'); if(em&&em.textContent==='상대 팀 · 사람') em.textContent='상대'; } if(NET.host&&inRoom()&&mode!==6){ const L=NET.players.filter(p=>p.team===1); if(L.length&&f.querySelector('b')){ f.classList.add('humanfoe'); f.querySelector('em').textContent='상대 팀 · 사람'; f.querySelector('b').textContent=L.map(p=>pName(p.key)).join(' · '); f.querySelector('span').textContent=L.map(p=>p.name||'손님').join(' · '); } }
     /* 다른 사람이 고른 캐릭터에 이름표 */ if(inRoom()){ const mine=myP(); for(const p of NET.players){ if(p===mine||!p.key) continue; document.querySelectorAll('#list .ch button.pick[data-k="'+CSS.escape(String(p.key))+'"] .ttl').forEach(t=>{ if(!t.querySelector('.rpick')) t.insertAdjacentHTML('beforeend','<span class="rpick">'+esc(p.name||'손님')+'</span>'); }); } } };
-  document.addEventListener('click',e=>{ if(!e.target.closest('#slot-foe')||!$('slot-foe').classList.contains('humanfoe')) return; e.stopImmediatePropagation(); e.preventDefault(); toast('상대 편은 그 사람이 직접 고른다',1800); },true); }
+  document.addEventListener('click',e=>{ if(!e.target.closest('#slot-foe')||!$('slot-foe').classList.contains('humanfoe')) return; e.stopImmediatePropagation(); e.preventDefault(); toast('상대 팀은 그 사람이 직접 고른다',1800); },true); }
 /* 방 코드를 누르면 복사 */
 { const c=$('n-code'); if(c){ c.style.cursor='pointer'; c.title='눌러서 복사'; c.addEventListener('click',()=>{ const t=NET.code; if(!t) return; try{ navigator.clipboard.writeText(t).then(()=>toast('방 코드 '+t+' 복사했다',1600),()=>toast('방 코드 · '+t,2000)); }catch(x){ toast('방 코드 · '+t,2000); } }); } }
 /* 싸우는 중 빠른 채팅(휴대폰 · PC 모두) */

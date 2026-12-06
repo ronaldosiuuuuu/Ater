@@ -52,20 +52,20 @@
     const towerOn=()=>typeof TW!=='undefined'&&TW&&TW.on&&!NET.client;
     const modeName=()=>{ try{ if(practice) return '연습'; if(towerOn()) return '등반 '+TW.floor+'층'; if(NET.client&&NET.twFight) return '함께 등반'; if(typeof RAID==='function'&&RAID()) return '레이드'; if(mode===7) return '태그매치'; const n=typeof TN==='function'?TN():1; return n+' 대 '+n; }catch(x){ return ''; } };
     const loss=()=>{ const L=[];
-      if(NET.client) L.push('이 판에서 빠진다. 방의 싸움은 계속된다');
+      if(NET.client) L.push('이 판에서 빠진다. 방의 전투는 계속된다');
       else if(towerOn()) L.push('패배로 처리되고, 등반이 여기서 끝난다');
       else if(practice) L.push('연습 판을 끝낸다');
       else { L.push('이 판은 승리로 인정되지 않고 끝난다'); if(NET.host) L.push('방의 판도 함께 끝난다'); }
       return L; };
     const guestHead=g=>{ const hd=wrap&&wrap.querySelector(':scope>header'); if(!hd) return; const h1=hd.querySelector('h1'),p=hd.querySelector('p'),sm=hd.querySelector('small');
-      if(h1){ if(!h1._t0) h1._t0=h1.textContent; h1.textContent=g?'메뉴':h1._t0; } if(p){ if(p._t0==null) p._t0=p.textContent; p.textContent=g?'싸움은 계속된다':p._t0; } if(sm){ if(!sm._t0) sm._t0=sm.textContent; sm.textContent=g?'MENU':sm._t0; } };
+      if(h1){ if(!h1._t0) h1._t0=h1.textContent; h1.textContent=g?'메뉴':h1._t0; } if(p){ if(p._t0==null) p._t0=p.textContent; p.textContent=g?'전투는 계속된다':p._t0; } if(sm){ if(!sm._t0) sm._t0=sm.textContent; sm.textContent=g?'MENU':sm._t0; } };
     const reset=()=>{ ask.hidden=true; if(quit){ quit._arm=0; quit.textContent='그만두기'; quit.classList.remove('ae-arm'); } };
     const open=()=>{ const g=!!NET.client; pz.classList.toggle('ae-pzg',g); guestHead(g);
       const n=typeof now==='number'&&isFinite(now)?Math.max(0,Math.floor(now)):0,map=typeof MAP!=='undefined'&&MAP&&MAP.name?MAP.name:'';
       info.textContent=[modeName(),map,Math.floor(n/60)+':'+String(n%60).padStart(2,'0')].filter(Boolean).join(' · '); reset(); };
     UI.on('pz:quit',()=>{ ask.replaceChildren(); const h=document.createElement('b'); h.textContent='그만두면'; ask.appendChild(h);
       for(const t of loss()){ const li=document.createElement('span'); li.textContent=t; ask.appendChild(li); }
-      const no=document.createElement('button'); no.type='button'; no.className='ghost'; no.textContent='계속 싸운다'; no.onclick=reset; ask.appendChild(no);
+      const no=document.createElement('button'); no.type='button'; no.className='ghost'; no.textContent='계속하기'; no.onclick=reset; ask.appendChild(no);
       ask.hidden=false; if(quit){ quit.textContent=towerOn()?'그만둔다 · 등반 끝':'그만둔다'; quit.classList.add('ae-arm'); } });
     let was=!pz.hidden;
     UI.on('reg',e=>{ if(!e.open.includes('pause')&&!e.shut.includes('pause')) return; const v=!pz.hidden&&live(); if(v===was) return; was=v; if(v) open(); else reset(); UI.emit('pz',v); }); }   /* 멈춤 창이 열리고 닫힐 때(창 등록부 사건) */

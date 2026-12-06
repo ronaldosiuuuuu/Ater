@@ -47,11 +47,11 @@ setTimeout(()=>statSend({t:'hit',k:'v'}),3000);
   addEventListener('unhandledrejection',e=>{ const r=e&&e.reason; rep('(약속 실패) '+(r&&r.message||r),r&&r.stack&&(String(r.stack).match(/\/([\w.-]+\.js)/)||[])[1],0); }); }
 
 /* ── 편의: 글자 크기 · 같은 상대로 다시 ── */
-SETTINGS.push({k:'uiz',name:'글자 크기(메뉴)',opts:[['s','작게'],['m','보통'],['l','크게']],note:'메뉴와 창의 글자 · 단추 크기를 바꾼다. 싸움 화면은 그대로다.',apply:()=>uizSet()});
+SETTINGS.push({k:'uiz',name:'글자 크기(메뉴)',opts:[['s','작게'],['m','보통'],['l','크게']],note:'메뉴와 창의 글자 · 버튼 크기를 바꾼다. 전투 화면은 그대로다.',apply:()=>uizSet()});
 function uizSet(){ document.body.classList.toggle('uiS',OPT.uiz==='s'); document.body.classList.toggle('uiL',OPT.uiz==='l'); }
 if(OPT.uiz===undefined) OPT.uiz='m';
 try{ const d=SAVE1; if(d&&d.OPT&&['s','m','l'].includes(d.OPT.uiz)) OPT.uiz=d.OPT.uiz; }catch(x){}
-uizSet(); /* 움직임 줄이기: 켜면 body.rm. 메뉴 · 창의 CSS 움직임만 끈다(싸움 셈은 그대로). 기기에서 움직임 줄이기를 켜 두면 이 설정과 상관없이 줄인다 */ { const mq=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):null,rmSet=()=>document.body.classList.toggle('rm',OPT.rm===1||!!(mq&&mq.matches)); SETTINGS.push({k:'rm',name:'움직임 줄이기',opts:[[1,'켬'],[0,'끔']],note:'메뉴와 창이 미끄러지거나 번지는 움직임을 끈다. 싸움은 그대로다. 기기에서 움직임 줄이기를 켜 두었으면 이 설정과 상관없이 줄인다.',apply:rmSet}); if(OPT.rm===undefined) OPT.rm=0; /* 처음 값은 끔: 기기 설정은 rmSet이 따로 따른다(기기 설정을 끄면 바로 풀린다) */ try{ const d=SAVE1; if(d&&d.OPT&&(d.OPT.rm===0||d.OPT.rm===1)) OPT.rm=d.OPT.rm; }catch(x){} rmSet(); try{ mq.addEventListener('change',rmSet); }catch(x){} } try{ drawOpts(); }catch(x){}
+uizSet(); /* 움직임 줄이기: 켜면 body.rm. 메뉴 · 창의 CSS 움직임만 끈다(싸움 셈은 그대로). 기기에서 움직임 줄이기를 켜 두면 이 설정과 상관없이 줄인다 */ { const mq=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):null,rmSet=()=>document.body.classList.toggle('rm',OPT.rm===1||!!(mq&&mq.matches)); SETTINGS.push({k:'rm',name:'모션 줄이기',opts:[[1,'켬'],[0,'끔']],note:'메뉴와 창이 미끄러지거나 번지는 움직임을 끈다. 전투는 그대로다. 기기에서 모션 줄이기를 켜 두었으면 이 설정과 상관없이 줄인다.',apply:rmSet}); if(OPT.rm===undefined) OPT.rm=0; /* 처음 값은 끔: 기기 설정은 rmSet이 따로 따른다(기기 설정을 끄면 바로 풀린다) */ try{ const d=SAVE1; if(d&&d.OPT&&(d.OPT.rm===0||d.OPT.rm===1)) OPT.rm=d.OPT.rm; }catch(x){} rmSet(); try{ mq.addEventListener('change',rmSet); }catch(x){} } try{ drawOpts(); }catch(x){}
 /* 무작위로 정한 판이 끝나면 결과 창에 「같은 상대로 다시」: 방금 나온 캐릭터 그대로 한 판 더 */
 { const b=document.createElement('button'); b.type='button'; b.className='ghost re2'; b.id='again2'; b.textContent='같은 상대로 다시'; b.hidden=true;
   const dock=document.querySelector('#res .dock'); if(dock) dock.insertBefore(b,$('back'));

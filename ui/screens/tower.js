@@ -38,7 +38,7 @@
 
 
   /* 카드 아이콘 · 위험 눈금: 카드 머리 글(<b>)로 종류를 읽는다(혼자 · 방장 · 손님이 같은 글을 본다) */
-  const PATH=[[/^쉼터$/,'heart',0,'쉼터'],[/^상인$/,'bag',0,'상인'],[/^평범한 길/,'sword',1,''],[/^무리의 길/,'swords',2,''],[/^험한 길/,'flame',3,''],[/^저주받은 길/,'skull',3,'']];
+  const PATH=[[/^휴식처$/,'heart',0,'휴식처'],[/^상인$/,'bag',0,'상인'],[/^평범한 길/,'sword',1,''],[/^무리의 길/,'swords',2,''],[/^험한 길/,'flame',3,''],[/^저주받은 길/,'skull',3,'']];
   const KIND=[[/권능 · /,'rune'],[/무기 · /,'sword'],[/(갑옷|방어구) · /,'shield'],[/(장신구|장식) · /,'gem'],[/^물약 · /,'heart'],[/인장/,'medal']];
   const deco=b=>{ for(const c of b.querySelectorAll('.bcard')){ if(c.querySelector(':scope>.ae-tw-pic')) continue; const t=((c.querySelector(':scope>b')||{}).textContent||'').trim(); if(!t) continue;
       let icon='star',risk=-1; const pa=c.matches('[data-rw],[data-buy],[data-crw],[data-cbuy]')?null:PATH.find(x=>x[0].test(t));

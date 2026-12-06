@@ -20,7 +20,7 @@ YH.COND={fblast:(m,o)=>o.st.burn>0,erupt:(m,o)=>o.st.burn>=3,hemo:(m,o)=>o.st.bl
 YH.condOk=function(id,m,o){ const c=YH.C[id]; if(!c) return true; if(c.t.includes('S')&&id!=='void'&&(m.st.void>0||o.st.void>0)) return false; const f=YH.COND[id]; return f?!!f(m,o):true; };
 /* 카드: 이름 · 레벨 · 종류 · 계열 · 글 */
 YH.C={
- basic:['일반 공격',0,'AC','pub','조건 : 낼 수 있는 카드가 없을 때 빈 칸에 저절로 들어갑니다.\n효과 : 적에게 2 만큼의 피해를 입힙니다.\n┗ 대신, 체력을 1 만큼 소모합니다.'],
+ basic:['일반 공격',0,'AC','pub','조건 : 낼 수 있는 카드가 없을 때 빈 칸에 자동으로 들어갑니다.\n효과 : 적에게 2 만큼의 피해를 입힙니다.\n┗ 대신, 체력을 1 만큼 소모합니다.'],
  stab:['찌르기',2,'A','pub','효과 : 적에게 2 만큼의 피해를 입힙니다.'],
  aid:['응급처치',2,'D','pub','효과 : 체력을 1 만큼 회복합니다.'],
  guard:['수호',3,'D','pub','효과 : 보호막을 2 만큼 획득합니다.'],

@@ -21,7 +21,7 @@
       <div class="ae-todo">
         ${tile('hub-ms','','list','임무',msBig,'',{cls:ms.ready?'ae-ready':'',bar:msBar,off:off('todo')})}
         ${tile('hub-dy','','flame','도전',dy,v.daily.streak?'연속 '+v.daily.streak+'일':'오늘의 도전',{cls:v.daily.done?'':'ae-new',off:off('daily')})}
-        ${R.tower==='co'?tile('','cotower','tower','함께 등반','함께','방의 모두가 같은 편',{}):tile('hub-tw','','tower','등반',tw,v.tower.floor?'이어서':v.tower.best?'최고 '+v.tower.best+'층':'첫 등반',{off:off('tower')})}
+        ${R.tower==='co'?tile('','cotower','tower','함께 등반','함께','방의 모두가 같은 팀',{}):tile('hub-tw','','tower','등반',tw,v.tower.floor?'이어서':v.tower.best?'최고 '+v.tower.best+'층':'첫 등반',{off:off('tower')})}
         ${tile('hub-st','','book','이야기','★ '+v.story.st,'/ '+v.story.sm,{off:off('story')})}
       </div>`; };
 
@@ -34,7 +34,7 @@
     const title=rnd||human||(c&&c.mon)?sub:safe(()=>c.name.split(', ')[0],sub);
     const grade=!rnd&&!human&&c&&!c.mon?c.grade+' · '+c.cls+(c.re?' · 재림':''):'';
     const lock=w==='foe'&&(!R.foe||human);
-    const tag=w==='me'?'나':raid?'보스':human?'상대 편 · 사람':'상대';
+    const tag=w==='me'?'나':raid?'보스':human?'상대 팀 · 사람':'상대';
     return h`<button type="button" class="${'ae-vs-slot '+w+(lock?' ae-view':'')}" data-a="${'pick-'+w}" aria-label="${tag+' · '+name+(lock?'':' · 눌러서 바꾼다')}"${lock&&!raid?raw(' aria-disabled="true"'):''}>
       <em class="ae-tag">${tag}</em><span class="ae-av"${col?raw(' style="--c:'+UI.esc(col)+'"'):''}>${ic(icon)}</span><b>${name}</b><small>${title}</small>${grade?h`<span class="ae-gr">${'◆ '+grade}</span>`:''}${n>=0?h`<span class="ae-st" aria-label="${'숙련 별 '+n+'개'}">${[0,1,2].map(i=>raw('<i class="'+(i<n?'on':'')+'">★</i>'))}</span>`:''}</button>`; };
   const vs=R=>h`<div class="ae-vs" id="ae-vs">${side('me',R)}<i class="ae-vs-x" aria-hidden="true">VS</i>${side('foe',R)}</div><p class="ae-hint">${R.foe?'칸을 누르면 싸울 캐릭터를 고른다':'내 캐릭터만 고른다 · 상대는 방장이 정한다'}</p>`;
@@ -60,7 +60,7 @@
 
   /* 누름: 나 · 상대 칸 → 옛 칸, 함께 등반 → 함께 탭의 「함께 등반」 */
   document.addEventListener('click',e=>{ const t=e.target&&e.target.closest?e.target.closest('#twcard [data-a]'):null; if(!t||t.disabled) return; const A=t.dataset.a;
-    if(A==='pick-me'||A==='pick-foe'){ if(t.getAttribute('aria-disabled')==='true'){ if(typeof toast==='function') toast(A==='pick-foe'&&t.querySelector('.ae-tag')&&/사람/.test(t.querySelector('.ae-tag').textContent)?'상대 편 캐릭터는 그 사람이 직접 고른다':'상대는 방장이 정한다',1800); return; }
+    if(A==='pick-me'||A==='pick-foe'){ if(t.getAttribute('aria-disabled')==='true'){ if(typeof toast==='function') toast(A==='pick-foe'&&t.querySelector('.ae-tag')&&/사람/.test(t.querySelector('.ae-tag').textContent)?'상대 팀 캐릭터는 그 사람이 직접 고른다':'상대는 방장이 정한다',1800); return; }
       if(UI.sheet&&!(A==='pick-foe'&&$('slot-foe')&&$('slot-foe').classList.contains('humanfoe'))){ UI.sheet.pick(A==='pick-me'?'me':'foe'); return; }
       const b=$(A==='pick-me'?'slot-me':'slot-foe'); if(b) b.click(); return; }
     if(A==='cotower'){ const b=$('n-qtower'); if(b) b.click(); } });

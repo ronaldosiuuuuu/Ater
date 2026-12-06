@@ -99,7 +99,7 @@ setTimeout(frStart,1500);
   const up=()=>{ try{ const sel=$('sel'),dock=document.querySelector('#sel .main>.dock'); if(!sel||sel.hidden||!dock||running) return; const s=typeof randShort==='function'?randShort():null,k=s?s.tm+':'+s.need+':'+s.have:'';
       let el=$('shortv'); if(k===sig&&(!!el===!!s)) return; sig=k; if(!s){ if(el) el.remove(); return; }
       if(!el){ el=document.createElement('div'); el.id='shortv'; dock.parentNode.insertBefore(el,dock); }
-      el.innerHTML='<b>지금 설정으로는 시작할 수 없다</b> · '+(s.tm?'상대':'우리')+' 편 빈칸 '+s.need+'개를 무작위로 채울 가진 캐릭터가 '+s.have+'명뿐이다.<br>칸을 직접 고르거나, 인원을 줄이거나, 뽑기로 캐릭터를 더 얻는다.<div class="row"><button type="button" id="short-bag">가방 · 뽑기</button><button type="button" id="short-1">1대1로</button></div>'; }catch(x){} };
+      el.innerHTML='<b>지금 설정으로는 시작할 수 없다</b> · '+(s.tm?'상대':'우리')+' 팀 빈칸 '+s.need+'개를 무작위로 채울 가진 캐릭터가 '+s.have+'명뿐이다.<br>칸을 직접 고르거나, 인원을 줄이거나, 뽑기로 캐릭터를 더 얻는다.<div class="row"><button type="button" id="short-bag">가방 · 뽑기</button><button type="button" id="short-1">1대1로</button></div>'; }catch(x){} };
   /* 4.0: 0.7초마다 엿보던 것을 사건으로. 고르는 칸 · 설정 · 가진 캐릭터 · 탭 · 싸움 끝 · 방이 바뀌면 한 번(같은 일 안에서는 한 번만) 맞춘다 */
   let t=0; const soon=()=>{ if(t) return; t=setTimeout(()=>{ t=0; up(); },0); };
   for(const ev of ['seldraw','sel','pf','page','fight','room','ready']) UI.on(ev,soon); soon();

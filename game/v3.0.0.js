@@ -207,7 +207,7 @@ function jwAfter(e,win){ jwCurE=e; const J=jwOf(),S=jwStat(e),nx=JWF.nx,N=JW.N,d
   /* 가호의 「이길 때 증표」 */ { const wg=jwSum(J.g).winGold|0; if(wg>0) TW.gold=(TW.gold|0)+wg; } if(S.goldWin>0) TW.gold=(TW.gold|0)+S.goldWin; if(tOf(e,'가중')>=2&&Math.random()<.3){ TW.gold=(TW.gold|0)+2; J.last.push("'업의 가중이 증표 2개로 돌아왔습니다.'"); }
   /* 끝난 뒤의 주시: 싸움 중에 보지 않은 존재 가운데 뽑는다. 그리고 싸움 중에 뜬 것과 한데 모은다(종합) */
   const endL=[]; { const C=jwCands(J,'',X,dollKey,S.fv),got=[]; for(let i=0;i<N.lines.length;i++){ if(!C.length||Math.random()>=N.lines[i]*(S.ids.has('n:세상에 외치는 소리')?2:1)) break; const b=jwPickW(C.filter(x=>!got.includes(x[0]))); if(!b) break; got.push(b); for(const s of jwSee(J,S,b,b.k&&b.k===dollKey?'doll':b.tr,dollKey)) endL.push(s); } }
-  { const seen=Object.keys(S.fv),head=J.last.splice(0),liveL=J.live.slice(-10); J.live=[]; if(seen.length&&twIds().includes('n:이야기꾼')) TW.gold=(TW.gold|0)+1; if(seen.length) J.last.push("'이번 싸움을 지켜본 존재 "+seen.length+(S.ivAll?' · 개입 '+S.ivAll+'회':'')+"'"); for(const s of head.concat(liveL,endL)) J.last.push(s);
+  { const seen=Object.keys(S.fv),head=J.last.splice(0),liveL=J.live.slice(-10); J.live=[]; if(seen.length&&twIds().includes('n:이야기꾼')) TW.gold=(TW.gold|0)+1; if(seen.length) J.last.push("'이번 전투를 지켜본 존재 "+seen.length+(S.ivAll?' · 개입 '+S.ivAll+'회':'')+"'"); for(const s of head.concat(liveL,endL)) J.last.push(s);
     for(const id of seen){ const b=JW.BY[id]; if(!b) continue; if(b.bad){ if(!J.hex&&Math.random()<N.badHex) J.hex=b.f; continue; }
       /* 시련: 성좌 · 영웅 · 전설이 가끔 건다 */ if(!J.tr&&(b.f==='성좌'||b.f==='영웅'||b.f==='전설'||hasK(JW.BTR,b.t))&&Math.random()<N.trial*(tOf(e,'위업')>=2?2:1)){ J.tr={by:b.id,k:JW.BTR[b.t]||jwPick(JW.TRFREE)}; J.last.push("'"+b.t+josa(b.t,'이/가')+" 당신에게 위업 재현의 시련을 부과합니다.'"); }
       /* 초대 */ if(!J.inv&&J.sp.length<N.sponsors&&!J.sp.includes(b.id)&&(J.fv[b.id]|0)>=N.invite-(S.ids.has('n:흐릿한 신격')?1:0)&&(J.g[b.id]|0)<N.tierMax) J.inv=b.id; } }
@@ -257,7 +257,7 @@ function jwHud(){ let h=$('jw-hud'),tr=null,mine=false; try{ if(running&&!over&&
     else if(k==='close') st='붙어 싸운 시간 '+Math.min(8,Math.floor(S.close))+' / 8초'; else if(k==='far') st='떨어져 싸운 시간 '+Math.min(8,Math.floor(S.far))+' / 8초'; else if(k==='comeback') st=S.cb?'조건을 채웠다 · 이기면 된다':S.minR<=.3?'체력을 60% 위로 되돌린다':'체력 30% 아래까지';
     else if(k==='heal') st='회복 '+Math.min(25,Math.round(S.heal*100))+' / 25%'; else if(k==='move') st='움직인 거리 '+Math.min(60,Math.round(S.dist))+' / 60칸'; else if(k==='basiconly'){ bad=S.cast>0; st=bad?'스킬을 썼다':'기본 공격만'; } else if(k==='quick10'){ const left=Math.ceil(10-now); bad=left<0; st=bad?'시간이 지났다':'남은 '+left+'초'; } else if(k==='full'){ bad=S.r0-S.minR>.001; st=bad?'체력을 잃었다':'체력을 잃지 않는다'; }
     { const C=JW.TR[k]&&JW.TR[k][4]; if(C){ const P=[]; for(const c of C){ const v=jwTV(c[0],S,me,now),pc=JWPCT.has(c[0]),f=x=>pc?Math.round(x*100)+'%':c[0]==='time'||c[0]==='close'||c[0]==='far'||c[0]==='idle'?Math.floor(x)+'초':c[0]==='dist'?Math.round(x)+'칸':String(Math.round(x)); if(JWUP.has(c[0])&&(c[1]==='<='||c[1]==='<')&&!jwCmp(v,c[1],c[2])) bad=true; P.push(JWTVN[c[0]]+' '+f(v)+(c[1]==='>='||c[1]==='>'?' / '+f(c[2]):' (≤'+f(c[2])+')')); } st=P.join(' · '); } }
-    txt=(bad?'시련 실패 · ':'시련 「'+nm+'」 · ')+st; } else txt='시련 「'+nm+'」 · '+jwTrialText(tr.k).replace('다음 싸움','이 싸움');
+    txt=(bad?'시련 실패 · ':'시련 「'+nm+'」 · ')+st; } else txt='시련 「'+nm+'」 · '+jwTrialText(tr.k).replace('다음 전투','이 전투');
   { const y=jwTop(); if(y){ const v=(y+6)+'px'; if(h._top!==v){ h._top=v; h.style.top=v; } } } if(h.textContent!==txt) h.textContent=txt; if(h._bad!==bad){ h._bad=bad; h.classList.toggle('bad',bad); } if(h.hidden) h.hidden=false; }
 /* 싸움 중에 뜨는 주시 줄(화면 오른쪽 위). 방장 · 혼자는 제 표시에서, 손님은 방장이 알려 준 것에서 읽는다 */
 const JWT={n:0,stale:null,run:false,al:new Set()};
@@ -301,7 +301,7 @@ function jwBlock(J,guest){ const box=jwEl('div','jw-box'); box.id='jw-box'; if(g
     for(const el of sysL) box.appendChild(el); let cut=Math.min(seeL.length,6); if(cut<seeL.length&&seeL[cut].classList.contains('q')) cut++; for(const el of seeL.slice(0,cut)) box.appendChild(el);
     if(seeL.length>cut){ const d=jwEl('details','jw-more'),sm=jwEl('summary','','나머지 알림 '+(seeL.length-cut)+'줄 보기'); d.appendChild(sm); for(const el of seeL.slice(cut)) d.appendChild(el); box.appendChild(d); } }
   if(J.tr){ const b=JW.BY[J.tr.by],t=jwEl('div','jw-tr'); t.append(jwEl('b','',"위업 재현의 시련 · "+b.t),document.createElement('br'),'「'+(JW.TR[J.tr.k]||JW.TR.fast)[0]+'」',document.createElement('br'),'조건 : '+jwTrialText(J.tr.k),document.createElement('br'),'보상 : '+JW.trReward(J.tr.k)+' · '+b.t+'의 호감'); box.appendChild(t); }
-  if(J.hex) box.appendChild(jwEl('div','ln','· '+J.hex+'의 훼방: 다음 싸움 상대의 체력 +'+Math.round(JW.N.hexHp*100)+'% · 이기면 증표 '+JW.N.hexGold+'개'));
+  if(J.hex) box.appendChild(jwEl('div','ln','· '+J.hex+'의 훼방: 다음 전투 상대의 체력 +'+Math.round(JW.N.hexHp*100)+'% · 이기면 증표 '+JW.N.hexGold+'개'));
   if(J.inv){ const b=JW.BY[J.inv],op=JW.OPP[b.f]; box.appendChild(jwCard(b,(J.g[b.id]|0)+1,null,null,'초대를 받으면 이 가호를 받고, 부름에 늘 나온다(한 등반에 '+JW.N.sponsors+'명까지)'+(op?' · '+op+'의 존재들이 못마땅해한다':''))); const r=jwEl('div','jw-row'),y=jwEl('button','ghost','초대를 받는다'),n=jwEl('button','ghost','받지 않는다'); y.type=n.type='button'; y.dataset.jw='inv:1'; n.dataset.jw='inv:0'; r.append(y,n); box.appendChild(r); }
   if(J.call){ box.appendChild(jwEl('div','ln','부름 · 가호를 하나 고른다')); J.call.forEach((id,i)=>{ const b=JW.BY[id],fv=J.fv[id]|0; box.appendChild(jwCard(b,(J.g[id]|0)+1,'data-jw','call:'+i,(J.sp.includes(id)?'나를 초대한 존재':fv?'호감 '+fv:'처음 보는 존재'))); }); const s=jwEl('button','ghost','건너뛴다'); s.type='button'; s.dataset.jw='call:-1'; s.style.cssText='width:100%;margin:2px 0 0'; box.appendChild(s); }
   if(nG||J.sp.length){ const m=jwEl('button','ghost','가호 '+nG+'개'+(J.sp.length?' · 나를 초대한 존재 '+J.sp.length:'')+' 보기'); m.type='button'; m.dataset.jw='view'; m.style.cssText='width:100%;margin:6px 0 0;min-height:40px;font-size:13px'; box.appendChild(m); }
@@ -319,7 +319,7 @@ function jwView(J){ let v=$('jwv'); if(!v){ v=document.createElement('div'); v.c
 function jwDex(){ jwFonts(); let v=$('jwv'); if(!v){ v=document.createElement('div'); v.className='overlay'; v.id='jwv'; document.body.appendChild(v); } const w=jwEl('div','wrap'),met=Object.keys(JWR.seen).length; w.innerHTML=head('WATCHERS','주시 도감','만난 존재 '+met+' / '+JW.B.length);
   for(const f of JW.F){ const L=JW.B.filter(b=>b.f===f),m=L.filter(b=>JWR.seen[b.id]); const h=jwEl('h2','',f+' '); h.appendChild(jwEl('small','',m.length+' / '+L.length)); w.appendChild(h); const box=jwEl('div','');
     for(const b of L.slice().sort((a,c)=>(JWR.seen[c.id]|0)-(JWR.seen[a.id]|0))){ const n=JWR.seen[b.id]|0,c=jwEl(n?'button':'span','jw-chip'+(n?' jf'+JW.F.indexOf(f):''),n?b.t+' '+n:'???'); if(n){ c.type='button'; c.dataset.jw='dex:'+b.id; c.style.cssText='background:none;cursor:pointer'; } c.style.setProperty('--c',n?JW.FCOL[f]:'var(--line)'); box.appendChild(c); } w.appendChild(box); }
-  const info=jwEl('div',''); info.id='jw-dexinfo'; w.appendChild(info); w.appendChild(jwEl('p','note','등반에서 싸움을 이기면 지켜보던 존재가 알림을 남긴다. 만난 존재의 이름을 누르면 가호가 보인다.'));
+  const info=jwEl('div',''); info.id='jw-dexinfo'; w.appendChild(info); w.appendChild(jwEl('p','note','등반에서 전투를 이기면 지켜보던 존재가 알림을 남긴다. 만난 존재의 이름을 누르면 가호가 보인다.'));
   const d=jwEl('div','dock'),x=jwEl('button','ghost','닫기'); x.type='button'; x.dataset.jw='close'; d.appendChild(x); w.appendChild(d); v.replaceChildren(w); v.hidden=false; v.scrollTop=0; }
 /* 내 정보의 주시 도감 칸(#jw-dexb)은 ui/screens/me.js가 그린다(4.0.0) */
 document.addEventListener('click',e=>{ const b=e.target&&e.target.closest&&e.target.closest('[data-jw]'); if(!b) return; const v=b.dataset.jw; e.stopPropagation();
@@ -337,15 +337,15 @@ document.addEventListener('click',e=>{ const b=e.target&&e.target.closest&&e.tar
    새 시너지의 효과는 위의 싸움 시작 겹과 jwLive · jwIvTry · jwAfter에 들어 있다(tOf로 단계를 본다). 점수는 아래 권능과 문장이 준다.
    새 권능은 레벨이 없다(PLFLAT). 주는 피해를 올리는 것은 등반의 합적용에 들게 한 번 감싼다 */
 { const pu=potUse; potUse=function(i,u){ let b0=0,who=null; try{ who=u||me; if(!NET.client&&who&&twOn()){ const B=twBagOf(who); b0=((B&&B.pot)||[]).reduce((a,q)=>a+(q.n|0),0); } }catch(x){} const r=pu.apply(this,arguments); try{ if(!NET.client&&who&&twOn()){ const B=twBagOf(who),b1=((B&&B.pot)||[]).reduce((a,q)=>a+(q.n|0),0); if(b1<b0) jwStat(who).pot++; } }catch(x){} return r; }; }
-for(const d of [['주시','성향',[2,4],['싸움 중 주시 알림이 뜨면 6초 동안 주는 피해 +10%','주시 알림이 뜰 확률 2배 · 알림이 뜰 때마다 체력 3% 회복']],
-  ['위업','성향',[2,3],['위업 재현의 시련이 걸린 싸움에서 주는 피해 +12% · 받는 피해 -8%','시련이 걸릴 확률 2배 · 시련을 넘으면 보상 2배']],
-  ['후원','성향',[2,4],['가진 가호 하나마다 최대 체력 +2%(최대 +12%)','개입을 받을 확률 2배 · 한 싸움에 이로운 개입을 한 번 더 받는다']]]){
+for(const d of [['주시','성향',[2,4],['전투 중 주시 알림이 뜨면 6초 동안 주는 피해 +10%','주시 알림이 뜰 확률 2배 · 알림이 뜰 때마다 체력 3% 회복']],
+  ['위업','성향',[2,3],['위업 재현의 시련이 걸린 전투에서 주는 피해 +12% · 받는 피해 -8%','시련이 걸릴 확률 2배 · 시련을 넘으면 보상 2배']],
+  ['후원','성향',[2,4],['가진 가호 하나마다 최대 체력 +2%(최대 +12%)','개입을 받을 확률 2배 · 한 전투에 이로운 개입을 한 번 더 받는다']]]){
   if(hasK(SY,d[0])) continue; SYDEF.push(d); SY[d[0]]={name:d[0],group:d[1],tiers:d[2],tx:d[3]}; SYN_NAMES.push(d[0]);
   POWERS['sg:'+d[0]]=Object.assign(modHooks({deal:2}),{name:d[0]+'의 문장',lv:4,tier:'4',src:'3.2',syn:[d[0]],text:'「'+d[0]+'」 시너지 1점.\n주는 모든 피해 2% 증가.'}); }
 { const made=['sg:주시','sg:위업','sg:후원'],N=(name,lv,syn,mods,text,hooks)=>{ const base=mods?modHooks(mods):{}; POWERS['n:'+name]=Object.assign(base,hooks||{},{name,lv,tier:String(lv),src:'3.2',syn,text:[base.text,text].filter(Boolean).join('\n')}); made.push('n:'+name); };
   N('지켜보는 눈',2,['주시'],{deal:3});
-  N('이야기꾼',4,['주시'],null,'싸움을 이겼을 때 그 싸움을 지켜본 존재가 있으면 증표 +1.');
-  N('관심의 무게',5,['주시','맹공'],null,'이번 싸움에서 주시 알림이 뜬 횟수마다 주는 피해 3% 증가. (최대 12%)',{modDeal:(e,t,a)=>a*(1+Math.min(.12,.03*jwStat(e).live))});
+  N('이야기꾼',4,['주시'],null,'전투를 이겼을 때 그 전투를 지켜본 존재가 있으면 증표 +1.');
+  N('관심의 무게',5,['주시','맹공'],null,'이번 전투에서 주시 알림이 뜬 횟수마다 주는 피해 3% 증가. (최대 12%)',{modDeal:(e,t,a)=>a*(1+Math.min(.12,.03*jwStat(e).live))});
   N('시련의 흉터',3,['위업'],{take:4});
   N('위업의 계승자',6,['위업','역경'],null,'시련을 넘을 때마다 기본 공격 피해 +1. (최대 +8)',{modDeal:(e,t,a,l,o)=>o&&o.basic&&!o.amp?a+twGrow('n:위업의 계승자',e):a});
   N('재현',7,['위업','연마'],null,'궁극기를 쓰면 8초 동안 스킬 피해 20% 증가.',{onCast(e,sl,P){ if(sl==='ult'&&P) P.u=now+8; },modDeal:(e,t,a,l,o,P)=>P&&P.u>now&&!(o&&(o.basic||o.amp))?a*1.2:a});
@@ -356,17 +356,17 @@ for(const d of [['주시','성향',[2,4],['싸움 중 주시 알림이 뜨면 6�
   N('흐릿한 재현',7,['연격','위업'],null,'기본 공격 10번마다 기본 공격의 200%만큼 추가 피해.',{basic(e,t,P){ if(!P) return; P.n=(P.n||0)+1; if(P.n>=10){ P.n=0; if(t&&!t.dead) damage(e,t,e.atk*2,'흐릿한 재현',{amp:true}); } }});
   N('눈 밖의 걸음',9,['주시'],{deal:6},'못마땅해하는 존재의 해로운 개입을 받지 않는다.');
   /* 3.3.0: 시너지 다섯(혼돈 · 이계 · 희망 · 절망 · 가중)과 권능 스물셋. 이름은 원문의 낱말(파편 · 가중치 · 번제 · 칭호 · 권능 이름)에서 가져왔다 */
-  for(const d of [['혼돈','힘',[2,4],['싸움마다 주는 피해 +0~14% 가운데 무작위','내 체력 30% 아래에서 받는 피해 -15% · 매초 체력 1% 회복']],
-    ['이계','힘',[2,4],['싸움을 시작하고 5초 뒤 가장 가까운 상대가 3초 동안 받는 피해 +15%','그 뒤로도 12초마다 되풀이된다']],
-    ['희망','성향',[2,4],['내 체력이 70% 이상일 때 주는 피해 +10%','싸움마다 한 번, 체력이 30% 아래로 떨어지면 최대 체력의 15% 회복']],
+  for(const d of [['혼돈','힘',[2,4],['전투마다 주는 피해 +0~14% 가운데 무작위','내 체력 30% 아래에서 받는 피해 -15% · 매초 체력 1% 회복']],
+    ['이계','힘',[2,4],['전투를 시작하고 5초 뒤 가장 가까운 상대가 3초 동안 받는 피해 +15%','그 뒤로도 12초마다 되풀이된다']],
+    ['희망','성향',[2,4],['내 체력이 70% 이상일 때 주는 피해 +10%','전투마다 한 번, 체력이 30% 아래로 떨어지면 최대 체력의 15% 회복']],
     ['절망','성향',[2,4],['잃은 체력 10%마다 주는 피해 +2%','내 체력 30% 아래에서 스킬 재사용 대기시간이 30% 빨리 돈다']],
-    ['가중','성향',[2,3],['적을 쓰러뜨릴 때마다 그 싸움 동안 주는 피해 +4%(최대 +16%)','싸움을 이기면 30% 확률로 증표 +2']]]){
+    ['가중','성향',[2,3],['적을 쓰러뜨릴 때마다 그 전투 동안 주는 피해 +4%(최대 +16%)','전투를 이기면 30% 확률로 증표 +2']]]){
     if(hasK(SY,d[0])) continue; SYDEF.push(d); SY[d[0]]={name:d[0],group:d[1],tiers:d[2],tx:d[3]}; SYN_NAMES.push(d[0]); POWERS['sg:'+d[0]]=Object.assign(modHooks({deal:2}),{name:d[0]+'의 문장',lv:4,tier:'4',src:'3.3',syn:[d[0]],text:'「'+d[0]+'」 시너지 1점.\n주는 모든 피해 2% 증가.'}); made.push('sg:'+d[0]); }
   N('희망의 파편',3,['희망'],{heal:10});
   N('절망의 파편',3,['절망'],{brave:8});
-  N('여명',5,['희망','성광'],null,'싸움을 시작할 때 최대 체력의 8%만큼 보호막을 얻는다.');
+  N('여명',5,['희망','성광'],null,'전투를 시작할 때 최대 체력의 8%만큼 보호막을 얻는다.');
   N('밤하늘',5,['절망','심연'],null,'내 체력이 50% 이하일 때 준 피해의 4%만큼 체력을 회복한다.',{onDeal(e,t,a,l,o){ if(a>0&&!(o&&o.amp)&&e.hp<=e.max*.5) heal(e,a*.04,true); }});
-  N('번제',7,['절망','화염'],null,'싸움을 시작할 때 최대 체력의 10%를 잃고, 그 싸움 동안 주는 피해 14% 증가.');
+  N('번제',7,['절망','화염'],null,'전투를 시작할 때 최대 체력의 10%를 잃고, 그 전투 동안 주는 피해 14% 증가.');
   N('업의 가중',4,['가중'],{killheal:12});
   N('모든 세상에 내걸린 업',7,['가중','사냥'],null,'적을 쓰러뜨릴 때마다 30% 확률로 이번 등반 동안 주는 피해 1% 증가. (최대 10%)',{onKill(e){ if(Math.random()<.3&&twGrowAdd('n:모든 세상에 내걸린 업',1,10,e)) say(e,'가중 +1','#e3c377'); },modDeal:(e,t,a)=>a*(1+twGrow('n:모든 세상에 내걸린 업',e)/100)});
   N('원형',6,['가중','강철'],null,'낀 장비 하나마다 주는 피해 2% 증가 · 받는 피해 1% 감소.');
@@ -375,17 +375,17 @@ for(const d of [['주시','성향',[2,4],['싸움 중 주시 알림이 뜨면 6�
   N('뒤섞인 운명',8,['혼돈'],null,'스킬을 쓸 때 15% 확률로 그 스킬의 재사용 대기시간이 절반이 된다.',{onCast(e,sl){ if(sl==='b'||sl==='crouch'||sl==='jump'||sl==='ult') return; if(Math.random()<.15&&e.cd[sl]>0){ e.cd[sl]*=.5; say(e,'뒤섞임','#d08cff'); } }});
   N('이계의 영혼',5,['이계'],{ten:15});
   N('이계의 균열',7,['이계','속박'],null,'기본 공격이 8% 확률로 상대를 0.6초 동안 묶는다.',{onDeal(e,t,a,l,o){ if(o&&o.basic&&!o.amp&&t&&!t.dead&&Math.random()<.08) add(t,'root',.6,0,{by:e}); }});
-  N('눈을 뜬 자',6,['이계','주시'],null,'싸움 중 주시 알림이 뜰 때마다 모든 재사용 대기시간 1초 감소.');
+  N('눈을 뜬 자',6,['이계','주시'],null,'전투 중 주시 알림이 뜰 때마다 모든 재사용 대기시간 1초 감소.');
   N('희미한 빛',3,['성좌','주시'],null,'성좌의 눈에 두 배로 잘 띈다.');
   N('모험가',3,['선봉','주시'],null,'영웅과 전설의 눈에 두 배로 잘 띈다. 혼돈과 이계는 지켜보지 않는다.');
   N('신성지체',6,['성좌','철벽'],{take:5,ten:10});
   N('궤성흔',8,['성좌','역경'],null,'해로운 상태에 걸리면 2초 동안 받는 피해 20% 감소.',{onStatus(e,k,t){ e._gsh=now+2; return t; },modTake:(e,src,a)=>src!==e&&a>0&&e._gsh>now?a*.8:a});
   N('열두 위업의 그림자',4,['위업'],null,'시련을 넘지 못하고 이겨도 증표 4개를 얻는다.');
-  N('만계의 메아리',4,['주시','후원'],null,'한 싸움에 주시 알림이 한 줄 더 뜰 수 있다.');
-  N('세상에 외치는 소리',2,['주시'],null,'싸움이 끝난 뒤 주시 알림이 뜰 확률이 2배가 된다.');
+  N('만계의 메아리',4,['주시','후원'],null,'한 전투에 주시 알림이 한 줄 더 뜰 수 있다.');
+  N('세상에 외치는 소리',2,['주시'],null,'전투가 끝난 뒤 주시 알림이 뜰 확률이 2배가 된다.');
   N('거대한 그릇',9,['후원'],null,'가진 가호가 모두 한 단계 높게 듣는다. (가장 높은 단계는 그대로)');
   N('흐릿한 신격',8,['성좌','후원'],null,'초대에 필요한 호감이 1 줄어든다.');
-  N('흐릿한 악성',8,['절망','후원'],null,'반목이 걸린 싸움에서 주는 피해 15% 증가.');
+  N('흐릿한 악성',8,['절망','후원'],null,'반목이 걸린 전투에서 주는 피해 15% 증가.');
   for(const id of made){ const P=POWERS[id]; if(id.slice(0,3)!=='sg:') PLFLAT.add(id); if(typeof P.modDeal==='function'){ const f=P.modDeal; P.modDeal=function(e,x,amt){ const r=f.apply(this,arguments); if(typeof r!=='number'||typeof amt!=='number') return r; if(e&&e._addOn&&amt>0){ e._addD+=(r-amt)/amt; return amt; } return r; }; } } }
 
 /* 3.4.0: 시너지마다 연계 효과(1단계부터)와 눈여겨보는 존재를 시너지 설명에 붙인다 */

@@ -48,10 +48,10 @@
     const chip=p=>{ const isMe=p===me,tl=safe(()=>(p.host&&NET.host?[sel.al[0],sel.al[1]]:(p.tag||[])).filter(x=>x&&CH[x]),[]);
       const sub=pDisp(p)+(tg?' + '+(tl.length?tl.map(cname).join(' + '):'무작위 둘'):'');
       const st=p.host?h`<em class="ae-pst host">방장</em>`:isMe&&guest&&!sh?h`<button type="button" class="${'ae-pst ae-rdy'+(p.ready?' on':'')}" data-a="ready" aria-pressed="${p.ready?'true':'false'}">${p.ready?'✔ 준비':'준비하기'}</button>`:h`<em class="${'ae-pst'+(p.ready?' ok':'')}">${p.ready?'✔ 준비':'준비 중'}</em>`;
-      const ctl=host&&!p.host?h`<span class="ae-pctl"><button type="button" class="ae-chip" data-a="team" data-pid="${String(p.pid||'')}">${ic('swap')}<span>${p.team===my?'상대 편으로':'우리 편으로'}</span></button><button type="button" class="ae-chip ae-kick" data-a="kick" data-pid="${String(p.pid||'')}">강퇴</button></span>`:'';
+      const ctl=host&&!p.host?h`<span class="ae-pctl"><button type="button" class="ae-chip" data-a="team" data-pid="${String(p.pid||'')}">${ic('swap')}<span>${p.team===my?'상대 팀으로':'우리 팀으로'}</span></button><button type="button" class="ae-chip ae-kick" data-a="kick" data-pid="${String(p.pid||'')}">강퇴</button></span>`:'';
       return h`<li class="${'ae-pc'+(isMe?' me':'')+(p.host||p.ready?' ok':'')}"><span class="ae-pav" aria-hidden="true">${ic(p.host?'crown':'person')}</span><span class="t"><b>${(p.name||'손님')+(isMe?' · 나':'')}</b><small>${sub}</small></span>${st}${ctl}</li>`; };
     const grp=t=>{ const L=safe(()=>NET.players.filter(p=>p.team===t),[]),cpu=H.m===6?(t===my?'':'보스'+(H.mon?' · '+H.mon:'')):'빈자리는 컴퓨터가 채운다';
-      return h`<div class="${'ae-pg'+(t!==my?' foe':'')}"><em>${t===my?'우리 편':'상대 편'}</em>${L.length?h`<ul>${L.map(chip)}</ul>`:h`<p class="ae-pcpu">${cpu||'아직 없다'}</p>`}</div>`; };
+      return h`<div class="${'ae-pg'+(t!==my?' foe':'')}"><em>${t===my?'우리 팀':'상대 팀'}</em>${L.length?h`<ul>${L.map(chip)}</ul>`:h`<p class="ae-pcpu">${cpu||'아직 없다'}</p>`}</div>`; };
     return h`${grp(my)}${grp(1-my)}`; };
 
   /* ━━━━ 방장이 정한 판 ━━━━ 글이 바뀌면 잠깐 「바뀜」을 단다(손님에게 특히) */
@@ -113,8 +113,8 @@
     on.insertBefore(head,on.firstChild);
     const ppl=mk('div','ae-ppl'); ppl.dataset.part='ppl'; head.after(ppl);
     const sum=mk('div','ae-nsum'); sum.dataset.part='sum'; ppl.after(sum);
-    const q=$('n-quick'); if(q){ sum.after(q); const row=q.querySelector('.row'); if(row&&!row.querySelector('[data-a="qa"]')) row.insertAdjacentHTML('afterbegin',UI.h`<button type="button" data-a="qa" data-qa="split">편 고루 나누기</button><button type="button" data-a="qa" data-qa="same">모두 같은 편</button>`); }
-    const tm=$('n-team'); if(tm){ const h2=tm.previousElementSibling; if(h2&&h2.tagName==='H2') h2.textContent='방장과 같은 편으로 할까'; const b=tm.querySelectorAll('button'); if(b[0]) b[0].textContent='방장과 한 편'; if(b[1]) b[1].textContent='방장과 맞선다'; }
+    const q=$('n-quick'); if(q){ sum.after(q); const row=q.querySelector('.row'); if(row&&!row.querySelector('[data-a="qa"]')) row.insertAdjacentHTML('afterbegin',UI.h`<button type="button" data-a="qa" data-qa="split">팀 고루 나누기</button><button type="button" data-a="qa" data-qa="same">모두 같은 팀</button>`); }
+    const tm=$('n-team'); if(tm){ const h2=tm.previousElementSibling; if(h2&&h2.tagName==='H2') h2.textContent='방장과 같은 팀으로 할까'; const b=tm.querySelectorAll('button'); if(b[0]) b[0].textContent='방장과 한 팀'; if(b[1]) b[1].textContent='방장과 맞선다'; }
     const ch=mk('div','ae-card ae-nchat'); ch.innerHTML=UI.h`<div class="ae-sech"><h2>채팅</h2><button type="button" class="ae-chip" data-a="chat-all">${ic('chat')}<span>모두 보기</span></button></div><div class="ae-clog" data-part="log" aria-live="polite"></div><div class="ae-cq">${quickHTML()}</div><div class="row ae-cin"><input type="text" id="ae-nc-in" maxlength="80" placeholder="하고 싶은 말 · Enter로 보낸다" autocomplete="off" enterkeyhint="send" aria-label="채팅 쓰기"><button type="button" data-a="chat-go">보내기</button></div>`;
     (q||sum).after(ch);
     /* 옛 명단(#n-list)과 그 둘레(준비 줄 #n-rdyrow · 안내 #n-lhint)는 숨은 그릇에 넣어 둔다: 내보내기 · 편 바꾸기는 새 사람 칸이 이 노드를 눌러 맡긴다 */
@@ -155,7 +155,7 @@
   const actsHTML=()=>{ const R=role(),guest=R==='guest',me=mine(),ready=!!(me&&me.ready),n=safe(()=>NET.players.length,0);
     return h`${guest?h`<button type="button" class="${ready?'ghost':'go'}" data-a="ready">${ready?'✔ 준비 완료 · 눌러서 취소':'준비하기'}</button>`:''}
       ${!guest&&n<2?h`<button type="button" class="go" data-a="invite">${ic('useradd')}<span>초대 링크 보내기</span></button>`:''}
-      ${!guest&&n>1?h`<div class="ae-qa" role="group" aria-label="방장 빠른 설정">${[['split','편 고루 나누기'],['same','모두 같은 편'],['raid','함께 레이드'],['tower','함께 등반']].map(([k,t])=>h`<button type="button" class="ghost" data-a="qa" data-qa="${k}">${t}</button>`)}</div>`:''}
+      ${!guest&&n>1?h`<div class="ae-qa" role="group" aria-label="방장 빠른 설정">${[['split','팀 고루 나누기'],['same','모두 같은 팀'],['raid','함께 레이드'],['tower','함께 등반']].map(([k,t])=>h`<button type="button" class="ghost" data-a="qa" data-qa="${k}">${t}</button>`)}</div>`:''}
       <button type="button" class="ghost" data-a="pick-me">${ic('person')}<span>내 캐릭터 바꾸기</span></button>
       <button type="button" class="ghost" data-a="to-net">${ic('people')}<span>함께 탭으로</span></button>
       <button type="button" class="ghost ae-nleave" data-a="leave">방 나가기</button>`; };

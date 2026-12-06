@@ -76,7 +76,7 @@
   const isCls=v=>ORD().includes(v);
   const fLab=()=>{ const g=gfv(),a=[]; if(g!=='전체') a.push(g); if(isCls(D.view)) a.push(D.view); return a.join(' · ')||'필터'; };
   const tools=()=>{ const g=gfv();
-    return h`<div class="ae-dex-tools"><label class="ae-dex-q" id="ae-dex-q" aria-label="찾기">${ic('search')}</label><button type="button" class="${'ae-btn ae-btn--ghost ae-dex-f'+(g!=='전체'||isCls(D.view)?' on':'')}" data-a="dex-f" aria-label="필터 · 무작위">${ic('list')}<span>${fLab()}</span></button></div>`; };
+    return h`<div class="ae-dex-tools"><label class="ae-dex-q" id="ae-dex-q" aria-label="검색">${ic('search')}</label><button type="button" class="${'ae-btn ae-btn--ghost ae-dex-f'+(g!=='전체'||isCls(D.view)?' on':'')}" data-a="dex-f" aria-label="필터 · 무작위">${ic('list')}<span>${fLab()}</span></button></div>`; };
 
   /* ── 그리기 ── 칸이 바뀐 곳만(글이 같으면 그대로 둔다) */
   const put=(el,html)=>{ if(!el) return; const s=String(html); if(el.__h!==s){ el.__h=s; el.innerHTML=UI.h`${html}`; } };   /* html은 UI.h로 만든 것(그대로 지나간다). 날글이면 esc된다 */
@@ -85,7 +85,7 @@
     d.innerHTML=UI.h`<div id="ae-dex-h"></div><div id="ae-dex-t"></div><div id="ae-dex-c"></div><div class="ae-dex-undo" id="ae-dex-undo" hidden></div><div class="ae-grid" id="ae-grid" role="list" aria-label="캐릭터"></div><p class="ae-dex-empty" id="ae-dex-e" hidden></p>`;
     const ro=$('roster'); if(ro&&ro.parentNode===s) ro.after(d); else s.insertBefore(d,s.firstChild);   /* 팀원 칸 줄(#roster) 바로 아래 */
     put($('ae-dex-t'),tools());
-    const q=$('q'),lab=$('ae-dex-q'); if(q&&lab){ lab.appendChild(q); q.placeholder='이름 · 초성 · 직업군으로 찾기'; }   /* 옛 찾기 칸(보상 코드도 여기서 받는다)을 그대로 옮긴다 */
+    const q=$('q'),lab=$('ae-dex-q'); if(q&&lab){ lab.appendChild(q); q.placeholder='이름 · 초성 · 직업군으로 검색'; }   /* 옛 찾기 칸(보상 코드도 여기서 받는다)을 그대로 옮긴다 */
     return d; };
   const draw=()=>{ const d=ensure(); if(!d) return; const pick=inPick(),V=UI.vm.dexVM();
     d.classList.toggle('in-pick',pick);
@@ -138,7 +138,7 @@
     return h`<div class="wrap"><div class="ae-sh"><b>필터 · 무작위</b><span>${'등급 '+g+' · 직업군 '+(isCls(D.view)?D.view:'전체')}</span><button type="button" class="tb-ic" data-a="dexv-x" aria-label="닫기">${ic('x')}</button></div>
       <section class="ae-ss"><h3>등급</h3><div class="ae-dex-chips wrapc" role="group" aria-label="등급">${GRADES.map(x=>h`<button type="button" class="${'ae-chip'+(g===x?' on':'')}" data-gf="${x}" aria-pressed="${String(g===x)}"><span>${x}</span></button>`)}</div></section>
       <section class="ae-ss"><h3>직업군</h3><div class="ae-dex-chips wrapc" role="group" aria-label="직업군">${['전체'].concat(safe(()=>UI.vm.dexVM().CLS.filter(c=>UI.vm.dexVM().by[c].all),ORD())).map(x=>{ const on=x==='전체'?!isCls(D.view):D.view===x; return h`<button type="button" class="${'ae-chip'+(on?' on':'')}" data-cf="${x}" aria-pressed="${String(on)}">${x==='전체'?'':ic(CLSI[x]||'person')}<span>${x}</span></button>`; })}</div></section>
-      <section class="ae-ss"><h3>무작위로 고르기</h3><p class="ae-note">고르면 이름이 가려지고, 싸움이 시작될 때 정해진다.</p><div class="ae-dexv-row">
+      <section class="ae-ss"><h3>무작위로 선택</h3><p class="ae-note">고르면 이름이 가려지고, 전투가 시작될 때 정해진다.</p><div class="ae-dexv-row">
         <button type="button" class="ae-btn ae-btn--ghost" data-a="rme">${ic('dice')}<span>내 캐릭터 무작위</span></button>
         ${R.foe&&!safe(()=>RAID(),false)?h`<button type="button" class="ae-btn ae-btn--ghost" data-a="rfoe">${ic('dice')}<span>상대 무작위</span></button>`:''}
         ${tp?h`<button type="button" class="ae-btn ae-btn--ghost" data-a="rclr">이 칸을 무작위로</button>`:''}</div></section>

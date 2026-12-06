@@ -24,7 +24,7 @@ function josa(w,p){ var a=p.split('/'),s=String(w==null?'':w).replace(/[^가-힣
       setTimeout(function(){ location.reload(); },800); return; }
     if(css) return;
     d=document.createElement('dialog'); d.setAttribute('role','alert');
-    p=document.createElement('p'); p.textContent='새 판 파일을 다 받지 못했다. 인터넷에 이어지면 저절로 다시 연다.';
+    p=document.createElement('p'); p.textContent='새 버전 파일을 다 받지 못했다. 인터넷에 이어지면 자동으로 다시 연다.';
     k=document.createElement('button'); k.type='button'; k.textContent='다시 열기'; k.addEventListener('click',go);
     d.appendChild(p); d.appendChild(k); document.body.appendChild(d);
     try{ d.showModal(); }catch(x){ d.setAttribute('open',''); document.body.insertBefore(d,document.body.firstChild); try{ scrollTo(0,0); }catch(y){} }

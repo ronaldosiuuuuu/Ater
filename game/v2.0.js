@@ -27,7 +27,7 @@ const SYDEF=[
  ['화염','힘',[2,4,6,8],['타격마다 화상 3초(초당 기본 공격의 20%)','화상 초당 40%','화상 초당 60% · 화상 입은 적이 쓰러지면 3칸 폭발(기본 공격의 100%)','화상 초당 100% · 폭발이 화상을 다시 건다']],
  ['뇌전','힘',[2,4],['기본 공격 5번째마다 번개가 셋에게 튄다(기본 공격의 80%)','3번째마다 + 스킬 「섬전의 벼락」: 앞 5칸 자리의 둘레 3칸에 기본 공격의 200% 피해 (재사용 대기시간 12초)']],
  ['질풍','힘',[2,4,6,8],['이동속도 +6%','이동속도 +12%','이동속도 +18% · 움직이는 동안 받는 피해 -10%','이동속도 +25% · 움직이는 동안 받는 피해 -20%']],
- ['성좌','힘',[3,5],['싸움마다 별자리 축복 하나(주는 피해 +10% · 받는 피해 -10% · 매초 최대 체력의 1% 회복 · 이동속도 +10% 가운데)','축복 둘 · 효과 1.5배']],
+ ['성좌','힘',[3,5],['전투마다 별자리 축복 하나(주는 피해 +10% · 받는 피해 -10% · 매초 최대 체력의 1% 회복 · 이동속도 +10% 가운데)','축복 둘 · 효과 1.5배']],
  ['심연','힘',[2,4],['매초 최대 체력의 0.3%를 잃는 대신 주는 피해 +12%','매초 0.6%를 잃고 주는 피해 +25% · 준 피해의 5% 회복']],
  ['세계수','힘',[2,4],['매초 최대 체력의 0.8% 회복','스킬 「세계수 묘목」: 8초간 둘레 4칸의 나와 아군이 매초 최대 체력의 3% 회복 (재사용 25초)']],
  ['강철','힘',[2,4,6,8],['기본 공격 피해 +10%','전투 시작 때 포탑 하나(초당 기본 공격의 15%)','포탑 둘','포탑 셋 · 내 기본 공격을 따라 쏜다']],
@@ -39,7 +39,7 @@ const SYDEF=[
  ['연마','성향',[2,4,6,8],['재사용 대기시간이 6% 빨리 돈다','12% 빨리 돈다','20% 빨리 돈다 · 스킬을 쓰면 다음 기본 공격 +50%','30% 빨리 돈다 · 다음 기본 공격 +100% · 스킬을 쓰면 20% 확률로 그 스킬의 재사용 대기시간이 절반']],
  ['연격','성향',[2,4,6,8],['기본 공격 4번째마다 기본 공격의 35% 추가 피해','70% 추가 피해','120% 추가 피해','3번째마다 170% 추가 피해']],
  ['사냥','성향',[2,4],['체력 40% 이하인 적에게 주는 피해 +15%','+32% · 쓰러뜨리면 잃은 체력의 8%를 더 회복(기본 회복에 더해)']],
- ['역경','성향',[2,4],['내 체력 35% 이하일 때 받는 피해 -10%','-20% · 싸움마다 한 번 체력 1로 버티고 2초 무적']],
+ ['역경','성향',[2,4],['내 체력 35% 이하일 때 받는 피해 -10%','-20% · 전투마다 한 번 체력 1로 버티고 2초 무적']],
  ['선봉','성향',[2,4],['전투 시작 6초간 주는 피해 +12%','+30% · 처음 맞힌 적을 1초 기절']],
  ['응징','성향',[2,4],['받은 피해의 8%를 되돌린다','18%를 되돌린다 · 되돌린 피해의 30%만큼 회복']],
  ['속박','성향',[2,4],['기본 공격 5번째마다 1초 둔화 · 내가 거는 상태이상 지속 +20% · 상태이상에 걸린 적에게 주는 피해 +8%','5번째 기본 공격이 0.5초 기절도 건다 · 지속 +40% · 상태이상에 걸린 적에게 주는 피해 +20%']]
@@ -273,7 +273,7 @@ const syWin=(()=>{ const el=document.createElement('div'); el.className='overlay
 { backStep.on.push(()=>{ if(syWin.on){ syWin.close(); return true; } return false; }); }
 function syFreeWin(){ const cur=TW.free; syWin.open(head('TOWER','자유 표식','고화 캐릭터는 원하는 시너지에 1점을 더 받는다')+'<p class="note">1층을 넘기 전까지 바꿀 수 있다.</p>'+['소속','힘','성향'].map(g=>'<p class="sy-g">'+g+'</p><div class="sy-pick">'+SYN_NAMES.filter(k=>SY[k].group===g).map(k=>'<button type="button" class="ghost" data-syfree="'+esc(k)+'"'+(k===cur?' style="border-color:var(--gold);color:var(--gold)"':'')+'>'+esc(k)+'</button>').join('')+'</div>').join('')); }
 function sySkWin(){ const tiers=synTiers(twCount(),twIds()),C=twSkCands(TW.key,twIds(),tiers),free=twKitFree(TW.key),on=twSkPick(TW.key,twIds(),tiers).map(x=>CH[x[0]].skills[x[1]].name);
-  syWin.open(head('TOWER','스킬 고르기','빈 단추 '+free+'칸에 올릴 스킬')+(free?'<p class="note">누르면 올리거나 내린다. 숫자는 단추 순서다. 다 차 있으면 먼저 하나를 내린다.</p>':'<p class="note">이 캐릭터는 빈 단추가 없어 무기 · 권능 · 시너지 스킬이 붙지 않는다.</p>')
+  syWin.open(head('TOWER','스킬 선택','빈 슬롯 '+free+'칸에 올릴 스킬')+(free?'<p class="note">누르면 올리거나 내린다. 숫자는 버튼 순서다. 다 차 있으면 먼저 하나를 내린다.</p>':'<p class="note">이 캐릭터는 빈 슬롯이 없어 무기 · 권능 · 시너지 스킬이 붙지 않는다.</p>')
    +C.map(c=>{ const i=on.indexOf(c.name); return card('data-sysk="'+esc(c.name)+'"',(i>=0?'<span class="tw-gb" style="--gc:var(--gold)">'+(i+1)+'</span> ':'')+esc(c.name)+' <small class="tw-lv">'+esc(CH[c.kit].kname||'')+(c.sk.cd?' · '+c.sk.cd+'초':'')+'</small>',esc(c.sk.txt||c.sk.need||(c.sk.kind||'')),i>=0?'var(--gold)':'var(--line)'); }).join('')); }
 document.addEventListener('click',e=>{ if(e.target.closest('#sywin-x')) return syWin.close(); if(NET.client||typeof TW==='undefined'||!TW) { const c=e.target.closest('[data-syct]'); if(c&&CARDTEXT[c.dataset.syct]) syWin.open(head('TOWER','스킬 설명','')+'<p class="sy-ct">'+esc(CARDTEXT[c.dataset.syct])+'</p>'); return; }
   if(e.target.closest('#sy-free')) return syFreeWin(); if(e.target.closest('#sy-sk')) return sySkWin();
@@ -285,7 +285,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('#sywin-x')) return s
 { const ts=towerScreen; towerScreen=function(lost){ /* twFix20 · twAffix는 twPrep(game/flow.js) */ const r=ts.apply(this,arguments);
     try{ if(lost||!TW) return r; const body=$('tw-body'),n=twCount(),anchor=$('tw-inv')||body.querySelector(':scope>p.sub'); if(!anchor||$('sy-line')) return r;
       const tiers=synTiers(n,twIds()),cands=twSkCands(TW.key,twIds(),tiers),needFree=CH[TW.key].grade==='고화'&&TW.floor===1;
-      let h='<div id="sy-line">'+syRow(n)+'<div class="sy-btns">'+(needFree?'<button class="ghost" id="sy-free" type="button">자유 표식'+(twFree()?': '+esc(TW.free):' 고르기')+'</button>':'')+(cands.length?'<button class="ghost" id="sy-sk" type="button">스킬 고르기 ('+Math.min(cands.length,twKitFree(TW.key))+'/'+cands.length+')</button>':'')+'</div></div>';
+      let h='<div id="sy-line">'+syRow(n)+'<div class="sy-btns">'+(needFree?'<button class="ghost" id="sy-free" type="button">자유 표식'+(twFree()?': '+esc(TW.free):' 선택')+'</button>':'')+(cands.length?'<button class="ghost" id="sy-sk" type="button">스킬 선택 ('+Math.min(cands.length,twKitFree(TW.key))+'/'+cands.length+')</button>':'')+'</div></div>';
       anchor.insertAdjacentHTML('afterend',h);
       /* 보상 · 상인 칸: 이것을 얻으면 바뀌는 시너지 */
       const L=TW.rew||TW.shop; if(L) body.querySelectorAll('[data-rw],[data-buy]').forEach(b=>{ const it=L[+(b.dataset.rw!=null?b.dataset.rw:b.dataset.buy)]; if(!it||it.t==='boon') return; const id=it.t==='gear'?'@'+it.id:it.id,ids=twIds().slice();

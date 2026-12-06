@@ -29,7 +29,7 @@ const moving=e=>Math.hypot(e.mv.x,e.mv.y)>.1;
   N('천 번의 단련','천 번의 단련',6,['연격'],null,'기본 공격 100번마다 기본 공격 피해 +1. (최대 +10)',{basic(e,t,P){ P.n=(P.n||0)+1; if(P.n>=100){ P.n=0; if(twGrowAdd('n:천 번의 단련',1,10,e)) say(e,'단련 +1','#e3c377'); } },modDeal:(e,t,a,l,o)=>o&&o.basic&&!o.amp?a+twGrow('n:천 번의 단련',e):a});
   N('포식','포식',6,['사냥','생명'],null,'적을 쓰러뜨릴 때마다 체력 5 회복, 다음 층부터 최대 체력 +5. (최대 +100)',{onKill(e,t){ heal(e,5,true); if(typeof TW!=='undefined'&&TW&&!NET.client&&twGrowAdd('n:포식',5,100,e)){ const B=twBagOf(e); if(B) B.hpB=(B.hpB|0)+5; } }});
   N('잔상','잔상',6,['질풍','응징'],null,'받는 피해를 8% 확률로 피하고, 피하면 공격자에게 기본 공격의 50% 고정 피해.',{mods:{dodge:8},modTake(e,src,a,l,o){ if(src===e||!(a>0)||(o&&o.amp)||Math.random()>=.08) return a; say(e,'잔상','#ffe9a0'); if(!src.dead) damage(e,src,e.atk*.5,'잔상',{fixed:true,amp:true}); return 0; }});
-  N('첫 일격','첫 일격',6,['선봉'],null,'싸움의 첫 스킬 피해가 2배가 된다.',{modDeal(e,t,a,l,o,P){ if(o&&(o.basic||o.amp)) return a; if(P&&!P.used){ P.used=now; } return P&&now-P.used<.6?a*2:a; }});
+  N('첫 일격','첫 일격',6,['선봉'],null,'전투의 첫 스킬 피해가 2배가 된다.',{modDeal(e,t,a,l,o,P){ if(o&&(o.basic||o.amp)) return a; if(P&&!P.used){ P.used=now; } return P&&now-P.used<.6?a*2:a; }});
   N('요새','요새',7,['철벽'],null,'3초 동안 가만히 서 있으면 받는 피해 25% 감소. (움직이면 풀린다)',{tick(e,dt,P){ P.st=moving(e)?0:(P.st||0)+dt; },modTake:(e,src,a,l,o,P)=>src!==e&&P&&P.st>=3?a*.75:a});
   N('생명의 나무','생명의 나무',7,['생명','철벽'],null,'체력이 가득 찬 뒤의 회복은 보호막이 된다. (최대 체력의 20%까지)',{tick(e){ e._ovSh=true; }});
   N('시간 도둑','시간 도둑',7,['연마','사냥'],null,'적을 쓰러뜨리면 모든 재사용 대기시간 1초 감소.',{onKill(e){ for(const k in e.cd) if(k!=='b'&&e.cd[k]>0) e.cd[k]=Math.max(0,e.cd[k]-1); }});
@@ -62,8 +62,8 @@ const twSetN=()=>{ const n={}; if(typeof TW!=='undefined'&&TW&&TW.gear) for(cons
 
 /* ── 물약 ── [번호, 이름, 등급(0 공설~), 횟수, 글] */
 const POT={};
-for(const [id,name,g,n,text] of [['heal','회복 물약',0,2,'최대 체력의 20% 회복'],['rage','분노의 물약',1,1,'6초간 주는 피해 15% 증가'],['iron','철피 물약',1,1,'5초간 받는 피해 20% 감소'],['wind','바람 물약',1,2,'5초간 이동속도 25% 증가'],['pure','정화수',2,1,'상태이상을 모두 풀고 1.5초간 걸리지 않는다'],['fire','화염병',2,2,'앞 4칸 자리의 둘레 3칸에 기본 공격의 150% 피해 + 2초 화상'],['heal2','큰 회복 물약',3,1,'최대 체력의 40% 회복'],['time','시간 물약',4,1,'모든 스킬의 남은 재사용 대기시간이 절반이 된다'],['feather','부활의 깃털',4,1,'쓰러지면 저절로 체력 30%로 일어난다(단추로 쓰지 않는다)']])
-  { POT['pot:'+id]={id:'pot:'+id,name,g,n,text}; BOONS['pot:'+id]={name:'물약 · '+name,text:text+'.\n등반 한 판에 '+n+'번. 쉼터에서 1번씩 되찾는다. 주머니(두 칸)가 가득이면 둘째 칸과 바뀐다.',price:15+g*8,pot:true}; }
+for(const [id,name,g,n,text] of [['heal','회복 물약',0,2,'최대 체력의 20% 회복'],['rage','분노의 물약',1,1,'6초간 주는 피해 15% 증가'],['iron','철피 물약',1,1,'5초간 받는 피해 20% 감소'],['wind','바람 물약',1,2,'5초간 이동속도 25% 증가'],['pure','정화수',2,1,'상태이상을 모두 풀고 1.5초간 걸리지 않는다'],['fire','화염병',2,2,'앞 4칸 자리의 둘레 3칸에 기본 공격의 150% 피해 + 2초 화상'],['heal2','큰 회복 물약',3,1,'최대 체력의 40% 회복'],['time','시간 물약',4,1,'모든 스킬의 남은 재사용 대기시간이 절반이 된다'],['feather','부활의 깃털',4,1,'쓰러지면 자동으로 체력 30%로 일어난다(버튼으로 쓰지 않는다)']])
+  { POT['pot:'+id]={id:'pot:'+id,name,g,n,text}; BOONS['pot:'+id]={name:'물약 · '+name,text:text+'.\n등반 한 판에 '+n+'번. 휴식처에서 1번씩 되찾는다. 주머니(두 칸)가 가득이면 둘째 칸과 바뀐다.',price:15+g*8,pot:true}; }
 const twPots=()=>(typeof TW!=='undefined'&&TW&&Array.isArray(TW.pot)?TW.pot:[]);
 function potFix(){ if(typeof TW==='undefined'||!TW) return; TW.pot=(Array.isArray(TW.pot)?TW.pot:[]).filter(p=>p&&typeof p==='object'&&hasK(POT,p.id)).slice(0,2).map(p=>({id:p.id,max:Math.max(1,Math.min(9,p.max|0)),n:Math.max(0,Math.min(9,p.n|0))})); for(const p of TW.pot) p.n=Math.min(p.n,p.max);
   const g=TW.grow&&typeof TW.grow==='object'?TW.grow:{},q={}; for(const k of Object.keys(g)) if(hasK(POWERS,k)&&Number.isFinite(+g[k])) q[k]=Math.max(0,Math.min(100,+g[k])); TW.grow=q; }
@@ -77,7 +77,7 @@ const potRoll=f=>{ const T=twGearT(f,true),L=Object.values(POT).filter(p=>p.g<=T
       if(n&&n.t==='rest'){ for(const p of twPots()) p.n=Math.min(p.max,p.n+1); twStore(); towerScreen(); } }catch(x){} return r; }; }
 /* 쓰기 */
 /* 2.1: 물약은 쓴 사람에게만 든다. 손님은 방장에게 알려서 쓴다(u = 쓰는 사람) */
-function potUse(i,u){ if(NET.client){ if(NET.twFight&&running&&NET.tx&&!u) NET.tx.send({t:'twc',a:'pot',i:i|0}); return; } u=u||me; const mine=u===me,tell=m=>{ if(mine) toast(m); }; if(!twLive()||over||!u||u.dead) return; const B=twBagOf(u),p=((B&&B.pot)||[])[i]; if(!p||p.n<=0) return tell('물약이 없다'); const P=POT[p.id]; if(p.id==='pot:feather') return tell('부활의 깃털은 쓰러질 때 저절로 쓰인다'); if(u._potCd>now) return; u._potCd=now+1; p.n--; const men=[u];
+function potUse(i,u){ if(NET.client){ if(NET.twFight&&running&&NET.tx&&!u) NET.tx.send({t:'twc',a:'pot',i:i|0}); return; } u=u||me; const mine=u===me,tell=m=>{ if(mine) toast(m); }; if(!twLive()||over||!u||u.dead) return; const B=twBagOf(u),p=((B&&B.pot)||[])[i]; if(!p||p.n<=0) return tell('물약이 없다'); const P=POT[p.id]; if(p.id==='pot:feather') return tell('부활의 깃털은 쓰러질 때 자동으로 쓰인다'); if(u._potCd>now) return; u._potCd=now+1; p.n--; const men=[u];
   for(const e of men){ switch(p.id){ case 'pot:heal': heal(e,e.max*.2); break; case 'pot:heal2': heal(e,e.max*.4); break; case 'pot:rage': e._potD=now+6; break; case 'pot:iron': add(e,'resist',5,.2,{self:true}); break; case 'pot:wind': add(e,'haste',5,.25,{self:true}); break;
       case 'pot:pure': e.st=e.st.filter(s=>!DEBUFFS.includes(s.k)); e._imm=now+1.5; break; case 'pot:time': for(const k in e.cd) if(k!=='b'&&e.cd[k]>0) e.cd[k]/=2; break; } }
   if(p.id==='pot:fire'){ const at={x:u.x+u.aim.x*4,y:u.y+u.aim.y*4}; S.circle(u,3,u.atk*1.5,'화염병',{knock:0,v:'flame',el:'fire',post:t=>{ if(!t.dead) t._burn={until:now+2,by:u,k:.5,acc:0}; }},at); }
@@ -149,5 +149,5 @@ on('begin',()=>{ if(!twOn()) return;
 { const ih=twInvHtml; twInvHtml=function(){ let h=ih.apply(this,arguments); try{ if(!NET.client&&TW){ const P=twPots(),sn=twSetN(); let x='';
         if(hasK(UNIQ,TW.key)) x+='<h2>고유 시너지</h2><div class="bcard"><b>'+esc(UNIQ[TW.key][0])+'</b><p class="note">'+esc(UNIQ[TW.key][1])+'</p></div>';
         if(Object.keys(sn).length) x+='<h2>세트</h2>'+Object.keys(sn).map(s=>'<div class="bcard" style="border-left-color:'+(sn[s]>=2?'var(--gold)':'var(--line)')+'"><b>'+esc(TWSET[s].name)+' '+sn[s]+'/3</b><span class="sy-t'+(sn[s]>=2?' on':'')+'">2개: '+esc(TWSET[s].t2)+'</span><span class="sy-t'+(sn[s]>=3?' on':'')+'">3개: '+esc(TWSET[s].t3)+'</span></div>').join('');
-        x+='<h2>물약 주머니 <small style="font-size:13px;color:var(--muted)">'+P.length+' / 2칸</small></h2>'+(P.length?P.map((p,i)=>'<div class="bcard"><b>'+esc(POT[p.id].name)+' · '+p.n+' / '+p.max+'번</b><p class="note">'+esc(POT[p.id].text)+'.\n'+(p.id==='pot:feather'?'쓰러질 때 저절로 쓰인다.':(i?'물약 단추를 길게 누른다(PC는 G).':'물약 단추를 누른다(PC는 F).'))+'</p></div>').join(''):'<p class="note">아직 물약이 없다. 보상 · 상인에서 얻는다.</p>');
+        x+='<h2>물약 주머니 <small style="font-size:13px;color:var(--muted)">'+P.length+' / 2칸</small></h2>'+(P.length?P.map((p,i)=>'<div class="bcard"><b>'+esc(POT[p.id].name)+' · '+p.n+' / '+p.max+'번</b><p class="note">'+esc(POT[p.id].text)+'.\n'+(p.id==='pot:feather'?'쓰러질 때 자동으로 쓰인다.':(i?'물약 버튼을 길게 누른다(PC는 G).':'물약 버튼을 누른다(PC는 F).'))+'</p></div>').join(''):'<p class="note">아직 물약이 없다. 보상 · 상인에서 얻는다.</p>');
         h+=x; } }catch(x){} return h; }; }

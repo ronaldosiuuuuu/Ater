@@ -72,7 +72,7 @@ function coAct(pid,d){ const p=NET.players.find(x=>x.pid===pid); if(!p||p.host||
     else if(a==='free'){ if(TW.floor===1&&CH[TW.key].grade==='고화'&&typeof d.s==='string'&&hasK(SY,d.s)) TW.free=d.s; }
     else if(a==='sk'){ TW.sk=strs(d.sk); TW.skOff=strs(d.off); } });
   twStore(); coTell(p); if(a==='rw'&&!$('tower').hidden&&!running) towerScreen(); }
-onMsg('host',{pre(pid,d){ if(!d||d.t!=='twc') return; try{ coAct(pid,d); }catch(x){ console.error('함께 등반 손님 고르기',x); } return true; }});
+onMsg('host',{pre(pid,d){ if(!d||d.t!=='twc') return; try{ coAct(pid,d); }catch(x){ console.error('함께 등반 손님 선택',x); } return true; }});
 
 /* ── 방장: 손님이 아직 고르는 중이면 기다린다(기다리지 않고 올라갈 수도 있다) ── */
 { const tg=towerGo; towerGo=function(force){ if(typeof TW!=='undefined'&&TW&&!TW.on&&TW.next&&coOn()&&force!==true){ const L=coPending(); if(L.length){ toast('아직 보상을 고르는 중: '+L.join(' · '),2600); return; } } return tg.call(this); }; }
@@ -113,11 +113,11 @@ function coMine(){ const old=$('co-mine'); if(old) old.remove(); if(!NET.client|
     const cardX=(attr,it,pre)=>{ const parts=it.t==='boon'?[]:coDelta(it),id=it.t==='gear'?'@'+it.id:it.id,k=it.t!=='boon'&&POWERS[id]&&POWERS[id].kit; return card(attr+(parts.some(x=>x.includes('↑'))?' data-star="1"':''),(pre||'')+rwTitle(it),rwBody(it)+(parts.length?'\n시너지: '+esc(parts.join(' · ')):''),it.sold?'var(--line)':rwCol(it))+(k&&CARDTEXT[k]?'<button type="button" class="ghost" data-syct="'+esc(k)+'" style="width:100%;margin:-4px 0 10px;font-size:13px">「'+esc(CH[k].kname||'')+'」 스킬 설명</button>':''); };
     if(hasK(UNIQ,TW.key)) ex.push('고유 시너지 「'+UNIQ[TW.key][0]+'」: '+UNIQ[TW.key][1]); const sn=twSetN(); for(const s in sn) ex.push(TWSET[s].name+' '+sn[s]+'/3'); if(d.pot.length) ex.push('물약: '+d.pot.map(q=>POT[q.id].name+' '+q.n+'/'+q.max).join(' · '));
     /* 고를 것(내 보상 · 내 상인)이 있으면 pick: ui/legacy.css 「등반 고를 것 먼저」가 이 칸을 풀어 고를 것만 머리 바로 밑으로 올린다 */ let h='<div id="co-mine"'+(d.rew||d.shop?' class="pick"':'')+'><h2>내 것</h2><p class="sub">'+esc(CH[TW.key].name)+' · 체력 '+d.hp+' / '+d.max+' · 기본 공격 '+(CH[TW.key].atk+twAtk())+' · 증표 '+d.gold+'</p>'+twOwned(twIds())+syRow(n)
-      +'<div class="sy-btns">'+(needFree?'<button class="ghost" id="sy-free" type="button">자유 표식'+(twFree()?': '+esc(TW.free):' 고르기')+'</button>':'')+(cands.length?'<button class="ghost" id="sy-sk" type="button">스킬 고르기 ('+Math.min(cands.length,twKitFree(TW.key))+'/'+cands.length+')</button>':'')+'</div>'
+      +'<div class="sy-btns">'+(needFree?'<button class="ghost" id="sy-free" type="button">자유 표식'+(twFree()?': '+esc(TW.free):' 선택')+'</button>':'')+(cands.length?'<button class="ghost" id="sy-sk" type="button">스킬 선택 ('+Math.min(cands.length,twKitFree(TW.key))+'/'+cands.length+')</button>':'')+'</div>'
       +(ex.length?'<p class="note" style="white-space:pre-line">'+esc(ex.join('\n'))+'</p>':'');
     if(d.rew){ h+='<h2>내 보상을 하나 고른다'+(d.rewN>1?' <small style="font-size:13px;color:var(--muted)">앞으로 '+d.rewN+'번</small>':'')+'</h2>'+(!d.rr&&d.gold>=1?'<button class="ghost" id="co-rr" type="button" style="width:100%;margin:0 0 8px">보상 다시 뽑기 (증표 1 · 층마다 한 번)</button>':'')+d.rew.map((r,i)=>cardX('data-crw="'+i+'"',r)).join(''); }
     else if(d.shop){ h+='<h2>내 상인 <small style="font-size:13px;color:var(--muted)">증표 '+d.gold+'개</small></h2>'+d.shop.map((it,i)=>cardX('data-cbuy="'+i+'"'+(it.sold||d.gold<it.price?' disabled':''),it,it.sold?'팔림 · ':'증표 '+it.price+' · ')).join('')+'<p class="note">방장이 상인을 떠나면 닫힌다.</p>'; }
-    else h+='<p class="note">'+(d.wait.length?'고르기를 마쳤다. 아직 고르는 중: '+d.wait.map(esc).join(' · '):'고르기를 마쳤다. 방장이 올라가면 함께 시작한다.')+'</p>';
+    else h+='<p class="note">'+(d.wait.length?'선택을 마쳤다. 아직 고르는 중: '+d.wait.map(esc).join(' · '):'선택을 마쳤다. 방장이 올라가면 함께 시작한다.')+'</p>';
     h+='<p class="note" style="white-space:pre-line">함께하는 사람\n'+d.team.map(esc).join('\n')+'</p></div>'; body.insertAdjacentHTML('beforeend',h);
     body.querySelectorAll('#co-mine [data-star]').forEach(b=>{ b.style.boxShadow='0 0 0 1px var(--gold) inset'; }); }); }
 onMsg('client',{post(d){ if(!d||!NET.client) return; if(d.t==='twme'){ NET.twMe=d; NET.twInv={ids:d.pw.concat(gearIds(d.gear)),hpB:d.hpB,atkB:d.atkB,train:d.train}; if(!running&&!$('tower').hidden) coMine(); try{ potBtn(); }catch(x){} if(syWin.on&&$('sywin-b').querySelector('[data-sysk]')) coAsMe(sySkWin); } else if(d.t==='tw'&&d.end) NET.twMe=null; else if(d.t==='start'&&!Array.isArray(d.kit)){ NET.twSk=null; NET.twMe=null; } }});
