@@ -35,7 +35,7 @@
       <div class="nk-sum"><span><b>${M.best}</b><small>최고 기록(층)</small></span><span><b>${M.clears}</b><small>완주</small></span><span><b>${M.stone}</b><small>나락석</small></span><span><b>${M.seen.length+' / '+Object.keys(NK.A).length}</b><small>발견한 유물</small></span></div>
       ${inRoom?h`<p class="note">방에 들어가 있는 동안에는 나락으로 내려갈 수 없다.</p>`:''}
       ${R?h`<div class="nk-go"><button type="button" class="go" data-nk="resume"${inRoom?raw(' disabled'):''}>${'이어서 하기 · '+Math.max(1,R.floor)+'층'}</button><button type="button" class="ghost" data-nk="drop">포기하기</button></div>`
-        :h`<h3 class="nk-h3">무기</h3><div class="nk-wps">${wps}</div><p class="nk-lore">${NK.WP[M.pick].lore}</p>${M.dep>0?h`<h3 class="nk-h3">심도 <small>${M.dsel?'적 체력 +'+N.depth.hp*M.dsel+'% · 적 피해 +'+N.depth.dmg*M.dsel+'% · 나락석 +'+N.depth.stone*M.dsel+'%':'기본 난이도'}</small></h3><div class="nk-deps" role="group" aria-label="심도 선택">${Array.from({length:M.dep+1},(x,i)=>h`<button type="button" class="${'nk-dep'+(M.dsel===i?' on':'')}" data-nk="dep" data-i="${i}" aria-pressed="${String(M.dsel===i)}">${i?'심도 '+i:'기본'}</button>`)}</div>`:''}<div class="nk-go"><button type="button" class="go" data-nk="start"${inRoom?raw(' disabled'):''}>내려가기</button></div>`}
+        :h`<h3 class="nk-h3">무기</h3><div class="nk-wps">${wps}</div><p class="nk-lore">${NK.WP[M.pick].lore}</p>${M.dep>0?h`<h3 class="nk-h3">심도 <small>${M.dsel?'적 체력 +'+N.depth.hp[M.dsel]+'% · 적 피해 +'+N.depth.dmg[M.dsel]+'% · 나락석 +'+N.depth.stone[M.dsel]+'%'+(M.dsel>=N.depth.elite?' · 일반 방에도 엘리트':''):'기본 난이도'}</small></h3><div class="nk-deps" role="group" aria-label="심도 선택">${Array.from({length:M.dep+1},(x,i)=>h`<button type="button" class="${'nk-dep'+(M.dsel===i?' on':'')}" data-nk="dep" data-i="${i}" aria-pressed="${String(M.dsel===i)}">${i?'심도 '+i:'기본'}</button>`)}</div>`:''}<div class="nk-go"><button type="button" class="go" data-nk="start"${inRoom?raw(' disabled'):''}>내려가기</button></div>`}
       <h3 class="nk-h3">영구 강화 <small>${'나락석 '+M.stone+'개'}</small></h3><div class="nk-ups">${ups}</div>
       <div class="nk-go"><button type="button" class="ghost" data-nk="dex">유물 · 석판 도감</button><button type="button" class="ghost" data-nk="help">도움말</button></div>
     </div>`); };
@@ -121,7 +121,8 @@
       <li><b>사건</b> 경로에 가끔 「사건」이 나온다. 싸우지 않고 고를 것 가운데 하나를 고르며, 얻는 것과 잃는 것이 함께 있다.</li>
       <li><b>콤보</b> 적을 맞힐 때마다 1씩 쌓이고, 콤보 하나마다 주는 피해가 0.4%씩(최대 20%) 늘어난다. 피해를 받거나 2.5초 동안 맞히지 못하면 0으로 돌아간다. 오라 · 화상 · 중독으로는 쌓이지 않는다.</li>
       <li><b>엘리트 특성</b> 8층부터 엘리트는 특성 하나를 갖고 나온다. 신속(이동 속도 +35%) · 강인(체력 +40%) · 재생(초마다 체력 2% 회복) · 폭발(쓰러진 자리가 잠시 뒤 터진다).</li>
-      <li><b>심도</b> 35층을 완주하면 다음 심도가 열린다(최대 5). 심도 하나마다 적 체력 +25% · 적이 주는 피해 +12% · 얻는 나락석 +30%. 심도 1부터는 엘리트가 1층부터 특성을 갖는다.</li>
+      <li><b>심도</b> 35층을 완주하면 다음 심도가 열린다(최대 5). 심도 1은 적 체력 +25% · 적이 주는 피해 +12% · 얻는 나락석 +30%이고, 단계가 오를수록 더 크게 늘어 심도 5는 +155% · +72% · +180%다. 심도 3부터는 일반 방의 마지막 웨이브에도 엘리트가 나온다. 심도 1부터는 엘리트가 1층부터 특성을 갖는다.</li>
+      <li><b>끌어다 놓기</b> 유물과 석판은 끌어서 다른 칸이나 보관함에 놓을 수 있다. 마우스는 바로 끌고, 손가락은 잠깐 누르고 있다가 끈다. 다른 것이 있는 칸에 놓으면 서로 자리를 바꾼다. 눌러서 고른 뒤 놓을 칸을 누르는 방법도 그대로 된다.</li>
       <li><b>상태 이상</b> 화상 · 중독 · 둔화 · 흡혈은 기본 공격과 스킬이 맞았을 때만 걸린다(오라 · 낙뢰 · 폭발 · 연쇄 번개로는 걸리지 않는다). 중독은 맞을 때마다 한 겹씩 5겹까지 쌓이고, 4초 동안 다시 맞히지 않으면 풀린다. 둔화는 70%까지만 적용되고, 보스는 이동만 조금 느려진다.</li>
       <li><b>상한</b> 받는 피해 감소 75% · 회피 50% · 상점 할인 60% · 스킬과 대시 쿨타임 감소 70%. 넘는 수치는 적용되지 않는다.</li>
       <li><b>조작</b> 화면을 누른 채 끌면 그 자리가 조종간이 되어 움직인다. 화면 오른쪽 아래의 「대시」 · 「스킬」 단추를 눌러 쓴다. 키보드는 WASD나 방향키 · 스페이스(대시) · E나 K(스킬) · Esc(일시정지).</li>
@@ -141,6 +142,23 @@
     try{ if(typeof PF!=='undefined'&&P.coin>0){ PF.coin+=P.coin; pfSave(); } }catch(e){ later(e); } snd(R.done?'win':'lose'); };
   const afterAct=()=>{ sel=null; pickI=-1; if(R.phase==='end') finish(); else commit(); render(); };
 
+  /* 고른 것(sel)을 me 자리로 옮긴다(자리에 다른 것이 있으면 서로 바꾼다) */
+  const dropTo=me=>{ const it=me[0]==='b'?R.bag[me[1]]:R.tray[me[1]],to=me[0]==='t'&&!it?['t',Math.min(me[1],R.tray.length)]:me; if(sel[0]==='t'&&me[0]==='t'&&!it){ sel=null; render(); return; } if(NK.move(R,sel,to)){ snd('ui'); sel=null; commit(); } else sel=it?me:null; render(); };
+  /* 끌어다 놓기: 마우스는 끌면 바로, 손가락은 잠깐(0.2초) 누르고 있다가 끈다(그 전에 움직이면 화면 넘기기) */
+  let dg=null,dragT=0;
+  const dgSlot=(x,y)=>{ const e=document.elementFromPoint(x,y),t=e&&e.closest?e.closest('#nkv [data-nk="cell"],#nkv [data-nk="tray"]'):null; return t&&!t.disabled?t:null; };
+  const dgEnd=()=>{ if(!dg) return; clearTimeout(dg.tm); if(dg.gh) dg.gh.remove(); if(dg.src) dg.src.classList.remove('dsrc'); if(dg.over) dg.over.classList.remove('drop'); dg=null; };
+  const dgBegin=()=>{ if(!dg||dg.on) return; dg.on=true; const r=dg.src.getBoundingClientRect(),g=dg.src.cloneNode(true); g.removeAttribute('data-nk'); g.classList.add('nk-drag'); g.style.width=r.width+'px'; g.style.height=r.height+'px'; V().appendChild(g); dg.gh=g; dg.w=r.width; dg.src.classList.add('dsrc'); dgMove(dg.x,dg.y); snd('ui'); };
+  const dgMove=(x,y)=>{ dg.gh.style.left=(x-dg.w/2)+'px'; dg.gh.style.top=(y-dg.w*.8)+'px'; const t=dgSlot(x,y); if(t!==dg.over){ if(dg.over) dg.over.classList.remove('drop'); dg.over=t&&t!==dg.src?t:null; if(dg.over) dg.over.classList.add('drop'); } };
+  document.addEventListener('pointerdown',e=>{ if(!R||fighting()||e.button>0) return; const t=e.target&&e.target.closest?e.target.closest('#nkv .nk-c.has[data-nk]'):null; if(!t) return; dgEnd();
+    dg={id:e.pointerId,src:t,from:[t.dataset.nk==='cell'?'b':'t',+t.dataset.i],x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,on:false,touch:e.pointerType!=='mouse'}; if(dg.touch) dg.tm=setTimeout(dgBegin,200); });
+  document.addEventListener('pointermove',e=>{ if(!dg||e.pointerId!==dg.id) return; dg.x=e.clientX; dg.y=e.clientY; if(!dg.on){ if(Math.hypot(dg.x-dg.sx,dg.y-dg.sy)<8) return; if(dg.touch){ dgEnd(); return; } dgBegin(); } dgMove(dg.x,dg.y); });
+  document.addEventListener('pointerup',e=>{ if(!dg||e.pointerId!==dg.id) return; const on=dg.on,from=dg.from,t=on?dgSlot(e.clientX,e.clientY):null; dgEnd(); if(!on) return; dragT=performance.now();
+    if(t){ const me=[t.dataset.nk==='cell'?'b':'t',+t.dataset.i]; if(me[0]!==from[0]||me[1]!==from[1]){ sel=from; try{ dropTo(me); }catch(x){ later(x); } return; } } render(); });
+  document.addEventListener('pointercancel',e=>{ if(dg&&e.pointerId===dg.id) dgEnd(); });
+  document.addEventListener('touchmove',e=>{ if(dg&&dg.on) e.preventDefault(); },{passive:false});
+  document.addEventListener('contextmenu',e=>{ if(dg) e.preventDefault(); });
+
   /* ── 누름 ── */
   document.addEventListener('click',e=>{ const t=e.target&&e.target.closest?e.target.closest('#abyss [data-nk],#nkv [data-nk]'):null; if(!t||t.disabled) return; const A=t.dataset.nk,i=+t.dataset.i,k=t.dataset.k;
     try{
@@ -156,8 +174,8 @@
       if(A==='out'){ closeV(); return; }
       if(A==='stats'){ view='stats'; render(); return; }
       if(A==='back'){ view='run'; render(); return; }
-      if(A==='cell'||A==='tray'){ const me=[A==='cell'?'b':'t',i],it=me[0]==='b'?R.bag[i]:R.tray[i];
-        if(sel&&(sel[0]!==me[0]||sel[1]!==me[1])){ const to=me[0]==='t'&&!it?['t',Math.min(i,R.tray.length)]:me; if(sel[0]==='t'&&me[0]==='t'&&!it){ sel=null; render(); return; } if(NK.move(R,sel,to)){ snd('ui'); sel=null; commit(); } else sel=it?me:null; render(); return; }
+      if(A==='cell'||A==='tray'){ if(dragT&&performance.now()-dragT<80) return; const me=[A==='cell'?'b':'t',i],it=me[0]==='b'?R.bag[i]:R.tray[i];
+        if(sel&&(sel[0]!==me[0]||sel[1]!==me[1])){ dropTo(me); return; }
         sel=sel?null:(it?me:null); render(); return; }
       if(A==='unsel'){ sel=null; render(); return; }
       if(A==='rot'){ if(sel&&NK.rotate(R,sel)){ snd('ui'); commit(); } render(); return; }
@@ -185,10 +203,13 @@
   let G=null,raf=0,last=0,acc=0,paused=false,endT=0,FX=[],shake=0,cv=null,cx=null,U=40,OX=0,OY=0;
   const inp={mx:0,my:0,dash:false,skill:false,potion:false}, keys={}; let stick=null;
   const rm=()=>document.body.classList.contains('rm');
+  /* 싸움터가 위 띠 · 보스 체력 줄 · 단추에 가리지 않게 비워 둘 자리(세로 화면은 아래, 가로 화면은 오른쪽) */
+  const pads=(box,r,boss)=>{ const fh=box.querySelector('.nk-fh'),fb=box.querySelector('.nk-fb'),a=fh?fh.getBoundingClientRect():null,b=fb?fb.getBoundingClientRect():null,land=r.width>=r.height;
+    const t=(a&&a.height?a.bottom-r.top:44)+(boss?56:0), bt=!land&&b&&b.height?r.bottom-b.top+6:0, rt=land&&b&&b.width?r.right-b.left+6:0; return {t:Math.min(t,r.height*.25),b:Math.min(bt,r.height*.3),rt:Math.min(rt,r.width*.3)}; };
   const size=()=>{ const box=$('nk-fight'); if(!cv||!box) return; const r=box.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1); cv.width=Math.max(2,Math.round(r.width*dpr)); cv.height=Math.max(2,Math.round(r.height*dpr));
-    if(G){ U=Math.min(cv.width/G.W,cv.height/G.H); OX=(cv.width-G.W*U)/2; OY=(cv.height-G.H*U)/2; } };
+    if(G){ const P=pads(box,r,G.k==='boss'),k=cv.width/Math.max(1,r.width),w=cv.width-P.rt*k,hh=cv.height-(P.t+P.b)*k; U=Math.min(w/G.W,hh/G.H); OX=(w-G.W*U)/2; OY=P.t*k+(hh-G.H*U)/2; } };
   const startFight=()=>{ if(!R||R.phase!=='fight') return; const box=$('nk-fight'); $('nk-body').hidden=true; box.hidden=false; cv=$('nk-cv'); cx=cv.getContext('2d');
-    const r=box.getBoundingClientRect(),land=r.width>=r.height,short=10,long=Math.max(11,Math.min(18,Math.round(short*(land?r.width/r.height:r.height/r.width)*10)/10));
+    const r=box.getBoundingClientRect(),P=pads(box,r,R.room&&R.room.k==='boss'),uw=Math.max(1,r.width-P.rt),uh=Math.max(1,r.height-P.t-P.b),land=uw>=uh,short=10,long=Math.max(11,Math.min(18,Math.round(short*(land?uw/uh:uh/uw)*10)/10));
     G=NK.sim.make(R,land?[long,short]:[short,long]); size(); FX=[]; shake=0; paused=false; endT=0; acc=0; last=0; inp.mx=inp.my=0; inp.dash=inp.skill=false; stick=null;
     if(UI.nkfx) UI.nkfx.start(G,R,FX); $('nk-pz').hidden=true; hud(); raf=requestAnimationFrame(loop); };
   const stopFight=quiet=>{ if(raf) cancelAnimationFrame(raf); raf=0; if(!quiet) G=null; };
