@@ -32,7 +32,7 @@
   const hyp=Math.hypot, clamp=(v,a,b)=>v<a?a:v>b?b:v;
   /* 방을 만든다. R = 한 판(NK), dim = [가로, 세로](칸) */
   const make=(R,dim)=>{ const st=NK_.stats(R),S=st.S,f=R.floor,k=R.room.k,ch=NK_.chapOf(f),w=Object.assign({},NK_.WP[R.wp]); w.dmg*=1+NK_.N.forge.dmg/100*(R.wlv|0);
-    const G={rs:R.room.seed>>>0||1,W:dim[0],H:dim[1],t:0,f,k,S,wp:R.wp,w,flags:{},done:0,win:0,ev:[],gold:0,kills:0,rev:0,
+    const G={rs:R.room.seed>>>0||1,W:dim[0],H:dim[1],t:0,f,k,S,wp:R.wp,w,flags:{},done:0,win:0,ev:[],gold:0,kills:0,rev:0,pot:R.pot|0,dm:{},
       p:{x:dim[0]/2,y:dim[1]*.7,r:K.r,hp:R.hp,max:st.max,sh:S.shield||0,fx:0,fy:-1,acd:0,scd:1.5,dcd:0,dt:0,inv:0,dvx:0,dvy:0,haste:0,swing:0,sa:0,revs:(S.revive||0)-(R.rev|0)},
       mobs:[],shots:[],eshots:[],tele:[],waves:[],wi:0,wt:.6,orb:0,boltT:1.5,novaT:2.5,auraT:0,regenT:0,id:1};
     for(const u of R.wup||[]){ const e=NK_.wupOf(R,u)[2]; for(const x in e) if(x.startsWith('f_')) G.flags[x]=1; }
@@ -57,7 +57,7 @@
   const hit=(G,m,base,o)=>{ if(m.hp<=0||m.st==='in') return 0; o=o||{}; const S=G.S; let d=base,crit=false;
     if(!o.noproc&&!o.dot&&S.crit&&rnd(G)*100<S.crit){ crit=true; d*=1.5+(S.critd||0)/100; }
     if(m.el&&S.elite) d*=1+S.elite/100; if(m.slow>0&&S.slowd) d*=1+S.slowd/100; if(m.burn>0&&S.burnd) d*=1+S.burnd/100; if(m.pois>0&&S.toxd) d*=1+S.toxd/100;
-    m.hp-=d; m.flash=.12; G.dealt+=d; if(!o.dot||d>=1) G.ev.push(['hit',m.x,m.y,Math.round(d),crit?1:0,o.c||'']);
+    m.hp-=d; m.flash=.12; G.dealt+=d; if(G.dm){ const dk=o.c||(o.dot?'dot':'atk'); G.dm[dk]=(G.dm[dk]||0)+d; } if(!o.dot||d>=1) G.ev.push(['hit',m.x,m.y,Math.round(d),crit?1:0,o.c||'']);
     if(!o.noproc&&!o.dot){ if(S.burn) m.burn=3; if(S.chill) m.slow=2.2; if(S.poison){ const cap=S.poisonx>=100?10:5; m.pois=Math.min(cap,m.pois+1); m.poisT=4; }
       if(S.ls){ G.p.hp=Math.min(G.p.max,G.p.hp+d*S.ls/100); }
       if(S.chain&&rnd(G)*100<S.chain){ let n=1+(S.chainn||0),last=m; const seen=new Set([m.id]); while(n-->0){ let best=null,bd=4.5; for(const q of G.mobs){ if(q.hp<=0||q.st==='in'||seen.has(q.id)) continue; const dd=hyp(q.x-last.x,q.y-last.y); if(dd<bd){ bd=dd; best=q; } } if(!best) break; seen.add(best.id); G.ev.push(['arc',last.x,last.y,best.x,best.y]); hit(G,best,atkOf(G)*G.w.dmg*(.6+(S.chaind||0)/100),{noproc:1,c:'bolt'}); last=best; } }
@@ -132,6 +132,7 @@
     /* 나 */
     let mx=inp.mx||0,my=inp.my||0; const ml=hyp(mx,my); if(ml>1){ mx/=ml; my/=ml; }
     p.acd-=dt; p.scd-=dt; p.dcd-=dt; p.inv-=dt; p.haste-=dt; p.swing-=dt;
+    if(inp.potion&&G.pot>0&&p.hp>0&&p.hp<p.max){ G.pot--; p.hp=Math.min(p.max,p.hp+p.max*NK_.N.heal.potion); G.ev.push(['heal',p.x,p.y]); }
     if(inp.dash&&p.dcd<=0&&p.dt<=0){ const ux=ml>.15?mx/ml:p.fx,uy=ml>.15?my/ml:p.fy; p.dt=K.dash[0]; p.dvx=ux*K.dash[1]; p.dvy=uy*K.dash[1]; p.dcd=K.dash[2]*Math.max(.3,1-(S.dashcd||0)/100); p.inv=Math.max(p.inv,K.dash[3]); p.haste=2; p.dhit=[]; G.ev.push(['dash',p.x,p.y]); }
     if(p.dt>0){ p.dt-=dt; p.x+=p.dvx*dt; p.y+=p.dvy*dt; if(S.dashd) for(const m of G.mobs.slice()) if(m.hp>0&&m.st!=='in'&&!p.dhit.includes(m.id)&&hyp(m.x-p.x,m.y-p.y)<m.r+p.r+.3){ p.dhit.push(m.id); hit(G,m,atkOf(G)*G.w.dmg*S.dashd/100,{c:'skill'}); } }
     else { const sp=K.speed*(1+(S.mv||0)/100); p.x+=mx*sp*dt; p.y+=my*sp*dt; if(ml>.15){ p.fx=mx/ml; p.fy=my/ml; } }
