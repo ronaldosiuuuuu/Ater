@@ -70,7 +70,7 @@
     (c,x,y,r,m,t,dx,col)=>{ c.save(); c.translate(x,y); c.rotate(t*.5); c.fillStyle='rgba(255,243,168,.18)'; for(let i=0;i<8;i++){ c.rotate(TAU/8); c.fillRect(-r*.06,-r*1.9,r*.12,r*.8); } c.fillStyle=col; c.beginPath(); for(let i=0;i<10;i++){ const a=i/10*TAU,q=i%2?r*.5:r*1.1; c[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q); } c.closePath(); c.fill(); c.restore(); c.fillStyle='#05050f'; c.beginPath(); c.arc(x,y,r*.3,0,TAU); c.fill(); },
     (c,x,y,r,m,t,dx,col)=>{ c.strokeStyle=col; c.lineWidth=r*.12; for(let i=0;i<6;i++){ const a=i/6*TAU+t*.3,k=Math.sin(t*3+i)*.4; c.beginPath(); c.moveTo(x+Math.cos(a)*r*.6,y+Math.sin(a)*r*.6); c.quadraticCurveTo(x+Math.cos(a+k)*r*1.2,y+Math.sin(a+k)*r*1.2,x+Math.cos(a+k*2)*r*1.6,y+Math.sin(a+k*2)*r*1.6); c.stroke(); }
       c.fillStyle='#1a0f2b'; c.beginPath(); c.arc(x,y,r*.85,0,TAU); c.fill(); c.strokeStyle=col; c.lineWidth=r*.08; c.stroke(); c.fillStyle='#fff'; c.beginPath(); c.ellipse(x,y,r*.55,r*.32,0,0,TAU); c.fill(); c.fillStyle=col; c.beginPath(); c.arc(x+dx*r*.12,y,r*.22,0,TAU); c.fill(); c.fillStyle='#05050f'; c.beginPath(); c.arc(x+dx*r*.12,y,r*.1,0,TAU); c.fill(); }];
-  const drawMob=(E,m)=>{ const c=E.c,G=E.G,U=E.U,x=E.OX+m.x*U,y=E.OY+m.y*U,r=m.r*U,t=G.t;
+  const drawMob=(E,m)=>{ const c=E.c,G=E.G,U=E.U,x=E.OX+m.x*U,y=E.OY+m.y*U,r=m.r*U*(PX.on?PX.k:1),t=G.t;
     if(m.st==='in'){ const q=1-Math.max(0,Math.min(1,(m.tt||0)/.6)); c.strokeStyle=m.c; c.globalAlpha=.75; c.lineWidth=2; c.beginPath(); c.arc(x,y,r*(1.4-.4*q),0,TAU); c.stroke(); c.setLineDash([4,5]); c.beginPath(); c.arc(x,y,r*.8,t*3,t*3+TAU); c.stroke(); c.setLineDash([]); c.globalAlpha=1; return; }
     const dx=G.p.x>=m.x?1:-1,bob=m.t==='turret'||m.boss?0:Math.sin(t*7+m.id*1.3)*r*.06;
     c.fillStyle='rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(x,y+r*.95,r*.9,r*.28,0,0,TAU); c.fill();
@@ -93,7 +93,7 @@
     scythe:(c,r)=>{ c.strokeStyle='#8a6a3a'; c.lineWidth=r*.14; ln(c,-r*.3,0,r*2.0,0); c.strokeStyle='#e8ecff'; c.lineWidth=r*.2; c.beginPath(); c.arc(r*1.5,r*.75,r*.9,-1.6,-.1); c.stroke(); },
     fist:(c,r)=>{ c.fillStyle='#ffd9a8'; c.beginPath(); c.arc(r*1.05,-r*.45,r*.3,0,TAU); c.arc(r*1.05,r*.45,r*.3,0,TAU); c.fill(); }};
   function ln(c,a,b,d,e){ c.beginPath(); c.moveTo(a,b); c.lineTo(d,e); c.stroke(); }
-  const drawMe=E=>{ const c=E.c,G=E.G,U=E.U,p=G.p,x=E.OX+p.x*U,y=E.OY+p.y*U,r=p.r*U,t=G.t;
+  const drawMe=E=>{ const c=E.c,G=E.G,U=E.U,p=G.p,x=E.OX+p.x*U,y=E.OY+p.y*U,r=p.r*U*(PX.on?PX.k:1),t=G.t;
     if(p.dt>0&&!E.rm){ ST.trail.push({x:p.x,y:p.y,t:.25}); } for(const a of ST.trail){ a.t-=E.dt; if(a.t>0){ c.fillStyle='rgba(127,233,255,'+(a.t*1.4)+')'; c.beginPath(); c.arc(E.OX+a.x*U,E.OY+a.y*U,r*.95,0,TAU); c.fill(); } } ST.trail=ST.trail.filter(a=>a.t>0).slice(-14);
     if(p.swing>0&&PX.on){ const R0=(p.sr||1.5)*U,w=(p.sw||1.9),q=Math.min(1,p.swing/.16),a1=p.sa+w/2,a0=a1-w*(.35+.65*q); c.fillStyle='#fff'; c.beginPath(); c.arc(x,y,R0,a0,a1); c.arc(x,y,R0*(1-.34*q),a1,a0,true); c.closePath(); c.fill(); c.beginPath(); c.arc(x,y,R0*.6,a0+w*.2,a1-w*.1); c.arc(x,y,R0*(.6-.1*q),a1-w*.1,a0+w*.2,true); c.closePath(); c.fill(); }
     else if(p.swing>0){ const R0=(p.sr||1.5)*U,w=(p.sw||1.9),q=Math.min(1,p.swing/.16); const g=c.createRadialGradient(x,y,R0*.35,x,y,R0); g.addColorStop(0,'rgba(232,236,255,0)'); g.addColorStop(.75,'rgba(232,236,255,'+(.10+.25*q)+')'); g.addColorStop(1,'rgba(127,233,255,'+(.25+.45*q)+')'); c.fillStyle=g; c.beginPath(); c.moveTo(x,y); c.arc(x,y,R0,p.sa-w/2,p.sa+w/2); c.closePath(); c.fill();
@@ -113,6 +113,7 @@
   const SHOTC={staff:'#c79bff',bow:'#e3c377',dagger:'#e8ecff',spear:'#9fe8ff'};
   /* 세계 그리기 세 겹: 바닥 · 몸(적 · 탄 · 나) · 이펙트(md 0 모두 · 1 숫자 빼고 · 2 숫자만) */
   const wBg=(E)=>{ const c=E.c,G=E.G,U=E.U,p=G.p,X=x=>E.OX+x*U,Y=y=>E.OY+y*U;
+    if(PX.on){ c.fillStyle='#06040b'; for(const m of G.mobs) if(m.hp>0&&m.st!=='in'){ const r=m.r*U*PX.k; c.beginPath(); c.ellipse(X(m.x),Y(m.y)+r*.95,r*.8,r*.26,0,0,TAU); c.fill(); } const r=p.r*U*PX.k; c.beginPath(); c.ellipse(X(p.x),Y(p.y)+r*.95,r*.8,r*.26,0,0,TAU); c.fill(); }
     if(!PX.on){ c.drawImage(floor(E),E.OX,E.OY); c.strokeStyle='rgba('+ST.V.ac+',.55)'; c.lineWidth=2; c.strokeRect(E.OX,E.OY,G.W*U,G.H*U); } ambient(E); drawTele(E);
     if(G.S.aura){ const pu=.5+.5*Math.sin(G.t*5); c.strokeStyle='rgba(255,138,92,'+(.25+.2*pu)+')'; c.lineWidth=3; c.beginPath(); c.arc(X(p.x),Y(p.y),2.2*U,0,TAU); c.stroke(); c.fillStyle='rgba(255,138,92,.05)'; c.fill(); } };
   const wSp=(E)=>{ const c=E.c,G=E.G,U=E.U,p=G.p,X=x=>E.OX+x*U,Y=y=>E.OY+y*U;
@@ -133,20 +134,32 @@
       else if(f.k==='crack'){ c.strokeStyle=f.c; c.lineWidth=2; for(const j of f.j) ln(c,X(f.x),Y(f.y),X(f.x+j[0]*f.r*Math.min(1,q*3)),Y(f.y+j[1]*f.r*Math.min(1,q*3))); } }
     c.globalAlpha=1; };
   /* 도트 그리기(시험): 낮은 해상도 세 겹에 그린 뒤 번짐을 없애고(몸에는 외곽선) 크게 붙인다. 숫자는 제 해상도로 */
-  const PX={on:false,u:14,m:2,L:null};
+  const PX={on:false,u:16,m:2,k:1.25,L:null};
+  /* 뒤처리: 몸 겹(ol)은 번짐을 없애고 왼쪽 위 테두리를 밝게 · 오른쪽 아래를 어둡게 한 뒤 1px 외곽선. 나머지 겹의 반투명은 망점으로 */
   const pxPost=(x,w,h,ol)=>{ const im=x.getImageData(0,0,w,h),d=im.data,n=w*h; if(!PX.b||PX.b.length!==n) PX.b=new Uint8Array(n); const o=PX.b;
-    for(let i=0;i<n;i++){ const a=d[i*4+3]; if(ol){ o[i]=a>=96?1:0; d[i*4+3]=o[i]?255:0; if(o[i]){ d[i*4]=Math.min(255,Math.round(d[i*4]/36)*36); d[i*4+1]=Math.min(255,Math.round(d[i*4+1]/36)*36); d[i*4+2]=Math.min(255,Math.round(d[i*4+2]/36)*36); } } else d[i*4+3]=a<50?0:a<150?120:255; }
-    if(ol) for(let y=0;y<h;y++) for(let xx=0;xx<w;xx++){ const i=y*w+xx; if(o[i]) continue; if((xx>0&&o[i-1])||(xx<w-1&&o[i+1])||(y>0&&o[i-w])||(y<h-1&&o[i+w])){ d[i*4]=14; d[i*4+1]=8; d[i*4+2]=24; d[i*4+3]=255; } }
+    if(!ol){ for(let i=0;i<n;i++){ const a=d[i*4+3]; if(a>=200) d[i*4+3]=255; else if(a<24) d[i*4+3]=0; else { const xx=i%w,yy=(i/w)|0; d[i*4+3]=(a<110?(!(xx&1)&&!(yy&1)):!((xx+yy)&1))?255:0; } } x.putImageData(im,0,0); return; }
+    for(let i=0;i<n;i++){ o[i]=d[i*4+3]>=96?1:0; d[i*4+3]=o[i]?255:0; }
+    const oc=[5,3,9];
+    for(let y=0;y<h;y++) for(let xx=0;xx<w;xx++){ const i=y*w+xx,j=i*4, L=xx>0&&o[i-1],R=xx<w-1&&o[i+1],T=y>0&&o[i-w],B=y<h-1&&o[i+w];
+      if(!o[i]){ if(L||R||T||B){ d[j]=oc[0]; d[j+1]=oc[1]; d[j+2]=oc[2]; d[j+3]=255; } continue; }
+      let r=Math.round(d[j]/28)*28,g=Math.round(d[j+1]/28)*28,b=Math.round(d[j+2]/28)*28; if(r>255) r=255; if(g>255) g=255; if(b>255) b=255;
+      if(r+g+b<690){ const B2=y<h-2&&o[i+w*2],R2=xx<w-2&&o[i+2]; if(!T||!L){ r+=(255-r)*.36; g+=(255-g)*.34; b+=(255-b)*.26; } else if(!B||!R){ r=r*.5+8; g=g*.44+4; b=b*.56+24; } else if(!B2||!R2){ r=r*.74+6; g=g*.7+3; b=b*.78+14; } }
+      d[j]=r; d[j+1]=g; d[j+2]=b; }
     x.putImageData(im,0,0); };
   const mix=(h,r,g,b,k)=>{ const n=parseInt(h.slice(1),16); return 'rgb('+Math.round((n>>16)*(1-k)+r*k)+','+Math.round((n>>8&255)*(1-k)+g*k)+','+Math.round((n&255)*(1-k)+b*k)+')'; };
   /* 도트 바닥: 칸마다 납작한 색 두 가지(길 · 풀밭처럼 덩어리로) + 구역 빛깔의 작은 무늬. 번짐 없음 */
   const pxFloor=E=>{ const G=E.G,u=PX.u,key=G.W+'x'+G.H+'@'+u+'z'+ST.z; if(PX.fl&&PX.fk===key) return PX.fl; const V=ST.V,cv=document.createElement('canvas'); cv.width=Math.ceil(G.W*u); cv.height=Math.ceil(G.H*u); const c=cv.getContext('2d'),ac=V.ac.split(',').map(Number);
     const A=V.fl,B=V.f2,A2=mix(V.fl,ac[0],ac[1],ac[2],.05),D=mix(V.fl,0,0,0,.45),T=mix(V.fl,ac[0],ac[1],ac[2],.30);
-    const blob=(x,y)=>(h2(Math.floor(x/3)+ST.z*13,Math.floor(y/3))*.6+h2(x+ST.z*31,y)*.4)<.42;
-    for(let y=0;y<Math.ceil(G.H);y++) for(let x=0;x<Math.ceil(G.W);x++){ const pa=blob(x,y); c.fillStyle=pa?B:((x+y)&1?A:A2); c.fillRect(x*u,y*u,u,u);
-      if(pa){ c.fillStyle=D; if(!blob(x,y-1)) c.fillRect(x*u,y*u,u,1); if(!blob(x-1,y)) c.fillRect(x*u,y*u,1,u); if(!blob(x+1,y)) c.fillRect(x*u+u-1,y*u,1,u); if(!blob(x,y+1)) c.fillRect(x*u,y*u+u-1,u,1); }
-      else { const r2=h2(x*7+3,y*5+ST.z); if(r2<.16){ const tx=x*u+2+Math.floor(r2*40)%(u-6),ty=y*u+3+Math.floor(r2*97)%(u-7); c.fillStyle=T; c.fillRect(tx,ty+1,1,3); c.fillRect(tx+2,ty,1,4); c.fillRect(tx+4,ty+2,1,2); } } }
-    c.fillStyle=D; c.fillRect(0,0,cv.width,1); c.fillRect(0,cv.height-1,cv.width,1); c.fillRect(0,0,1,cv.height); c.fillRect(cv.width-1,0,1,cv.height);
+    const R2=mix(V.fl,ac[0],ac[1],ac[2],.42); PX.oc=[Math.round(ac[0]*.07+4),Math.round(ac[1]*.05+3),Math.round(ac[2]*.07+10)];
+    const blob=(x,y)=>(h2(Math.floor(x/3)+ST.z*13,Math.floor(y/3))*.6+h2(Math.floor(x/2)+ST.z*31,Math.floor(y/2))*.4)<.44;
+    for(let y=0;y<Math.ceil(G.H);y++) for(let x=0;x<Math.ceil(G.W);x++){ const pa=blob(x,y); c.fillStyle=pa?B:A; c.fillRect(x*u,y*u,u,u);
+      if(pa){ c.fillStyle=D; if(!blob(x,y-1)) c.fillRect(x*u,y*u,u,1); if(!blob(x-1,y)) c.fillRect(x*u,y*u,1,u); c.fillStyle=A2; if(!blob(x+1,y)) c.fillRect(x*u+u-1,y*u,1,u); if(!blob(x,y+1)) c.fillRect(x*u,y*u+u-1,u,1); }
+      const r2=h2(x*7+3,y*5+ST.z),tx=x*u+2+Math.floor(r2*400)%(u-7),ty=y*u+3+Math.floor(r2*970)%(u-8);
+      if(r2<.05){ c.fillStyle=T; c.fillRect(tx,ty+1,1,3); c.fillRect(tx+2,ty,1,4); c.fillRect(tx+4,ty+2,1,2); }
+      else if(r2<.09){ c.fillStyle=D; c.fillRect(tx,ty+1,4,2); c.fillRect(tx+1,ty,2,1); c.fillStyle=T; c.fillRect(tx+1,ty,2,1); }
+      else if(r2<.12){ c.fillStyle=D; c.fillRect(tx,ty,1,1); c.fillRect(tx+1,ty+1,1,1); c.fillRect(tx+2,ty+2,2,1); c.fillRect(tx+4,ty+3,1,2); } }
+    c.fillStyle=D; c.fillRect(0,0,cv.width,2); c.fillRect(0,cv.height-2,cv.width,2); c.fillRect(0,0,2,cv.height); c.fillRect(cv.width-2,0,2,cv.height);
+    c.fillStyle=R2; c.fillRect(1,1,cv.width-2,1); c.fillRect(1,cv.height-2,cv.width-2,1); c.fillRect(1,1,1,cv.height-2); c.fillRect(cv.width-2,1,1,cv.height-2);
     PX.fl=cv; PX.fk=key; return cv; };
   const drawPx=E=>{ const c=E.c,G=E.G,U=E.U,u=PX.u,m=PX.m,w=Math.ceil((G.W+m*2)*u),h=Math.ceil((G.H+m*2)*u),s=u/U;
     if(!PX.L||PX.L[0].width!==w||PX.L[0].height!==h) PX.L=[0,1,2].map(()=>{ const k=document.createElement('canvas'); k.width=w; k.height=h; return k; });
