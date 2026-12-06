@@ -7,6 +7,8 @@ const NK=(()=>{ 'use strict';
   const N={ W:6,H:5,open0:12,tray:4,floors:35,chap:5,zones:7,lvMax:9,
     hp:100,heal:{boss:.3,rest:.4,potion:.3},pot:{max:3,start:1},
     depth:{max:5,hp:[0,25,50,80,115,155],dmg:[0,12,24,38,54,72],stone:[0,30,60,95,135,180],elite:3},   /* 심도: 단계별 적 체력% · 적 피해% · 나락석% · 3단계부터는 일반 방의 마지막 웨이브에도 엘리트가 나온다. 완주하면 다음 단계가 열린다 */
+    lv:{base:45,step:45,max:5},   /* 레벨: 다음 레벨까지 경험치 = 45 + 45 × (레벨 - 1) · 권능 하나의 최대 레벨 5(표에 따로 적힌 것은 그 값) */
+    dash:{n:2,re:1.4},   /* 대시: 기본 2회 · 한 칸이 다시 차는 데 1.4초(대시 쿨타임 감소가 줄인다) */
     combo:{per:.4,max:20,t:2.5},   /* 콤보: 한 대마다 피해 +0.4%(최대 +20%) · 2.5초 동안 못 치거나 맞으면 끊긴다 */
     affix:{from:8,swift:35,tough:40,regen:2,volatile:[2.2,.9,26]},   /* 엘리트 특성: 8층부터(심도 1부터는 처음부터) · 신속 속도% · 강인 체력% · 재생 초당% · 폭발 [반경, 예고, 피해] */
     price:{a:[0,30,55,90,140],t:[0,36,66,108,168],potion:40,dice:35,cell:60,cellUp:20},sell:[0,8,14,22,35],
@@ -34,7 +36,7 @@ const NK=(()=>{ 'use strict';
   const RAR=['','일반','희귀','영웅','전설'];
   /* 능력치: [이름, 단위, 소수 자리] */
   const ST={atk:['공격력','%'],aspd:['공격 속도','%'],crit:['치명타 확률','%'],critd:['치명타 피해','%'],hp:['최대 체력',''],hpp:['최대 체력','%'],def:['받는 피해 감소','%'],
-    regen:['초당 체력 회복','',1],ls:['흡혈','%',1],mv:['이동 속도','%'],dashcd:['대시 쿨타임 감소','%'],area:['공격 범위','%'],range:['사거리(쏘는 무기만)','%'],proj:['투사체','개'],pierce:['관통','회'],
+    regen:['초당 체력 회복','',1],ls:['흡혈','%',1],mv:['이동 속도','%'],dashcd:['대시 쿨타임 감소','%'],dashn:['대시 횟수','회'],area:['공격 범위','%'],range:['사거리(쏘는 무기만)','%'],proj:['투사체','개'],pierce:['관통','회'],
     burn:['초당 화상 피해(공격력 비례)','%'],burnd:['화상 상태의 적에게 주는 피해','%'],chill:['적중 시 둔화(적이 느려진다)','%'],slowd:['둔화 상태의 적에게 주는 피해','%'],chain:['연쇄 번개 확률','%'],chaind:['연쇄 번개 피해','%'],
     poison:['초당 중독 피해(중첩당 · 공격력 비례)','%'],toxd:['중독 상태의 적에게 주는 피해','%'],orbit:['회전 칼날','개'],orbd:['회전 칼날 피해','%'],bolt:['낙뢰 피해(3초마다 · 공격력 비례)','%'],
     nova:['냉기 폭발 피해(5초마다 내 주변, 공격력 비례)','%'],aura:['화염 오라 피해(내 주변에 초당, 공격력 비례)','%'],thorns:['피격 시 반사 피해(공격력 비례, 탄환 제외)','%'],shield:['전투 시작 시 보호막',''],killheal:['처치 시 체력 회복','',1],
@@ -270,9 +272,21 @@ n14|하늘을 덮던 날개|4|area:20:8,aura:40:18,hp:60:25|날개가 접힌 뒤
           [['연타','추가 타격 확률 +30%',{echo:30}],['급소','치명타 확률 +15%',{crit:15}],['기합','보호막 +40 · 받는 피해 -6%',{shield:40,def:6}]],
           [['폭풍 연타','스킬 피해 +100%',{skilld:100}],['흘려보내기','대시 쿨타임 -35% · 대시로 스친 적에게 공격력의 150% 피해',{dashcd:35,dashd:150}],['투지','잃은 체력만큼 공격력 증가(최대 +45%)',{lowatk:45}]]]}};
   /* 단련: 어느 무기든 고를 수 있는 기본 강화. 같은 것을 여러 번 골라도 쌓인다 */
+  /* 권능(레벨이 오를 때 셋 가운데 하나): [이름, 한 레벨의 효과, 효과, 최대 레벨(없으면 N.lv.max), 조건('proj' = 쏘는 무기만)] */
   const GEN={atk:['예리함','공격력 +12%',{atk:12}],aspd:['숙련','공격 속도 +10%',{aspd:10}],crit:['급소 파악','치명타 확률 +8%',{crit:8}],critd:['결정타','치명타 피해 +25%',{critd:25}],
-    hp:['체력 단련','최대 체력 +35',{hp:35}],def:['방어 자세','받는 피해 -5%',{def:5}],mv:['보법','이동 속도 +8%',{mv:8}],skillcd:['집중','스킬 쿨타임 -12%',{skillcd:12}],
-    skilld:['기술 연마','스킬 피해 +25%',{skilld:25}],dashcd:['순발력','대시 쿨타임 -15%',{dashcd:15}],ls:['피의 갈증','흡혈 +1.5%',{ls:1.5}],elite:['사냥 본능','엘리트 · 보스에게 주는 피해 +15%',{elite:15}]};
+    hp:['체력 단련','최대 체력 +35',{hp:35}],def:['방어 자세','받는 피해 -5%',{def:5}],mv:['보법','이동 속도 +8%',{mv:8},4],skillcd:['집중','스킬 쿨타임 -12%',{skillcd:12},4],
+    skilld:['기술 연마','스킬 피해 +25%',{skilld:25}],dashcd:['순발력','대시가 15% 빨리 찬다',{dashcd:15},4],ls:['피의 갈증','흡혈 +1.5%',{ls:1.5},4],elite:['사냥 본능','엘리트 · 보스에게 주는 피해 +15%',{elite:15}],
+    hpp:['강건','최대 체력 +8%',{hpp:8}],regen:['숨 고르기','초당 체력 회복 +0.6',{regen:.6}],area:['넓은 궤적','공격 범위 +10%',{area:10},4],
+    range:['먼 눈','사거리 +12%',{range:12},4,'proj'],proj:['갈래 사격','투사체 +1개',{proj:1},2,'proj'],pierce:['꿰뚫기','관통 +1회',{pierce:1},3,'proj'],
+    burn:['불씨','적중한 적이 불탄다 · 초당 화상 피해 +12%',{burn:12}],chill:['서릿발','적중한 적이 느려진다 · 둔화 +8%',{chill:8},4],chain:['전류','연쇄 번개 확률 +8%',{chain:8}],
+    poison:['독 묻히기','적중한 적이 중독된다 · 초당 중독 피해 +5%',{poison:5}],orbit:['맴도는 칼날','내 주위를 도는 칼날 +1개',{orbit:1},3],bolt:['낙뢰','3초마다 무작위 적에게 낙뢰 · 피해 +60%',{bolt:60}],
+    nova:['냉기 파동','5초마다 내 주변에 냉기 폭발 · 피해 +50%',{nova:50}],aura:['화염 오라','내 주변의 적이 초당 피해를 받는다 · 피해 +12%',{aura:12}],thorns:['가시 갑옷','맞으면 때린 적에게 반사 피해 +40%',{thorns:40}],
+    shield:['보호막','전투를 시작할 때 보호막 +20',{shield:20}],killheal:['전리품','적을 처치할 때마다 체력 +0.8',{killheal:.8},4],dodge:['몸놀림','회피 확률 +4%',{dodge:4}],
+    exec:['숨통 끊기','체력이 3% 이하인 적을 즉시 처치한다(보스 제외)',{exec:3},3],boom:['연쇄 폭발','처치한 적이 폭발한다 · 피해 +30%',{boom:30}],echo:['잔향','추가 타격 확률 +7%',{echo:7}],
+    gold:['수금','골드 획득 +12%',{gold:12}],luck:['감','행운 +1(높은 등급이 더 잘 나온다)',{luck:1},3],price:['흥정','상점 할인 +6%',{price:6},4],
+    dashd:['스쳐 베기','대시로 스친 적에게 피해 +60%',{dashd:60}],dashn:['잔걸음','대시 횟수 +1회',{dashn:1},2],lowatk:['궁지','잃은 체력에 비례해 공격력 최대 +12%',{lowatk:12}],
+    fullatk:['여유','체력이 가득할 때 공격력 +10%',{fullatk:10}],revive:['끈질김','쓰러지면 한 번 부활한다',{revive:1},1]};
+  const perkMax=k=>GEN[k][3]||N.lv.max, perkLv=(R,k)=>R.wup.filter(u=>u[0]==='g'&&u[1]===k).length, lvNeed=lv=>N.lv.base+N.lv.step*(Math.max(1,lv|0)-1);
   /* 난수(판마다의 씨앗) */
   const rnd=R=>{ let t=(R.rs=(R.rs+0x6D2B79F5)>>>0); t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; };
   const pick=(R,L)=>L[Math.floor(rnd(R)*L.length)];
@@ -329,7 +343,7 @@ n14|하늘을 덮던 날개|4|area:20:8,aura:40:18,hp:60:25|날개가 접힌 뒤
   const forgeCost=R=>N.forge.cost[0]+N.forge.cost[1]*(R.wlv|0);
   const chapOf=f=>Math.max(1,Math.min(N.zones,Math.ceil(f/N.chap))), isBoss=f=>f%N.chap===0;
   const newRun=(M,wp,seed)=>{ const m=metaOf(M); if(!WP[wp]) wp='sword';
-    const R={v:2,rs:(seed>>>0)||1,floor:0,wp,wup:[],wlv:0,wopts:null,pot:N.pot.start,ev:null,dm:{},bag:new Array(N.W*N.H).fill(null),open:N.open0+m.slot,tray:[],gold:0,dice:1+m.dice,m,hp:0,dep:Math.max(0,Math.min(N.depth.max,M&&M.dep|0,M&&M.dsel|0)),cmax:0,
+    const R={v:2,rs:(seed>>>0)||1,floor:0,wp,wup:[],wlv:0,wopts:null,pot:N.pot.start,ev:null,dm:{},bag:new Array(N.W*N.H).fill(null),open:N.open0+m.slot,tray:[],gold:0,dice:1+m.dice,m,hp:0,lv:1,xp:0,lvp:0,lopts:null,after:null,dep:Math.max(0,Math.min(N.depth.max,M&&M.dep|0,M&&M.dsel|0)),cmax:0,
       phase:'path',opts:null,paths:null,room:null,kills:0,bosses:0,cells:0,seen:[],rev:0,done:0};
     R.hp=stats(R).max; R.paths=[{k:'fight'}]; R.opts=offer(R,3,0,1); R.phase='reward'; R.first=1; return R; };
   const owned=R=>{ const s=new Set(); for(const it of R.bag.concat(R.tray)) if(it&&it.t==='a') s.add(it.id); return s; };
@@ -392,8 +406,16 @@ n14|하늘을 덮던 날개|4|area:20:8,aura:40:18,hp:60:25|날개가 접힌 뒤
   const fought=(R,o)=>{ if(R.phase!=='fight') return; if(o.pot!=null) R.pot=Math.max(0,Math.min(N.pot.max,o.pot|0)); if(o.dm){ R.dm=R.dm||{}; for(const k in o.dm) if(Number.isFinite(o.dm[k])) R.dm[k]=(R.dm[k]||0)+o.dm[k]; } R.kills+=o.kills|0; R.gold+=o.gold|0; R.rev=(R.rev|0)+(o.rev|0); if(o.cmax>0) R.cmax=Math.max(R.cmax|0,Math.min(9999,o.cmax|0));
     if(!o.win){ R.hp=0; R.phase='end'; return; } R.hp=Math.max(1,Math.round(o.hp)); const k=R.room.k,S=stats(R).S;
     const g=Math.round((N.gold.room[0]+N.gold.room[1]*R.floor)*(k==='boss'?N.gold.boss:k==='elite'?N.gold.elite:1)*(1+(S.gold||0)/100)); R.gold+=g; R.lastGold=g+(o.gold|0);
-    if(k==='boss'){ R.bosses++; heal(R,N.heal.boss); R.open=Math.min(ORDER.length,R.open+3); if(R.floor<N.floors){ R.rk='boss'; R.phase='wup'; if(R.bosses%2===1||R.bosses>6){ const K=Object.keys(GEN),L=[]; let g=0; while(L.length<3&&g++<50){ const k=pick(R,K); if(!L.includes(k)) L.push(k); } R.wopts=L; } else R.wopts=null; return; } }
-    R.opts=offer(R,3,k==='boss'?2:k==='elite'?1:0); if(k==='elite'&&!R.opts.some(x=>x.t==='t')) R.opts[2]=rollItem(R,1,1); R.rk=k; R.phase='reward'; };
+    gainXp(R,o.xp); let trait=false;
+    if(k==='boss'){ R.bosses++; heal(R,N.heal.boss); R.open=Math.min(ORDER.length,R.open+3); if(R.floor<N.floors){ R.rk='boss'; if(R.bosses%2===1||R.bosses>6||!WP[R.wp].up[wupTier(R)]) R.lvp=(R.lvp|0)+1; else { R.phase='wup'; R.wopts=null; trait=true; } } }
+    if(!trait){ R.opts=offer(R,3,k==='boss'?2:k==='elite'?1:0); if(k==='elite'&&!R.opts.some(x=>x.t==='t')) R.opts[2]=rollItem(R,1,1); R.rk=k; R.phase='reward'; }
+    lvGate(R); };
+  /* 레벨: 경험치가 차면 레벨이 오르고, 오른 만큼 권능을 고른다(싸움이 끝난 뒤 보상보다 먼저) */
+  const gainXp=(R,x)=>{ x=Number.isFinite(x)?Math.max(0,Math.min(1e6,Math.floor(x))):0; R.lv=R.lv||1; R.xp=(R.xp|0)+x; let g=0; while(R.xp>=lvNeed(R.lv)&&g++<99){ R.xp-=lvNeed(R.lv); R.lv++; R.lvp=(R.lvp|0)+1; } };
+  const lvOffer=R=>{ const K=Object.keys(GEN).filter(k=>perkLv(R,k)<perkMax(k)&&(GEN[k][4]!=='proj'||WP[R.wp].proj)),L=[]; let g=0; while(L.length<Math.min(3,K.length)&&g++<80){ const k=pick(R,K); if(!L.includes(k)) L.push(k); } return L; };
+  const lvGate=R=>{ if(!(R.lvp>0)||R.phase==='end') return; const L=lvOffer(R); if(!L.length){ R.lvp=0; return; } R.after=R.phase; R.phase='lvup'; R.lopts=L; };
+  const lvPick=(R,i)=>{ if(R.phase!=='lvup'||!R.lopts||!GEN[R.lopts[i]]) return false; R.wup.push(['g',R.lopts[i]]); R.lvp=Math.max(0,(R.lvp|0)-1); clampHp(R); const to=R.after||'reward'; R.lopts=null; R.after=null; R.phase=to; lvGate(R); return true; };
+  const lvReroll=R=>{ if(R.phase!=='lvup'||R.dice<=0) return false; R.dice--; const L=lvOffer(R); if(L.length) R.lopts=L; return true; };
   const wupTier=R=>R.wup.filter(u=>u[0]==='s').length;
   const wup=(R,i)=>{ if(R.phase!=='wup'||!(i>=0&&i<3)) return false; if(R.wopts){ const k=R.wopts[i]; if(!GEN[k]) return false; R.wup.push(['g',k]); } else { const t=wupTier(R); if(!WP[R.wp].up[t]||!WP[R.wp].up[t][i]) return false; R.wup.push(['s',t,i]); }
     R.wopts=null; clampHp(R); R.opts=offer(R,3,2); R.phase='reward'; return true; };
@@ -411,10 +433,10 @@ n14|하늘을 덮던 날개|4|area:20:8,aura:40:18,hp:60:25|날개가 접힌 뒤
   /* 저장에서 읽은 판이 온전한가(깨졌으면 버린다) */
   const okRun=R=>{ try{ if(R&&R.phase==='event'&&!EV[R.ev]) return false; if(!R||typeof R!=='object'||R.v!==2||!WP[R.wp]||!Array.isArray(R.bag)||R.bag.length!==N.W*N.H||!Array.isArray(R.tray)) return false;
       for(const it of R.bag.concat(R.tray)) if(it&&!item(it)) return false; if(!Number.isFinite(R.hp)||!Number.isFinite(R.gold)||!Number.isFinite(R.floor)||R.floor<0||R.floor>N.floors) return false;
-      if(!['path','fight','reward','shop','rest','wup','event','end'].includes(R.phase)) return false; if(!Array.isArray(R.wup)||R.wup.some(u=>!Array.isArray(u)||(u[0]==='g'?!GEN[u[1]]:u[0]==='s'?!WP[R.wp].up[u[1]]||!WP[R.wp].up[u[1]][u[2]]:true))) return false;
+      if(!['path','fight','reward','shop','rest','wup','lvup','event','end'].includes(R.phase)) return false; if(R.phase==='lvup'&&(!Array.isArray(R.lopts)||!R.lopts.length||R.lopts.some(k=>!GEN[k])||!['reward','wup'].includes(R.after))) return false; if(!Array.isArray(R.wup)||R.wup.some(u=>!Array.isArray(u)||(u[0]==='g'?!GEN[u[1]]:u[0]==='s'?!WP[R.wp].up[u[1]]||!WP[R.wp].up[u[1]][u[2]]:true))) return false;
       if(!(R.wlv>=0&&R.wlv<=N.forge.max)) return false; if(R.dep!=null&&!(R.dep>=0&&R.dep<=N.depth.max)) return false; if(R.wopts&&(!Array.isArray(R.wopts)||R.wopts.some(k=>!GEN[k]))) return false; if(R.phase==='wup'&&!R.wopts&&!WP[R.wp].up[wupTier(R)]) return false;
       if(R.opts&&(!Array.isArray(R.opts)||R.opts.some(it=>!item(it)))) return false; if(R.shop&&(!Array.isArray(R.shop)||R.shop.some(it=>!it||(!it.k&&!item(it))))) return false;
       stats(R); return true; }catch(e){ return false; } };
-  return {N,ZONE,GEN,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,forgeCost,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
+  return {N,ZONE,GEN,perkMax,perkLv,lvNeed,lvPick,lvReroll,gainXp,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,forgeCost,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
 })();
 if(typeof module!=='undefined') module.exports=NK;

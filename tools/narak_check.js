@@ -24,8 +24,12 @@ for(const f in NK.SET) for(const [n] of NK.SET[f]) ok(NK.descSet(f,n).length>0,'
   for(let i=0;i<60*40&&!G0.done;i++){ NK.sim.step(G0,1/60,{mx:Math.sin(i/40),my:Math.cos(i/55),atk:true,skill:true,dash:i%90===0}); c=Math.max(c,G0.combo); for(const m of G0.mobs) if(m.af) af=1; }
   for(let i=0;i<60;i++) NK.sim.step(G2,1/60,{mx:0,my:0,atk:false});
   ok(G0.cmax>0&&G0.cmax>=c,'콤보가 쌓인다'); ok(G2.mobs.length&&G0.dep===0&&G2.dep===2,'심도가 싸움에 전해진다'); ok(af||G0.done,'엘리트 특성'); }
+/* 권능 표 · 레벨 */
+{ for(const k in NK.GEN){ const g=NK.GEN[k]; ok(g[0]&&g[1]&&Object.keys(g[2]).every(x=>NK.ST[x]),'권능 꼴 '+k); }
+  const R=NK.newRun({},'sword',9); NK.gainXp(R,NK.lvNeed(1)+NK.lvNeed(2)+3); ok(R.lv===3&&R.lvp===2&&R.xp===3,'경험치 → 레벨'); R.phase='reward'; R.opts=[]; R.after=null;
+  const R2=NK.newRun({},'sword',9); R2.floor=1; R2.room={k:'fight',seed:5}; R2.phase='fight'; R2.hp=100; NK.fought(R2,{win:1,hp:50,xp:NK.lvNeed(1)}); ok(R2.phase==='lvup'&&R2.lopts.length===3&&R2.lopts.every(k=>NK.GEN[k][4]!=='proj'),'레벨이 오르면 권능부터 고른다'); ok(NK.lvPick(R2,0)&&R2.phase==='reward','고르면 보상으로'); }
 /* 자동 조작으로 여러 판 */
-const runs=+process.argv[2]||12; const reach=[]; let steps=0,nan=0,evs=0;
+const runs=+process.argv[2]||12; const reach=[]; let steps=0,nan=0,evs=0,lvs=0;
 /* 석판 회전: 네 번 돌리면 제자리 · 돌리면 건드리는 칸이 달라진다 */
 { const R=NK.newRun({},'sword',3); R.bag[0]={t:'a',id:Object.keys(NK.A)[0]}; R.bag[1]={t:'t',id:'t6'}; const a=NK.stats(R).lv[0]; ok(NK.rotate(R,['b',1]),'석판 돌리기'); ok(NK.stats(R).lv[0]!==a,'돌리면 레벨이 달라진다'); for(let i=0;i<3;i++) NK.rotate(R,['b',1]); ok(NK.stats(R).lv[0]===a,'네 번이면 제자리'); ok(!NK.canRot('t3')&&!NK.canRot('t26'),'대칭 석판은 돌리지 않는다');
   for(const k in NK.EV){ const E=NK.EV[k]; ok(E[0]&&E[1]&&E[2].every(o=>o[0]&&o[1]&&typeof o[2]==='object'),'사건 꼴 '+k); } }
@@ -38,11 +42,12 @@ for(let s=1;s<=runs;s++){ const wp=Object.keys(NK.WP)[s%Object.keys(NK.WP).lengt
     else if(R.phase==='shop'){ for(let i=R.shop.length-1;i>=0;i--) if(R.tray.length<3) NK.buy(R,i); while(R.tray.length){ const O=[...NK.openSet(R.open)].filter(i=>!R.bag[i]); if(!O.length){ NK.sell(R,['t',0]); continue; } NK.move(R,['t',0],['b',O[0]]); } NK.leave(R); }
     else if(R.phase==='rest'){ NK.rest(R,R.hp<NK.stats(R).max*.6?'heal':s%2?'forge':'cell')||NK.rest(R,'heal'); }
     else if(R.phase==='event'){ const E=NK.EV[R.ev]; ok(E&&E[2].length>=2,'사건 자료'); let i=(s+R.floor)%E[2].length; if(NK.evNo(R,i)) i=E[2].findIndex((o,j)=>!NK.evNo(R,j)); ok(i>=0&&NK.choose(R,i)!=='','사건 고르기('+R.ev+')'); evs++; }
+    else if(R.phase==='lvup'){ const n=R.wup.length; if(s%5===0&&R.dice>0) ok(NK.lvReroll(R),'권능 다시 뽑기'); ok(R.lopts.every(k=>NK.perkLv(R,k)<NK.perkMax(k)),'다 오른 권능은 나오지 않는다'); ok(NK.lvPick(R,(s+R.floor)%R.lopts.length)&&R.wup.length===n+1,'권능 고르기'); lvs++; }
     else if(R.phase==='wup'){ ok(NK.wup(R,s%3),'무기 강화 고르기'); }
     else if(R.phase==='fight'){ const G=NK.sim.make(R,[16,10]); let n=0; while(!G.done&&n++<60*600){ const inp=NK.sim.bot(G); inp.gold0=R.gold; inp.potion=G.p.hp<G.p.max*.35; NK.sim.step(G,1/60,inp); steps++; if(!Number.isFinite(G.p.x)||!Number.isFinite(G.p.hp)) { nan++; break; } }
-      ok(G.done,'싸움이 10분 안에 끝나야 한다(층 '+R.floor+')'); ok(G.pot>=0&&G.pot<=NK.N.pot.max,'물약 수'); NK.fought(R,{win:G.win,hp:G.p.hp,gold:G.gold,kills:G.kills,rev:G.rev,pot:G.pot,dm:G.dm}); }
+      ok(G.done,'싸움이 10분 안에 끝나야 한다(층 '+R.floor+')'); ok(G.pot>=0&&G.pot<=NK.N.pot.max,'물약 수'); NK.fought(R,{win:G.win,hp:G.p.hp,gold:G.gold,kills:G.kills,rev:G.rev,pot:G.pot,dm:G.dm,xp:G.xp,cmax:G.cmax}); ok(G.p.dn>=0&&G.p.dn<=G.p.dmax,'대시 횟수'); }
     ok(NK.okRun(JSON.parse(JSON.stringify(R))),'저장한 판을 다시 읽을 수 있어야 한다('+R.phase+')'); }
   ok(R.phase==='end','판이 끝나야 한다'); reach.push(wp+' '+R.floor+(R.done?'✓':'')); }
 ok(!nan,'셈에 숫자가 아닌 값'); 
-console.log('나락 점검: 유물 '+A.length+' · 석판 '+T.length+' · 자동 '+runs+'판 도달 층 ['+reach.join(' ')+'] · 사건 '+evs+' · 걸음 '+steps+(bad?' · 실패 '+bad:' · 통과'));
+console.log('나락 점검: 유물 '+A.length+' · 석판 '+T.length+' · 자동 '+runs+'판 도달 층 ['+reach.join(' ')+'] · 사건 '+evs+' · 권능 '+lvs+' · 걸음 '+steps+(bad?' · 실패 '+bad:' · 통과'));
 process.exit(bad?1:0);

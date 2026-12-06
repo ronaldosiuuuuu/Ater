@@ -157,6 +157,7 @@
     else if(k==='revive'){ add(FX,{k:'pillar',x:e[1],y:e[2],T:.8,c:'#e3c377'}); add(FX,{k:'ring',x:e[1],y:e[2],r:2.5,T:.6,c:'#e3c377',fill:1}); }
     else if(k==='dead') burst(FX,e[1],e[2],'#7fe9ff',18,6,rm);
     else if(k==='dodge') add(FX,{k:'num',x:e[1],y:e[2]-.4,T:.6,s:'회피',c:'#7ff0d0'}); else if(k==='exec'){ add(FX,{k:'num',x:e[1],y:e[2]-.4,T:.6,s:'처형',c:'#c79bff',big:1}); add(FX,{k:'ring',x:e[1],y:e[2],r:1,T:.25,c:'#c79bff'}); }
+    else if(k==='lvup'){ add(FX,{k:'banner',T:1.4,s:'레벨 업',s2:'Lv.'+e[3]+' · 싸움이 끝나면 권능을 고른다',c:'#e3c377'}); add(FX,{k:'ring',x:e[1],y:e[2],r:2.2,T:.5,c:'#e3c377',fill:1}); add(FX,{k:'pillar',x:e[1],y:e[2],T:.6,c:'#e3c377'}); }
     else if(k==='call') add(FX,{k:'ring',x:e[1],y:e[2],r:1.4,T:.4,c:'#ff8fb5'});
     else if(k==='bosspat') add(FX,{k:'ring',x:e[1],y:e[2],r:1.8,T:.35,c:ST?ST.V.ed:'#fff'});
     else if(k==='wave'&&e[1]>1) add(FX,{k:'banner',T:1.3,s:'웨이브 '+e[1]+' / '+e[2],c:'#7fe9ff'});
