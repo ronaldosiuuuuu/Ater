@@ -182,3 +182,16 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 .nk-dg i{flex:1 1 0;height:8px;border-radius:var(--r-pill);background:var(--bg-2);box-shadow:inset 0 0 0 1px var(--line-2);overflow:hidden}
 .nk-dg i u{display:block;height:100%;width:0;background:var(--ink-3)}
 .nk-dg i.full u{background:var(--aether)}
+
+/* 4.4.0: 유물 최대 레벨 · 강화 제단 · 레벨 업 고르기 */
+.nk-lv.max{color:var(--bg-0);background:var(--gold)}
+.nk-pl{position:absolute;left:2px;top:1px;padding:0 3px;border-radius:4px;background:var(--shade);font:800 10px/1.4 var(--font-body);text-decoration:none;color:var(--aether)}
+.nk-plt{color:var(--aether)}
+.nk-nx.nk-mxl{color:var(--gold)}
+.nk-path.k-altar{border-top-color:var(--gold)}
+.nk-lvp{border-color:var(--gold-line)}
+.nk-hist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.nk-hist li{display:flex;align-items:baseline;gap:10px;padding:8px 12px;border:1px solid var(--line-1);border-radius:10px;background:var(--bg-2)}
+.nk-hist li b{flex:none;min-width:3.2em;color:var(--ink-1)}.nk-hist li.c b{color:var(--gold)}
+.nk-hist li span{flex:1;min-width:0;color:var(--ink-2)}.nk-hist li small{flex:none;color:var(--ink-3)}
+.nk-top .nk-fl{flex:0 1 auto;min-width:0}.nk-top .nk-fl small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nk-top .tb-ic{flex:none}
