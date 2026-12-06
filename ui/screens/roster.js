@@ -55,7 +55,7 @@
     const tag=me?h`<em class="ae-tag ae-tag--me">나</em>`:foe?h`<em class="ae-tag ae-tag--foe">상대</em>`:nw?h`<em class="ae-tag ae-tag--new">NEW</em>`:'';
     const col=safe(()=>GCOL[c.grade],''),cc=String(c.col||'');
     const st=lk?'':h`<span class="ae-st" aria-hidden="true">${[0,1,2].map(i=>raw('<i'+(i<M.n?' class="on"':'')+'>★</i>'))}</span><i class="ae-mb" aria-hidden="true"><i style="${'width:'+M.pct+'%'}"></i></i>`;
-    const lab=(nm||ttl)+' · '+c.grade+' '+c.cls+(lk?' · 아직 없다':'')+(me?' · 나':'')+(foe?' · 상대':'')+(nw?' · 새로 얻음':'')+(lk?'':' · 숙련 별 '+M.n+'개');
+    const lab=(nm||ttl)+' · '+c.grade+' '+c.cls+(lk?' · 아직 없다':'')+(me?' · 나':'')+(foe?' · 상대':'')+(nw?' · 새로 획득':'')+(lk?'':' · 숙련 별 '+M.n+'개');
     return h`<div class="${'ae-ch'+(lk?' lock':'')+(me?' me':'')+(foe?' foe':'')}" style="${'--g:'+col+';--c:'+cc}">
       <button type="button" class="ae-chb pick" data-k="${k}" aria-label="${lab}"><span class="ae-av">${ic(lk?'person':CLSI[c.cls]||'person')}</span>${tag}<b>${lk?nm||ttl:nm||ttl}</b><small>${c.grade+' · '+c.cls}</small>${st}</button>
       ${lk?'':h`<button type="button" class="${'favb'+(F?' on':'')}" data-fav="${k}" aria-label="${F?'즐겨찾기에서 빼기':'즐겨찾기에 넣기'}">${F?'★':'☆'}</button>`}
@@ -67,8 +67,8 @@
   /* ── 수집 막대 · 칩 줄 ── */
   const head=V=>{ const pct=Math.round(100*V.own/Math.max(1,V.all));
     const ticks=V.mile.map(x=>raw('<i class="'+(V.own>=x?'on':'')+'" style="left:'+Math.round(100*x/Math.max(1,V.all))+'%"></i>'));
-    return h`<div class="ae-dex-sum" id="ae-dex-sum"><div class="ae-dex-n"><b>${V.own}</b><span>${'/ '+V.all}</span><small>${V.next?'다음 이정표 '+V.next+'명 · '+(V.next-V.own)+'명 남음':'모은 캐릭터'}</small></div>
-      <div class="ae-dex-bar" role="progressbar" aria-label="모은 캐릭터" aria-valuemin="0" aria-valuemax="${V.all}" aria-valuenow="${V.own}"><i style="${'width:'+pct+'%'}"></i>${ticks}</div></div>`; };
+    return h`<div class="ae-dex-sum" id="ae-dex-sum"><div class="ae-dex-n"><b>${V.own}</b><span>${'/ '+V.all}</span><small>${V.next?'다음 목표 '+V.next+'명 · '+(V.next-V.own)+'명 남음':'보유 캐릭터'}</small></div>
+      <div class="ae-dex-bar" role="progressbar" aria-label="보유 캐릭터" aria-valuemin="0" aria-valuemax="${V.all}" aria-valuenow="${V.own}"><i style="${'width:'+pct+'%'}"></i>${ticks}</div></div>`; };
   const chips=(V,pick)=>{ const F=favL(),R=recentL(),one=(id,label,n,bar)=>{ const on=D.view===id;
       return h`<button type="button" class="${'ae-chip'+(on?' on':'')}" data-dv="${id}" aria-pressed="${String(on)}"><span>${label}</span>${n!=null?h`<small>${n}</small>`:''}${bar!=null?h`<i class="ae-cb" aria-hidden="true"><i style="${'width:'+bar+'%'}"></i></i>`:''}</button>`; };
     const all=pick?null:V.own+'/'+V.all;
@@ -85,7 +85,7 @@
     d.innerHTML=UI.h`<div id="ae-dex-h"></div><div id="ae-dex-t"></div><div id="ae-dex-c"></div><div class="ae-dex-undo" id="ae-dex-undo" hidden></div><div class="ae-grid" id="ae-grid" role="list" aria-label="캐릭터"></div><p class="ae-dex-empty" id="ae-dex-e" hidden></p>`;
     const ro=$('roster'); if(ro&&ro.parentNode===s) ro.after(d); else s.insertBefore(d,s.firstChild);   /* 팀원 칸 줄(#roster) 바로 아래 */
     put($('ae-dex-t'),tools());
-    const q=$('q'),lab=$('ae-dex-q'); if(q&&lab){ lab.appendChild(q); q.placeholder='이름 · 초성 · 직업으로 찾기'; }   /* 옛 찾기 칸(보상 코드도 여기서 받는다)을 그대로 옮긴다 */
+    const q=$('q'),lab=$('ae-dex-q'); if(q&&lab){ lab.appendChild(q); q.placeholder='이름 · 초성 · 직업군으로 찾기'; }   /* 옛 찾기 칸(보상 코드도 여기서 받는다)을 그대로 옮긴다 */
     return d; };
   const draw=()=>{ const d=ensure(); if(!d) return; const pick=inPick(),V=UI.vm.dexVM();
     d.classList.toggle('in-pick',pick);
@@ -95,7 +95,7 @@
     put($('ae-dex-c'),qv()?'':chips(V,pick));
     const L=listOf(pick),tp=teamSlot(),showRnd=pick&&!qv()&&D.view==='all';
     put($('ae-grid'),h`${showRnd||(!pick&&tp&&!qv()&&D.view==='all')?rndCard():''}${L.map(c=>card(c,V,pick))}`);
-    const e=$('ae-dex-e'); if(e){ const none=!L.length; e.hidden=!none; if(none) e.textContent=qv()?'「'+qv()+'」 찾은 캐릭터가 없다':D.view==='fav'?'즐겨찾기한 캐릭터가 없다 · 칸의 ☆를 누른다':'이 조건에 맞는 캐릭터가 없다'; }
+    const e=$('ae-dex-e'); if(e){ const none=!L.length; e.hidden=!none; if(none) e.textContent=qv()?'「'+qv()+'」에 맞는 캐릭터가 없다':D.view==='fav'?'즐겨찾기한 캐릭터가 없다 · 캐릭터 칸의 ☆를 누르면 추가된다':'이 조건에 맞는 캐릭터가 없다'; }
     d.classList.toggle('team',tp); const hn=$('hint'); if(hn) hn.classList.toggle('ae-on',tp);   /* 팀원 칸을 고르는 동안만 옛 안내 글을 보인다 */
     if(!pick) UI.vm.dexSeed(); };
   let raf=0;
@@ -138,7 +138,7 @@
     return h`<div class="wrap"><div class="ae-sh"><b>필터 · 무작위</b><span>${'등급 '+g+' · 직업군 '+(isCls(D.view)?D.view:'전체')}</span><button type="button" class="tb-ic" data-a="dexv-x" aria-label="닫기">${ic('x')}</button></div>
       <section class="ae-ss"><h3>등급</h3><div class="ae-dex-chips wrapc" role="group" aria-label="등급">${GRADES.map(x=>h`<button type="button" class="${'ae-chip'+(g===x?' on':'')}" data-gf="${x}" aria-pressed="${String(g===x)}"><span>${x}</span></button>`)}</div></section>
       <section class="ae-ss"><h3>직업군</h3><div class="ae-dex-chips wrapc" role="group" aria-label="직업군">${['전체'].concat(safe(()=>UI.vm.dexVM().CLS.filter(c=>UI.vm.dexVM().by[c].all),ORD())).map(x=>{ const on=x==='전체'?!isCls(D.view):D.view===x; return h`<button type="button" class="${'ae-chip'+(on?' on':'')}" data-cf="${x}" aria-pressed="${String(on)}">${x==='전체'?'':ic(CLSI[x]||'person')}<span>${x}</span></button>`; })}</div></section>
-      <section class="ae-ss"><h3>무작위로 고르기</h3><p class="ae-note">고르면 이름을 가리고, 싸울 때 정해진다.</p><div class="ae-dexv-row">
+      <section class="ae-ss"><h3>무작위로 고르기</h3><p class="ae-note">고르면 이름이 가려지고, 싸움이 시작될 때 정해진다.</p><div class="ae-dexv-row">
         <button type="button" class="ae-btn ae-btn--ghost" data-a="rme">${ic('dice')}<span>내 캐릭터 무작위</span></button>
         ${R.foe&&!safe(()=>RAID(),false)?h`<button type="button" class="ae-btn ae-btn--ghost" data-a="rfoe">${ic('dice')}<span>상대 무작위</span></button>`:''}
         ${tp?h`<button type="button" class="ae-btn ae-btn--ghost" data-a="rclr">이 칸을 무작위로</button>`:''}</div></section>

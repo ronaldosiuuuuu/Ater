@@ -77,10 +77,10 @@ function frDraw(){ const sec=document.querySelector('section[data-page="net"]');
 { /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
   document.addEventListener('click',e=>{ const t=e.target; if(!t||!t.closest) return; const box=t.closest('#frbox'); if(!box) return;
     if(t.id==='fr-copy'){ const v=frShow(FRD.id); (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('친구 코드를 복사했다 · '+v,2000),()=>toast('친구 코드 '+v,3000)); return; }
-    if(t.id==='fr-add'){ const i=$('fr-in'); if(friendAdd(i.value)){ i.value=''; toast('친구로 더했다',1600); } return; }
+    if(t.id==='fr-add'){ const i=$('fr-in'); if(friendAdd(i.value)){ i.value=''; toast('친구로 추가했다',1600); } return; }
     const b=t.closest('[data-inv],[data-del],[data-fadd]'); if(!b) return;
     if(b.dataset.inv) friendInvite(b.dataset.inv); else if(b.dataset.del){ if(b.dataset.armed){ friendDel(b.dataset.del); } else { b.dataset.armed=1; b.textContent='한 번 더'; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.armed; b.textContent='지우기'; } },2400); } }
-    else if(b.dataset.fadd){ if(friendAdd(b.dataset.fadd)) toast('친구로 더했다',1600); } });
+    else if(b.dataset.fadd){ if(friendAdd(b.dataset.fadd)) toast('친구로 추가했다',1600); } });
   /* 감싸지 않고 다시 그린다: 처음에 한 번, 그리고 함께 탭이 보일 때 방 상태나 목록이 바뀌면 */
   /* 4.0: 0.7초마다 엿보지 않고 방 · 친구 · 탭이 바뀐다는 사건(UI.on)이 올 때만 견준다 */
   let sig=''; frDraw(); const frSync=()=>{ try{ const sec=document.querySelector('section[data-page="net"]'); if(!sec||sec.hidden) return; const k=(!!((NET.host||NET.client)&&NET.code))+':'+FRD.list.length+':'+FRD.recent.map(x=>x.c).join(''); if(k!==sig){ sig=k; frDraw(); } }catch(x){} };

@@ -34,7 +34,7 @@
       <div class="ae-tw-rl"><span>${first}층</span><span class="m">${UI.raw(mid)}</span><span class="g">${UI.raw(goal)}</span></div>`; };
 
   const STEPS=['보상','부름','길'];
-  const steps=v=>h`<ol class="ae-tw-steps" aria-label="고를 차례">${STEPS.map((s,i)=>h`${i?UI.raw('<li class="ln" aria-hidden="true"></li>'):''}<li class="${i+1===v.step?'on':i+1<v.step?'done':''}"><span>${i+1}</span>${s}${i===0&&v.ph==='rew'&&v.rewN>1?' ×'+v.rewN:''}</li>`)}</ol>`;
+  const steps=v=>h`<ol class="ae-tw-steps" aria-label="선택 단계">${STEPS.map((s,i)=>h`${i?UI.raw('<li class="ln" aria-hidden="true"></li>'):''}<li class="${i+1===v.step?'on':i+1<v.step?'done':''}"><span>${i+1}</span>${s}${i===0&&v.ph==='rew'&&v.rewN>1?' ×'+v.rewN:''}</li>`)}</ol>`;
 
 
   /* 카드 아이콘 · 위험 눈금: 카드 머리 글(<b>)로 종류를 읽는다(혼자 · 방장 · 손님이 같은 글을 본다) */
@@ -56,7 +56,7 @@
     const G=cards.map(c=>{ const g=[c]; let n=c.nextElementSibling; while(n&&n.matches('[data-syct]')){ g.push(n); n=n.nextElementSibling; } return g; });
     const ok=G.filter(g=>!g[0].disabled), no=G.filter(g=>g[0].disabled); if(!ok.length||!no.length) return;
     const mk=document.createElement('i'); mk.hidden=true; G[0][0].before(mk);
-    for(const g of ok) mk.before(...g); const hd=document.createElement('p'); hd.className='ae-tw-gh'; hd.textContent='팔림 · 증표가 모자란 것'; mk.before(hd); for(const g of no) mk.before(...g); mk.remove(); };
+    for(const g of ok) mk.before(...g); const hd=document.createElement('p'); hd.className='ae-tw-gh'; hd.textContent='팔림 · 증표 부족'; mk.before(hd); for(const g of no) mk.before(...g); mk.remove(); };
   /* 주시: 고를 것(부름 · 초대)이 없으면 「주시 · 지켜보는 존재 n · 소식 n」 한 줄로 접는다(누르면 펼침) */
   const FOLD={open:false};
   const jwFold=(b,call)=>{ const box=b.querySelector('#jw-box'); if(!box) return; const h3=box.querySelector(':scope>h3'); if(!h3) return;
@@ -74,11 +74,11 @@
     for(const p of b.querySelectorAll(':scope>p.note')) if(!p.closest('details')){ const d=b.querySelector(':scope>details.ae-tw-rules'); if(d) d.appendChild(p); }
     const dock=b.querySelector(':scope>.dock');
     if(dock&&!$('ae-tw-chg')&&window.UI&&UI.sheet&&!(NET.host||NET.client)){ const k=safe(()=>kOf('me'),''), nm=safe(()=>CH[k].name,'');
-      b.dataset.aeK=k; const r=document.createElement('div'); r.id='ae-tw-chg'; r.className='ae-tw-who2'; r.innerHTML=UI.h`<span>${UI.raw(ic('person'))}<b>${nm}</b>로 오른다</span><button type="button" class="ae-btn ae-btn--ghost" data-ae-twchg="1">캐릭터 바꾸기</button>`; dock.before(r); }
+      b.dataset.aeK=k; const r=document.createElement('div'); r.id='ae-tw-chg'; r.className='ae-tw-who2'; r.innerHTML=UI.h`<span>${UI.raw(ic('person'))}<b>${nm}</b>${josa(nm,'으로/로')} 오른다</span><button type="button" class="ae-btn ae-btn--ghost" data-ae-twchg="1">캐릭터 바꾸기</button>`; dock.before(r); }
     const nw=$('tw-new'); if(nw&&$('tw-res')&&!nw.dataset.aeArm) nw.dataset.aeArm='0'; };
   /* 「새로 오르기」: 이어 할 등반이 있으면 한 번 더 눌러야 지운다(옛 누름 처리 앞에서 첫 누름만 막는다) */
   document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('#tw-new'); if(!t||t.dataset.aeArm!=='0') return;
-    e.stopPropagation(); e.preventDefault(); t.dataset.aeArm='1'; t.dataset.aeTx=t.textContent; t.classList.add('ae-tw-arm'); t.textContent='한 번 더 누르면 하던 등반을 지우고 새로 오른다';
+    e.stopPropagation(); e.preventDefault(); t.dataset.aeArm='1'; t.dataset.aeTx=t.textContent; t.classList.add('ae-tw-arm'); t.textContent='한 번 더 누르면 진행 중인 등반을 지우고 새로 시작한다';
     setTimeout(()=>{ if(t.isConnected&&t.dataset.aeArm==='1'){ t.dataset.aeArm='0'; t.classList.remove('ae-tw-arm'); t.textContent=t.dataset.aeTx||t.textContent; } },4000); },true);
   document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-ae-twchg]'); if(!t) return; try{ UI.sheet.pick('me'); }catch(x){ later(x); } });
   /* 고르기 시트에서 캐릭터를 바꾸면 등반 첫 화면을 다시 그린다(셈 없음) */

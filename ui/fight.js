@@ -53,9 +53,9 @@
     const modeName=()=>{ try{ if(practice) return '연습'; if(towerOn()) return '등반 '+TW.floor+'층'; if(NET.client&&NET.twFight) return '함께 등반'; if(typeof RAID==='function'&&RAID()) return '레이드'; if(mode===7) return '태그매치'; const n=typeof TN==='function'?TN():1; return n+' 대 '+n; }catch(x){ return ''; } };
     const loss=()=>{ const L=[];
       if(NET.client) L.push('이 판에서 빠진다. 방의 싸움은 계속된다');
-      else if(towerOn()) L.push('진 것으로 치고, 등반이 여기서 끝난다');
+      else if(towerOn()) L.push('패배로 처리되고, 등반이 여기서 끝난다');
       else if(practice) L.push('연습 판을 끝낸다');
-      else { L.push('이 판은 이기지 못한 것으로 끝난다'); if(NET.host) L.push('방의 판도 함께 끝난다'); }
+      else { L.push('이 판은 승리로 인정되지 않고 끝난다'); if(NET.host) L.push('방의 판도 함께 끝난다'); }
       return L; };
     const guestHead=g=>{ const hd=wrap&&wrap.querySelector(':scope>header'); if(!hd) return; const h1=hd.querySelector('h1'),p=hd.querySelector('p'),sm=hd.querySelector('small');
       if(h1){ if(!h1._t0) h1._t0=h1.textContent; h1.textContent=g?'메뉴':h1._t0; } if(p){ if(p._t0==null) p._t0=p.textContent; p.textContent=g?'싸움은 계속된다':p._t0; } if(sm){ if(!sm._t0) sm._t0=sm.textContent; sm.textContent=g?'MENU':sm._t0; } };

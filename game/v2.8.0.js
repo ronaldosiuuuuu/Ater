@@ -92,11 +92,11 @@ try{ cbApply(); drawOpts(); }catch(x){}
   let t=0; const soon=()=>{ if(t) return; t=setTimeout(()=>{ t=0; up(); },0); };
   for(const ev of ['pf','qol','page','fight','ready']) UI.on(ev,soon); soon(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) soon(); }); /* 밤을 넘겨 켜 둔 채 돌아오면 임무가 새로 섰을 수 있어 다시 보일 때도 한 번 */ }
 
-/* ── 10) 설정을 처음 값으로 ── */
+/* ── 10) 설정을 기본값으로 ── */
 const OPT28={view:'auto',ori:'auto',full:1,ui:1,lefty:0,fst:1,els:1,cap:60,q:'auto',tele:1,imp:1,guide:1,log:'auto',shake:1,stop:1,edge:1,nums:1,vib:1,fps:0,frOn:1,stat:1,uiz:'m',pres:1,rdy:1,ping:1,vol:1,cb:0,rm:0};
-{ const box=document.querySelector('section[data-page="opts"] .optbox'); if(box&&!$('opt-reset28')) box.insertAdjacentHTML('afterend','<button class="ghost" id="opt-reset28" type="button" style="width:100%;margin:10px 0 4px">설정을 처음 값으로</button>');
-  document.addEventListener('click',e=>{ const b=e.target&&e.target.closest?e.target.closest('#opt-reset28'):null; if(!b) return; if(!b.dataset.armed){ b.dataset.armed='1'; b.textContent='한 번 더 누르면 처음 값으로 돌아간다'; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.armed; b.textContent='설정을 처음 값으로'; } },2600); return; }
-    delete b.dataset.armed; b.textContent='설정을 처음 값으로'; let n=0; for(const s of SETTINGS){ if(!hasK(OPT28,s.k)||!s.opts.some(o=>String(o[0])===String(OPT28[s.k]))) continue; if(String(OPT[s.k])!==String(OPT28[s.k])){ OPT[s.k]=OPT28[s.k]; n++; try{ if(s.apply) s.apply(); }catch(x){} } } try{ drawOpts(); save(); }catch(x){} toast(n?'설정 '+n+'개를 처음 값으로 돌렸다':'이미 처음 값이다',2200); }); }
+{ const box=document.querySelector('section[data-page="opts"] .optbox'); if(box&&!$('opt-reset28')) box.insertAdjacentHTML('afterend','<button class="ghost" id="opt-reset28" type="button" style="width:100%;margin:10px 0 4px">설정을 기본값으로</button>');
+  document.addEventListener('click',e=>{ const b=e.target&&e.target.closest?e.target.closest('#opt-reset28'):null; if(!b) return; if(!b.dataset.armed){ b.dataset.armed='1'; b.textContent='한 번 더 누르면 기본값으로 돌아간다'; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.armed; b.textContent='설정을 기본값으로'; } },2600); return; }
+    delete b.dataset.armed; b.textContent='설정을 기본값으로'; let n=0; for(const s of SETTINGS){ if(!hasK(OPT28,s.k)||!s.opts.some(o=>String(o[0])===String(OPT28[s.k]))) continue; if(String(OPT[s.k])!==String(OPT28[s.k])){ OPT[s.k]=OPT28[s.k]; n++; try{ if(s.apply) s.apply(); }catch(x){} } } try{ drawOpts(); save(); }catch(x){} toast(n?'설정 '+n+'개를 기본값으로 바꿨다':'이미 기본값이다',2200); }); }
 
 /* ── 기록 모두 지우기: 최근 전적 · 지난 등반도 지운다(즐겨찾기는 남긴다) ── */
 { const ra=resetAll; resetAll=function(){ try{ QOL.hist=[]; QOL.tw=[]; qolSave(); }catch(x){} return ra.apply(this,arguments); }; }

@@ -53,7 +53,7 @@
     /* 맨 위: 찾기 칸과 묶음 그릇 */
     const box=sec.querySelector('.optbox'); let top=$('ae-opts');
     if(!top){ top=document.createElement('div'); top.id='ae-opts'; top.className='ae-opts'; top.innerHTML=UI.h`<div class="ae-sech"><h2>모든 설정</h2><span>${'버전 '+safe(()=>VER,'')}</span></div>`; sec.insertBefore(top,sec.firstChild); }
-    const q=$('of294'),qn=$('of294n'); if(q){ q.classList.add('ae-ofind'); q.placeholder='설정 찾기 (예: 진동 · 글자 · 소리)'; top.appendChild(q); } if(qn) top.appendChild(qn);
+    const q=$('of294'),qn=$('of294n'); if(q){ q.classList.add('ae-ofind'); q.placeholder='설정 검색 (예: 진동 · 글자 · 소리)'; top.appendChild(q); } if(qn) top.appendChild(qn);
     if(box) top.appendChild(box);
     /* 옮기고 남은 옛 머리(만들기 · 도구 · 버전 · 설정 제목)와 빈 접이는 숨긴다(노드는 남긴다) */
     const keep=new Set(Object.values(X).flat()); for(const c of [...sec.children]) if(c!==top&&!keep.has(c)) c.hidden=true;
@@ -61,16 +61,16 @@
 
   const groupHtml=g=>{ const L=g[2].map(S).filter(Boolean),n=L.length;
     const names=L.slice(0,3).map(s=>s.name).join(' · ')+(n>3?' …':'');
-    const sub=g[3]==='help'?'조작법 · 조작키 · 첫 판 안내 · 공통 규칙':g[3]==='info'?'버전 · 앱으로 설치 · 모두 처음 값으로':g[3]==='lab'?'조합 캐릭터 · 카드로 만들기 · 대전표 · 기본 수치':names;
+    const sub=g[3]==='help'?'조작법 · 조작키 · 첫 판 안내 · 공통 규칙':g[3]==='info'?'버전 · 앱으로 설치 · 모두 기본값으로':g[3]==='lab'?'조합 캐릭터 · 카드로 만들기 · 대전표 · 기본 수치':names;
     const canReset=n&&safe(()=>L.some(s=>Object.prototype.hasOwnProperty.call(OPT28,s.k)),false);
     return h`<details class="ae-og" data-g="${g[0]}"${open.has(g[0])?raw(' open'):''}><summary><span class="ae-av">${ic(g[1])}</span><span class="gt"><b>${g[0]}</b><small>${sub}</small></span>${ic('down')}</summary>
       <div class="ae-ogb">${L.map(row)}${g[3]?h`<div class="ae-oslot" data-slot="${g[3]}">${g[3]==='info'?h`<p class="note">${'에테르 '+safe(()=>VER,'')+' · ⓒ ronaldosiuuuuu'}</p>`:''}</div>`:''}
-      ${canReset?h`<div class="ae-ogf"><button type="button" class="ghost" data-og-reset="${g[0]}">이 묶음 처음 값으로</button></div>`:''}</div></details>`; };
+      ${canReset?h`<div class="ae-ogf"><button type="button" class="ghost" data-og-reset="${g[0]}">이 분류 기본값으로</button></div>`:''}</div></details>`; };
 
   const O={};
   O.draw=()=>{ grab();
     document.querySelectorAll('.optbox').forEach(box=>{
-      if(box.closest('#pause')){ box.innerHTML=UI.h`${QUICK.map(S).filter(Boolean).map(row)}<p class="note">나머지 설정은 메뉴의 톱니(설정)에 있다.</p>`; return; }
+      if(box.closest('#pause')){ box.innerHTML=UI.h`${QUICK.map(S).filter(Boolean).map(row)}<p class="note">나머지 설정은 메뉴의 설정(톱니바퀴 아이콘)에 있다.</p>`; return; }
       box.innerHTML=UI.h`${groupOf().map(groupHtml)}`;
       for(const k in X){ const slot=box.querySelector('[data-slot="'+k+'"]'); if(slot) for(const el of X[k]) if(el) slot.appendChild(el); } });
     O.find(); };
@@ -95,10 +95,10 @@
     if(t.dataset.ogUndo!==undefined){ if(undo){ clearTimeout(undo.t); const v=undo.v; undo=null; setAll(v); if(typeof toast==='function') toast('되돌렸다',1400); } return; }
     const g=SETG.find(x=>x[0]===t.dataset.ogReset); if(!g) return;
     const prev={},want={}; for(const k of g[2]){ if(!safe(()=>Object.prototype.hasOwnProperty.call(OPT28,k),false)) continue; prev[k]=OPT[k]; want[k]=OPT28[k]; }
-    const n=setAll(want); if(!n){ if(typeof toast==='function') toast('이미 처음 값이다',1400); return; }
+    const n=setAll(want); if(!n){ if(typeof toast==='function') toast('이미 기본값이다',1400); return; }
     if(undo) clearTimeout(undo.t); undo={v:prev,t:setTimeout(()=>{ undo=null; const b=document.querySelector('[data-og-undo]'); if(b) b.remove(); },5000)};
     const f=document.querySelector('.ae-og[data-g="'+g[0]+'"] .ae-ogf'); if(f) f.insertAdjacentHTML('beforeend',UI.h`<button type="button" class="ae-chip" data-og-undo>${'되돌리기 · 5초'}</button>`);
-    if(typeof toast==='function') toast(g[0]+' 묶음 '+n+'개를 처음 값으로 돌렸다',1800); });
+    if(typeof toast==='function') toast(g[0]+' 설정 '+n+'개를 기본값으로 바꿨다',1800); });
 
   UI.opts=O;
   O.draw();

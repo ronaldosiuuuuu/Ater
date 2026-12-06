@@ -40,18 +40,18 @@
     ['jwv',     'sheet',  {name:'주시 도감 · 가호 보기', close:press('#jwv [data-jw="close"]','jwv')}],
     ['achv',    'sheet',  {name:'업적', made:true, close:press('#ach-out','achv',true)}],
     ['keysv',   'sheet',  {name:'조작키', made:true, close:press('#kv-out','keysv',true)}],
-    ['yh-sheet','sheet',  {name:'유희 덱 고치기 · 규칙 · 도감', close:press('#yh-sheet [data-yclose]','yh-sheet')}],
+    ['yh-sheet','sheet',  {name:'유희 덱 편집 · 규칙 · 도감', close:press('#yh-sheet [data-yclose]','yh-sheet')}],
     ['yh',      'sheet',  {name:'유희 결투', keep:duel, close:duelEnd,
                            back:()=>{ if(duel()){ if(typeof toast==='function') toast('결투 중이다 · 나가려면 위의 「그만두기」를 누른다',2200); return; } duelEnd(); }}],   /* 결투 중에는 지킨다. 띠는 시트(50): 친구 결투가 받아들여져 열리면 먼저 열어 둔 시트(캐릭터 상세 · 조작키 · 보유 · 주시 도감) 위에 온다(3.4.1처럼 결투가 위) */
     ['nkv',     'screen', {name:'떨어지는 나락(한 판 · 싸움)', made:false, close:()=>{ if(UI.narak) UI.narak.close(); }, back:()=>{ if(UI.narak) UI.narak.back(); }}],   /* ui/screens/narak.js · 닫아도 하던 판은 저장되어 있다 */
     ['chatv',   'sheet',  {name:'채팅', made:true, close:press('#cv-x','chatv',true)}],
     ['ae-roomv','sheet',  {name:'방 시트(사람 · 채팅 · 준비)', made:true, close:press('#ae-roomv [data-a="room-x"]','ae-roomv',true)}],   /* ui/screens/together.js · 방을 나가면 저절로 닫힌다 */
     ['ae-setv', 'sheet',  {name:'판 설정(옛 칸을 옮겨 담는다)', close:()=>{ if(UI.sheet) UI.sheet.close('ae-setv'); }}],    /* ui/screens/sheets.js · 닫으면 옮긴 칸을 제자리로 */
-    ['ae-pickv','sheet',  {name:'누구로 싸울까(캐릭터 고르기)', close:()=>{ if(UI.sheet) UI.sheet.close('ae-pickv'); }}],
+    ['ae-pickv','sheet',  {name:'누구로 싸울까(캐릭터 선택)', close:()=>{ if(UI.sheet) UI.sheet.close('ae-pickv'); }}],
     ['ae-dexv', 'sheet',  {name:'캐릭터 필터 · 무작위', close:()=>{ if(UI.dex) UI.dex.close(); }}],   /* ui/screens/roster.js */
     ['ae-boxv', 'sheet',  {name:'보상함(임무 · 받은 소식)', made:true, close:press('#ae-boxv [data-a="box-x"]','ae-boxv',true)}],   /* ui/screens/box.js */
     ['ae-momentv','dialog',{name:'재림 · 완성 전후 카드', made:true, close:()=>{ if(UI.collect) UI.collect.close(); }}],   /* ui/screens/collect.js */
-    ['ae-movedv','dialog',{name:'무엇이 어디로 갔나(한 번)', made:true, close:press('#ae-movedv [data-a="moved-x"]','ae-movedv',true)}],   /* ui/shell.js */
+    ['ae-movedv','dialog',{name:'바뀐 메뉴 위치(한 번)', made:true, close:press('#ae-movedv [data-a="moved-x"]','ae-movedv',true)}],   /* ui/shell.js */
     ['invv',    'banner', {name:'친구 초대 받기(위 띠 카드)', made:true, close:press('#inv-no','invv',true)}],   /* 「나중에」: 놓친 초대로 남긴다(ui/screens/together.js) */
     ['ae-joinv','banner', {name:'초대 링크로 온 방 들어가기(위 띠 카드)', made:true, close:press('#ae-joinv [data-j="no"]','ae-joinv',true)}],
     ['yh-ask',  'dialog', {name:'결투 신청 받기', made:true, close:press('#yh-ask [data-yans="0"]','yh-ask',true)}],   /* 「나중에」: 받지 않는다고 알린다 */

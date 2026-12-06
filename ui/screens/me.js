@@ -20,12 +20,12 @@
 
   const profile=()=>{ const L=safe(()=>lvInfo(),{lv:1,cur:0,need:1}),w=safe(()=>num(PF.w),0),l=safe(()=>num(PF.l),0),tot=w+l,t=titleOf();
     const got=safe(()=>ACH.filter(a=>PF.ach[a[0]]),[]);
-    const pick=pickOpen?h`<div class="ae-titles" role="group" aria-label="칭호 고르기">
+    const pick=pickOpen?h`<div class="ae-titles" role="group" aria-label="칭호 선택">
         <button type="button" data-me="title" data-id="" aria-pressed="${String(!t)}">칭호 없음</button>
-        ${got.length?got.map(a=>h`<button type="button" data-me="title" data-id="${a[0]}" aria-pressed="${String(!!t&&t[0]===a[0])}">${a[1]}</button>`):h`<p class="note">업적을 이루면 그 이름을 칭호로 달 수 있다.</p>`}</div>`:'';
+        ${got.length?got.map(a=>h`<button type="button" data-me="title" data-id="${a[0]}" aria-pressed="${String(!!t&&t[0]===a[0])}">${a[1]}</button>`):h`<p class="note">업적을 달성하면 그 이름을 칭호로 쓸 수 있다.</p>`}</div>`:'';
     return h`<section class="ae-card ae-me-pf">
       ${ring(L.lv,100*num(L.cur)/Math.max(1,num(L.need)),'레벨 '+L.lv)}
-      <div class="pi"><div class="pn"><b>${safe(()=>nickOf(),'나')}</b><button type="button" class="ae-chip ae-me-tchip" data-me="tpick" aria-expanded="${String(pickOpen)}">${t?'칭호 · '+t[1]:'칭호 고르기'}${ic('chev')}</button></div>
+      <div class="pi"><div class="pn"><b>${safe(()=>nickOf(),'나')}</b><button type="button" class="ae-chip ae-me-tchip" data-me="tpick" aria-expanded="${String(pickOpen)}">${t?'칭호 · '+t[1]:'칭호 선택'}${ic('chev')}</button></div>
         <p><b>${w+'승'}</b> ${l+'패'}${tot?' · 승률 '+Math.round(100*w/tot)+'%':''}${' · 연승 '+safe(()=>num(PF.streak),0)}</p>
         <small>${'경험치 '+fmt(L.cur)+' / '+fmt(L.need)}</small></div>
       ${pick}</section>`; };
@@ -34,7 +34,7 @@
   const road=()=>{ const L=safe(()=>lvInfo(),{lv:1,cur:0,need:1}),lp=n=>safe(()=>lvPay(n),[0,0]);
     const nodes=[L.lv,L.lv+1,L.lv+2,L.lv+3,L.lv+4].map((n,i)=>{ const p=lp(n),big=i>0&&p[1]>0;
       return h`<li class="${(i?'':'now ')+(big?'big':'')}"><i aria-hidden="true">${big?ic('spark'):''}</i><b>${'Lv '+n}</b><small>${i?(big?fmt(p[0])+' + 별무리 '+p[1]:'코인 '+fmt(p[0])):'지금'}</small></li>`; });
-    return h`<div class="ae-me-sec"><div class="ae-sech"><h2>레벨 보상 길</h2><span>${'Lv '+(L.lv+1)+'까지 경험치 '+fmt(num(L.need)-num(L.cur))}</span></div>
+    return h`<div class="ae-me-sec"><div class="ae-sech"><h2>레벨 보상</h2><span>${'Lv '+(L.lv+1)+'까지 경험치 '+fmt(num(L.need)-num(L.cur))}</span></div>
       <section class="ae-card ae-me-road"><ol>${nodes}</ol><p class="note">이기면 경험치 100 · 지면 40. 업적 하나마다 80.</p></section></div>`; };
 
   /* 최근 전적(옛 #hist28과 같은 값 · 같은 id) */
@@ -43,14 +43,14 @@
     const tw=safe(()=>PF.tw,{best:0,runs:0,key:''}),dy=safe(()=>({w:num(PF.dwin),s:num(PF.dstreak)}),{w:0,s:0});
     return h`<div id="hist28"><div class="ae-sech"><h2>최근 전적</h2><span>${L.length?wn+'승 '+(L.length-wn)+'패 · 지난 '+L.length+'판':''}</span></div>
       <section class="ae-card ae-me-hist">
-        <div class="ae-me-st"><span><small>등반 최고</small><b>${num(tw.best)+'층'}</b></span><span><small>오른 번</small><b>${String(num(tw.runs))}</b></span><span><small>도전 승</small><b>${String(dy.w)}</b></span><span><small>도전 연속</small><b>${dy.s+'일'}</b></span></div>
-        ${L.length?h`${L.slice(0,5).map(row)}${L.length>5?h`<details class="ae-me-more"><summary>${'지난 판 '+(L.length-5)+'개 더'}</summary>${L.slice(5).map(row)}</details>`:''}`:h`<p class="note">아직 전적이 없다. 한 판을 끝까지 하면 여기에 남는다(연습은 빼고).</p>`}
+        <div class="ae-me-st"><span><small>등반 최고</small><b>${num(tw.best)+'층'}</b></span><span><small>등반 횟수</small><b>${String(num(tw.runs))}</b></span><span><small>도전 승리</small><b>${String(dy.w)}</b></span><span><small>연속 도전</small><b>${dy.s+'일'}</b></span></div>
+        ${L.length?h`${L.slice(0,5).map(row)}${L.length>5?h`<details class="ae-me-more"><summary>${'지난 '+(L.length-5)+'판 더 보기'}</summary>${L.slice(5).map(row)}</details>`:''}`:h`<p class="note">아직 전적이 없다. 한 판을 끝까지 하면 여기에 남는다(연습 제외).</p>`}
       </section></div>`; };
 
   const ach=()=>{ const all=safe(()=>ACH.length,0),got=safe(()=>ACH.filter(a=>PF.ach[a[0]]).length,0),near=UI.achprog?UI.achprog.near(3):[];
     return h`<div class="ae-me-sec"><div class="ae-sech"><h2>업적</h2><span>${got+' / '+all}</span></div>
       <button type="button" class="ae-card ae-me-ach" id="ach-open"><span class="ae-ring big" style="${'--p:'+(all?Math.round(100*got/all):0)}" role="img" aria-label="${'업적 '+got+' / '+all}"><b>${String(got)}<small>${'/ '+all}</small></b></span>
-        <span class="nl">${near.length?near.map(x=>h`<span class="al"><span class="at"><b>${x.name}</b><em>${fmt(x.cur)+'/'+fmt(x.n)}</em><span class="rw">${coinI()}${fmt(x.pay[0])}</span></span><span class="ae-bar ae-bar--thin ae-bar--gold"><i style="${'--w:'+x.pct+'%'}"></i></span></span>`):h`<span class="sub">눌러서 모두 본다 · 이루면 코인과 별무리의 흔적을 받는다</span>`}</span></button></div>`; };
+        <span class="nl">${near.length?near.map(x=>h`<span class="al"><span class="at"><b>${x.name}</b><em>${fmt(x.cur)+'/'+fmt(x.n)}</em><span class="rw">${coinI()}${fmt(x.pay[0])}</span></span><span class="ae-bar ae-bar--thin ae-bar--gold"><i style="${'--w:'+x.pct+'%'}"></i></span></span>`):h`<span class="sub">누르면 전체 업적을 본다 · 달성하면 코인과 별무리의 흔적을 받는다</span>`}</span></button></div>`; };
 
   const dex=()=>{ const d=safe(()=>UI.vm.dexVM(),{own:0,all:1}),jw=safe(()=>({n:Object.keys(JWR.seen).length,all:JW.B.length}),null),
       st=safe(()=>({n:STORY.reduce((a,x)=>a+x.ch.reduce((b,_,j)=>b+stStar(x,j),0),0),all:STORY.reduce((a,x)=>a+x.ch.length*2,0)}),{n:0,all:1});
@@ -60,16 +60,16 @@
   const account=()=>{ const t=safe(()=>+localStorage.getItem('aetherExportAt')||0,0),d=t?Math.floor((Date.now()-t)/864e5):null,old=d===null||d>=14;
     return h`<div class="ae-me-sec"><div class="ae-sech"><h2>계정 관리</h2><span>저장 · 파일 · 보상 코드</span></div>
       <section class="ae-card ae-me-acc">
-        <p class="note">기록 · 코인 · 캐릭터 · 조합은 이 기기의 브라우저에만 있다. 기기를 바꾸거나 브라우저 자료를 지우기 전에 내보내 둔다.</p>
+        <p class="note">기록 · 코인 · 캐릭터 · 조합은 이 기기의 브라우저에만 저장된다. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 내보내 둔다.</p>
         <div class="row"><button type="button" id="sv-out">저장 내보내기</button><button type="button" id="sv-in">저장 가져오기</button></div>
         <div class="row"><button type="button" id="sv-file">파일로 저장</button><button type="button" id="sv-load">파일 불러오기</button></div>
         <p class="${'note ae-me-age'+(old?' old':'')}">${d===null?'아직 한 번도 내보내지 않았다.':d===0?'오늘 내보냈다.':'마지막으로 내보낸 지 '+d+'일 지났다.'}</p>
         <h3>보상 코드</h3>
-        <div class="row"><input type="text" id="code-in" maxlength="40" placeholder="코드를 적는다" autocomplete="off"><button type="button" id="code-go">받기</button></div>
+        <div class="row"><input type="text" id="code-in" maxlength="40" placeholder="코드 입력" autocomplete="off"><button type="button" id="code-go">받기</button></div>
         <p class="note" id="code-note">보상은 코드마다 한 번씩 받는다. 띄어쓰기는 상관없다.</p>
       </section></div>`; };
 
-  const danger=()=>h`<section class="ae-me-danger"><h3>위험 구역</h3><p class="note">기록 · 코인 · 캐릭터를 모두 처음으로 되돌린다. 한 번 지우면 다시 살릴 수 없다.</p><button class="ghost" id="rec-reset" type="button">기록 모두 지우기</button></section>`;
+  const danger=()=>h`<section class="ae-me-danger"><h3>위험 구역</h3><p class="note">기록 · 코인 · 캐릭터를 모두 초기화한다. 한 번 지우면 복구할 수 없다.</p><button class="ghost" id="rec-reset" type="button">기록 모두 지우기</button></section>`;
 
   const M={};
   M.draw=el=>{ el=el||$('rec'); if(!el) return;

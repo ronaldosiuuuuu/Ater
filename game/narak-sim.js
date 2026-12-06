@@ -50,7 +50,7 @@
   const hurt=(G,dmg,src)=>{ const p=G.p,S=G.S; if(p.inv>0||G.done) return; if(S.dodge&&rnd(G)*100<S.dodge){ G.ev.push(['dodge',p.x,p.y]); return; }
     let d=dmg*K.dmg(G.f)*(1-(S.def||0)/100); if(p.sh>0){ const a=Math.min(p.sh,d); p.sh-=a; d-=a; }
     if(d>0){ p.hp-=d; G.ev.push(['hurt',p.x,p.y,Math.round(d)]); } p.inv=.35;
-    if(S.thorns&&src&&src.hp>0) hit(G,src,atkOf(G)*S.thorns/100,{noproc:1});
+    if(S.thorns&&src&&src.hp>0) hit(G,src,atkOf(G)*22*S.thorns/100,{noproc:1});
     if(p.hp<=0){ if(p.revs>0){ p.revs--; G.rev++; p.hp=p.max*.5; p.inv=2; G.ev.push(['revive',p.x,p.y]); } else { p.hp=0; G.done=1; G.win=0; G.ev.push(['dead',p.x,p.y]); } } };
   const atkOf=G=>{ const S=G.S,p=G.p; let a=(S.atk||0); if(S.lowatk) a+=S.lowatk*(1-p.hp/p.max); if(S.fullatk&&p.hp>=p.max*.95) a+=S.fullatk; if(S.shieldatk&&p.sh>0) a+=S.shieldatk; if(S.goldatk) a+=Math.min(60,S.goldatk*Math.floor(G.gold0/100)); return Math.max(.1,1+a/100); };
   /* 적을 친다. base = 이미 공격력을 곱한 피해 */

@@ -149,7 +149,7 @@
       const was={}; for(const x of S.ms||[]) was[x.k]=x;
       safe(()=>{ const M=PF.ms||{}; const L=[['d',M.dl],['w',M.wl]];
         for(const [k,A] of L) (A||[]).forEach((x,i)=>{ const id=k+i,w0=was[id]; if(!x) return; const moved=!w0||num(x.p)>w0.p; const ready=num(x.p)>=num(x.n)&&!x.c;
-          if(moved||ready) prog.push({k:'ms',id,txt:String(x.txt||''),p:num(x.p),n:Math.max(1,num(x.n)),ready,claimed:!!x.c,coin:num(x.coin),star:num(x.star),week:k==='w'}); });
+          if(moved||ready) prog.push({k:'ms',id,txt:String(x.txt||'').replace('컴퓨터 실력','컴퓨터 난이도'),p:num(x.p),n:Math.max(1,num(x.n)),ready,claimed:!!x.c,coin:num(x.coin),star:num(x.star),week:k==='w'}); });
         return 0; },0);
       if(!spect){ const k=safe(()=>baseKey((typeof tagHostChar==='function'?tagHostChar():me).key),''); const ma=k?V.master(k):null;
         if(ma&&safe(()=>!!CH[k],false)) prog.push({k:'mast',name:safe(()=>String(CH[k].name).split(', ')[1]||CH[k].name,''),n:ma.n,w:ma.w,next:ma.next,pct:ma.pct}); }
@@ -169,7 +169,7 @@
   /* ── 보상함 ── 임무(오늘 · 이번 주) · 받은 소식. 읽기만 한다(msRoll이 날이 바뀐 날 한 번 새로 쓰는 것만 옛 그대로) */
   V.boxVM=()=>{
     const M=safe(()=>msRoll(),{dl:[],wl:[]});
-    const row=(L,k)=>(Array.isArray(L)?L:[]).map((x,i)=>({id:k+i,txt:String(x.txt||''),p:num(x.p),n:Math.max(1,num(x.n)),c:!!x.c,ready:num(x.p)>=num(x.n)&&!x.c,coin:num(x.coin),star:num(x.star)}));
+    const row=(L,k)=>(Array.isArray(L)?L:[]).map((x,i)=>({id:k+i,txt:String(x.txt||'').replace('컴퓨터 실력','컴퓨터 난이도'),p:num(x.p),n:Math.max(1,num(x.n)),c:!!x.c,ready:num(x.p)>=num(x.n)&&!x.c,coin:num(x.coin),star:num(x.star)}));
     const day=row(M.dl,'d'),week=row(M.wl,'w'),all=day.concat(week);
     const now=new Date(),mid=new Date(now); mid.setHours(24,0,0,0);
     const left=Math.max(0,mid-now),hh=Math.floor(left/3600e3),mm=Math.floor(left%3600e3/60000),days=6-((now.getDay()+6)%7);

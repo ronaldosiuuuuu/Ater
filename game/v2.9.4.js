@@ -59,5 +59,5 @@ function of294Apply(){ if(typeof UI!=='undefined'&&UI&&UI.opts) UI.opts.find(); 
 
 
 
-{ const sec=document.querySelector('section[data-page="opts"]'),box=sec&&sec.querySelector('.optbox'); if(box&&!$('of294')){ box.insertAdjacentHTML('beforebegin','<input type="text" id="of294" maxlength="16" placeholder="설정 찾기 (예: 진동 · 글자 · 소리)" autocomplete="off" enterkeyhint="search"><p class="note" id="of294n" hidden>맞는 설정이 없다.</p>');
+{ const sec=document.querySelector('section[data-page="opts"]'),box=sec&&sec.querySelector('.optbox'); if(box&&!$('of294')){ box.insertAdjacentHTML('beforebegin','<input type="text" id="of294" maxlength="16" placeholder="설정 검색 (예: 진동 · 글자 · 소리)" autocomplete="off" enterkeyhint="search"><p class="note" id="of294n" hidden>맞는 설정이 없다.</p>');
     $('of294').addEventListener('input',of294Apply); sec.addEventListener('click',()=>{ if($('of294').value.trim()) setTimeout(of294Apply,60); }); } }
