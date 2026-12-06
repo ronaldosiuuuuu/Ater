@@ -155,3 +155,8 @@ body.rm .nk-c.on{transform:none}
 .nk-dep{min-height:var(--tap,44px);padding:0 14px;border-radius:999px;border:1px solid var(--line,rgba(255,255,255,.14));background:var(--bg-3);color:var(--ink-2);font:700 13px/1 var(--font-body)}
 .nk-dep.on{border-color:var(--gold);color:var(--gold);background:var(--bg-4)}
 .nk-newdep{margin:8px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--gold);color:var(--gold);font-weight:700;text-align:center}
+/* 끌어다 놓기 */
+.nk-drag{position:fixed;z-index:5;pointer-events:none;opacity:.92;transform:scale(1.12);box-shadow:0 8px 22px var(--shade);margin:0}
+.nk-c.dsrc{opacity:.35}
+.nk-c.drop{outline:2px solid var(--aether);outline-offset:1px;background:var(--bg-4)}
+.nk-c.has{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}

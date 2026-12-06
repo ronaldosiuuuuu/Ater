@@ -40,17 +40,17 @@
     if(k==='boss') G.waves=[[['boss',ch-1]]];
     else { const nw=k==='elite'?3:2+(f%5>=3?1:0),base=4+Math.floor(f/3)+(k==='elite'?1:0);
       for(let i=0;i<nw;i++){ const L=[]; let n=base+i; while(n>0){ const t=P[Math.floor(rnd(G)*P.length)],c=Math.min(n,MOB[t].hp>=100?1:1+Math.floor(rnd(G)*3)); L.push([t,c]); n-=c*(MOB[t].hp>=100?2:1); } G.waves.push(L); }
-      if(k==='elite') G.waves[nw-1].push(['elite',P[Math.floor(rnd(G)*P.length)]]); }
+      if(k==='elite'||G.dep>=NK_.N.depth.elite) G.waves[nw-1].push(['elite',P[Math.floor(rnd(G)*P.length)]]); }
     return G; };
   const spawnAt=G=>{ for(let i=0;i<20;i++){ const x=.8+rnd(G)*(G.W-1.6),y=.8+rnd(G)*(G.H-1.6); if(hyp(x-G.p.x,y-G.p.y)>3) return [x,y]; } return [G.W/2,1]; };
-  const DK=G=>1+NK_.N.depth.hp/100*(G.dep|0);
+  const DK=G=>1+NK_.N.depth.hp[G.dep|0]/100;
   const addMob=(G,t,x,y,o)=>{ const d=MOB[t],hk=K.hp(G.f)*DK(G),el=o&&o.elite; const m={id:G.id++,t,x,y,r:d.r*(el?1.35:1),hp:d.hp*hk*(el?K.elite[0]:1),sp:d.sp,c:d.c,st:'in',tt:.7,cd:.6+rnd(G)*1.2,el:!!el,slow:0,burn:0,pois:0,poisT:0,flash:0,kx:0,ky:0};
     if(el&&(G.f>=NK_.N.affix.from||G.dep>0)){ const A=NK_.N.affix; m.af=['swift','tough','regen','volatile'][Math.floor(rnd(G)*4)]; if(m.af==='swift') m.sp*=1+A.swift/100; else if(m.af==='tough') m.hp*=1+A.tough/100; }
     m.max=m.hp; G.mobs.push(m); return m; };
   const addBoss=(G,i)=>{ const b=BOSS[i],hk=K.hp(G.f)/K.hp((i+1)*5)*DK(G); const m={id:G.id++,t:'boss',bi:i,x:G.W/2,y:G.H*.25,r:b.r,hp:b.hp*hk,sp:b.sp,c:b.c,st:'in',tt:1.2,cd:1.2,el:true,boss:true,pi:0,slow:0,burn:0,pois:0,poisT:0,flash:0,kx:0,ky:0}; m.max=m.hp; G.mobs.push(m); return m; };
   const tele=(G,o)=>{ o.t=0; G.tele.push(o); return o; };
   const hurt=(G,dmg,src)=>{ const p=G.p,S=G.S; if(p.inv>0||G.done) return; if(S.dodge&&rnd(G)*100<S.dodge){ G.ev.push(['dodge',p.x,p.y]); return; }
-    let d=dmg*K.dmg(G.f)*(1+NK_.N.depth.dmg/100*(G.dep|0))*(1-(S.def||0)/100); if(p.sh>0){ const a=Math.min(p.sh,d); p.sh-=a; d-=a; }
+    let d=dmg*K.dmg(G.f)*(1+NK_.N.depth.dmg[G.dep|0]/100)*(1-(S.def||0)/100); if(p.sh>0){ const a=Math.min(p.sh,d); p.sh-=a; d-=a; }
     if(d>0){ p.hp-=d; G.combo=0; G.ev.push(['hurt',p.x,p.y,Math.round(d)]); } p.inv=.35;
     if(S.thorns&&src&&src.hp>0) hit(G,src,atkOf(G)*22*S.thorns/100,{noproc:1});
     if(p.hp<=0){ if(p.revs>0){ p.revs--; G.rev++; p.hp=p.max*.5; p.inv=2; G.ev.push(['revive',p.x,p.y]); } else { p.hp=0; G.done=1; G.win=0; G.ev.push(['dead',p.x,p.y]); } } };
