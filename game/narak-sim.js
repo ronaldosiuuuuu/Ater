@@ -4,7 +4,7 @@
    밸런스 표: 적 NK.sim.MOB · 문지기 NK.sim.BOSS · 층 배율 NK.sim.K. 난수는 방의 씨앗으로 돈다 */
 (()=>{ 'use strict';
   const NK_=typeof module!=='undefined'?require('./narak.js'):NK;
-  const K={hp:f=>1+.24*(f-1)+.017*(f-1)*(f-1),dmg:f=>1+.085*(f-1),elite:[2.6,1.3],speed:4.3,dash:[.2,12,1.2,.28],r:.36};   /* dash: [시간, 속도, 재사용, 무적] */
+  const K={hp:f=>1+.24*(f-1)+.026*(f-1)*(f-1),dmg:f=>1+.1*(f-1),boss:i=>1+.08*i,elite:[2.6,1.3],speed:4.3,dash:[.2,12,1.2,.28],r:.36};   /* dash: [시간, 속도, 재사용, 무적] */
   /* 적: hp · 속도 · 반지름 · 색 · 공격(k) */
   const MOB={ghoul:{n:'망령',hp:34,sp:2.2,r:.38,c:'#b9a7ff',atk:'bite',dmg:9,g:2},
     rusher:{n:'돌격병',hp:46,sp:1.7,r:.42,c:'#ff9d6b',atk:'charge',dmg:14,g:3},
@@ -47,7 +47,7 @@
   const addMob=(G,t,x,y,o)=>{ const d=MOB[t],hk=K.hp(G.f)*DK(G),el=o&&o.elite; const m={id:G.id++,t,x,y,r:d.r*(el?1.35:1),hp:d.hp*hk*(el?K.elite[0]:1),sp:d.sp,c:d.c,st:'in',tt:.7,cd:.6+rnd(G)*1.2,el:!!el,slow:0,burn:0,pois:0,poisT:0,flash:0,kx:0,ky:0};
     if(el&&(G.f>=NK_.N.affix.from||G.dep>0)){ const A=NK_.N.affix; m.af=['swift','tough','regen','volatile'][Math.floor(rnd(G)*4)]; if(m.af==='swift') m.sp*=1+A.swift/100; else if(m.af==='tough') m.hp*=1+A.tough/100; }
     m.max=m.hp; G.mobs.push(m); return m; };
-  const addBoss=(G,i)=>{ const b=BOSS[i],hk=K.hp(G.f)/K.hp((i+1)*5)*DK(G); const m={id:G.id++,t:'boss',bi:i,x:G.W/2,y:G.H*.25,r:b.r,hp:b.hp*hk,sp:b.sp,c:b.c,st:'in',tt:1.2,cd:1.2,el:true,boss:true,pi:0,slow:0,burn:0,pois:0,poisT:0,flash:0,kx:0,ky:0}; m.max=m.hp; G.mobs.push(m); return m; };
+  const addBoss=(G,i)=>{ const b=BOSS[i],hk=K.hp(G.f)/K.hp((i+1)*5)*K.boss(i)*DK(G); const m={id:G.id++,t:'boss',bi:i,x:G.W/2,y:G.H*.25,r:b.r,hp:b.hp*hk,sp:b.sp,c:b.c,st:'in',tt:1.2,cd:1.2,el:true,boss:true,pi:0,slow:0,burn:0,pois:0,poisT:0,flash:0,kx:0,ky:0}; m.max=m.hp; G.mobs.push(m); return m; };
   const tele=(G,o)=>{ o.t=0; G.tele.push(o); return o; };
   const hurt=(G,dmg,src)=>{ const p=G.p,S=G.S; if(p.inv>0||G.done) return; if(S.dodge&&rnd(G)*100<S.dodge){ G.ev.push(['dodge',p.x,p.y]); return; }
     let d=dmg*K.dmg(G.f)*(1+NK_.N.depth.dmg[G.dep|0]/100)*(1-(S.def||0)/100); if(p.sh>0){ const a=Math.min(p.sh,d); p.sh-=a; d-=a; }
