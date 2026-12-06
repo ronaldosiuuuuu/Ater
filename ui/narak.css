@@ -129,3 +129,29 @@ small.nk-lore{display:block}
 .nk-b.sm{width:58px;height:58px;font-size:var(--t1);border-color:var(--f-venom)}.nk-b.sm em{position:absolute;right:6px;top:4px;font:800 var(--t2) var(--font-body);font-style:normal;color:var(--f-venom)}.nk-b.sm.none{opacity:.4}
 .nk-dm{margin:10px 0}.nk-dm p{display:grid;grid-template-columns:minmax(0,9em) 1fr 3em;align-items:center;gap:8px;margin:4px 0;font-size:var(--t2);color:var(--ink-2)}
 .nk-dm i{height:8px;border-radius:4px;background:var(--bg-4);overflow:hidden}.nk-dm u{display:block;height:100%;background:var(--gold)}.nk-dm b{text-align:right;color:var(--ink-1);font-variant-numeric:tabular-nums}
+
+/* ── 4.2.0: 아이콘 · 심도 · 고를 때의 빛 ── */
+.nk-gl svg{display:block;width:1.45em;height:1.45em}
+.nk-opt .nk-gl svg{width:24px;height:24px}
+.nk-gl rect.em{fill:var(--bg-4);opacity:.55}
+.nk-gl rect.me{fill:var(--gold)}
+.nk-gl rect.p1{fill:var(--aether);opacity:.6}
+.nk-gl rect.p2{fill:var(--aether)}
+.nk-gl rect.p3{fill:var(--ink-1)}
+.nk-gl rect.mn{fill:var(--danger)}
+.nk-opt.tb .nk-gl,.nk-opt:not([data-f]) .nk-gl{background:var(--bg-3)}
+.nk-c.has.r3,.nk-opt.r3{box-shadow:inset 0 0 0 1px var(--g-seo),0 0 10px -4px var(--g-seo)}
+.nk-c.has.r4,.nk-opt.r4{box-shadow:inset 0 0 0 1px var(--gold),0 0 12px -3px var(--gold)}
+.nk-c.has.r4 .nk-gl,.nk-opt.r4 .nk-gl{animation:nk-glow 2.4s ease-out infinite alternate}
+.nk-opt{animation:nk-in var(--d-mid) ease-out both}
+.nk-opt:nth-child(2){animation-delay:.06s}.nk-opt:nth-child(3){animation-delay:.12s}
+.nk-c.has{transition:transform var(--d-fast) ease-out}
+.nk-c.on{transform:scale(1.06);z-index:1}
+@keyframes nk-glow{from{filter:drop-shadow(0 0 0 transparent)}to{filter:drop-shadow(0 0 5px var(--gold))}}
+@keyframes nk-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body.rm .nk-opt,body.rm .nk-c.has.r4 .nk-gl,body.rm .nk-opt.r4 .nk-gl{animation:none}
+body.rm .nk-c.on{transform:none}
+.nk-deps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
+.nk-dep{min-height:var(--tap,44px);padding:0 14px;border-radius:999px;border:1px solid var(--line,rgba(255,255,255,.14));background:var(--bg-3);color:var(--ink-2);font:700 13px/1 var(--font-body)}
+.nk-dep.on{border-color:var(--gold);color:var(--gold);background:var(--bg-4)}
+.nk-newdep{margin:8px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--gold);color:var(--gold);font-weight:700;text-align:center}

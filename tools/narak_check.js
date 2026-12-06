@@ -17,12 +17,19 @@ for(const f in NK.SET) for(const [n] of NK.SET[f]) ok(NK.descSet(f,n).length>0,'
   bag[1]={t:'t',id:'t15'}; c=NK.calc(bag,12); ok(c.lv[0]===2&&c.lv[2]===2,'기반 석판(맨 윗줄)');
   bag[6]=bag[1]; bag[1]=null; c=NK.calc(bag,12); ok(c.lv[0]===1,'기반 석판은 윗줄이 아니면 꺼진다');
   bag[6]={t:'t',id:'t24'}; bag[7]={t:'a',id:'f1'}; c=NK.calc(bag,12); ok(c.lv[7]===5&&c.lv[0]===0,'폭군 석판 +4 / -2'); ok(!c.fam.blade||c.fam.blade===1,'꺼진 유물은 계열에서 빠진다'); }
+/* 심도 · 콤보 · 엘리트 특성 */
+{ const R0=NK.newRun({},'sword',5),R2=NK.newRun({dep:3,dsel:2},'sword',5),R9=NK.newRun({dep:1,dsel:5},'sword',5); ok(R0.dep===0&&R2.dep===2&&R9.dep===1,'심도는 열린 데까지만');
+  R0.floor=11; R2.floor=11; R0.bosses=R2.bosses=2; ok(NK.payout(R2).stone>NK.payout(R0).stone&&NK.payout(R2).coin===NK.payout(R0).coin,'심도는 나락석만 늘린다');
+  const mk=(R)=>{ R.floor=9; R.hp=100; R.room={k:'elite',seed:99}; R.phase='fight'; return NK.sim.make(R,[10,14]); }; const G0=mk(R0),G2=mk(R2); let af=0,c=0; G0.waves.unshift([['elite','ghoul'],['ghoul',2]]);
+  for(let i=0;i<60*40&&!G0.done;i++){ NK.sim.step(G0,1/60,{mx:Math.sin(i/40),my:Math.cos(i/55),atk:true,skill:true,dash:i%90===0}); c=Math.max(c,G0.combo); for(const m of G0.mobs) if(m.af) af=1; }
+  for(let i=0;i<60;i++) NK.sim.step(G2,1/60,{mx:0,my:0,atk:false});
+  ok(G0.cmax>0&&G0.cmax>=c,'콤보가 쌓인다'); ok(G2.mobs.length&&G0.dep===0&&G2.dep===2,'심도가 싸움에 전해진다'); ok(af||G0.done,'엘리트 특성'); }
 /* 자동 조작으로 여러 판 */
 const runs=+process.argv[2]||12; const reach=[]; let steps=0,nan=0,evs=0;
 /* 석판 회전: 네 번 돌리면 제자리 · 돌리면 건드리는 칸이 달라진다 */
 { const R=NK.newRun({},'sword',3); R.bag[0]={t:'a',id:Object.keys(NK.A)[0]}; R.bag[1]={t:'t',id:'t6'}; const a=NK.stats(R).lv[0]; ok(NK.rotate(R,['b',1]),'석판 돌리기'); ok(NK.stats(R).lv[0]!==a,'돌리면 레벨이 달라진다'); for(let i=0;i<3;i++) NK.rotate(R,['b',1]); ok(NK.stats(R).lv[0]===a,'네 번이면 제자리'); ok(!NK.canRot('t3')&&!NK.canRot('t26'),'대칭 석판은 돌리지 않는다');
   for(const k in NK.EV){ const E=NK.EV[k]; ok(E[0]&&E[1]&&E[2].every(o=>o[0]&&o[1]&&typeof o[2]==='object'),'사건 꼴 '+k); } }
-for(let s=1;s<=runs;s++){ const wp=Object.keys(NK.WP)[s%Object.keys(NK.WP).length]; const R=NK.newRun({},wp,s*7919); let guard=0;
+for(let s=1;s<=runs;s++){ const wp=Object.keys(NK.WP)[s%Object.keys(NK.WP).length]; const R=NK.newRun(s%4===0?{dep:2,dsel:1}:{},wp,s*7919); let guard=0;
   while(R.phase!=='end'&&guard++<400){
     /* 가방 채우기: 보관한 것을 빈칸에 놓는다(석판은 유물 옆 빈칸에) */
     while(R.tray.length){ const O=[...NK.openSet(R.open)].filter(i=>!R.bag[i]); if(!O.length){ NK.sell(R,['t',0]); continue; } NK.move(R,['t',0],['b',O[0]]); }

@@ -12,10 +12,10 @@
   const N=NK.N, KEY='aetherNarak';
 
   /* ── 저장 ── */
-  const blank=()=>({v:1,best:0,runs:0,clears:0,stone:0,up:{},wp:['sword'],pick:'sword',seen:[],run:null});
+  const blank=()=>({v:1,best:0,runs:0,clears:0,stone:0,dep:0,dsel:0,up:{},wp:['sword'],pick:'sword',seen:[],run:null});
   const load=()=>{ let o=null; try{ o=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){} const M=blank(); if(!o||typeof o!=='object'||Array.isArray(o)) return M;
     const n=(v,mx)=>Number.isFinite(v)&&v>=0?Math.min(mx,Math.floor(v)):0;
-    M.best=n(o.best,N.floors); M.runs=n(o.runs,1e9); M.clears=n(o.clears,1e9); M.stone=n(o.stone,1e9);
+    M.best=n(o.best,N.floors); M.runs=n(o.runs,1e9); M.clears=n(o.clears,1e9); M.stone=n(o.stone,1e9); M.dep=n(o.dep,N.depth.max); M.dsel=Math.min(M.dep,n(o.dsel,N.depth.max));
     if(o.up&&typeof o.up==='object') for(const k in N.meta) M.up[k]=n(o.up[k],N.meta[k][1]);
     if(Array.isArray(o.wp)) for(const w of o.wp) if(NK.WP[w]&&!M.wp.includes(w)) M.wp.push(w);
     if(M.wp.includes(o.pick)) M.pick=o.pick;
@@ -35,7 +35,7 @@
       <div class="nk-sum"><span><b>${M.best}</b><small>최고 기록(층)</small></span><span><b>${M.clears}</b><small>완주</small></span><span><b>${M.stone}</b><small>나락석</small></span><span><b>${M.seen.length+' / '+Object.keys(NK.A).length}</b><small>발견한 유물</small></span></div>
       ${inRoom?h`<p class="note">방에 들어가 있는 동안에는 나락으로 내려갈 수 없다.</p>`:''}
       ${R?h`<div class="nk-go"><button type="button" class="go" data-nk="resume"${inRoom?raw(' disabled'):''}>${'이어서 하기 · '+Math.max(1,R.floor)+'층'}</button><button type="button" class="ghost" data-nk="drop">포기하기</button></div>`
-        :h`<h3 class="nk-h3">무기</h3><div class="nk-wps">${wps}</div><p class="nk-lore">${NK.WP[M.pick].lore}</p><div class="nk-go"><button type="button" class="go" data-nk="start"${inRoom?raw(' disabled'):''}>내려가기</button></div>`}
+        :h`<h3 class="nk-h3">무기</h3><div class="nk-wps">${wps}</div><p class="nk-lore">${NK.WP[M.pick].lore}</p>${M.dep>0?h`<h3 class="nk-h3">심도 <small>${M.dsel?'적 체력 +'+N.depth.hp*M.dsel+'% · 적 피해 +'+N.depth.dmg*M.dsel+'% · 나락석 +'+N.depth.stone*M.dsel+'%':'기본 난이도'}</small></h3><div class="nk-deps" role="group" aria-label="심도 선택">${Array.from({length:M.dep+1},(x,i)=>h`<button type="button" class="${'nk-dep'+(M.dsel===i?' on':'')}" data-nk="dep" data-i="${i}" aria-pressed="${String(M.dsel===i)}">${i?'심도 '+i:'기본'}</button>`)}</div>`:''}<div class="nk-go"><button type="button" class="go" data-nk="start"${inRoom?raw(' disabled'):''}>내려가기</button></div>`}
       <h3 class="nk-h3">영구 강화 <small>${'나락석 '+M.stone+'개'}</small></h3><div class="nk-ups">${ups}</div>
       <div class="nk-go"><button type="button" class="ghost" data-nk="dex">유물 · 석판 도감</button><button type="button" class="ghost" data-nk="help">도움말</button></div>
     </div>`); };
@@ -43,10 +43,11 @@
   /* ── 한 판 화면 ── */
   let R=null,sel=null,view='run',pickI=-1,armK='';
   const V=()=>$('nkv');
+  const gl=it=>UI.nkfx?raw(UI.nkfx.icon(it)):it.t==='a'?NK.FAM[NK.item(it).f][2]:'▦';
   const cellHtml=(i,st,O,RE)=>{ const it=R.bag[i],open=O.has(i),d=NK.item(it),on=sel&&sel[0]==='b'&&sel[1]===i,re=RE?RE.get(i):null;
     let inner=''; if(!open) inner=h`<i class="nk-lk">${ic('lock')}</i>`;
-    else if(it&&it.t==='a'){ const lv=st.lv[i]; inner=h`<i class="nk-gl">${NK.FAM[d.f][2]}</i><em class="${'nk-lv'+(lv<=0?' off':lv>1?' up':'')}">${lv<=0?'비활성':'Lv.'+lv}</em>`; }
-    else if(it){ const r=NK.reach(R.bag,R.open,i); inner=h`<i class="${'nk-gl q'+((it.r|0)&3)}">▦</i><em class="${'nk-lv'+(r.on?'':' off')}">${r.on?'석판':'비활성'}</em>`; }
+    else if(it&&it.t==='a'){ const lv=st.lv[i]; inner=h`<i class="nk-gl">${gl(it)}</i><em class="${'nk-lv'+(lv<=0?' off':lv>1?' up':'')}">${lv<=0?'비활성':'Lv.'+lv}</em>`; }
+    else if(it){ const r=NK.reach(R.bag,R.open,i); inner=h`<i class="nk-gl">${gl(it)}</i><em class="${'nk-lv'+(r.on?'':' off')}">${r.on?'석판':'비활성'}</em>`; }
     const lab=!open?'잠긴 칸':it?d.n:'빈칸';
     return h`<button type="button" class="${'nk-c'+(open?'':' lock')+(it?' has r'+d.r:'')+(it&&it.t==='t'?' tb':'')+(on?' on':'')}" data-nk="cell" data-i="${i}"${it&&it.t==='a'?raw(' data-f="'+d.f+'"'):''}${open?'':raw(' disabled')} aria-label="${lab}">${inner}${re!=null?h`<u class="${re>0?'p':'m'}">${(re>0?'+':'')+re}</u>`:''}</button>`; };
   const board=()=>{ const st=NK.stats(R),O=NK.openSet(R.open); let RE=null;
@@ -54,7 +55,7 @@
     if(sel&&sel[0]==='b'&&s&&s.t==='t'){ const r=NK.reach(R.bag,R.open,sel[1]); RE=new Map(); for(const [j,v] of r.L) RE.set(j,(RE.get(j)||0)+v); }
     const cells=[]; for(let i=0;i<N.W*N.H;i++) cells.push(cellHtml(i,st,O,RE));
     const tray=[]; for(let i=0;i<N.tray;i++){ const it=R.tray[i],d=NK.item(it),on=sel&&sel[0]==='t'&&sel[1]===i;
-      tray.push(h`<button type="button" class="${'nk-c tr'+(it?' has r'+d.r:'')+(it&&it.t==='t'?' tb':'')+(on?' on':'')}" data-nk="tray" data-i="${i}"${it&&it.t==='a'?raw(' data-f="'+d.f+'"'):''} aria-label="${it?d.n:'빈 보관함 칸'}">${it?h`<i class="nk-gl">${it.t==='a'?NK.FAM[d.f][2]:'▦'}</i>`:''}</button>`); }
+      tray.push(h`<button type="button" class="${'nk-c tr'+(it?' has r'+d.r:'')+(it&&it.t==='t'?' tb':'')+(on?' on':'')}" data-nk="tray" data-i="${i}"${it&&it.t==='a'?raw(' data-f="'+d.f+'"'):''} aria-label="${it?d.n:'빈 보관함 칸'}">${it?h`<i class="nk-gl">${gl(it)}</i>`:''}</button>`); }
     const fam=Object.keys(st.fam).sort((a,b)=>st.fam[b]-st.fam[a]).map(f=>{ const n=st.fam[f],nx=NK.SET[f].find(x=>x[0]>n); return h`<span class="nk-fam" data-f="${f}"><b>${NK.FAM[f][2]+' '+NK.FAM[f][0]}</b><em>${n+(nx?' / '+nx[0]:'')}</em></span>`; });
     return h`<div class="nk-bd"><div class="nk-grid" role="group" aria-label="가방">${cells}</div>
       <div class="nk-tray"><small>${'보관함 '+R.tray.length+' / '+N.tray}</small>${tray}</div>
@@ -67,12 +68,12 @@
       <p>${itemText(it,Math.max(1,lv))}</p>${d.lore?h`<p class="nk-lore">${d.lore}</p>`:''}${it.t==='a'&&lv<N.lvMax?h`<p class="nk-nx">${'다음 레벨 → '+NK.descA(it.id,Math.max(1,lv)+1)}</p>`:''}
       <div class="nk-ia">${it.t==='t'&&NK.canRot(it.id)?h`<button type="button" class="ae-btn ae-btn--ghost" data-nk="rot">돌리기 ↻</button>`:''}<button type="button" class="ae-btn ae-btn--ghost" data-nk="sell">${'판매 · 골드 '+N.sell[d.r]}</button>${sel[0]==='b'&&R.tray.length<N.tray?h`<button type="button" class="ae-btn ae-btn--ghost" data-nk="totray">보관함으로</button>`:''}<button type="button" class="ae-btn ae-btn--ghost" data-nk="unsel">선택 해제</button></div></div>`; };
   const optCard=(it,i,price,sold)=>{ const d=NK.item(it),on=pickI===i; return h`<button type="button" class="${'nk-opt r'+d.r+(on?' on':'')+(sold?' sold':'')}" data-nk="opt" data-i="${i}"${it.t==='a'?raw(' data-f="'+d.f+'"'):''}${sold?raw(' disabled'):''}>
-      <i class="nk-gl">${it.t==='a'?NK.FAM[d.f][2]:'▦'}</i><span><b>${d.n}</b><small>${NK.RAR[d.r]+' · '+(it.t==='a'?NK.FAM[d.f][0]+' 유물':'석판')}</small><p>${itemText(it,1)}</p>${d.lore?h`<p class="nk-lore">${d.lore}</p>`:''}</span>${price!=null?h`<em>${sold?'구매 완료':'골드 '+price}</em>`:''}</button>`; };
+      <i class="nk-gl">${gl(it)}</i><span><b>${d.n}</b><small>${NK.RAR[d.r]+' · '+(it.t==='a'?NK.FAM[d.f][0]+' 유물':'석판')}</small><p>${itemText(it,1)}</p>${d.lore?h`<p class="nk-lore">${d.lore}</p>`:''}</span>${price!=null?h`<em>${sold?'구매 완료':'골드 '+price}</em>`:''}</button>`; };
   /* 구역 진행 줄: 이 구역의 다섯 층(끝은 보스) */
   const zoneMap=ch=>{ const f0=(ch-1)*N.chap,L=[]; for(let i=1;i<=N.chap;i++){ const f=f0+i; L.push(h`<i class="${(f<R.floor||(f===R.floor&&R.phase!=='fight')?'done':f===R.floor?'now':'')+(i===N.chap?' boss':'')}"></i>`); }
     return h`<div class="nk-map" role="img" aria-label="${'제'+ch+'구역 '+N.chap+'층 가운데 '+Math.max(0,Math.min(N.chap,R.floor-f0))+'층'}"><small>${'제'+ch+'구역'}</small>${L}<small>${NK.ZONE[ch-1][2]}</small></div>`; };
   const status=()=>{ const st=NK.stats(R),ch=NK.chapOf(Math.max(1,R.floor)); return h`<div class="nk-top"><button type="button" class="tb-ic" data-nk="out" aria-label="나가기(진행 상황은 저장된다)">${ic('back')}</button>
-      <span class="nk-fl"><b>${R.floor?R.floor+'층':'입구'}</b><small>${NK.ZONE[ch-1][0]}</small></span>
+      <span class="nk-fl"><b>${R.floor?R.floor+'층':'입구'}</b><small>${NK.ZONE[ch-1][0]+(R.dep?' · 심도 '+R.dep:'')}</small></span>
       <span class="nk-hp" role="progressbar" aria-label="체력" aria-valuemin="0" aria-valuemax="${st.max}" aria-valuenow="${Math.round(R.hp)}"><i data-w="${Math.round(100*R.hp/st.max)}"></i><b>${Math.round(R.hp)+' / '+st.max}</b></span>
       <span class="nk-res"><b>${ic('coin')}${R.gold}</b><b>${ic('dice')}${R.dice}</b><button type="button" class="nk-pot" data-nk="drink" aria-label="${'물약 마시기 · '+(R.pot|0)+'개'}"${(R.pot|0)>0&&R.phase!=='fight'?'':raw(' disabled')}>${'♥ '+(R.pot|0)}</button></span><button type="button" class="tb-ic" data-nk="stats" aria-label="능력치 보기">${ic('list')}</button></div>${zoneMap(ch)}`; };
   const panel=()=>{ const p=R.phase;
@@ -93,8 +94,8 @@
   const dmHtml=()=>{ const D=R.dm||{},K=Object.keys(D).filter(k=>D[k]>0).sort((a,b)=>D[b]-D[a]),sum=K.reduce((s,k)=>s+D[k],0); if(!sum) return '';
     return h`<div class="nk-dm"><h3 class="nk-h3">${'준 피해 '+Math.round(sum).toLocaleString()}</h3>${K.map(k=>h`<p><span>${DMN[k]||'그 밖'}</span><i><u data-w="${Math.max(1,Math.round(100*D[k]/sum))}"></u></i><b>${Math.round(100*D[k]/sum)+'%'}</b></p>`)}</div>`; };
   const endHtml=()=>{ const P=R.pay||NK.payout(R),st=NK.stats(R); return h`<div class="nk-end"><header class="nk-hd"><small>${R.done?'CLEAR':'FALLEN'}</small><h1>${R.done?'나락의 바닥에 닿았다':R.floor+'층에서 쓰러졌다'}</h1><p>${R.done?'여기가 내려갈 수 있는 끝이다. 이 아래는 이계다. 이제 올라갈 일만 남았다.':NK.ZONE[NK.chapOf(Math.max(1,R.floor))-1][0]+' · 떨어진 것은 다시 떨어질 수 있다.'}</p></header>
-      <div class="nk-sum"><span><b>${R.floor}</b><small>도달 층</small></span><span><b>${R.kills}</b><small>처치한 적</small></span><span><b>${R.bosses}</b><small>처치한 보스</small></span><span><b>${R.bag.filter(x=>x&&x.t==='a').length}</b><small>가방에 놓은 유물</small></span></div>
-      <div class="nk-pay"><span>${'나락석 +'+P.stone}</span><span>${'코인 +'+P.coin.toLocaleString()}</span></div>
+      <div class="nk-sum"><span><b>${R.floor}</b><small>도달 층</small></span><span><b>${R.kills}</b><small>처치한 적</small></span><span><b>${R.bosses}</b><small>처치한 보스</small></span><span><b>${R.cmax|0}</b><small>최고 콤보</small></span></div>${R.newDep?h`<p class="nk-newdep">${'심도 '+R.newDep+'이 열렸다 · 첫 화면에서 고를 수 있다'}</p>`:''}
+      <div class="nk-pay"><span>${'나락석 +'+P.stone+(R.dep?' (심도 '+R.dep+')':'')}</span><span>${'코인 +'+P.coin.toLocaleString()}</span></div>
       ${dmHtml()}
       ${st.sets.length?h`<p class="nk-hint">${'발동한 세트 효과: '+st.sets.map(s=>NK.FAM[s[0]][0]+' '+s[1]).join(' · ')}</p>`:''}
       <div class="nk-act"><button type="button" class="go" data-nk="endok">돌아가기</button></div></div>`; };
@@ -118,6 +119,9 @@
       <li><b>석판 돌리기</b> 방향이 있는 석판은 누른 다음 「돌리기」로 90도씩 돌릴 수 있다. 돌리면 레벨을 올려 주는 칸도 함께 돈다.</li>
       <li><b>물약</b> 물약은 세 개까지 들고 다닌다. 전투 중에는 「물약」 단추(키보드 Q)로, 그 밖에는 위쪽의 ♥ 숫자를 눌러 마신다. 마시면 체력을 30% 회복한다.</li>
       <li><b>사건</b> 경로에 가끔 「사건」이 나온다. 싸우지 않고 고를 것 가운데 하나를 고르며, 얻는 것과 잃는 것이 함께 있다.</li>
+      <li><b>콤보</b> 적을 맞힐 때마다 1씩 쌓이고, 콤보 하나마다 주는 피해가 0.4%씩(최대 20%) 늘어난다. 피해를 받거나 2.5초 동안 맞히지 못하면 0으로 돌아간다. 오라 · 화상 · 중독으로는 쌓이지 않는다.</li>
+      <li><b>엘리트 특성</b> 8층부터 엘리트는 특성 하나를 갖고 나온다. 신속(이동 속도 +35%) · 강인(체력 +40%) · 재생(초마다 체력 2% 회복) · 폭발(쓰러진 자리가 잠시 뒤 터진다).</li>
+      <li><b>심도</b> 35층을 완주하면 다음 심도가 열린다(최대 5). 심도 하나마다 적 체력 +25% · 적이 주는 피해 +12% · 얻는 나락석 +30%. 심도 1부터는 엘리트가 1층부터 특성을 갖는다.</li>
       <li><b>상태 이상</b> 화상 · 중독 · 둔화 · 흡혈은 기본 공격과 스킬이 맞았을 때만 걸린다(오라 · 낙뢰 · 폭발 · 연쇄 번개로는 걸리지 않는다). 중독은 맞을 때마다 한 겹씩 5겹까지 쌓이고, 4초 동안 다시 맞히지 않으면 풀린다. 둔화는 70%까지만 적용되고, 보스는 이동만 조금 느려진다.</li>
       <li><b>상한</b> 받는 피해 감소 75% · 회피 50% · 상점 할인 60% · 스킬과 대시 쿨타임 감소 70%. 넘는 수치는 적용되지 않는다.</li>
       <li><b>조작</b> 화면을 누른 채 끌면 그 자리가 조종간이 되어 움직인다. 화면 오른쪽 아래의 「대시」 · 「스킬」 단추를 눌러 쓴다. 키보드는 WASD나 방향키 · 스페이스(대시) · E나 K(스킬) · Esc(일시정지).</li>
@@ -132,7 +136,7 @@
   const openV=w=>{ const v=V(); if(!v) return; view=w||'run'; sel=null; pickI=-1; v.hidden=false; $('nk-fight').hidden=true; $('nk-body').hidden=false; render(); };
   const closeV=()=>{ const v=V(); if(!v||v.hidden) return; stopFight(true); v.hidden=true; if(R&&R.phase!=='end'){ M.run=R; save(); } home(); if(UI.emit) UI.emit('tower'); };
   const commit=()=>{ M.run=R&&R.phase!=='end'?R:null; if(R) for(const id of R.seen) if(!M.seen.includes(id)) M.seen.push(id); save(); };
-  const finish=()=>{ if(R.pay) return; const P=NK.payout(R); R.pay=P; M.stone+=P.stone; M.runs++; if(R.done) M.clears++; M.best=Math.max(M.best,R.done?N.floors:R.floor); M.run=null;
+  const finish=()=>{ if(R.pay) return; const P=NK.payout(R); R.pay=P; M.stone+=P.stone; M.runs++; if(R.done){ M.clears++; const d1=Math.min(N.depth.max,(R.dep|0)+1); if(d1>M.dep){ M.dep=d1; R.newDep=d1; } } M.best=Math.max(M.best,R.done?N.floors:R.floor); M.run=null;
     for(const id of R.seen) if(!M.seen.includes(id)) M.seen.push(id); save();
     try{ if(typeof PF!=='undefined'&&P.coin>0){ PF.coin+=P.coin; pfSave(); } }catch(e){ later(e); } snd(R.done?'win':'lose'); };
   const afterAct=()=>{ sel=null; pickI=-1; if(R.phase==='end') finish(); else commit(); render(); };
@@ -141,6 +145,7 @@
   document.addEventListener('click',e=>{ const t=e.target&&e.target.closest?e.target.closest('#abyss [data-nk],#nkv [data-nk]'):null; if(!t||t.disabled) return; const A=t.dataset.nk,i=+t.dataset.i,k=t.dataset.k;
     try{
       if(A==='wp'){ if(M.wp.includes(k)) M.pick=k; else { const c=N.wpCost[k]; if(M.stone<c) return say('나락석이 부족하다 · '+(c-M.stone)+'개 더 필요하다'); if(armK!==k){ armK=k; home(); return; } armK=''; M.stone-=c; M.wp.push(k); M.pick=k; } save(); home(); return; }
+      if(A==='dep'){ if(i>=0&&i<=M.dep){ M.dsel=i; save(); home(); snd('ui'); } return; }
       if(A==='up'){ const m=N.meta[k],lv=M.up[k]|0,c=m[2]*(lv+1); if(lv>=m[1]||M.stone<c) return; M.stone-=c; M.up[k]=lv+1; save(); home(); snd('ui'); return; }
       if(A==='start'){ if(M.run) return; R=NK.newRun(M,M.pick,UI.rand?Math.floor(UI.rand()*4294967296):Date.now()); commit(); openV('run'); return; }
       if(A==='resume'){ if(!M.run) return home(); R=M.run; openV('run'); return; }
@@ -185,7 +190,7 @@
   const startFight=()=>{ if(!R||R.phase!=='fight') return; const box=$('nk-fight'); $('nk-body').hidden=true; box.hidden=false; cv=$('nk-cv'); cx=cv.getContext('2d');
     const r=box.getBoundingClientRect(),land=r.width>=r.height,short=10,long=Math.max(11,Math.min(18,Math.round(short*(land?r.width/r.height:r.height/r.width)*10)/10));
     G=NK.sim.make(R,land?[long,short]:[short,long]); size(); FX=[]; shake=0; paused=false; endT=0; acc=0; last=0; inp.mx=inp.my=0; inp.dash=inp.skill=false; stick=null;
-    $('nk-pz').hidden=true; hud(); raf=requestAnimationFrame(loop); };
+    if(UI.nkfx) UI.nkfx.start(G,R,FX); $('nk-pz').hidden=true; hud(); raf=requestAnimationFrame(loop); };
   const stopFight=quiet=>{ if(raf) cancelAnimationFrame(raf); raf=0; if(!quiet) G=null; };
   const pause=v=>{ if(!G||G.done) return; paused=v==null?!paused:!!v; const p=$('nk-pz'); p.hidden=!paused; if(paused){ const q=p.querySelector('[data-nk="pz-quit"]'); if(q){ q.dataset.sure=''; q.textContent='포기하기'; } } else { last=0; if(!raf) raf=requestAnimationFrame(loop); } };
   const hud=()=>{ if(!G) return; const p=G.p,a=$('nk-hpf'),s=$('nk-shf'),t=$('nk-hpt'); if(a) a.style.width=Math.max(0,100*p.hp/p.max)+'%'; if(s) s.style.width=Math.min(100,100*p.sh/p.max)+'%'; if(t) t.textContent=Math.ceil(p.hp)+' / '+p.max;
@@ -193,64 +198,19 @@
     for(const [id,cd,mx] of [['nk-b-dash',p.dcd,NK.sim.K.dash[2]],['nk-b-skill',p.scd,G.w.sk[2]]]){ const b=$(id); if(!b) continue; const on=cd>0; b.classList.toggle('cool',on); const c=b.querySelector('.cd'); if(c) c.textContent=on?(cd<10?cd.toFixed(1):Math.ceil(cd)):''; }
     const pb=$('nk-b-pot'); if(pb){ pb.classList.toggle('none',G.pot<=0); const e=pb.querySelector('em'); if(e) e.textContent=String(G.pot); }
     const bs=G.mobs.find(m=>m.boss),bb=$('nk-boss'); if(bb){ bb.hidden=!bs; if(bs){ bb.querySelector('i').style.width=Math.max(0,100*bs.hp/bs.max)+'%'; bb.querySelector('b').textContent=NK.sim.BOSS[bs.bi].n; } } };
-  const fxAdd=o=>{ if(FX.length<160) FX.push(o); };
-  const onEv=()=>{ for(const e of G.ev){ const k=e[0];
-      if(k==='hit'){ fxAdd({k:'num',x:e[1],y:e[2],t:0,T:.6,s:String(e[3]),c:e[4]?'#ffe46b':e[5]==='fire'?'#ff8a5c':e[5]==='bolt'?'#ffe46b':e[5]==='frost'?'#8fd8ff':'#fff',big:e[4]}); }
-      else if(k==='hurt'){ fxAdd({k:'num',x:e[1],y:e[2]-.4,t:0,T:.8,s:'-'+e[3],c:'#ff7d8c',big:1}); shake=.18; snd('hit'); }
-      else if(k==='kill'){ snd('kill'); if(!rm()) for(let i=0;i<6;i++) fxAdd({k:'sp',x:e[1],y:e[2],vx:(UI.rand()-.5)*6,vy:(UI.rand()-.5)*6,t:0,T:.4,c:e[3]}); if(e[4]) fxAdd({k:'num',x:e[1],y:e[2]-.3,t:0,T:.7,s:'+'+e[4],c:'#e3c377'}); }
-      else if(k==='boom'||k==='nova') fxAdd({k:'ring',x:e[1],y:e[2],r:e[3],t:0,T:.3,c:k==='nova'?'#8fd8ff':'#ff8a5c'});
-      else if(k==='tfx') fxAdd({k:'ring',x:e[2],y:e[3],r:e[4]||.6,t:0,T:.2,c:'#ff7d8c'});
-      else if(k==='arc') fxAdd({k:'arc',x:e[1],y:e[2],x2:e[3],y2:e[4],t:0,T:.15});
-      else if(k==='bolt') fxAdd({k:'arc',x:e[1],y:e[2]-6,x2:e[1],y2:e[2],t:0,T:.2});
-      else if(k==='atk') snd(G.w.proj?'shot':'swing'); else if(k==='skill') snd('ult'); else if(k==='dash') snd('jump'); else if(k==='revive'){ snd('respawn'); say('부활했다'); }
-      else if(k==='heal'){ snd('respawn'); fxAdd({k:'num',x:e[1],y:e[2]-.5,t:0,T:.8,s:'회복',c:'#9be36a',big:1}); }
-      else if(k==='dodge') fxAdd({k:'num',x:e[1],y:e[2]-.4,t:0,T:.6,s:'회피',c:'#7ff0d0'}); else if(k==='exec') fxAdd({k:'num',x:e[1],y:e[2]-.4,t:0,T:.6,s:'처형',c:'#c79bff'});
-      else if(k==='wave'&&e[1]>1) say('웨이브 '+e[1]+' / '+e[2],900); } };
+  const onEv=()=>{ const q=rm(); for(const e of G.ev){ const k=e[0]; UI.nkfx.ev(G,FX,e,q);
+      if(k==='hurt'){ shake=.2; snd('hit'); } else if(k==='kill') snd('kill'); else if(k==='boom') shake=Math.max(shake,.1);
+      else if(k==='atk') snd(G.w.proj?'shot':'swing'); else if(k==='skill'){ snd('ult'); shake=Math.max(shake,.12); } else if(k==='dash') snd('jump'); else if(k==='revive'){ snd('respawn'); say('부활했다'); shake=.3; }
+      else if(k==='heal') snd('respawn'); else if(k==='dead') shake=.4; else if(k==='clear') snd('ui'); } };
   const loop=ts=>{ raf=0; if(!G||V().hidden) return; if(paused) return; if(!last) last=ts; let dt=Math.min(.1,(ts-last)/1000); last=ts; acc+=dt; let n=0;
     let mx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),my=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0); if(stick){ mx=stick.x; my=stick.y; }
     while(acc>=1/60&&n++<5){ acc-=1/60; NK.sim.step(G,1/60,{mx,my,atk:true,dash:inp.dash,skill:inp.skill,potion:inp.potion,gold0:R.gold}); inp.dash=false; inp.skill=false; inp.potion=false; onEv(); if(G.done) break; }
     if(n>=5) acc=0; for(const f of FX) f.t+=dt; FX=FX.filter(f=>f.t<f.T); shake=Math.max(0,shake-dt);
-    try{ draw(); hud(); }catch(e){ later(e); }
-    if(G.done){ endT+=dt; if(endT>1){ const o={win:G.win,hp:G.p.hp,gold:G.gold,kills:G.kills,rev:G.rev,pot:G.pot,dm:G.dm}; stopFight(); NK.fought(R,o); $('nk-fight').hidden=true; $('nk-body').hidden=false; afterAct(); return; } }
+    try{ draw(dt); hud(); }catch(e){ later(e); }
+    if(G.done){ endT+=dt; if(endT>1){ const o={win:G.win,hp:G.p.hp,gold:G.gold,kills:G.kills,rev:G.rev,pot:G.pot,dm:G.dm,cmax:G.cmax}; stopFight(); NK.fought(R,o); $('nk-fight').hidden=true; $('nk-body').hidden=false; afterAct(); return; } }
     raf=requestAnimationFrame(loop); };
   /* 그리기 */
-  const X=x=>OX+x*U, Y=y=>OY+y*U;
-  const draw=()=>{ const c=cx,p=G.p; c.setTransform(1,0,0,1,0,0); c.fillStyle='#070a1a'; c.fillRect(0,0,cv.width,cv.height);
-    if(shake>0&&!rm()) c.translate((UI.rand()-.5)*shake*U*.5,(UI.rand()-.5)*shake*U*.5);
-    c.fillStyle='#0e1430'; c.fillRect(X(0),Y(0),G.W*U,G.H*U); c.strokeStyle='rgba(120,140,220,.10)'; c.lineWidth=1; c.beginPath();
-    for(let x=1;x<G.W;x++){ c.moveTo(X(x),Y(0)); c.lineTo(X(x),Y(G.H)); } for(let y=1;y<G.H;y++){ c.moveTo(X(0),Y(y)); c.lineTo(X(G.W),Y(y)); } c.stroke();
-    c.strokeStyle='rgba(199,155,255,.45)'; c.lineWidth=2; c.strokeRect(X(0),Y(0),G.W*U,G.H*U);
-    /* 예고 */
-    for(const t of G.tele){ const q=Math.min(1,t.t/t.T),mine=t.mine; c.fillStyle=mine?'rgba(127,233,255,'+(.10+.15*q)+')':'rgba(255,90,110,'+(.12+.22*q)+')'; c.strokeStyle=mine?'rgba(127,233,255,.8)':'rgba(255,110,130,.9)'; c.lineWidth=2;
-      if(t.k==='circ'){ c.beginPath(); c.arc(X(t.x),Y(t.y),t.r*U,0,6.283); c.fill(); c.stroke(); c.beginPath(); c.arc(X(t.x),Y(t.y),t.r*U*q,0,6.283); c.fillStyle=mine?'rgba(127,233,255,.18)':'rgba(255,90,110,.28)'; c.fill(); }
-      else if(t.k==='line'){ c.save(); c.translate(X(t.x),Y(t.y)); c.rotate(Math.atan2(t.y2-t.y,t.x2-t.x)); const L=Math.hypot(t.x2-t.x,t.y2-t.y)*U,w=t.w*U; c.fillRect(0,-w/2,L,w); c.fillStyle='rgba(255,90,110,.3)'; c.fillRect(0,-w/2,L*q,w); c.strokeRect(0,-w/2,L,w); c.restore(); }
-      else if(t.k==='aim'){ c.setLineDash([6,6]); c.beginPath(); c.moveTo(X(t.x),Y(t.y)); c.lineTo(X(t.x+Math.cos(t.ang)*t.len),Y(t.y+Math.sin(t.ang)*t.len)); c.stroke(); c.setLineDash([]); } }
-    /* 화염 오라 · 회전 칼날 */
-    if(G.S.aura){ c.strokeStyle='rgba(255,138,92,.35)'; c.lineWidth=3; c.beginPath(); c.arc(X(p.x),Y(p.y),2.2*U,0,6.283); c.stroke(); }
-    if(G.S.orbit>=1){ const n=Math.floor(G.S.orbit); c.fillStyle='#e8ecff'; for(let i=0;i<n;i++){ const a=G.orb+i/n*6.283; c.beginPath(); c.arc(X(p.x+Math.cos(a)*1.5),Y(p.y+Math.sin(a)*1.5),.18*U,0,6.283); c.fill(); } }
-    /* 적 */
-    for(const m of G.mobs){ const x=X(m.x),y=Y(m.y),r=m.r*U; if(m.st==='in'){ c.strokeStyle=m.c; c.globalAlpha=.6; c.setLineDash([4,4]); c.beginPath(); c.arc(x,y,r,0,6.283); c.stroke(); c.setLineDash([]); c.globalAlpha=1; continue; }
-      c.fillStyle=m.flash>0?'#fff':m.c; c.beginPath(); if(m.boss){ for(let i=0;i<6;i++){ const a=i/6*6.283+G.t*.4; c[i?'lineTo':'moveTo'](x+Math.cos(a)*r,y+Math.sin(a)*r); } c.closePath(); } else c.arc(x,y,r,0,6.283); c.fill();
-      if(m.el&&!m.boss){ c.strokeStyle='#e3c377'; c.lineWidth=3; c.stroke(); } if(m.slow>0){ c.strokeStyle='#8fd8ff'; c.lineWidth=2; c.stroke(); }
-      c.fillStyle='rgba(6,9,23,.75)'; c.beginPath(); c.arc(x-r*.3,y-r*.15,r*.16,0,6.283); c.arc(x+r*.3,y-r*.15,r*.16,0,6.283); c.fill();
-      if(!m.boss&&m.hp<m.max){ c.fillStyle='rgba(6,9,23,.8)'; c.fillRect(x-r,y-r-7,r*2,4); c.fillStyle=m.pois>0?'#9be36a':m.burn>0?'#ff8a5c':'#ff7d8c'; c.fillRect(x-r,y-r-7,r*2*Math.max(0,m.hp/m.max),4); } }
-    /* 탄 */
-    c.fillStyle='#7fe9ff'; for(const s of G.shots){ c.beginPath(); c.arc(X(s.x),Y(s.y),s.r*U,0,6.283); c.fill(); }
-    for(const s of G.eshots){ c.fillStyle='#ff5a6e'; c.beginPath(); c.arc(X(s.x),Y(s.y),s.r*U,0,6.283); c.fill(); c.fillStyle='#ffd9de'; c.beginPath(); c.arc(X(s.x),Y(s.y),s.r*U*.45,0,6.283); c.fill(); }
-    /* 나 */
-    { const x=X(p.x),y=Y(p.y),r=p.r*U; if(p.swing>0){ c.fillStyle='rgba(232,236,255,.28)'; c.beginPath(); c.moveTo(x,y); c.arc(x,y,(p.sr||1.5)*U,p.sa-(p.sw||1.9)/2,p.sa+(p.sw||1.9)/2); c.closePath(); c.fill(); }
-      c.globalAlpha=p.inv>0?.55:1; c.fillStyle='#7fe9ff'; c.beginPath(); c.arc(x,y,r,0,6.283); c.fill(); c.strokeStyle='#fff'; c.lineWidth=2; c.stroke(); c.globalAlpha=1;
-      c.strokeStyle='#fff'; c.lineWidth=3; c.beginPath(); c.moveTo(x+p.fx*r*.4,y+p.fy*r*.4); c.lineTo(x+p.fx*r*1.5,y+p.fy*r*1.5); c.stroke();
-      if(p.sh>0){ c.strokeStyle='rgba(159,180,255,.9)'; c.lineWidth=2; c.beginPath(); c.arc(x,y,r+5,0,6.283); c.stroke(); } }
-    /* 효과 */
-    for(const f of FX){ const q=f.t/f.T; c.globalAlpha=1-q;
-      if(f.k==='num'){ c.font=(f.big?'800 ':'700 ')+Math.round(U*(f.big?.5:.36))+'px sans-serif'; c.textAlign='center'; c.fillStyle='rgba(6,9,23,.9)'; c.fillText(f.s,X(f.x)+1,Y(f.y-.5-q*.7)+1); c.fillStyle=f.c; c.fillText(f.s,X(f.x),Y(f.y-.5-q*.7)); }
-      else if(f.k==='ring'){ c.strokeStyle=f.c; c.lineWidth=3; c.beginPath(); c.arc(X(f.x),Y(f.y),f.r*U*(.6+.4*q),0,6.283); c.stroke(); }
-      else if(f.k==='sp'){ c.fillStyle=f.c; c.fillRect(X(f.x+f.vx*f.t),Y(f.y+f.vy*f.t),4,4); }
-      else if(f.k==='arc'){ c.strokeStyle='#ffe46b'; c.lineWidth=3; c.beginPath(); c.moveTo(X(f.x),Y(f.y)); c.lineTo(X((f.x+f.x2)/2+.2),Y((f.y+f.y2)/2-.2)); c.lineTo(X(f.x2),Y(f.y2)); c.stroke(); } }
-    c.globalAlpha=1;
-    if(stick){ c.setTransform(1,0,0,1,0,0); c.strokeStyle='rgba(127,233,255,.5)'; c.lineWidth=2; c.beginPath(); c.arc(stick.cx,stick.cy,stick.R,0,6.283); c.stroke(); c.fillStyle='rgba(127,233,255,.35)'; c.beginPath(); c.arc(stick.cx+stick.x*stick.R,stick.cy+stick.y*stick.R,stick.R*.42,0,6.283); c.fill(); }
-    if(G.done){ c.setTransform(1,0,0,1,0,0); c.fillStyle='rgba(6,9,23,.55)'; c.fillRect(0,0,cv.width,cv.height); c.fillStyle=G.win?'#e3c377':'#ff7d8c'; c.font='800 '+Math.round(cv.width/12)+'px serif'; c.textAlign='center'; c.fillText(G.win?'승리':'쓰러졌다',cv.width/2,cv.height/2); } };
+  const draw=dt=>UI.nkfx.draw({c:cx,cv,G,R,FX,U,OX,OY,shake,rm:rm(),stick,dt:dt||0});
   /* 조작: 캔버스를 끌면 그 자리가 스틱이 된다 */
   const sp=e=>{ const r=cv.getBoundingClientRect(),k=cv.width/r.width; return [(e.clientX-r.left)*k,(e.clientY-r.top)*k,k]; };
   document.addEventListener('pointerdown',e=>{ if(!G||paused||!e.target||e.target.id!=='nk-cv') return; const [x,y,k]=sp(e); stick={id:e.pointerId,cx:x,cy:y,x:0,y:0,R:54*k}; try{ cv.setPointerCapture(e.pointerId); }catch(x2){} e.preventDefault(); });
