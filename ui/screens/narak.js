@@ -12,7 +12,7 @@
   const N=NK.N, KEY='aetherNarak';
 
   /* ── 저장 ── */
-  const blank=()=>({v:1,best:0,runs:0,clears:0,stone:0,dep:0,dsel:0,up:{},wp:['sword'],pick:'sword',seen:[],hist:[],run:null});
+  const blank=()=>({v:1,best:0,runs:0,clears:0,stone:0,dep:0,dsel:0,up:{},wp:['sword'],pick:'sword',seen:[],hist:[],run:null,lab:''});
   const load=()=>{ let o=null; try{ o=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){} const M=blank(); if(!o||typeof o!=='object'||Array.isArray(o)) return M;
     const n=(v,mx)=>Number.isFinite(v)&&v>=0?Math.min(mx,Math.floor(v)):0;
     M.best=n(o.best,N.floors); M.runs=n(o.runs,1e9); M.clears=n(o.clears,1e9); M.stone=n(o.stone,1e9); M.dep=n(o.dep,N.depth.max); M.dsel=Math.min(M.dep,n(o.dsel,N.depth.max));
@@ -21,6 +21,7 @@
     if(M.wp.includes(o.pick)) M.pick=o.pick;
     if(Array.isArray(o.seen)) for(const id of o.seen) if(NK.A[id]&&!M.seen.includes(id)) M.seen.push(id);
     if(Array.isArray(o.hist)) for(const x of o.hist.slice(0,8)) if(x&&typeof x==='object'&&NK.WP[x.w]) M.hist.push({w:x.w,f:n(x.f,N.floors),d:n(x.d,N.depth.max),l:n(x.l,999),k:n(x.k,1e6),c:x.c?1:0});
+    if(typeof o.lab==='string'&&NK.bagFrom(o.lab)) M.lab=o.lab;
     if(o.run&&NK.okRun(o.run)) M.run=o.run; return M; };
   let M=load();
   const save=()=>{ if(typeof PFLOCK!=='undefined'&&PFLOCK) return; try{ localStorage.setItem(KEY,JSON.stringify(M)); }catch(e){} };
@@ -39,7 +40,7 @@
         :h`<h3 class="nk-h3">무기</h3><div class="nk-wps">${wps}</div><p class="nk-lore">${NK.WP[M.pick].lore}</p>${M.dep>0?h`<h3 class="nk-h3">심도 <small>${M.dsel?'적 체력 +'+N.depth.hp[M.dsel]+'% · 적 피해 +'+N.depth.dmg[M.dsel]+'% · 나락석 +'+N.depth.stone[M.dsel]+'%'+(M.dsel>=N.depth.elite?' · 일반 방에도 엘리트':''):'기본 난이도'}</small></h3><div class="nk-deps" role="group" aria-label="심도 선택">${Array.from({length:M.dep+1},(x,i)=>h`<button type="button" class="${'nk-dep'+(M.dsel===i?' on':'')}" data-nk="dep" data-i="${i}" aria-pressed="${String(M.dsel===i)}">${i?'심도 '+i:'기본'}</button>`)}</div>`:''}<div class="nk-go"><button type="button" class="go" data-nk="start"${inRoom?raw(' disabled'):''}>내려가기</button></div>`}
       <h3 class="nk-h3">영구 강화 <small>${'나락석 '+M.stone+'개'}</small></h3><div class="nk-ups">${ups}</div><ul class="nk-mile">${N.mile.map(x=>{ const sum=NK.metaOf(M).sum,on=sum>=x[0]; return h`<li class="${on?'on':''}"><b>${'합계 '+x[0]+'단계'}</b><span>${({pot:'시작 물약 +'+x[2],slot:'시작 가방 +'+x[2]+'칸',popt:'계약 선택지 +'+x[2],hp:'최대 체력 +'+x[2]})[x[1]]}</span><small>${on?'받음':sum+' / '+x[0]}</small></li>`; })}</ul>
       ${M.hist.length?h`<h3 class="nk-h3">지난 도전 <small>${'최근 '+M.hist.length+'판'}</small></h3><ul class="nk-hist">${M.hist.map(x=>h`<li class="${x.c?'c':''}"><b>${x.c?'완주':x.f+'층'}</b><span>${NK.WP[x.w].n+(x.d?' · 심도 '+x.d:'')}</span><small>${'Lv.'+x.l+' · 처치 '+x.k}</small></li>`)}</ul>`:''}
-      <div class="nk-go"><button type="button" class="ghost" data-nk="dex">유물 · 석판 도감</button><button type="button" class="ghost" data-nk="help">도움말</button></div>
+      <div class="nk-go"><button type="button" class="ghost" data-nk="lab"${inRoom?raw(' disabled'):''}>연습 가방</button><button type="button" class="ghost" data-nk="dex">유물 · 석판 도감</button><button type="button" class="ghost" data-nk="help">도움말</button></div>
     </div>`); };
 
   /* ── 한 판 화면 ── */
@@ -118,6 +119,7 @@
     return h`<div class="nk-sheet"><div class="ae-sh"><b>능력치</b><span>${NK.WP[R.wp].n+((R.wlv|0)?' +'+R.wlv:'')}</span><button type="button" class="tb-ic" data-nk="back" aria-label="닫기">${ic('x')}</button></div>
       <ul class="nk-st"><li>${'최대 체력 '+st.max}</li>${(R.wlv|0)?h`<li>${'기본 공격 피해 +'+N.forge.dmg*R.wlv+'% (제련)'}</li>`:''}${ks.map(k=>h`<li>${NK.fmt(k,S[k])}</li>`)}</ul>
       ${R.wup.length?h`<h3 class="nk-h3">무기 특성</h3><ul class="nk-st">${R.wup.map(u=>{ const w=NK.wupOf(R,u); return h`<li>${w[0]+' — '+w[1]}</li>`; })}</ul>`:''}
+      <div class="nk-act"><button type="button" class="ghost" data-nk="bagcopy">가방 코드 복사</button></div>
       <h3 class="nk-h3">세트 효과</h3>${Object.keys(st.fam).length?Object.keys(st.fam).map(f=>h`<div class="nk-setl" data-f="${f}"><b>${NK.FAM[f][2]+' '+NK.FAM[f][0]+' '+st.fam[f]}</b>${NK.SET[f].map(s=>h`<p class="${st.fam[f]>=s[0]?'on':''}">${'('+s[0]+') '+NK.descSet(f,s[0])}</p>`)}</div>`):h`<p class="nk-hint">같은 계열 유물을 가방에 2 · 4 · 6 · 8개 놓으면 세트 효과가 발동한다.</p>`}
       <div class="nk-act"><button type="button" class="ghost" data-nk="back">닫기</button></div></div>`; };
   const dexHtml=()=>h`<div class="nk-sheet"><div class="ae-sh"><b>도감</b><span>${'유물 '+M.seen.length+' / '+Object.keys(NK.A).length+' · 석판 '+Object.keys(NK.T).length}</span><button type="button" class="tb-ic" data-nk="close" aria-label="닫기">${ic('x')}</button></div>
@@ -150,15 +152,28 @@
       <li><b>쓰러지면</b> 그 판은 끝난다. 내려간 만큼 나락석과 코인을 받고, 나락석으로 영구 강화를 올리거나 새 무기를 해금한다.</li></ul>
       <h3 class="nk-h3">용어</h3>${kwHtml(Object.keys(NK.KW))}
       <div class="nk-act"><button type="button" class="ghost" data-nk="close">닫기</button></div></div>`;
+  /* ── 연습 가방(4.8.0): 발견한 유물과 석판을 마음대로 놓아 본다. 판과는 따로이고 가방 코드로 주고받는다 ── */
+  let labF='fire',labMsg='';
+  const mkLab=()=>{ const L=NK.newRun(M,M.pick,1); L.lab=1; L.phase='lab'; L.popts=null; L.opts=null; L.first=0; L.open=NK.ORDER.length; L.tray=[]; const B=M.lab&&NK.bagFrom(M.lab); if(B) L.bag=B; return L; };
+  const labTop=()=>{ const st=NK.stats(R); return h`<div class="nk-top"><button type="button" class="tb-ic" data-nk="out" aria-label="나가기(놓은 것은 저장된다)">${ic('back')}</button><span class="nk-fl"><b>연습 가방</b><small>${'최대 체력 '+st.max+' · 발동 중인 세트 '+st.sets.length}</small></span><span class="nk-res"></span><button type="button" class="tb-ic" data-nk="stats" aria-label="능력치 보기">${ic('list')}</button></div>`; };
+  const labPanel=()=>{ const fams=Object.keys(NK.FAM).concat(['t']),L=labF==='t'?Object.keys(NK.T).map(id=>({t:'t',id})):M.seen.filter(id=>NK.A[id].f===labF).map(id=>({t:'a',id}));
+    return h`<section class="nk-ph"><h3>연습 가방<small>실제 판에는 영향이 없다</small></h3><p class="nk-hint">발견한 유물과 석판을 눌러 보관함에 꺼낸 뒤 가방에 놓아 본다. 세트 효과와 석판 배치를 미리 맞춰 볼 수 있다.</p>
+      <div class="nk-deps" role="group" aria-label="계열 고르기">${fams.map(f=>h`<button type="button" class="${'nk-dep'+(labF===f?' on':'')}" data-nk="labf" data-k="${f}" aria-pressed="${String(labF===f)}">${f==='t'?'석판':NK.FAM[f][0]}</button>`)}</div>
+      ${L.length?h`<div class="nk-labl">${L.map(it=>{ const d=NK.item(it); return h`<button type="button" class="${'nk-labi r'+d.r}" data-nk="labadd" data-t="${it.t}" data-k="${it.id}"><i class="nk-gl">${gl(it)}</i><b>${d.n}</b></button>`; })}</div>`:h`<p class="nk-hint">이 계열에서 아직 발견한 유물이 없다. 나락에서 한 번 얻은 유물만 꺼낼 수 있다.</p>`}
+      <div class="nk-act"><button type="button" class="ghost" data-nk="labcopy">가방 코드 복사</button><button type="button" class="ghost" data-nk="labclr">가방 비우기</button></div>
+      <div class="nk-labc"><input type="text" id="nk-labcode" class="nk-labin" maxlength="1200" autocomplete="off" spellcheck="false" aria-label="가방 코드" placeholder="받은 가방 코드를 여기에 붙여 넣는다"><button type="button" class="ghost" data-nk="labload">불러오기</button></div>${labMsg?h`<p class="nk-hint" role="status">${labMsg}</p>`:''}</section>`; };
+  const copyCode=c=>{ const done=()=>say('가방 코드를 복사했다',1500),fall=()=>{ const el=$('nk-labcode'); if(el){ el.value=c; el.focus(); el.select(); say('코드를 칸에 적어 두었다 · 길게 눌러 복사한다',2200); } else say(c,4000); };
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(c).then(done,fall); else fall(); }catch(e){ fall(); } };
   const render=()=>{ const v=V(); if(!v||v.hidden) return; const sc=v.querySelector('.nk-run'),y=sc?sc.scrollTop:0;
     let html; if(view==='dex') html=dexHtml(); else if(view==='help') html=helpHtml(); else if(!R) return; else if(view==='stats') html=statsHtml();
     else if(R.phase==='end') html=h`<div class="nk-run">${endHtml()}</div>`;
+    else if(R.lab) html=h`<div class="nk-run">${labTop()}${labPanel()}${board()}</div>`;
     else html=h`<div class="nk-run">${status()}${panel()}${board()}</div>`;
     put($('nk-body'),html); const s2=v.querySelector('.nk-run'); if(s2) s2.scrollTop=y;
     v.querySelectorAll('[data-w]').forEach(i=>{ i.style.width=i.dataset.w+'%'; }); };
   const openV=w=>{ const v=V(); if(!v) return; view=w||'run'; sel=null; pickI=-1; v.hidden=false; $('nk-fight').hidden=true; $('nk-body').hidden=false; render(); };
-  const closeV=()=>{ const v=V(); if(!v||v.hidden) return; stopFight(true); v.hidden=true; if(R&&R.phase!=='end'){ M.run=R; save(); } home(); if(UI.emit) UI.emit('tower'); };
-  const commit=()=>{ M.run=R&&R.phase!=='end'?R:null; if(R) for(const id of R.seen) if(!M.seen.includes(id)) M.seen.push(id); save(); };
+  const closeV=()=>{ const v=V(); if(!v||v.hidden) return; stopFight(true); v.hidden=true; if(R&&R.lab){ M.lab=NK.bagCode(R); save(); R=M.run||null; } else if(R&&R.phase!=='end'){ M.run=R; save(); } home(); if(UI.emit) UI.emit('tower'); };
+  const commit=()=>{ if(R&&R.lab){ M.lab=NK.bagCode(R); save(); return; } M.run=R&&R.phase!=='end'?R:null; if(R) for(const id of R.seen) if(!M.seen.includes(id)) M.seen.push(id); save(); };
   const finish=()=>{ if(R.pay) return; const P=NK.payout(R); R.pay=P; M.stone+=P.stone; M.runs++; if(R.done){ M.clears++; const d1=Math.min(N.depth.max,(R.dep|0)+1); if(d1>M.dep){ M.dep=d1; R.newDep=d1; } } M.best=Math.max(M.best,R.done?N.floors:R.floor); M.hist.unshift({w:R.wp,f:R.floor|0,d:R.dep|0,l:R.lv||1,k:R.kills|0,c:R.done?1:0}); M.hist.length=Math.min(8,M.hist.length); M.run=null;
     for(const id of R.seen) if(!M.seen.includes(id)) M.seen.push(id); save();
     try{ if(typeof PF!=='undefined'&&P.coin>0){ PF.coin+=P.coin; pfSave(); } }catch(e){ later(e); } snd(R.done?'win':'lose'); };
@@ -197,6 +212,7 @@
       if(A==='start'){ if(M.run) return; R=NK.newRun(M,M.pick,UI.rand?Math.floor(UI.rand()*4294967296):Date.now()); commit(); openV('run'); return; }
       if(A==='resume'){ if(!M.run) return home(); R=M.run; openV('run'); return; }
       if(A==='drop'){ if(t.dataset.sure!=='1'){ t.dataset.sure='1'; t.textContent='한 번 더 누르면 포기한다'; return; } R=M.run; if(R){ R.phase='end'; finish(); openV('run'); } return; }
+      if(A==='lab'){ R=mkLab(); labMsg=''; openV('run'); return; }
       if(A==='dex'||A==='help'){ openV(A); return; }
       if(A==='close'){ closeV(); return; }
       if(!R) return;
@@ -208,6 +224,11 @@
         sel=sel?null:(it?me:null); render(); return; }
       if(A==='auto'){ const n=autoPut(); sel=null; if(n){ snd('ui'); say(n+'개를 가방에 넣었다',1400); commit(); } render(); return; }
       if(A==='pkgo'||A==='pkno'){ if(A==='pkgo'&&pickI<0) return; if(NK.pactPick(R,A==='pkno'?-1:pickI)){ snd('ui'); if(R.pact) say(NK.PACT[R.pact][0]+'을 맺었다',1600); afterAct(); } return; }
+      if(A==='labf'){ labF=k; labMsg=''; render(); return; }
+      if(A==='labadd'){ if(!R||!R.lab) return; const it={t:t.dataset.t,id:k}; if(!NK.item(it)) return; if(R.tray.length>=N.tray){ say('보관함이 가득 찼다 · 가방에 놓거나 「자동 배치」를 누른다',1800); return; } R.tray.push(it); labMsg=''; render(); return; }
+      if(A==='labclr'){ if(!R||!R.lab) return; if(t.dataset.sure!=='1'){ t.dataset.sure='1'; t.textContent='한 번 더 누르면 모두 비운다'; return; } R.bag=R.bag.map(()=>null); R.tray=[]; sel=null; commit(); render(); return; }
+      if(A==='labcopy'||A==='bagcopy'){ if(R) copyCode(NK.bagCode(R)); return; }
+      if(A==='labload'){ if(!R||!R.lab) return; const el=$('nk-labcode'),B=NK.bagFrom(el?el.value:''); if(!B){ labMsg='읽을 수 없는 코드다. 「NK1:」로 시작하는 코드를 통째로 붙여 넣는다.'; render(); return; } R.bag=B; R.tray=[]; sel=null; labMsg='가방을 불러왔다.'; commit(); render(); return; }
       if(A==='unsel'){ sel=null; render(); return; }
       if(A==='rot'){ if(sel&&NK.rotate(R,sel)){ snd('ui'); commit(); } render(); return; }
       if(A==='drink'){ if(NK.drink(R)){ snd('ui'); say('물약을 마셨다 · 체력 30% 회복',1400); commit(); render(); } else say((R.pot|0)>0?'체력이 이미 가득하다':'물약이 없다',1400); return; }

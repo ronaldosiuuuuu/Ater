@@ -120,7 +120,7 @@ b19|갈라진 피뢰침|2/6|chain:10:5,echo:4:2
 b20|감전 장갑|2/5|chaind:20:10,atk:6:3
 b21|뇌성의 북|3/5|bolt:120:55,boltcd:10:4
 b22|마른하늘의 벼락|4/4|chain:18:7,chainn:1:0,bolt:160:70
-b23|피뢰침|3/5|bolt:150:60,boltcd:12:5||top`);
+b23|지붕 위 벼락받이|3/5|bolt:150:60,boltcd:12:5||top`);
   pA('venom',`v1|독샘|1|poison:6:3
 v2|썩은 이빨|1|poison:4:2,atk:4:2
 v3|독버섯 포자|1|toxd:10:5
@@ -584,6 +584,11 @@ n23|용의 둥지알|3/5|atk:20:8,elite:22:9,hpp:8:3||inner`);
     const set=(p,v)=>{ if(p[0]==='b') R.bag[p[1]]=v||null; else { if(v) R.tray[p[1]]=v; else R.tray[p[1]]=null; } };
     set(to,a); set(from,b); R.tray=R.tray.filter(Boolean); clampHp(R); return true; };
   const sell=(R,p)=>{ const it=p[0]==='b'?R.bag[p[1]]:R.tray[p[1]]; if(!it) return 0; const g=N.sell[item(it).r]; if(p[0]==='b') R.bag[p[1]]=null; else R.tray.splice(p[1],1); R.gold+=g; clampHp(R); return g; };
+  /* 가방 코드(4.8.0): 가방에 놓인 것을 글 한 줄로. 「NK1:」 + 칸마다 「종류+번호(~돌린 횟수)(+제단 레벨)」을 점으로 잇는다. 읽을 때는 하나라도 어긋나면 버린다 */
+  const bagCode=R=>'NK1:'+R.bag.map(it=>it?it.t+it.id+((it.r|0)?'~'+(it.r&3):'')+((it.p|0)?'+'+(it.p|0):''):'').join('.').replace(/\.+$/,'');
+  const bagFrom=code=>{ if(typeof code!=='string') return null; code=code.trim(); if(code.length>1200||code.slice(0,4)!=='NK1:') return null; const P=code.slice(4).split('.'); if(P.length>N.W*N.H) return null;
+    const bag=new Array(N.W*N.H).fill(null); for(let i=0;i<P.length;i++){ if(!P[i]) continue; const m=/^([at])([a-z]\d{1,3})(?:~([0-3]))?(?:\+(\d))?$/.exec(P[i]); if(!m) return null; const it={t:m[1],id:m[2]}; if(!item(it)) return null;
+      if(m[3]){ if(it.t!=='t') return null; it.r=+m[3]; } if(m[4]){ if(it.t!=='a'||+m[4]<1||1+(+m[4])>A[it.id].mx) return null; it.p=+m[4]; } bag[i]=it; } return bag; };
   const payout=R=>{ const f=R.done?N.floors:Math.max(0,R.floor-1); return {floor:R.floor,stone:Math.round((f*N.pay.stone[0]+R.bosses*N.pay.stone[1]+(R.done?N.pay.stone[2]:0))*(1+N.depth.stone[R.dep|0]/100)),coin:f*N.pay.coin[0]+R.bosses*N.pay.coin[1]}; };
   /* 저장에서 읽은 판이 온전한가(깨졌으면 버린다) */
   const okRun=R=>{ try{ if(R&&typeof R==='object'&&R.v===2&&Array.isArray(R.wup)){ R.wup=R.wup.filter(u=>Array.isArray(u)&&u[0]==='s'); R.wopts=null; if(R.phase==='lvup'){ R.phase=['reward','wup'].includes(R.after)?R.after:'reward'; R.lopts=null; R.after=null; } if(R.phase==='wup'&&!WP[R.wp].up[wupTier(R)]){ R.phase='reward'; } if(R.phase==='reward'&&!R.opts) R.opts=offer(R,3,0); R.v=3; }
@@ -595,6 +600,6 @@ n23|용의 둥지알|3/5|atk:20:8,elite:22:9,hpp:8:3||inner`);
       if(!(R.wlv>=0&&R.wlv<=N.forge.max)) return false; if(R.dep!=null&&!(R.dep>=0&&R.dep<=N.depth.max)) return false; if(R.phase==='wup'&&!WP[R.wp].up[wupTier(R)]) return false;
       if(R.opts&&(!Array.isArray(R.opts)||R.opts.some(it=>!item(it)))) return false; if(R.shop&&(!Array.isArray(R.shop)||R.shop.some(it=>!it||(!it.k&&!item(it))))) return false;
       stats(R); return true; }catch(e){ return false; } };
-  return {N,ZONE,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,forgeCost,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
+  return {N,ZONE,bagCode,bagFrom,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,forgeCost,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
 })();
 if(typeof module!=='undefined') module.exports=NK;

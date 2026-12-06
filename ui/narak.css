@@ -220,3 +220,12 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 .nk-mile>li.on{color:var(--ink-1);border-color:var(--gold)}
 .nk-mile>li.on>small{color:var(--gold)}
 .nk-mile>li>small{font-size:var(--t1)}
+/* 4.8.0 연습 가방 */
+.nk-labl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.nk-labi{display:flex;align-items:center;gap:8px;min-height:var(--tap);padding:4px 10px;border:1px solid var(--line-1);border-radius:8px;background:var(--bg-3);color:var(--ink-1);text-align:left}
+.nk-labi>b{flex:1 1 auto;min-width:0;font-size:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nk-labi>.nk-gl{flex:none}
+.nk-labc{display:flex;gap:8px;margin:8px 0 0}
+.nk-labin{flex:1 1 0;width:0;min-width:0;min-height:var(--tap);padding:0 10px;border:1px solid var(--line-1);border-radius:8px;background:var(--bg-1);color:var(--ink-1);font-size:var(--t3)}
+.nk-labc>button{flex:0 0 auto;width:auto;min-height:var(--tap);padding:0 14px}
+@media (min-width:700px){.nk-labl{grid-template-columns:repeat(4,minmax(0,1fr))}}
