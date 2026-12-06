@@ -1,14 +1,4 @@
 {
  "설명": "tools/ui_check.py가 아는 지금 판의 화면 문제. 실패 하나가 아래 줄 하나와 맞으면 「알려진 실패」로 따로 세고 실패로 치지 않는다(--strict면 실패로 친다). 맞추는 칸: check(검사 이름: overflow · card · small · cover · top · float · stack · back · esc · dupid · error · csp · ids · room · bar · first · qchat · left · entry · open) · cp(확인점) · size(크기) · var(판: 빈 글=보통 · uiS 글자 작게 · uiL 글자 크게 · rm 움직임 줄이기) · target(대상). 모두 fnmatch 꼴(*)이고, 목록이면 그 가운데 하나만 맞아도 된다. 적지 않은 칸은 무엇이든 맞는다. where는 「크기|판」 짝의 목록이다(판은 보통이면 빈 글: '360x640|' · '390x844|uiL'). 적으면 그 짝에서 난 실패만 맞는다(크기와 판을 따로 적으면 엇갈린 짝까지 덮는다). 알려진 줄은 지금 실제로 나는 곳만큼 좁게 적는다(넓으면 같은 대상에 새로 생긴 고장까지 덮는다). seven=1은 0단계 계획(verify)이 꼽은 화면 쪽 알려진 문제 일곱이고, 나머지는 0단계에 이 도구가 3.4.1에서 찾은 것이다. 고친 판에서 그 줄을 지운다(이번에 실패하지 않으면 「고쳐짐」으로 알려 준다).",
- "known": [
-  {
-   "id": "yh-quit-small",
-   "name": "유희 결투의 「그만두기」 단추가 32px로 손가락으로 누르기 작다",
-   "check": "small",
-   "cp": "win:yh",
-   "target": "#yh-quit",
-   "since": "3.4.1",
-   "fix": "7단계 유희 화면"
-  }
- ]
+ "known": []
 }

@@ -61,7 +61,7 @@
     const fam=Object.keys(st.fam).sort((a,b)=>st.fam[b]-st.fam[a]).map(f=>{ const n=st.fam[f],nx=NK.SET[f].find(x=>x[0]>n); return h`<button type="button" class="${'nk-fam'+(famK===f?' on':'')}" data-nk="fam" data-k="${f}" data-f="${f}" aria-expanded="${String(famK===f)}" aria-label="${NK.FAM[f][0]+' 세트 효과 보기'}"><b>${NK.FAM[f][2]+' '+NK.FAM[f][0]}</b><em>${n+(nx?' / '+nx[0]:'')}</em></button>`; });
     const famP=famK&&st.fam[famK]?h`<div class="nk-setl nk-setp" data-f="${famK}"><b>${NK.FAM[famK][2]+' '+NK.FAM[famK][0]+' 세트 · 가방에 '+st.fam[famK]+'개'}</b>${NK.SET[famK].map(s=>h`<p class="${st.fam[famK]>=s[0]?'on':''}">${'('+s[0]+') '+NK.descSet(famK,s[0])+(st.fam[famK]>=s[0]?' · 발동 중':'')}</p>`)}<p class="nk-lore">${NK.FAM[famK][3]}</p></div>`:'';
     return h`<div class="nk-bd"><div class="nk-grid" role="group" aria-label="가방">${cells}</div>
-      <div class="nk-tray"><small>${'보관함 '+R.tray.length+' / '+N.tray}</small>${tray}</div>
+      <div class="nk-tray"><small>${'보관함 '+R.tray.length+' / '+N.tray}</small>${tray}</div>${R.tray.length&&freeCells().length?h`<div class="nk-auto"><button type="button" class="ghost" data-nk="auto">${'보관함 '+R.tray.length+'개 자동 배치'}</button><small>가방에 넣어야 효과가 적용된다</small></div>`:''}
       ${fam.length?h`<div class="nk-fams">${fam}</div>${famP||h`<p class="nk-hint nk-famh">계열을 누르면 세트 효과를 볼 수 있다.</p>`}`:''}${infoHtml(st)}</div>`; };
   const forgeText=R=>{ const n=(R.wlv|0)+1,m=N.forge.mile[n]; return '기본 공격 피해 +'+N.forge.dmg+'%(지금 +'+N.forge.dmg*(R.wlv|0)+'%)'+(m?' · '+Object.keys(m).map(k=>NK.fmt(k,m[k])).join(' · '):''); };
   const itemText=(it,lv)=>{ const d=NK.item(it); if(it.t==='t') return NK.descT(it.id,it.r); return NK.descA(it.id,lv||1); };
@@ -94,7 +94,7 @@
     if(p==='wup'){ const t=NK.wupTier(R),U=NK.WP[R.wp].up[t];
       return h`<section class="nk-ph"><h3>${'무기 특성 · '+NK.WP[R.wp].n}<small>${'특성 '+(t+1)+' / 3'}</small></h3><div class="nk-paths">${U.map((u,i)=>h`<button type="button" class="nk-path k-elite" data-nk="wup" data-i="${i}"><b>${u[0]}</b><small>${u[1]}</small></button>`)}</div><p class="nk-hint">보스를 처치해 체력을 30% 회복하고 가방 칸 3개가 열렸다.</p></section>`; }
     if(p==='event'){ const E=NK.EV[R.ev]; return h`<section class="nk-ph"><h3>${E[0]}<small>사건</small></h3><p class="nk-zone">${E[1]}</p><div class="nk-paths">${E[2].map((o,i)=>{ const no=NK.evNo(R,i); return h`<button type="button" class="nk-path k-event" data-nk="ev" data-i="${i}"${no?raw(' disabled'):''}><b>${o[0]}</b><small>${no?o[1]+' · '+no:o[1]}</small></button>`; })}</div></section>`; }
-    if(p==='fight') return h`<section class="nk-ph"><h3>${NK.PATHN[R.room.k][0]}<small>${R.floor+'층'}</small></h3><div class="nk-act"><button type="button" class="go" data-nk="fight">전투 시작</button></div><p class="nk-hint">${R.room.k==='boss'?NK.ZONE[NK.chapOf(R.floor)-1][2]+'. 이 구역의 주인이 기다린다.':'공격은 가장 가까운 적에게 자동으로 나간다. 붉은 경고 범위를 피하고, 대시와 스킬을 활용한다.'}</p></section>`;
+    if(p==='fight') return h`<section class="nk-ph"><h3>${NK.PATHN[R.room.k][0]}<small>${R.floor+'층'}</small></h3>${R.tray.length&&freeCells().length?h`<div class="nk-warn" role="status"><span>${'보관함에 '+R.tray.length+'개가 남아 있다. 가방에 넣지 않으면 효과가 없다.'}</span><button type="button" class="ghost" data-nk="auto">자동 배치</button></div>`:''}<div class="nk-act"><button type="button" class="go" data-nk="fight">전투 시작</button></div><p class="nk-hint">${R.room.k==='boss'?NK.ZONE[NK.chapOf(R.floor)-1][2]+'. 이 구역의 주인이 기다린다.':'공격은 가장 가까운 적에게 자동으로 나간다. 붉은 경고 범위를 피하고, 대시와 스킬을 활용한다.'}</p></section>`;
     return ''; };
   const DMN={atk:'기본 공격',skill:'스킬 · 대시',fire:'화염 · 폭발',bolt:'번개',frost:'냉기',dot:'화상 · 중독 · 오라'};
   const dmHtml=()=>{ const D=R.dm||{},K=Object.keys(D).filter(k=>D[k]>0).sort((a,b)=>D[b]-D[a]),sum=K.reduce((s,k)=>s+D[k],0); if(!sum) return '';
@@ -154,6 +154,13 @@
   const afterAct=()=>{ sel=null; pickI=-1; if(R.phase==='end') finish(); else commit(); render(); };
 
   /* 고른 것(sel)을 me 자리로 옮긴다(자리에 다른 것이 있으면 서로 바꾼다) */
+  /* 보관함의 것을 가방 빈칸에 알아서 넣는다: 석판은 유물에 가장 많이 닿는 칸, 유물은 석판이 가장 많이 닿는 칸, 같으면 앞 칸부터 */
+  const freeCells=()=>R?NK.ORDER.slice(0,R.open).filter(i=>!R.bag[i]):[];
+  const autoPut=()=>{ let n=0; for(let g=0;g<N.tray+2&&R.tray.length;g++){ const F=freeCells(); if(!F.length) break; const it=R.tray[0]; let best=F[0],bs=-1;
+      if(it.t==='t'){ for(const c of F){ R.bag[c]=it; let v=0; for(const [j] of NK.reach(R.bag,R.open,c).L) if(R.bag[j]&&R.bag[j].t==='a') v++; R.bag[c]=null; if(v>bs){ bs=v; best=c; } } }
+      else { const W=new Map(); for(let i=0;i<R.bag.length;i++) if(R.bag[i]&&R.bag[i].t==='t') for(const [j,v] of NK.reach(R.bag,R.open,i).L) W.set(j,(W.get(j)||0)+Math.abs(v)); for(const c of F){ const v=W.get(c)||0; if(v>bs){ bs=v; best=c; } } }
+      if(!NK.move(R,['t',0],['b',best])) break; n++; }
+    return n; };
   const dropTo=me=>{ const it=me[0]==='b'?R.bag[me[1]]:R.tray[me[1]],to=me[0]==='t'&&!it?['t',Math.min(me[1],R.tray.length)]:me; if(sel[0]==='t'&&me[0]==='t'&&!it){ sel=null; render(); return; } if(NK.move(R,sel,to)){ snd('ui'); sel=null; commit(); } else sel=it?me:null; render(); };
   /* 끌어다 놓기: 마우스는 끌면 바로, 손가락은 잠깐(0.2초) 누르고 있다가 끈다(그 전에 움직이면 화면 넘기기) */
   let dg=null,dragT=0;
@@ -188,6 +195,7 @@
       if(A==='cell'||A==='tray'){ if(dragT&&performance.now()-dragT<80) return; const me=[A==='cell'?'b':'t',i],it=me[0]==='b'?R.bag[i]:R.tray[i];
         if(sel&&(sel[0]!==me[0]||sel[1]!==me[1])){ dropTo(me); return; }
         sel=sel?null:(it?me:null); render(); return; }
+      if(A==='auto'){ const n=autoPut(); sel=null; if(n){ snd('ui'); say(n+'개를 가방에 넣었다',1400); commit(); } render(); return; }
       if(A==='unsel'){ sel=null; render(); return; }
       if(A==='rot'){ if(sel&&NK.rotate(R,sel)){ snd('ui'); commit(); } render(); return; }
       if(A==='drink'){ if(NK.drink(R)){ snd('ui'); say('물약을 마셨다 · 체력 30% 회복',1400); commit(); render(); } else say((R.pot|0)>0?'체력이 이미 가득하다':'물약이 없다',1400); return; }
@@ -218,12 +226,13 @@
 
   /* ━━━━ 싸움 ━━━━ */
   let G=null,raf=0,last=0,acc=0,paused=false,endT=0,FX=[],shake=0,cv=null,cx=null,U=40,OX=0,OY=0;
+  let dprCap=3,slow=0;   /* 싸움 그림의 선명도: 화소비 3까지 그리고, 그리기가 계속 밀리면 2로 낮춘다(셈과는 상관없다) */
   const inp={mx:0,my:0,dash:false,skill:false,potion:false}, keys={}; let stick=null;
   const rm=()=>document.body.classList.contains('rm');
   /* 싸움터가 위 띠 · 보스 체력 줄 · 단추에 가리지 않게 비워 둘 자리(세로 화면은 아래, 가로 화면은 오른쪽) */
   const pads=(box,r,boss)=>{ const fh=box.querySelector('.nk-fh'),fb=box.querySelector('.nk-fb'),a=fh?fh.getBoundingClientRect():null,b=fb?fb.getBoundingClientRect():null,land=r.width>=r.height;
     const t=(a&&a.height?a.bottom-r.top:44)+(boss?56:0), bt=!land&&b&&b.height?r.bottom-b.top+22:0, rt=land&&b&&b.width?r.right-b.left+6:0; return {t:Math.min(t,r.height*.25),b:Math.min(bt,r.height*.3),rt:Math.min(rt,r.width*.3)}; };
-  const size=()=>{ const box=$('nk-fight'); if(!cv||!box) return; const r=box.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1); cv.width=Math.max(2,Math.round(r.width*dpr)); cv.height=Math.max(2,Math.round(r.height*dpr));
+  const size=()=>{ const box=$('nk-fight'); if(!cv||!box) return; const r=box.getBoundingClientRect(),dpr=Math.min(dprCap,window.devicePixelRatio||1); cv.width=Math.max(2,Math.round(r.width*dpr)); cv.height=Math.max(2,Math.round(r.height*dpr));
     if(G){ const P=pads(box,r,G.k==='boss'),k=cv.width/Math.max(1,r.width),w=cv.width-P.rt*k,hh=cv.height-(P.t+P.b)*k; U=Math.min(w/G.W,hh/G.H); OX=(w-G.W*U)/2; OY=P.t*k+(hh-G.H*U)/2; } };
   const startFight=()=>{ if(!R||R.phase!=='fight') return; const box=$('nk-fight'); $('nk-body').hidden=true; box.hidden=false; cv=$('nk-cv'); cx=cv.getContext('2d');
     const r=box.getBoundingClientRect(),P=pads(box,r,R.room&&R.room.k==='boss'),uw=Math.max(1,r.width-P.rt),uh=Math.max(1,r.height-P.t-P.b),land=uw>=uh,short=10,long=Math.max(11,Math.min(18,Math.round(short*(land?uw/uh:uh/uw)*10)/10));
@@ -243,7 +252,7 @@
       if(k==='hurt'){ shake=.2; snd('hit'); } else if(k==='kill') snd('kill'); else if(k==='boom') shake=Math.max(shake,.1);
       else if(k==='atk') snd(G.w.proj?'shot':'swing'); else if(k==='skill'){ snd('ult'); shake=Math.max(shake,.12); } else if(k==='dash') snd('jump'); else if(k==='revive'){ snd('respawn'); say('부활했다'); shake=.3; }
       else if(k==='heal') snd('respawn'); else if(k==='dead') shake=.4; else if(k==='clear') snd('ui'); } };
-  const loop=ts=>{ raf=0; if(!G||V().hidden) return; if(paused) return; if(!last) last=ts; let dt=Math.min(.1,(ts-last)/1000); last=ts; acc+=dt; let n=0;
+  const loop=ts=>{ raf=0; if(!G||V().hidden) return; if(paused) return; if(!last) last=ts; let dt=Math.min(.1,(ts-last)/1000); last=ts; acc+=dt; let n=0; if(dprCap>2&&(window.devicePixelRatio||1)>2){ if(dt>.03) slow++; else if(slow>0) slow-=.25; if(slow>24){ dprCap=2; size(); } }
     let mx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),my=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0); if(stick){ mx=stick.x; my=stick.y; }
     while(acc>=1/60&&n++<5){ acc-=1/60; NK.sim.step(G,1/60,{mx,my,atk:true,dash:inp.dash,skill:inp.skill,potion:inp.potion,gold0:R.gold}); inp.dash=false; inp.skill=false; inp.potion=false; onEv(); if(G.done) break; }
     if(n>=5) acc=0; for(const f of FX) f.t+=dt; FX=FX.filter(f=>f.t<f.T); shake=Math.max(0,shake-dt);

@@ -195,3 +195,10 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 .nk-hist li b{flex:none;min-width:3.2em;color:var(--ink-1)}.nk-hist li.c b{color:var(--gold)}
 .nk-hist li span{flex:1;min-width:0;color:var(--ink-2)}.nk-hist li small{flex:none;color:var(--ink-3)}
 .nk-top .nk-fl{flex:0 1 auto;min-width:0}.nk-top .nk-fl small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nk-top .tb-ic{flex:none}
+/* 4.5.0 보관함 자동 배치 · 전투 전 알림 */
+.nk-auto{display:flex;align-items:center;gap:8px;margin:8px 0 0}
+.nk-auto>button{flex:none;min-height:var(--tap,44px);padding:0 14px}
+.nk-auto>small{flex:1 1 auto;font-size:var(--t1);color:var(--ink-3)}
+.nk-warn{display:flex;align-items:center;gap:8px;margin:8px 0 0;padding:8px 10px;border:1px solid var(--gold);border-radius:8px;font-size:var(--t1);line-height:1.5;color:var(--gold)}
+.nk-warn>span{flex:1 1 auto;min-width:0}
+.nk-warn>button{flex:none;min-height:var(--tap);padding:0 14px}
