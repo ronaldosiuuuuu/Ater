@@ -57,7 +57,7 @@
     const st=lk?'':h`<span class="ae-st" aria-hidden="true">${[0,1,2].map(i=>raw('<i'+(i<M.n?' class="on"':'')+'>★</i>'))}</span><i class="ae-mb" aria-hidden="true"><i style="${'width:'+M.pct+'%'}"></i></i>`;
     const lab=(nm||ttl)+' · '+c.grade+' '+c.cls+(lk?' · 아직 없다':'')+(me?' · 나':'')+(foe?' · 상대':'')+(nw?' · 새로 획득':'')+(lk?'':' · 숙련 별 '+M.n+'개');
     return h`<div class="${'ae-ch'+(lk?' lock':'')+(me?' me':'')+(foe?' foe':'')}" style="${'--g:'+col+';--c:'+cc}">
-      <button type="button" class="ae-chb pick" data-k="${k}" aria-label="${lab}"><span class="ae-av">${ic(lk?'person':CLSI[c.cls]||'person')}</span>${tag}<b>${lk?nm||ttl:nm||ttl}</b><small>${c.grade+' · '+c.cls}</small>${st}</button>
+      <button type="button" class="ae-chb pick" data-k="${k}" aria-label="${lab}"><span class="ae-av">${lk?ic('person'):UI.icon.char(k,CLSI[c.cls]||'person')}</span>${tag}<b>${lk?nm||ttl:nm||ttl}</b><small>${c.grade+' · '+c.cls}</small>${st}</button>
       ${lk?'':h`<button type="button" class="${'favb'+(F?' on':'')}" data-fav="${k}" aria-label="${F?'즐겨찾기에서 빼기':'즐겨찾기에 넣기'}">${F?'★':'☆'}</button>`}
     </div>`; };
   const rndCard=()=>{ const s=safe(()=>slot,'me'),R=UI.vm.role(); if(s==='foe'&&!R.foe) return '';

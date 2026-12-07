@@ -13,7 +13,9 @@ function pxHook(x,S,F,thin){ const P=CanvasRenderingContext2D.prototype;
   x.fillText=function(){ rec('f',[...arguments]); }; x.strokeText=function(){ rec('s',[...arguments]); };
   x.drawImage=function(src){ if(src instanceof HTMLCanvasElement&&!src.__px){ rec('i',[...arguments]); return; } return P.drawImage.apply(x,arguments); };
   if(thin){ /* 캐릭터 층: 한 점보다 가는 먹선은 긋지 않는다(외곽선은 뒤에서 입힌다). 다른 가는 선은 한 점 굵기로 */
-    x.stroke=function(p){ const m=x.getTransform(),k=Math.sqrt(Math.abs(m.a*m.d-m.b*m.c))/PXK,w=x.lineWidth*k; if(w<.95){ const o=x.lineWidth; x.lineWidth=1/k; p?P.stroke.call(x,p):P.stroke.call(x); x.lineWidth=o; return; } p?P.stroke.call(x,p):P.stroke.call(x); }; } }
+    x.stroke=function(p){ const m=x.getTransform(),k=Math.sqrt(Math.abs(m.a*m.d-m.b*m.c))/PXK,w=x.lineWidth*k;
+      if(thin===1&&w>=.6&&!x.getLineDash().length){ /* 효과 층(r2): 실선은 두 점 굵기로 올리고 어두운 밑선을 깔아 또렷하게 한다 */ const o=x.lineWidth,ss=x.strokeStyle,ga=x.globalAlpha,W=Math.max(2,Math.round(w))/k; x.lineWidth=W+2/k; x.strokeStyle='#0a0612'; x.globalAlpha=ga*.55; p?P.stroke.call(x,p):P.stroke.call(x); x.lineWidth=W; x.strokeStyle=ss; x.globalAlpha=ga; p?P.stroke.call(x,p):P.stroke.call(x); x.lineWidth=o; return; }
+      if(w<.95){ const o=x.lineWidth; x.lineWidth=1/k; p?P.stroke.call(x,p):P.stroke.call(x); x.lineWidth=o; return; } p?P.stroke.call(x,p):P.stroke.call(x); }; } }
 function pxInit(){ const S={txt:[],live:false}; S.A=pxMk(true); S.B=pxMk(true); S.S=pxMk(true); S.T=pxMk(true); S.TB=pxMk(true); /* 모두 메모리에서 그린다: 층이 작아 빠르고, 읽어 올 때 그래픽 장치를 기다리지 않는다 */ for(const L of [S.A,S.B,S.S,S.T,S.TB]){ L.c.__px=1; L.x.imageSmoothingEnabled=false; }
   pxHook(S.A.x,S,()=>S.F); pxHook(S.B.x,S,()=>S.F/PXK,1); pxHook(S.S.x,S,()=>S.F/PXK,2); return S; }
 function pxBegin(){ if(!pxOn()||typeof document==='undefined') return null; const S=PXS||(PXS=pxInit()); if(S.live) pxRestore();
@@ -80,8 +82,10 @@ function pxEnd(){ const S=PXS,ok=S.mid; pxRestore(); if(!ok) return; try{ pxDown
    위를 조준하면 뒷모습이 된다. 무기는 예전 그림(drawWeapon)을 조준 쪽으로 돌려 손 높이에 붙인다. 난수를 쓰지 않는다. */
 const PXF=new WeakMap(),PXSH={};
 function pxShade(col,k){ const id=col+k; return PXSH[id]||(PXSH[id]=pxRgb(pxHex(col),k)); }
-function pxChar(e,by,rr,L,el,c,fl,acc,rat){ const A=g.globalAlpha,k=Math.max(1,Math.round((e.rad||R)/R)),u=k/PXU,th=Math.atan2(e.aim.y,e.aim.x);
+function pxChar(e,by,rr,L,el,c,fl,acc,rat){ L=pxLook(e,L); acc=L.acc||acc; const SKIN=L.skin||'#f0d2b0',A=g.globalAlpha,k=Math.max(1,Math.round((e.rad||R)/R)),u=k/PXU,th=Math.atan2(e.aim.y,e.aim.x);
   let st=PXF.get(e); if(!st){ st={f:e.aim.x<0?-1:1,b:0}; PXF.set(e,st); } if(e.aim.x>.18) st.f=1; else if(e.aim.x<-.18) st.f=-1; if(e.aim.y<-.62) st.b=1; else if(e.aim.y>-.45) st.b=0;
+  if(PXB[e.key]&&!rat){ pxBoss(e,by,PXB[e.key],el,c,fl,st); return; }
+  if(typeof PXMK[e.key]==='string'&&!rat){ pxMon(e,by,PXMK[e.key],el,c,fl,st); return; }
   const f=st.f,back=st.b,mov=!!(e.mv&&(e.mv.x||e.mv.y))&&!e.z,ph=mov?Math.floor(now*9+e.team)%4:0,bob=mov?(ph&1):(Math.sin(now*2.6+e.team*2)>.72?1:0),wv=Math.sin(now*6+e.team*2)>0?1:0;
   const ox=Math.round(e.x*PXU)/PXU,oy=Math.round((by+.47)*PXU)/PXU-19*u;
   const P=(x,y,w,h,col)=>{ g.fillStyle=fl?'#ffffff':col; g.fillRect(ox+(f>0?x:-x-w)*u,oy+y*u,w*u,h*u); };
@@ -141,3 +145,49 @@ function pxChar(e,by,rr,L,el,c,fl,acc,rat){ const A=g.globalAlpha,k=Math.max(1,M
   if(acc.includes('sprout')){ P(-1,-1+h,1,2,'#6fbf5a'); P(-3,-2+h,2,1,'#b6f08a'); P(0,-3+h,2,2,'#b6f08a'); }
   if(!up) weapon();
   g.globalAlpha=A; }
+
+/* ───── 몬스터 · 보스 전용 도트(r2) ─────
+   사람 꼴이 아닌 적은 직접 찍은 그림을 쓴다. 글자 = 색(a 몸 · b 어두운 몸 · c 밝은 몸 · e 속성 빛 · k 검정 · w 흰색 · r 빨강 · y 금 · o 뼈 · s 쇠 · n 어둠).
+   PXMK: 캐릭터 열쇠 → 그림 이름(글) 또는 사람 꼴에 덧입힐 차림(객체: skin 살빛 · acc 장신구). 그림은 오른쪽을 본다. */
+function pxLook(e,L){ const M=PXMK[e.key]; if(!M||typeof M==='string') return L; return PXLK[e.key]||(PXLK[e.key]=Object.assign({},L,M,{acc:(L.acc||[]).concat(M.acc||[])})); }
+/* 보스 전용 도트(r2): pxmon.js의 PXB 표를 찍는다. m이면 왼쪽 절반만 적힌 것이라 거울로 편다. 숨쉬기는 위쪽 줄을 한 칸 내려 만든다 */
+function pxRows(B){ return B.F||(B.F=B.m?B.f.map(r=>r+r.split('').reverse().join('')):B.f); }
+function pxCol(ch,B,c,el){ return ch==='a'?c:ch==='b'?pxShade(c,.62):ch==='d'?pxShade(c,.38):ch==='c'?pxShade(c,1.25):ch==='l'?pxShade(c,1.55):ch==='e'?el[0]:(B&&B.x&&B.x[ch])||PXPAL[ch]||c; }
+function pxBoss(e,by,B,el,c,fl,st){ const F=pxRows(B),H=F.length,W=F[0].length,rad=e.rad||R,mov=!!(e.mv&&(e.mv.x||e.mv.y)),alt=Math.floor(now*(mov?5:2)+e.team)&1,sp=B.sp==null?Math.round(H*.5):B.sp;
+  const k=Math.max(1,Math.floor(2*rad*PXU*1.1/W)),u=k/PXU,ox=Math.round(e.x*PXU)/PXU,oy=Math.round((by+rad*.9)*PXU)/PXU-H*u,f=st.f,h0=W/2;
+  for(let j=0;j<H;j++){ const row=F[j],yy=oy+(j+(alt&&j<sp?1:0))*u; let i=0; while(i<W){ const ch=row[i]; if(ch==='.'){ i++; continue; } let n=1; while(i+n<W&&row[i+n]===ch) n++;
+      g.fillStyle=fl?'#ffffff':pxCol(ch,B,c,el); g.fillRect(ox+(f>0?i-h0:W-i-n-h0)*u,yy,n*u,u); i+=n; } } }
+function pxMon(e,by,name,el,c,fl,st){ const S=PXMS[name],mov=!!(e.mv&&(e.mv.x||e.mv.y)),F=S[S.length>1?(Math.floor(now*(name==='bat'?9:mov?7:2.2)+e.team)&1):0],H=F.length,W=F[0].length;
+  const k=Math.max(1,Math.round(2*(e.rad||R)*PXU*.9/W)),u=k/PXU,ox=Math.round(e.x*PXU)/PXU,oy=Math.round((by+(e.rad||R)*.9)*PXU)/PXU-H*u,f=st.f,h0=W>>1,cd=pxShade(c,.6),cl=pxShade(c,1.25);
+  for(let j=0;j<H;j++){ const row=F[j]; let i=0; while(i<W){ const ch=row[i]; if(ch==='.'){ i++; continue; } let n=1; while(i+n<W&&row[i+n]===ch) n++;
+      g.fillStyle=fl?'#ffffff':ch==='a'?c:ch==='b'?cd:ch==='c'?cl:ch==='e'?el[0]:PXPAL[ch]||c; g.fillRect(ox+(f>0?i-h0:W-i-n-h0)*u,oy+j*u,n*u,u); i+=n; } } }
+
+/* ───── 초상(r2): 캐릭터 도트를 작은 그림(캔버스)으로. 주소(data URL)로 만들지 않는다. 도감 · 홈 · 상세의 동그란 칸에 쓴다. 한 번 그려 두고 다시 쓴다 ───── */
+const PXPT={};
+function pxPortrait(key){ if(PXPT[key]!==undefined) return PXPT[key]; let out=null;
+  try{ const C=CH[key]; if(!C||typeof LOOK==='undefined'||typeof document==='undefined') return PXPT[key]=null;
+    const L=LOOK[key]||{el:'steel',w:'sword',hair:'#999',acc:[]},el=EL[L.el]||EL.steel,BS=PXB[key],FR=BS?pxRows(BS):null,N=FR?Math.max(FR.length,FR[0].length)+2:30,cv=document.createElement('canvas'); cv.width=cv.height=N; const x=cv.getContext('2d',{willReadFrequently:true});
+    const e={key,c:C,aim:{x:1,y:.35},mv:null,team:0,z:0,r:{ar:4},rad:R,x:.62,y:0,swingN:0},g0=g,c0=cell,d0=dpr,n0=now;
+    if(FR){ const W=FR[0].length,H=FR.length,ox=(N-W)>>1,oy=N-1-H; for(let j=0;j<H;j++) for(let i=0;i<W;i++){ const ch=FR[j][i]; if(ch==='.') continue; x.fillStyle=pxCol(ch,BS,C.col,el); x.fillRect(ox+i,oy+j,1,1); } }
+    else { pxSwap(x,PXU,1); try{ x.setTransform(PXU,0,0,PXU,0,0); pxChar(e,.74,R,L,el,C.col,false,L.acc||[],false); } finally { pxSwap(g0,c0,d0); now=n0; } }
+    x.setTransform(1,0,0,1,0,0); const im=x.getImageData(0,0,N,N),d=im.data,o=new Uint8Array(N*N); for(let i=0;i<N*N;i++){ o[i]=d[i*4+3]>=110?1:0; d[i*4+3]=o[i]?255:0; }
+    for(let y=0;y<N;y++) for(let xx=0;xx<N;xx++){ const i=y*N+xx; if(o[i]) continue; if((xx>0&&o[i-1])||(xx<N-1&&o[i+1])||(y>0&&o[i-N])||(y<N-1&&o[i+N])){ d[i*4]=14; d[i*4+1]=5; d[i*4+2]=22; d[i*4+3]=255; } }
+    x.putImageData(im,0,0);
+    if(FR) out=cv; else { /* 사람꼴은 머리와 어깨만 크게 잘라 쓴다 */ let top=0; for(let y=0;y<N&&!top;y++) for(let xx=9;xx<16;xx++) if(o[y*N+xx]){ top=y; break; } const c2=document.createElement('canvas'); c2.width=c2.height=16; c2.getContext('2d').drawImage(cv,4,Math.max(0,top-2),16,16,0,0,16,16); out=c2; } }catch(err){ out=null; }
+  return PXPT[key]=out; }
+/* 입자(r2): 도트 칸에 맞춘 네모로 찍는다. 난수를 쓰지 않는다 */
+function pxPart(pt,a){ const dt=now-pt.t0,k=1-a*.5,u=1/PXU; let x=pt.x+pt.vx*dt*k,y=pt.y+pt.vy*dt*k; const sh=pt.sh; g.fillStyle=pt.col;
+  if(sh==='ember') y-=dt*1.6; else if(sh==='mote') y-=dt*.9; else if(sh==='bubble') y-=dt*1.2; else if(sh==='drop') y+=dt*dt*5; else if(sh==='rock') y+=dt*dt*6; else if(sh==='smoke') y-=dt*.8; else if(sh==='flake') y+=dt*.8; else if(sh==='leaf') y+=dt*.5;
+  const X=Math.round(x*PXU)*u,Y=Math.round(y*PXU)*u,B=(ax,ay,w,h)=>g.fillRect(X+ax*u,Y+ay*u,w*u,h*u);
+  switch(sh){
+   case 'ember': if(a<.5) B(-1,-1,2,2); else B(0,0,1,1); break;
+   case 'mote': B(0,0,1,1); break;
+   case 'bubble': B(-1,-1,3,1); B(-1,1,3,1); B(-1,0,1,1); B(1,0,1,1); break;
+   case 'drop': B(0,-1,1,2); break;
+   case 'rock': B(-1,-1,2,2); break;
+   case 'smoke': g.globalAlpha*=.5; if(a<.4) B(-1,-1,2,2); else { B(-1,-2,3,1); B(-2,-1,5,3); B(-1,2,3,1); } break;
+   case 'spark': case 'streak': { const n=Math.hypot(pt.vx,pt.vy)||1,dx=pt.vx/n,dy=pt.vy/n,L=sh==='spark'?3:6; for(let i=0;i<L;i++) g.fillRect(Math.round((x-dx*i*u)*PXU)*u,Math.round((y-dy*i*u)*PXU)*u,u,u); break; }
+   case 'shard': case 'star': B(-1,0,3,1); B(0,-1,1,3); if(a<.5){ g.fillStyle='#ffffff'; B(0,0,1,1); } break;
+   case 'flake': B(-1,0,3,1); B(0,-1,1,3); break;
+   case 'leaf': if((Math.floor(now*8+pt.t0*9)&1)) B(-1,0,3,1); else B(0,-1,1,3); break;
+   default: B(-1,-1,2,2); } }

@@ -21,7 +21,7 @@ const NET={host:false,client:false}; let UID=0;
 const HOOKS={}; const on=(ev,fn)=>{ (HOOKS[ev]=HOOKS[ev]||[]).push(fn); };
 function fire(ev,a,b,c,d,e2){ if(benching) return; const L=HOOKS[ev]; if(L) for(const f of L){ try{ f(a,b,c,d,e2); }catch(x){ console.error('hook '+ev,x); } } }
 /* 설정: SETTINGS에 한 줄 더하면 설정 화면(고르는 화면·멈춤 화면)에 단추 줄이 생기고 기기에 기억된다. 값은 OPT.이름으로 읽는다. */
-const OPT={view:'auto',cap:60,mon:'golem',monhp:'fit',myth:0,guide:1,ui:1,lefty:0,log:'auto',rg:'고화,서사,전설,히든',raid:'hero',imp:1,fst:1,els:1,ori:'auto',full:1,q:'auto',shake:1,stop:1,edge:1,tele:1,nums:1,vib:1,fps:0,map:'basic',px:1};
+const OPT={view:'auto',cap:60,mon:'golem',monhp:'fit',myth:0,guide:1,ui:1,lefty:0,log:'auto',rg:'고화,서사,전설,히든',raid:'hero',imp:1,fst:1,els:1,ori:'auto',full:1,q:'auto',shake:1,stop:1,edge:1,tele:1,nums:1,vib:1,fps:0,map:'basic',px:1,bgt:0,bgf:1};
 const SETTINGS=[
  {k:'view',name:'화면 모드',opts:[['auto','자동'],['pc','컴퓨터'],['m','휴대폰']],note:'자동은 마우스가 있고 창 너비가 820 이상이면 컴퓨터 화면이다. 컴퓨터인데 휴대폰 화면으로 뜨면 「컴퓨터」를 누른다. 누르면 바로 바뀐다.',apply:()=>{ VIEW=OPT.view==='auto'?'':OPT.view; try{ localStorage.setItem('aetherView',VIEW); }catch(x){} pcSet(); toast(PC?'컴퓨터 화면':'휴대폰 화면',1600); }},
  {k:'ori',name:'화면 방향',opts:[['auto','자동'],['land','가로 고정'],['port','세로 고정']],note:'자동은 기기를 돌리는 대로 따른다. 고정은 전체 화면이 되는 휴대폰에서만 듣는다(전체 화면이 풀리면 화면을 누를 때 다시 걸린다). 경기장은 판을 시작할 때의 화면 방향을 따라 눕거나 선다.',apply:()=>goOri()},
@@ -41,6 +41,8 @@ const SETTINGS=[
  {k:'px',name:'도트 그래픽',opts:[[1,'켬'],[0,'끔']],note:'전투 화면을 도트(픽셀)로 그린다. 끄면 예전의 매끈한 그림으로 돌아간다.',apply:()=>{ if(running) fit(); }},
  {k:'edge',name:'피격·위험 테두리',opts:[[1,'켬'],[0,'끔']],note:'맞으면 화면 가장자리가 붉게 번쩍이고 체력이 25% 아래면 계속 붉게 뛴다.'},
  {k:'nums',name:'피해 숫자',opts:[[1,'켬'],[0,'끔']]},
+ {k:'bgt',name:'메뉴 음악',opts:[[0,'번갈아'],[1,'여정의 시작'],[2,'새벽의 등불']],note:'메뉴에서 나오는 곡. 전투 · 레이드 · 등반 · 나락에는 저마다의 곡이 따로 나온다.',apply:()=>{ if(!running&&bgm){ bgmStop(); bgmStart(); } }},
+ {k:'bgf',name:'전투 음악',opts:[[1,'켬'],[0,'끔']],note:'전투 중에도 음악을 튼다.'},
  {k:'vib',name:'진동',opts:[[1,'켬'],[0,'끔']]},
  {k:'fps',name:'초당 장면 수 표시',opts:[[0,'끔'],[1,'켬']]}
 ];
@@ -124,19 +126,41 @@ function sfx(k,a){ if(benching) return; const t=performance.now(); if(lastS[k]&&
    case 'lose': [392,330,262,196].forEach((f,i)=>tone(f,.4,'sawtooth',.08,null,.16*i)); break;
    case 'cast': { const c={전사:[220,'sawtooth',330],수호자:[165,'square',220],마법사:[660,'sine',1320],암살자:[440,'triangle',180],지원가:[523,'sine',784],척후병:[330,'square',660]}[a]||[300,'sine',450]; tone(c[0],.16,c[1],.07,c[2]); break; }
    case 'ui': tone(880,.05,'sine',.05); break; } }
-/* 시작 화면 음악: 라단조 8마디(84bpm)를 되풀이한다. 화음 패드 + 아르페지오 + 베이스 + 종소리 가락. */
-let bgm=null,bgmOff=false; const mf=m=>440*Math.pow(2,(m-69)/12);
-const BG={bpm:84,ch:[[62,65,69],[62,65,69],[58,62,65],[58,62,65],[53,57,60],[53,57,60],[60,64,67],[57,61,64]],
-  mel:[[[0,74,2],[2,69,2]],[[0,72,1],[1,74,1],[2,77,2]],[[0,70,2],[2,74,1],[3,77,1]],[[0,74,3],[3,72,1]],[[0,69,1.5],[1.5,72,.5],[2,74,2]],[[0,77,1],[1,76,1],[2,74,1],[3,72,1]],[[0,76,1.5],[1.5,74,.5],[2,72,1],[3,67,1]],[[0,69,2],[2,73,1],[3,76,1]]]};
+/* 음악(r2): 곡 여섯(TRK). 곡마다 빠르기 · 화음 여덟 마디 · 가락 · 악기 꼴(st)이 다르다. 메뉴 = journey · dawn, 대전 = clash, 레이드 = dread, 등반 = ascent, 나락 = abyss.
+   st: pad 화음 크기 · arp [파형, 크기, 한 마디 음 수] · bass [파형, 박 자리들] · lead [파형, 크기] · drum 0 없음 · 1 가볍게 · 2 킥 · 스네어 · 하이햇 · 3 북.
+   잡음은 따로 만든 버퍼(bgmNz)를 쓴다: 셈 난수(Math.random)를 건드리지 않는다. */
+let bgm=null,bgmOff=false,bgmCur='journey'; const mf=m=>440*Math.pow(2,(m-69)/12);
+const TRK={
+ journey:{name:'여정의 시작',bpm:84,st:{pad:.035,arp:['triangle',.04,8],bass:['sine',[0,2,2.5]],lead:['sine',.07],drum:1},ch:[[62,65,69],[62,65,69],[58,62,65],[58,62,65],[53,57,60],[53,57,60],[60,64,67],[57,61,64]],
+  mel:[[[0,74,2],[2,69,2]],[[0,72,1],[1,74,1],[2,77,2]],[[0,70,2],[2,74,1],[3,77,1]],[[0,74,3],[3,72,1]],[[0,69,1.5],[1.5,72,.5],[2,74,2]],[[0,77,1],[1,76,1],[2,74,1],[3,72,1]],[[0,76,1.5],[1.5,74,.5],[2,72,1],[3,67,1]],[[0,69,2],[2,73,1],[3,76,1]]]},
+ dawn:{name:'새벽의 등불',bpm:72,st:{pad:.03,arp:['sine',.05,8],bass:['sine',[0,2]],lead:['triangle',.06],drum:0},ch:[[60,64,67],[57,60,64],[53,57,60],[55,59,62],[60,64,67],[52,55,59],[53,57,60],[55,59,62]],
+  mel:[[[0,76,1],[1,79,1],[2,84,2]],[[0,81,1.5],[1.5,79,.5],[2,76,2]],[[0,77,1],[1,81,1],[2,84,1],[3,81,1]],[[0,79,2],[2,74,2]],[[0,76,1],[1,79,1],[2,88,2]],[[0,86,1.5],[1.5,83,.5],[2,79,2]],[[0,81,1],[1,84,1],[2,81,1],[3,77,1]],[[0,79,1],[1,74,1],[2,79,2]]]},
+ clash:{name:'맞부딪는 칼',bpm:132,st:{pad:0,arp:['square',.022,16],bass:['sawtooth',[0,.5,1,1.5,2,2.5,3,3.5]],lead:['square',.045],drum:2},ch:[[57,60,64],[53,57,60],[60,64,67],[55,59,62],[57,60,64],[53,57,60],[50,53,57],[52,56,59]],
+  mel:[[[0,81,.5],[.5,84,.5],[1,88,1],[2,86,.5],[2.5,84,.5],[3,81,1]],[[0,84,1],[1,81,.5],[1.5,77,.5],[2,81,2]],[[0,79,.5],[.5,84,.5],[1,88,1],[2,91,1],[3,88,1]],[[0,86,1.5],[1.5,83,.5],[2,79,2]],[[0,81,.5],[.5,84,.5],[1,88,1],[2,93,1],[3,91,1]],[[0,89,1],[1,84,.5],[1.5,81,.5],[2,84,2]],[[0,86,.5],[.5,89,.5],[1,93,1],[2,89,.5],[2.5,86,.5],[3,81,1]],[[0,83,1],[1,88,1],[2,92,1],[3,88,1]]]},
+ dread:{name:'잊힌 것의 그림자',bpm:100,st:{pad:.04,arp:['sawtooth',.012,8],bass:['sawtooth',[0,.75,1.5,2,2.75,3.5]],lead:['sawtooth',.035],drum:3},ch:[[52,55,59],[48,52,55],[52,55,59],[50,54,57],[52,55,59],[53,57,60],[57,60,64],[47,51,54]],
+  mel:[[[0,64,2],[2,67,1],[3,71,1]],[[0,72,3],[3,71,1]],[[0,64,2],[2,67,1],[3,71,1]],[[0,69,2],[2,66,2]],[[0,76,1.5],[1.5,74,.5],[2,71,2]],[[0,72,2],[2,69,1],[3,65,1]],[[0,69,1],[1,72,1],[2,76,2]],[[0,75,2],[2,71,1],[3,66,1]]]},
+ abyss:{name:'떨어지는 나락',bpm:96,st:{pad:.03,arp:['triangle',.035,8],bass:['sine',[0,1.5,2,3.5]],lead:['sine',.05],drum:1},ch:[[60,63,67],[56,60,63],[53,56,60],[55,59,62],[60,63,67],[51,55,58],[53,56,60],[55,59,62]],
+  mel:[[[0,79,2]],[[1,75,1],[2,72,2]],[[0,77,2],[3,72,1]],[[0,74,3]],[[0,79,1],[1,82,1],[2,84,2]],[[0,82,2],[2,79,2]],[[0,80,1.5],[1.5,77,.5],[2,72,2]],[[0,71,2],[2,74,2]]]},
+ ascent:{name:'탑을 오르는 자',bpm:110,st:{pad:.03,arp:['triangle',.035,8],bass:['triangle',[0,1,2,3]],lead:['triangle',.065],drum:2},ch:[[62,65,69],[58,62,65],[53,57,60],[60,64,67],[62,65,69],[58,62,65],[55,58,62],[57,61,64]],
+  mel:[[[0,74,1],[1,77,1],[2,81,2]],[[0,82,1.5],[1.5,81,.5],[2,77,2]],[[0,81,1],[1,84,1],[2,89,2]],[[0,88,1],[1,84,1],[2,79,2]],[[0,86,1],[1,89,1],[2,93,2]],[[0,94,1.5],[1.5,93,.5],[2,89,2]],[[0,91,1],[1,86,1],[2,82,1],[3,79,1]],[[0,81,2],[2,85,1],[3,88,1]]]} };
+let BG=TRK.journey,bgmNzB=null;
+function bgmNz(){ if(bgmNzB) return bgmNzB; const n=Math.floor(AC.sampleRate*.2),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0); let z=20240607; for(let i=0;i<n;i++){ z=(z*1664525+1013904223)>>>0; a[i]=z/2147483648-1; } return bgmNzB=b; }
 function bnote(f,t,d,type,vol,att,rel){ const o=AC.createOscillator(),g2=AC.createGain(); o.type=type; o.frequency.value=f; g2.gain.setValueAtTime(0.0001,t); g2.gain.exponentialRampToValueAtTime(vol,t+(att||.01)); g2.gain.setValueAtTime(vol,t+Math.max(att||.01,d-(rel||.1))); g2.gain.exponentialRampToValueAtTime(0.0001,t+d+(rel||.1)); o.connect(g2); g2.connect(bgm.g); o.start(t); o.stop(t+d+(rel||.1)+.05); }
-function bgmBar(t,n){ const bt=60/BG.bpm,c=BG.ch[n%8],loud=n>=8;
-  c.forEach((m,i)=>{ bnote(mf(m),t,bt*4,'triangle',.035,.5,.6); bnote(mf(m+12)*1.003,t,bt*4,'sine',.02,.8,.6); });
-  for(const b of [0,2,2.5]) bnote(mf(c[0]-24),t+b*bt,bt*(b?0.9:1.8),'sine',.16,.02,.2); if(loud) bnote(mf(c[0]-12),t,bt*4,'sawtooth',.012,.3,.5);
-  const pat=[0,1,2,1,3,2,1,2]; for(let i=0;i<8;i++){ const k=pat[i],m=k===3?c[0]+12:c[k]; bnote(mf(m+12),t+i*bt/2,bt*.42,'triangle',i%2?.028:.045,.005,.12); }
-  for(const [b,m,d] of BG.mel[n%8]){ bnote(mf(m),t+b*bt,d*bt*.9,'sine',.07,.01,.5); bnote(mf(m)*2,t+b*bt,d*bt*.5,'sine',.02,.01,.3); if(loud) bnote(mf(m-12),t+b*bt,d*bt*.9,'triangle',.03,.02,.3); }
-  if(loud) for(let i=0;i<4;i++){ const src=AC.createBufferSource(),bf=nbuf(Math.floor(AC.sampleRate*.05)); const f=AC.createBiquadFilter(),g2=AC.createGain(); f.type='highpass'; f.frequency.value=6000; g2.gain.value=i%2?.05:.025; src.buffer=bf; src.connect(f); f.connect(g2); g2.connect(bgm.g); src.start(t+(i+.5)*bt); } }
+function bhit(t,d,vol,hp,lp){ const src=AC.createBufferSource(),f=AC.createBiquadFilter(),g2=AC.createGain(); src.buffer=bgmNz(); f.type=lp?'lowpass':'highpass'; f.frequency.value=lp||hp; g2.gain.setValueAtTime(vol,t); g2.gain.exponentialRampToValueAtTime(0.0001,t+d); src.connect(f); f.connect(g2); g2.connect(bgm.g); src.start(t); src.stop(t+d+.02); }
+function bkick(t,vol,f0){ const o=AC.createOscillator(),g2=AC.createGain(); o.type='sine'; o.frequency.setValueAtTime(f0||130,t); o.frequency.exponentialRampToValueAtTime(42,t+.12); g2.gain.setValueAtTime(vol,t); g2.gain.exponentialRampToValueAtTime(0.0001,t+.2); o.connect(g2); g2.connect(bgm.g); o.start(t); o.stop(t+.24); }
+function bgmBar(t,n){ const S=BG.st,bt=60/BG.bpm,c=BG.ch[n%8],loud=n>=8;
+  if(S.pad) c.forEach(m=>{ bnote(mf(m),t,bt*4,'triangle',S.pad,.5,.6); bnote(mf(m+12)*1.003,t,bt*4,'sine',S.pad*.6,.8,.6); });
+  for(const b of S.bass[1]){ const d=S.bass[1].length>4?.42:(b?0.9:1.8); bnote(mf(c[0]-24+(S.bass[1].length>4&&(b*2)%2?12:0)),t+b*bt,bt*d,S.bass[0],S.bass[0]==='sine'?.16:S.bass[0]==='triangle'?.12:.05,.02,.12); }
+  if(loud&&S.pad) bnote(mf(c[0]-12),t,bt*4,'sawtooth',.012,.3,.5);
+  { const N=S.arp[2],pat=[0,1,2,1,3,2,1,2]; for(let i=0;i<N;i++){ const k=pat[i%8],m=k===3?c[0]+12:c[k]; bnote(mf(m+12),t+i*bt*4/N,bt*(N>8?.2:.42),S.arp[0],S.arp[1]*(i%2?.65:1),.005,N>8?.05:.12); } }
+  for(const [b,m,d] of BG.mel[n%8]){ bnote(mf(m),t+b*bt,d*bt*.9,S.lead[0],S.lead[1],.01,S.lead[0]==='sine'?.5:.18); if(S.lead[0]==='sine') bnote(mf(m)*2,t+b*bt,d*bt*.5,'sine',S.lead[1]*.3,.01,.3); if(loud) bnote(mf(m-12),t+b*bt,d*bt*.9,'triangle',S.lead[1]*.45,.02,.3); }
+  if(S.drum===1){ if(loud) for(let i=0;i<4;i++) bhit(t+(i+.5)*bt,.05,i%2?.05:.025,6000); }
+  else if(S.drum===2){ for(let i=0;i<4;i++){ if(i%2===0) bkick(t+i*bt,.22); else bhit(t+i*bt,.12,.09,1800); bhit(t+(i+.5)*bt,.04,.035,7000); if(loud) bhit(t+i*bt,.03,.02,8000); } if(loud) bkick(t+2.5*bt,.16); }
+  else if(S.drum===3){ bkick(t,.26,95); bkick(t+1.5*bt,.2,80); bkick(t+2*bt,.24,95); if(loud){ bkick(t+3*bt,.18,70); bkick(t+3.5*bt,.2,60); } bhit(t+3*bt,.3,.05,0,900); } }
 function bgmTick(){ if(!bgm||!AC) return; const bar=240/BG.bpm; if(bgm.next<AC.currentTime) bgm.next=AC.currentTime+.05; while(bgm.next<AC.currentTime+.7){ try{ bgmBar(bgm.next,bgm.bar%16); }catch(x){} bgm.next+=bar; bgm.bar++; } }
-function bgmStart(){ if(bgm||bgmOff||muted) return; audioOn(); if(!AC) return; try{ const G0=AC.createGain(); G0.gain.setValueAtTime(0.0001,AC.currentTime); G0.gain.exponentialRampToValueAtTime(.55,AC.currentTime+1.2); G0.connect(AC.destination); bgm={g:G0,next:AC.currentTime+.08,bar:0,timer:setInterval(bgmTick,180)}; bgmTick(); }catch(x){ bgm=null; } }
+function bgmStart(){ if(bgm||bgmOff||muted) return; audioOn(); if(!AC) return; try{ if(!bgmStart.keep){ const pick=OPT.bgt|0; bgmCur=pick===1?'journey':pick===2?'dawn':(bgmStart.n=(bgmStart.n|0)+1)%2?'journey':'dawn'; } bgmStart.keep=0; BG=TRK[bgmCur]||TRK.journey; const G0=AC.createGain(); G0.gain.setValueAtTime(0.0001,AC.currentTime); G0.gain.exponentialRampToValueAtTime(.55,AC.currentTime+1.2); G0.connect(AC.destination); bgm={g:G0,next:AC.currentTime+.08,bar:0,timer:setInterval(bgmTick,180)}; bgmTick(); }catch(x){ bgm=null; } }
+/* 곡을 골라 튼다(대전 · 레이드 · 등반 · 나락). 같은 곡이 이미 나오면 그대로 둔다 */
+function bgmPlay(id){ if(!TRK[id]||bgmOff||muted) return; if(bgm&&bgmCur===id) return; bgmStop(); bgmCur=id; bgmStart.keep=1; bgmStart(); }
 function bgmStop(){ if(!bgm) return; const b=bgm; bgm=null; clearInterval(b.timer); try{ b.g.gain.cancelScheduledValues(AC.currentTime); b.g.gain.setTargetAtTime(0.0001,AC.currentTime,.2); setTimeout(()=>{ try{ b.g.disconnect(); }catch(x){} },1400); }catch(x){} }
 function buzz(ms){ if(!OPT.vib||benching) return; try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(x){} }
 function burst(x,y,n,col,spd){ if(parts.length>(noGlow()?140:420)) return; if(noGlow()) n=Math.ceil(n/2); for(let i=0;i<n;i++){ const a=Math.random()*6.283,v=(spd||4)*(.3+Math.random()); parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t0:now,life:.35+Math.random()*.3,col}); } }
@@ -661,7 +685,7 @@ document.querySelectorAll('.optbox').forEach(box=>box.onclick=e=>{ const b=e.tar
 /* 맵 고르기 + 작은 미리보기 */
 function drawMaps(){ $('maps').innerHTML=Object.keys(MAPS).map(k=>'<button type="button" data-k="'+k+'" aria-pressed="'+(OPT.map===k)+'">'+MAPS[k].name+'</button>').join('')+'<button type="button" data-k="random" aria-pressed="'+(OPT.map==='random')+'">무작위</button>';
   const m=MAPS[OPT.map],c=$('mapcv'),x=c.getContext('2d'); if(!m){ c.width=c.height=0; c.style.display='none'; $('mapnote').textContent='판마다 맵을 무작위로 고른다.'; return; } c.style.display='block';
-  const L=arenaLand(),w=L?m.h:m.w,h=L?m.w:m.h,k=Math.min(4,150/Math.max(w,h)),d=Math.min(2,devicePixelRatio||1); c.width=Math.round(w*k*d); c.height=Math.round(h*k*d); c.style.width=w*k+'px'; c.style.height=h*k+'px'; x.setTransform(k*d,0,0,k*d,0,0);
+  const L=arenaLand(),w=L?m.h:m.w,h=L?m.w:m.h,k=Math.max(2,Math.min(4,Math.floor(150/Math.max(w,h)))),d=1; c.style.imageRendering='pixelated'; x.imageSmoothingEnabled=false; c.width=Math.round(w*k*d); c.height=Math.round(h*k*d); c.style.width=w*k+'px'; c.style.height=h*k+'px'; x.setTransform(k*d,0,0,k*d,0,0);
   const P=(px,py)=>L?[m.h-py,px]:[px,py]; x.fillStyle=m.theme.floor; x.fillRect(0,0,w,h); x.strokeStyle='rgba('+m.theme.ring+',.4)'; x.lineWidth=.25; for(const r of (m.rings||[])){ x.beginPath(); x.arc(w/2,h/2,r,0,7); x.stroke(); }
   for(const f of (m.feats||[])){ const [fx2,fy2]=P(f.x,f.y); x.beginPath(); if(f.t==='storm'){ x.arc(fx2,fy2,f.r1,0,7); x.strokeStyle='rgba(201,160,255,.9)'; x.setLineDash([.8,.6]); x.stroke(); x.setLineDash([]); continue; } x.arc(fx2,fy2,f.r,0,7); if(f.t==='gate'){ const [gx,gy]=P(f.x2,f.y2); x.moveTo(gx+f.r,gy); x.arc(gx,gy,f.r,0,7); x.fillStyle='rgba(198,161,255,.7)'; } else x.fillStyle=f.t==='pillar'?'#4a568f':f.t==='crate'?'#c9a05a':'rgba('+PADS[f.kind].col+',.45)'; x.fill(); }
   const sp=m.spawn||6,[ax,ay]=P(m.w/2,m.h/2+sp),[bx,by]=P(m.w/2,m.h/2-sp); x.fillStyle='#8fe9ff'; x.beginPath(); x.arc(ax,ay,.8,0,7); x.fill(); x.fillStyle='#ff7d8c'; x.beginPath(); x.arc(bx,by,.8,0,7); x.fill(); x.strokeStyle=m.theme.edge; x.lineWidth=.5; x.strokeRect(.25,.25,w-.5,h-.5);

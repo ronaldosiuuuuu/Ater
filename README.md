@@ -11,7 +11,7 @@
 
 별도 설치 없이 모바일 · 데스크톱 브라우저에서 실행되며 PWA 설치 시 독립 실행형 앱으로 동작합니다.
 
-![버전](https://img.shields.io/badge/버전-r1-e3c377?style=flat-square) [![CI](https://github.com/ronaldosiuuuuu/Ater/actions/workflows/smoke.yml/badge.svg)](https://github.com/ronaldosiuuuuu/Ater/actions/workflows/smoke.yml) ![캐릭터](https://img.shields.io/badge/캐릭터-134종-7fe9ff?style=flat-square) ![레이드 보스](https://img.shields.io/badge/레이드_보스-31종-ff7d8c?style=flat-square) ![맵](https://img.shields.io/badge/맵-13개-8fd0a0?style=flat-square)
+![버전](https://img.shields.io/badge/버전-r2-e3c377?style=flat-square) [![CI](https://github.com/ronaldosiuuuuu/Ater/actions/workflows/smoke.yml/badge.svg)](https://github.com/ronaldosiuuuuu/Ater/actions/workflows/smoke.yml) ![캐릭터](https://img.shields.io/badge/캐릭터-134종-7fe9ff?style=flat-square) ![레이드 보스](https://img.shields.io/badge/레이드_보스-31종-ff7d8c?style=flat-square) ![맵](https://img.shields.io/badge/맵-13개-8fd0a0?style=flat-square)
 
 </div>
 
@@ -40,6 +40,7 @@
   - **떨어지는 나락**: 7개 구역 35층의 싱글 플레이 모드. 분기형 경로 선택, 유물 300종 · 석판 41종을 그리드 인벤토리(42칸)에 배치하는 세트 빌드, 무기 8종 · 시작 계약 24종 · 의상 9종, 메타 프로그레션(영구 강화)과 샌드박스(연습 모드)를 지원합니다.
 - **유희(카드 배틀)**: 카드 8장 + 무기 2개로 덱을 구성하는 동시 턴제 카드 게임. 카드 72종 · 무기 9종, AI 대전 및 P2P 대전 지원.
 - **메타 게임**: 가챠(중복 보정 포함), 캐릭터 강화(재림 · 완성 · 숙련도), 계정 레벨, 일일/주간 임무, 업적
+- **픽셀 아트 · 사운드**: 전투 화면은 저해상도 레이어 렌더링 기반의 픽셀 아트로 표현됩니다. 캐릭터 134종은 프로시저럴 스프라이트로, 레이드 보스는 전용 스프라이트 30종으로 그려집니다. BGM 6트랙(메뉴 2 · 전투 · 레이드 · 등반 · 나락)은 Web Audio API로 실시간 합성하며 설정에서 선택할 수 있습니다.
 - **멀티플레이**: 방 코드 · 초대 링크 기반 매치메이킹. 대전 · 팀전 · 태그매치 · 레이드 · 협동 등반 · 카드 배틀을 지원하며 호스트 권위(host-authoritative) 방식의 WebRTC P2P로 동작합니다.
 
 ## 조작
@@ -80,6 +81,7 @@
 - **회귀 테스트**: 전체 캐릭터 매치업의 시뮬레이션 결과를 해시로 고정해 로직 변경 여부를 검증합니다.
 - **E2E 테스트**: Playwright(Python)로 UI 레이아웃(뷰포트별 오버플로 · 터치 타깃), 화면 플로우, 전투, 로그라이크 진행, 멀티플레이 동기화를 검증합니다.
 - **유닛 · 시뮬레이션 테스트**: Node.js로 카드 효과 106개 케이스와 나락 자동 플레이를 검증합니다.
+- **개발 도구**: 단일 명령 게이트 러너(`tools/gate.sh`), 브라우저 없이 동작하는 스프라이트 시트 프리뷰어(`tools/sprites.js`), 인게임 갤러리 캡처 도구(`tools/gallery.js`)를 제공합니다.
 - **CI**: GitHub Actions에서 커밋마다 전체 테스트 스위트를 실행하고 Dependabot으로 의존성을 관리합니다.
 
 ## 로드맵

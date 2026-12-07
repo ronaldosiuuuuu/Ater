@@ -32,3 +32,7 @@ h1,h2,h3,h4,.overlay b,.overlay strong{text-shadow:var(--px-sh)}
 /* 막대(체력 · 진행)는 칸칸이 끊긴 도트 막대 */
 .ae-bar,.bar{box-shadow:inset 0 0 0 2px var(--shade)}
 img,canvas.px{image-rendering:auto}
+
+/* 캐릭터 도트 초상(r2): 동그란 칸 안에 도트 그대로 키워 넣는다 */
+px-av{display:block;width:100%;height:100%}
+.ae-pxav{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges}

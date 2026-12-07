@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# 관문 묶음을 한 번에 돌린다(r2). 새 판을 내기 전에 이것 하나만 돌리면 된다.
+#   bash tools/gate.sh          모두(브라우저를 여는 무거운 것까지 · 15분쯤)
+#   bash tools/gate.sh --fast   가벼운 것만(지문 하나 · node 점검 · 정적 점검 · 2분쯤)
+# 무거운 도구는 하나씩 차례로 돈다. 끝에 통과 · 실패 표를 적고, 하나라도 실패하면 1로 끝난다.
+# 앞 판과 견주는 도구의 기준은 AETHER_PREV(기본 git:origin/main). 지문은 3.4.1 그대로여야 한다.
+cd "$(dirname "$0")/.." || exit 2
+export AETHER_PREV="${AETHER_PREV:-git:origin/main}"
+FAST=0; [ "$1" = "--fast" ] && FAST=1
+LOG="${TMPDIR:-/tmp}/aether-gate.$$"; mkdir -p "$LOG"
+names=(); codes=()
+run(){ local name="$1"; shift; local f="$LOG/$(echo "$name" | tr ' /' '__').txt"
+  printf '· %s … ' "$name"; "$@" >"$f" 2>&1; local c=$?; names+=("$name"); codes+=("$c")
+  if [ $c -eq 0 ]; then echo "통과  $(tail -n 1 "$f" | cut -c1-90)"; else echo "실패($c)"; tail -n 12 "$f" | sed 's/^/    /'; fi; }
+run "지문 기본"            python3 tools/smoke.py --expect 10afdd215413dd98
+run "유희 카드"            node tools/yuhui_check.js
+run "나락"                 node tools/narak_check.js
+run "도트 표"              node tools/sprites.js "$LOG/sprites.png" --mobs
+run "겹 지도"              python3 tools/layers.py --check
+run "정적 점검"            python3 tools/ui_lint.py
+if [ $FAST -eq 0 ]; then
+  run "지문 40명"          python3 tools/smoke.py --chars 40 --n 1 --expect fdd3f966c9b69e25
+  run "지문 134명"         python3 tools/smoke.py --chars 134 --expect 810aff4e96b3ce39
+  run "함께 하기"          python3 tools/mp_check.py
+  run "화면 크기"          python3 tools/ui_check.py --quick
+  run "흐름"               python3 tools/flow_check.py --quick
+  run "전투"               python3 tools/fight_check.py --quick
+  run "등반"               python3 tools/tower_check.py --quick
+  run "꼭 있어야 하는 노드" python3 tools/ui_contract_scan.py --quick --check
+  run "화면 자료"          python3 tools/vm_check.py
+fi
+bad=0; for c in "${codes[@]}"; do [ "$c" -ne 0 ] && bad=$((bad+1)); done
+echo "────────"; echo "관문 ${#codes[@]}개 가운데 실패 $bad개 (기록: $LOG)"
+[ $bad -eq 0 ] && echo "모두 통과" || exit 1

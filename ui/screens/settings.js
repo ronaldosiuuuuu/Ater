@@ -18,7 +18,7 @@
     ['화면','eye',['view','ori','full','uiz','q','px','cap','fps','rm']],
     ['조작','target',['ui','lefty','fst','guide']],
     ['전투 표시','swords',['tele','log','nums','edge','imp','shake','stop','rdy','cb']],
-    ['소리와 진동','bell',['vol','els','vib'],'sound'],
+    ['소리와 진동','bell',['vol','bgt','bgf','els','vib'],'sound'],
     ['함께 하기','people',['frOn','pres','ping']],
     ['개인정보','lock',['stat']],
     ['도움말','info',[],'help'],

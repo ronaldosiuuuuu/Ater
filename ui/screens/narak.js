@@ -279,12 +279,12 @@
     const t=(a&&a.height?a.bottom-r.top:44)+(boss?56:0), bt=!land&&b&&b.height?r.bottom-b.top+22:0, rt=land&&!fine()&&b&&b.width?r.right-b.left+6:0; return {t:Math.min(t,r.height*.25),b:Math.min(bt,r.height*.3),rt:Math.min(rt,r.width*.3)}; };
   const size=()=>{ const box=$('nk-fight'); if(!cv||!box) return; const r=box.getBoundingClientRect(),dpr=Math.min(dprCap,window.devicePixelRatio||1); cv.width=Math.max(2,Math.round(r.width*dpr)); cv.height=Math.max(2,Math.round(r.height*dpr));
     if(G){ const P=pads(box,r,G.k==='boss'),k=cv.width/Math.max(1,r.width),w=cv.width-P.rt*k,hh=cv.height-(P.t+P.b)*k; U=Math.min(w/G.W,hh/G.H); OX=(w-G.W*U)/2; OY=P.t*k+(hh-G.H*U)/2; } };
-  const startFight=()=>{ if(!R||R.phase!=='fight') return; const box=$('nk-fight'); $('nk-body').hidden=true; box.hidden=false; cv=$('nk-cv'); cx=cv.getContext('2d');
+  const startFight=()=>{ if(!R||R.phase!=='fight') return; try{ if(typeof bgmPlay==='function'&&!(typeof BOOTQ!=='undefined'&&BOOTQ.auto)&&OPT.bgf!==0) bgmPlay('abyss'); }catch(e){} const box=$('nk-fight'); $('nk-body').hidden=true; box.hidden=false; cv=$('nk-cv'); cx=cv.getContext('2d');
     const r=box.getBoundingClientRect(),P=pads(box,r,R.room&&R.room.k==='boss'),uw=Math.max(1,r.width-P.rt),uh=Math.max(1,r.height-P.t-P.b),land=uw>=uh,short=10,long=Math.max(11,Math.min(18,Math.round(short*(land?uw/uh:uh/uw)*10)/10));
     G=NK.sim.make(R,land?[long,short]:[short,long]); hp0=R.hp; size(); FX=[]; shake=0; paused=false; endT=0; acc=0; last=0; inp.mx=inp.my=0; inp.dash=inp.skill=false; stick=null;
     if(!keyTip&&fine()){ keyTip=1; say('이동 WASD · 대시 Space · 스킬 E · 물약 Q · 일시정지 P',3200); }
     if(UI.nkfx) UI.nkfx.start(G,R,FX); $('nk-pz').hidden=true; hud(); raf=requestAnimationFrame(loop); };
-  const stopFight=quiet=>{ if(raf) cancelAnimationFrame(raf); raf=0; if(!quiet) G=null; };
+  const stopFight=quiet=>{ try{ if(typeof bgm!=='undefined'&&bgm&&bgmCur==='abyss') bgmStop(); }catch(e){} if(raf) cancelAnimationFrame(raf); raf=0; if(!quiet) G=null; };
   const pause=v=>{ if(!G||G.done) return; paused=v==null?!paused:!!v; const p=$('nk-pz'); p.hidden=!paused; if(paused){ const q=p.querySelector('[data-nk="pz-quit"]'); if(q){ q.dataset.sure=''; q.textContent='포기하기'; } } else { last=0; if(!raf) raf=requestAnimationFrame(loop); } };
   const hud=()=>{ if(!G) return; const p=G.p,a=$('nk-hpf'),s=$('nk-shf'),t=$('nk-hpt'); if(a) a.style.width=Math.max(0,100*p.hp/p.max)+'%'; if(s) s.style.width=Math.min(100,100*p.sh/p.max)+'%'; if(t) t.textContent=Math.ceil(p.hp)+' / '+p.max;
     const xf=$('nk-xpf'); if(xf) xf.style.width=Math.min(100,100*G.xpb/NK.lvNeed(G.lv))+'%';

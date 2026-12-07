@@ -26,6 +26,8 @@ jobs:
         run: node tools/yuhui_check.js
       - name: 점검 4
         run: node tools/narak_check.js
+      - name: 점검 5
+        run: node tools/sprites.js /tmp/sprites.png --mobs
 
   # 화면 리빌딩 동안의 알림용 점검. 실패해도 위의 점검(판 내기)을 막지 않는다
   screens:

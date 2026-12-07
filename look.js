@@ -45,7 +45,7 @@ const elOf=e=>EL[(LOOK[e.key]||{}).el||'steel'];
 
 /* ───── 입자 ───── */
 function puff(x,y,el,n,spd,life){ const E=typeof el==='string'?EL[el]:el; if(!E||parts.length>260) return; for(let i=0;i<n;i++){ const a=Math.random()*6.283,v=(spd||3)*(.3+Math.random()); parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t0:now,life:(life||.45)*(.7+Math.random()*.6),col:E[i&1],sh:E[2],rot:a}); } }
-function drawPart(pt,a){ const dt=now-pt.t0,k=1-a*.5; let x=pt.x+pt.vx*dt*k,y=pt.y+pt.vy*dt*k; g.fillStyle=g.strokeStyle=pt.col;
+function drawPart(pt,a){ if(typeof PXS!=='undefined'&&PXS&&PXS.live&&typeof pxPart==='function'){ pxPart(pt,a); return; } const dt=now-pt.t0,k=1-a*.5; let x=pt.x+pt.vx*dt*k,y=pt.y+pt.vy*dt*k; g.fillStyle=g.strokeStyle=pt.col;
   switch(pt.sh){
    case 'ember': y-=dt*1.6; g.beginPath(); g.arc(x,y,.07*(1-a*.6),0,7); g.fill(); break;
    case 'mote': y-=dt*.9; g.beginPath(); g.arc(x,y,.055,0,7); g.fill(); break;

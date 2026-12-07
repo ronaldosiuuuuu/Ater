@@ -64,6 +64,10 @@
   };
   const esc=UI.esc;
   UI.icon=(n,cls)=>UI.raw(Object.prototype.hasOwnProperty.call(P,n)?'<svg class="ic'+(cls?' '+esc(cls):'')+'" aria-hidden="true" focusable="false"><use href="#ic-'+n+'"></use></svg>':'');
+  /* 캐릭터 초상(도트). 그림을 못 만들면 선 아이콘으로 */
+  /* 캐릭터 도트 초상(r2): <px-av k="열쇠"> 칸이 화면에 붙을 때 pix.js가 그려 둔 작은 캔버스를 옮겨 그린다(그림 주소를 만들지 않는다) */
+  try{ if(window.customElements&&!customElements.get('px-av')) customElements.define('px-av',class extends HTMLElement{ connectedCallback(){ if(this.firstChild) return; try{ const src=pxPortrait(this.getAttribute('k')); if(!src) return; const c=document.createElement('canvas'); c.width=src.width; c.height=src.height; c.className='ae-pxav'; c.getContext('2d').drawImage(src,0,0); this.appendChild(c); }catch(e){} } }); }catch(e){}
+  UI.icon.char=(k,fb)=>{ let u=null; try{ u=window.customElements&&typeof pxPortrait==='function'?pxPortrait(k):null; }catch(e){} return u?UI.raw('<px-av k="'+UI.esc(k)+'"></px-av>'):UI.icon(fb); };
   UI.icon.names=Object.keys(P);
   /* UI.icon.el(이름, 덧class): 같은 그림을 노드로 만든다(innerHTML 없이 앞 · 뒤에 붙일 때). 모르는 이름이면 null */
   const NS='http://www.w3.org/2000/svg';

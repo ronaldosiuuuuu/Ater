@@ -36,7 +36,7 @@
     const lock=w==='foe'&&(!R.foe||human);
     const tag=w==='me'?'나':raid?'보스':human?'상대 팀 · 사람':'상대';
     return h`<button type="button" class="${'ae-vs-slot '+w+(lock?' ae-view':'')}" data-a="${'pick-'+w}" aria-label="${tag+' · '+name+(lock?'':' · 눌러서 바꾼다')}"${lock&&!raid?raw(' aria-disabled="true"'):''}>
-      <em class="ae-tag">${tag}</em><span class="ae-av"${col?raw(' style="--c:'+UI.esc(col)+'"'):''}>${ic(icon)}</span><b>${name}</b><small>${title}</small>${grade?h`<span class="ae-gr">${'◆ '+grade}</span>`:''}${n>=0?h`<span class="ae-st" aria-label="${'숙련 별 '+n+'개'}">${[0,1,2].map(i=>raw('<i class="'+(i<n?'on':'')+'">★</i>'))}</span>`:''}</button>`; };
+      <em class="ae-tag">${tag}</em><span class="ae-av"${col?raw(' style="--c:'+UI.esc(col)+'"'):''}>${!rnd&&!human&&c?UI.icon.char(k,icon):ic(icon)}</span><b>${name}</b><small>${title}</small>${grade?h`<span class="ae-gr">${'◆ '+grade}</span>`:''}${n>=0?h`<span class="ae-st" aria-label="${'숙련 별 '+n+'개'}">${[0,1,2].map(i=>raw('<i class="'+(i<n?'on':'')+'">★</i>'))}</span>`:''}</button>`; };
   const vs=R=>h`<div class="ae-vs" id="ae-vs">${side('me',R)}<i class="ae-vs-x" aria-hidden="true">VS</i>${side('foe',R)}</div><p class="ae-hint">${R.foe?'칸을 누르면 싸울 캐릭터를 고른다':'내 캐릭터만 고른다 · 상대는 방장이 정한다'}</p>`;
 
   /* ── 싸우기 바의 「누구 vs 누구」 ── */
