@@ -74,3 +74,70 @@ function pxEnd(){ const S=PXS,ok=S.mid; pxRestore(); if(!ok) return; try{ pxDown
     for(const q of S.txt){ const m=q.m,F=q.F; x.setTransform(m.a*F,m.b*F,m.c*F,m.d*F,m.e*F,m.f*F); x.globalAlpha=q.ga; if(q.op==='i'){ P.drawImage.apply(x,q.a); continue; } x.font=q.font; x.fillStyle=q.fs; x.strokeStyle=q.ss; x.lineWidth=q.lw; x.lineJoin=q.lj; x.textAlign=q.ta; x.textBaseline=q.tb; if(q.op==='f') P.fillText.apply(x,q.a); else P.strokeText.apply(x,q.a); }
     x.globalAlpha=1; x.textBaseline='alphabetic'; }catch(err){ console.error(err); } S.txt.length=0;
   /* 뒤에 오는 숫자 · 낱말은 원래 해상도로, 같은 자리에 그린다 */ const k=S.F*PXU; S.g0.setTransform(k,0,0,k,S.ox*S.F,S.oy*S.F); }
+
+/* ───── 캐릭터 도트 스프라이트(r1) ─────
+   위에서 본 둥근 몸 대신, 옆에서 본 작은 사람(머리 · 몸통 · 다리)을 도트 칸에 맞춰 그린다. 왼쪽 · 오른쪽은 조준 방향을 따르고,
+   위를 조준하면 뒷모습이 된다. 무기는 예전 그림(drawWeapon)을 조준 쪽으로 돌려 손 높이에 붙인다. 난수를 쓰지 않는다. */
+const PXF=new WeakMap(),PXSH={};
+function pxShade(col,k){ const id=col+k; return PXSH[id]||(PXSH[id]=pxRgb(pxHex(col),k)); }
+function pxChar(e,by,rr,L,el,c,fl,acc,rat){ const A=g.globalAlpha,k=Math.max(1,Math.round((e.rad||R)/R)),u=k/PXU,th=Math.atan2(e.aim.y,e.aim.x);
+  let st=PXF.get(e); if(!st){ st={f:e.aim.x<0?-1:1,b:0}; PXF.set(e,st); } if(e.aim.x>.18) st.f=1; else if(e.aim.x<-.18) st.f=-1; if(e.aim.y<-.62) st.b=1; else if(e.aim.y>-.45) st.b=0;
+  const f=st.f,back=st.b,mov=!!(e.mv&&(e.mv.x||e.mv.y))&&!e.z,ph=mov?Math.floor(now*9+e.team)%4:0,bob=mov?(ph&1):(Math.sin(now*2.6+e.team*2)>.72?1:0),wv=Math.sin(now*6+e.team*2)>0?1:0;
+  const ox=Math.round(e.x*PXU)/PXU,oy=Math.round((by+.47)*PXU)/PXU-19*u;
+  const P=(x,y,w,h,col)=>{ g.fillStyle=fl?'#ffffff':col; g.fillRect(ox+(f>0?x:-x-w)*u,oy+y*u,w*u,h*u); };
+  const sw=e.swingT!==undefined?(now-e.swingT)/.22:9,cq=e.castFx?(now-e.castFx.t0)/.42:9,rc=e.shotT!==undefined?(now-e.shotT)/.2:9;
+  const weapon=()=>{ g.save(); g.translate(ox,oy+(12+bob)*u); g.rotate(th); const s=k*.8; g.scale(s,s*.82); g.lineJoin='round'; g.lineCap='round'; drawWeapon(e,L,el,sw,cq,rc); g.restore(); g.globalAlpha=A; };
+  if(rat){ const y=15; P(-3,y,6,3,'#8a7a70'); P(-2,y-1,4,1,'#8a7a70'); P(3,y+1,2,2,'#9a8a80'); P(4,y+1,1,1,INK); P(2,y-1,1,1,'#c9a0a0'); P(-6,y+2,3,1,'#c9a0a0'); P(-2,y+3,1,1,'#5a4a44'); P(1,y+3,1,1,'#5a4a44'); return; }
+  const hair=L.hair||'#999',cd=pxShade(c,.62),cl=pxShade(c,1.18),leg=pxShade(c,.42),boot='#1c1626',hd=pxShade(hair,.7),up=th<-.3&&th>-2.84;
+  if(up) weapon();
+  const h=bob; /* 머리 · 몸통이 한 칸 내려앉는다 */
+  /* 등 뒤 */
+  if(acc.includes('tail')){ const t='#aab3c5'; P(-5,14,2,1,t); P(-7,13-wv,2,1,t); P(-8,12-wv,1,1,t); }
+  if(acc.includes('ponytail')){ P(-7,4+h,2,3,hair); P(-7-wv,7+h,2,3,hd); }
+  if(acc.includes('ribbon')){ P(-7,2+h,2,1,'#ff6fb8'); P(-6,3+h,1,1,'#c94a8c'); P(-7,4+h,2,1,'#ff6fb8'); }
+  if(acc.includes('bandana')){ P(-7,4+h,2,1,L.band||'#c0392b'); P(-7-wv,5+h,1,2,L.band||'#c0392b'); }
+  if(acc.includes('plume')){ const p=L.plume||'#c0392b'; P(-2,-1+h,3,2,p); P(-5,0+h,3,2,p); P(-7,1+h+wv,2,2,pxShade(p,.75)); }
+  if(acc.includes('veil')){ P(-6,7+h,3,6,pxShade(L.hood||hair,.8)); }
+  if(acc.includes('scarf')){ const s=L.scarf||cl; P(-6,10+h,3,2,s); P(-8,10+h+wv,2,2,pxShade(s,.8)); }
+  if(acc.includes('quiver')){ P(-6,8+h,2,6,'#6b4a2a'); P(-6,7+h,1,1,'#f2fff8'); P(-5,6+h,1,2,'#f2fff8'); }
+  if(acc.includes('pack')){ P(-7,9+h,3,5,'#8a6a3a'); P(-7,9+h,3,1,'#b08a4a'); P(-8,11+h,1,1,'#c9d0dc'); }
+  if(acc.includes('cape')&&!back){ const cp=L.cape||cd; P(-5,9+h,3,6,cp); P(-6,11+h,1,5,cp); P(-5-wv,15+h,3,2,pxShade(cp,.8)); }
+  /* 다리 */
+  const robe=acc.includes('robe');
+  if(robe){ P(-3,17,2,2,boot); P(1,17,2,2,boot); }
+  else { const l1=ph===1?1:0,l2=ph===3?1:0;
+    P(-3+l1,15,2,3-l1,leg); P(-3+l1,18-l1,2,1,boot); P(1-l2,15,2,3-l2,leg); P(1-l2,18-l2,2,1,boot); if(!l1) P(-1,18,1,1,boot); }
+  /* 몸통 */
+  P(-3,9+h,6,6-h,c); P(-3,9+h,1,6-h,cd); P(2,10+h,1,3,cl); P(-3,14,6,1,cd);
+  P(-4,9+h,1,3,cd); P(3,9+h,1,3,c);
+  if(k>1){ /* 큰 적: 어깨가 벌어진 덩치 */ P(-6,9+h,12,4,c); P(-6,9+h,2,4,cd); P(-6,13,2,3,cd); P(4,13,2,3,c); P(-6,16,2,1,SKIN); P(4,16,2,1,SKIN); P(-2,10+h,4,1,cl); P(-1,11+h,2,1,cl); }
+  if(robe){ P(-4,13,8,3,c); P(-4,13,1,3,cd); P(-5,16,10,2,c); P(-5,16,2,2,cd); P(-5,17,10,1,cd); P(0,10+h,1,7-h,cl); }
+  else { P(-3,13,6,1,pxShade(c,.5)); P(0,13,1,1,'#e3c377'); }
+  if(acc.includes('apron')){ P(-1,11+h,4,4-h,'#5a4a3a'); P(-1,11+h,4,1,'#7a664e'); }
+  if(acc.includes('paint')){ P(-1,10+h,1,1,'#ffd9a0'); P(0,11+h,1,1,'#ffd9a0'); P(1,12,1,1,'#ffd9a0'); }
+  if(acc.includes('fur')){ P(-5,9+h,10,2,'#5a4028'); P(-5,9+h,2,1,'#7a5a3a'); P(-1,9+h,2,1,'#7a5a3a'); P(3,9+h,2,1,'#7a5a3a'); P(-4,11+h,1,1,'#5a4028'); P(3,11+h,1,1,'#5a4028'); }
+  if(acc.includes('scarf')){ const s=L.scarf||cl; P(-3,9+h,7,2,s); P(-3,10+h,7,1,pxShade(s,.8)); }
+  if(acc.includes('pauldrons')){ const m=L.metal||'#c9d3e6'; P(-5,9+h,3,2,m); P(-5,10+h,3,1,pxShade(m,.7)); P(2,9+h,3,2,m); P(2,10+h,3,1,pxShade(m,.7)); P(3,9+h,1,1,'#ffffff'); }
+  if(acc.includes('cape')&&back){ const cp=L.cape||cd; P(-4,9+h,8,6,cp); P(-5,11+h,10,5,cp); P(-5+wv,16,10,1,pxShade(cp,.8)); P(-1,9+h,1,7,pxShade(cp,.85)); }
+  /* 머리 */
+  const hood=acc.includes('hood')||acc.includes('veil'),hc=hood?(L.hood||hair):hair,hcd=pxShade(hc,.72);
+  P(-3,1+h,6,1,hc); P(-4,2+h,8,1,hc); P(-5,3+h,10,5,hc); P(-4,8+h,8,1,hc); P(-5,3+h,1,5,hcd); P(-4,8+h,2,1,hcd); P(-2,1+h,3,1,pxShade(hc,1.2));
+  if(hood){ P(-4,0+h,8,1,hc); P(-6,3+h,1,5,hc); P(5,4+h,1,3,hc); P(-5,8+h,1,2,hcd); }
+  if(!back){ const sk=acc.includes('mask')||acc.includes('jester')?(acc.includes('mask')?'#efe9dc':'#ffffff'):SKIN;
+    if(hood){ P(-1,4+h,5,4,sk); P(-1,4+h,5,1,pxShade(sk,.9)); P(0,8+h,3,1,sk); }
+    else { P(-2,4+h,7,4,sk); P(-1,8+h,5,1,sk); P(-2,4+h,2,1,hair); P(1,3+h,2,1,sk===SKIN?pxShade(hair,.85):hair); P(-2,5+h,1,2,pxShade(sk,.85)); }
+    if(!fl){ g.fillStyle=INK; const E=(x)=>g.fillRect(ox+(f>0?x:-x-1)*u,oy+(5+h)*u,u,2*u); E(1); E(3); }
+    if(acc.includes('mask')){ P(0,7+h,4,1,'#c9c0ae'); }
+    if(acc.includes('goggles')){ P(-5,3+h,10,1,'#6b4420'); P(0,3+h,2,1,'#ffb15e'); P(3,3+h,2,1,'#ffb15e'); } }
+  else { P(-3,4+h,6,3,hcd); if(acc.includes('goggles')) P(-5,3+h,10,1,'#6b4420'); }
+  if(acc.includes('bandana')){ P(-5,3+h,10,1,L.band||'#c0392b'); }
+  if(acc.includes('jester')){ P(-5,1+h,5,3,'#ff5468'); P(0,1+h,5,3,'#5aa8ff'); P(-7,0+h,2,2,'#ff5468'); P(5,0+h,2,2,'#5aa8ff'); P(-8,-1+h+wv,1,1,'#ffe27a'); P(7,-1+h+wv,1,1,'#ffe27a'); }
+  if(acc.includes('hat')){ const t=L.hat||'#3a2a6a',td=pxShade(t,.72); P(-7,3+h,14,1,t); P(-6,2+h,12,1,td); P(-4,0+h,8,2,t); P(-3,-2+h,6,2,t); P(-3,-4+h,4,2,t); P(-4,-6+h,3,2,t); P(-6,-6+h+wv,2,1,td); P(-4,1+h,8,1,'#f2d28a'); P(-4,-2+h,1,2,td); }
+  if(acc.includes('cowboy')){ P(-7,3+h,14,1,'#8a5a2b'); P(-8,2+h,2,1,'#8a5a2b'); P(6,2+h,2,1,'#8a5a2b'); P(-4,0+h,8,3,'#6b4420'); P(-4,2+h,8,1,'#3a2414'); P(-3,-1+h,6,1,'#6b4420'); }
+  if(acc.includes('crown')){ P(-3,0+h,6,1,'#e3c377'); P(-3,-1+h,1,1,'#e3c377'); P(0,-2+h,1,2,'#fff0b0'); P(2,-1+h,1,1,'#e3c377'); P(-1,0+h,1,1,'#ff5468'); }
+  if(acc.includes('halo')){ P(-3,-3+h,6,1,'#ffe9a0'); P(-4,-2+h,1,1,'#ffe9a0'); P(3,-2+h,1,1,'#ffe9a0'); P(-3,-1+h,6,1,'#d9b860'); }
+  if(acc.includes('horns')){ const b='#e9dcc0'; P(-6,1+h,2,2,b); P(-7,-1+h,1,2,b); P(4,1+h,2,2,b); P(6,-1+h,1,2,b); }
+  if(acc.includes('ears')){ P(-5,0+h,2,2,hair); P(-4,-1+h,1,1,hair); P(3,0+h,2,2,hair); P(3,-1+h,1,1,hair); P(-4,1+h,1,1,'#ffb0c0'); P(3,1+h,1,1,'#ffb0c0'); }
+  if(acc.includes('sprout')){ P(-1,-1+h,1,2,'#6fbf5a'); P(-3,-2+h,2,1,'#b6f08a'); P(0,-3+h,2,2,'#b6f08a'); }
+  if(!up) weapon();
+  g.globalAlpha=A; }

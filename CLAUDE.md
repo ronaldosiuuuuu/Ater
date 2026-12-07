@@ -7,7 +7,7 @@
 - `index.html`: 화면 뼈대, 스크립트 · CSS 읽는 순서, 보안 정책(CSP). 안에 스크립트를 직접 쓰지 않는다(`<style>`도 없다. 모양은 `ui/`의 CSS)
 - `boot.js`: 맨 먼저 읽는다(예전 기록 지우기 같은 것 · 조사 고르기 `josa(낱말,'이/가')` · 켤 때 주소 `BOOTQ`: 초대 방 코드 `room` · `bc` · 자동 시험 `auto`). 이름 뒤 조사는 「(이)가」로 쓰지 말고 `josa`로 고른다
 - `engine.js`: 엔진(경기장 · 캐릭터 · 스킬 · 판 진행 · 고르는 화면). 1.8.3까지 `index.html` 안에 있던 것
-- `pix.js`: 전투 화면 도트 그리기(5.3.0). `engine.js` 바로 뒤에 읽는다. `draw()`가 그릴 곳을 낮은 해상도의 층으로 잠깐 바꾼다(`pxBegin` → `pxCam` → `pxTo(0 바닥 · 1 효과 · 2 캐릭터)` → `pxMid` → `pxEnd`). 캐릭터 층은 외곽선과 명암을 입히고, 글자 · 이름표는 적어 두었다가 원래 해상도로 다시 그린다. 도트 크기 `PXU`(한 칸의 도트 수) · 바닥 `pxFloor` · 끄는 설정 `OPT.px`. 그리기 속 난수 횟수는 바꾸지 않는다(지문이 그대로여야 한다). 나락 전투의 도트는 `ui/screens/narak-fx.js`의 `PX`
+- `pix.js`: 전투 화면 도트 그리기(5.3.0). `engine.js` 바로 뒤에 읽는다. `draw()`가 그릴 곳을 낮은 해상도의 층으로 잠깐 바꾼다(`pxBegin` → `pxCam` → `pxTo(0 바닥 · 1 효과 · 2 캐릭터)` → `pxMid` → `pxEnd`). 캐릭터 층은 외곽선과 명암을 입히고, 글자 · 이름표는 적어 두었다가 원래 해상도로 다시 그린다. 도트 크기 `PXU`(한 칸의 도트 수) · 바닥 `pxFloor` · 캐릭터 도트 스프라이트 `pxChar`(r1: `look.js`의 `LOOK` 차림표를 읽어 머리 · 몸통 · 다리 · 장신구를 도트 칸에 찍는다. 무기는 `drawWeapon`을 돌려 붙인다) · 끄는 설정 `OPT.px`. 그리기 속 난수 횟수는 바꾸지 않는다(지문이 그대로여야 한다). 나락 전투의 도트는 `ui/screens/narak-fx.js`의 `PX`(적 그림 `SPR` · 보스 그림 `BSPR`: 글자로 찍은 도트 표)
 - `start.js`: 맨 나중에 읽는다(서비스 워커 걸기 · 새 판 알림 · 다 읽힘 표시 `body.ready`와 UI 사건 `ready`)
 - `cardtext*.js`, `chars.js`, `seosa*.js`, `jeon*.js`, `sinhwa.js`, `rebirth.js`, `igril.js`(1.9.6 이그릴 · 카드 원문 포함): 카드 원문과 캐릭터
 - `brain*.js`: 컴퓨터 조작, `kits.js` · `wkits*.js` · `pkits.js` · `build.js`: 스킬 꾸러미
@@ -41,7 +41,7 @@
 
 1. 고친 내용은 새 덩어리 파일 `game/vX.Y.Z.js`에 쓰거나 해당 파일에서 고친다. 새 파일은 `index.html`의 `game/` 스크립트 줄 맨 뒤(`ui/bridge.js` 앞)에 넣는다.
 2. 새 파일에서 정의한 함수를 앞 파일이 읽는 즉시(파일을 읽는 동안) 부르면 안 된다. 그래야 하면 그 함수를 `game/hoisted.js`로 옮긴다.
-3. 판 번호: `game/core.js`의 `VER`, `net.js`의 `APPV`(함께 하기에서 같은 판인지 보는 숫자), `game/v1.0-1.2.js`의 `PATCH` 맨 위, `CHANGELOG.md`, `README.md` 배지, `sw.js`의 `V`.
+3. 판 번호는 r1부터 「r + 차례 번호」로 적는다(r1 다음은 r2. 5.3.1까지는 숫자 셋이었다). `net.js`의 `APPV`는 10000 + 차례 번호(r1 = 10001)이다. 고칠 곳: `game/core.js`의 `VER`, `net.js`의 `APPV`(함께 하기에서 같은 판인지 보는 숫자), `game/v1.0-1.2.js`의 `PATCH` 맨 위, `CHANGELOG.md`, `README.md` 배지, `sw.js`의 `V`.
 4. 파일을 더하거나 빼면 `sw.js`의 `FILES`도 고친다.
 5. 점검: `python tools/smoke.py`. 동작을 바꾸지 않는 정리라면 `--chars 134`의 지문이 그대로여야 한다(1.9.6부터 134명). 4.0.0 리빌딩 동안에는 관문 묶음이 모두 통과해야 한다: 지문 셋(`smoke.py --expect 10afdd215413dd98` · `--chars 40 --n 1 --expect fdd3f966c9b69e25` · `--chars 134 --expect 810aff4e96b3ce39`, 3.4.1 그대로) · `node tools/yuhui_check.js` · `node tools/narak_check.js` · `layers.py --check` · `ui_lint.py` · `mp_check.py` · `ui_check.py --quick` · `flow_check.py --quick` · `fight_check.py --quick` · `tower_check.py --quick` · `ui_contract_scan.py --quick --check`. 브라우저를 여는 무거운 도구는 하나씩 돌린다.
 
@@ -90,7 +90,7 @@
 
 게임사가 유저에게 쓰는 말로 쓴다. 만드는 사람 말투(반말 · 짧은 말)를 섞어도 된다.
 
-- 판 머리는 「1.9.0 업데이트」처럼 쓴다. 커밋 메시지 제목도 「1.9.0 업데이트: 친구 초대 추가 외」처럼 쓴다.
+- 판 머리는 「r2 업데이트」처럼 쓴다. 커밋 메시지 제목도 「r2 업데이트: 친구 초대 추가 외」처럼 쓴다.
 - 줄마다 앞에 분류를 단다: `[신규]` `[개선]` `[밸런스]` `[버그 수정]` `[안정성]` `[이벤트]`
 - 문장은 안내체로 쓴다: "~이 추가되었습니다", "~이 개선되었습니다", "~현상이 수정되었습니다", "~이 상향/하향되었습니다".
 - 유저가 겪은 일로 적는다(무엇이 보였고 이제 어떻게 되는지). 파일 이름 · 함수 · 코드 말은 쓰지 않는다.

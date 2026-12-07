@@ -188,7 +188,8 @@ function drawBody(e,by,rr,col){ const L=LOOK[e.key]||{el:'steel',w:'sword',hair:
   drawRes(e); if(AURA[e.key]) AURA[e.key](e,by); g.globalAlpha=A;
   if(has(e,'focus')){ g.strokeStyle=el[0]; g.lineWidth=2.5/cell; g.setLineDash([.22,.14]); g.lineDashOffset=-now*1.5; g.beginPath(); g.ellipse(e.x,e.y+.06,R*1.7,R*1.05,0,0,7); g.stroke(); g.setLineDash([]); g.lineDashOffset=0; }
   const PXB=typeof PXS!=='undefined'&&PXS&&PXS.live; if(PXB&&!has(e,'stealth')) pxTo(2); /* 도트 그리기: 발밑 고리와 기운은 효과 층에, 몸은 캐릭터 층에 */
-  g.save(); g.translate(e.x,by); g.rotate(th); let s=rr/R*(PXB?PXBODY:1); const rat=e.key==='john'&&e.r.rat>now; if(rat) s*=.62; g.scale(s,s); g.lineJoin='round'; g.lineCap='round';
+  const rat=e.key==='john'&&e.r.rat>now; if(PXB&&typeof pxChar==='function'){ pxChar(e,by,rr,L,el,c,fl,acc,rat); g.globalAlpha=A; drawStatus(e,by,rr); g.globalAlpha=A; return; }
+  g.save(); g.translate(e.x,by); g.rotate(th); let s=rr/R*(PXB?PXBODY:1); if(rat) s*=.62; g.scale(s,s); g.lineJoin='round'; g.lineCap='round';
   const sw=e.swingT!==undefined?(now-e.swingT)/.22:9,cq=e.castFx?(now-e.castFx.t0)/.42:9,rc=e.shotT!==undefined?(now-e.shotT)/.2:9,wv=Math.sin(now*6+e.team*2)*.05,line=()=>{ g.strokeStyle=INK; g.lineWidth=.04; };
   if(acc.includes('fur')){ g.fillStyle='#5a4028'; line(); g.beginPath(); for(let i=0;i<14;i++){ const a=i*.449,r2=i&1?.5:.62; g.lineTo(-.1+Math.cos(a)*r2*.7,Math.sin(a)*r2); } g.closePath(); g.fill(); g.stroke(); }
   if(acc.includes('cape')){ g.fillStyle=L.cape||c; line(); g.beginPath(); g.moveTo(-.06,-.4); g.lineTo(-.6,-.32+wv); g.lineTo(-.78,wv*2); g.lineTo(-.6,.32+wv); g.lineTo(-.06,.4); g.closePath(); g.fill(); g.stroke(); }

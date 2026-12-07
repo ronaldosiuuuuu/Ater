@@ -76,7 +76,7 @@
     c.fillStyle='rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(x,y+r*.95,r*.9,r*.28,0,0,TAU); c.fill();
     if(m.boss){ const pu=.5+.5*Math.sin(t*3); c.fillStyle='rgba('+ST.V.ac+','+(.10+.08*pu)+')'; c.beginPath(); c.arc(x,y,r*(1.6+.1*pu),0,TAU); c.fill(); }
     if(m.el&&!m.boss){ c.strokeStyle='rgba(227,195,119,.85)'; c.lineWidth=2; c.beginPath(); c.arc(x,y,r*1.25,t*2,t*2+4.6); c.stroke(); }
-    const col=m.flash>0?'#ffffff':m.c; (m.boss?BOSSD[m.bi]||BOSSD[0]:MOBD[m.t]||MOBD.ghoul)(c,x,y+bob,r,m,t,dx,col);
+    const col=m.flash>0?'#ffffff':m.c; if(PX.on) pxMob(c,x,y+bob,r,m,t,dx,col,U/PX.u); else (m.boss?BOSSD[m.bi]||BOSSD[0]:MOBD[m.t]||MOBD.ghoul)(c,x,y+bob,r,m,t,dx,col);
     if(m.slow>0){ c.strokeStyle='rgba(143,216,255,.9)'; c.lineWidth=2; c.beginPath(); for(let i=0;i<6;i++){ const a=i/6*TAU; c.moveTo(x+Math.cos(a)*r*.9,y+Math.sin(a)*r*.9); c.lineTo(x+Math.cos(a)*r*1.2,y+Math.sin(a)*r*1.2); } c.stroke(); }
     if(m.burn>0&&!E.rm){ c.fillStyle='rgba(255,138,92,.85)'; for(let i=0;i<3;i++){ const px=x+Math.sin(t*9+i*2+m.id)*r*.6,py=y-r*(.6+((t*2+i*.33)%1)*.8); c.beginPath(); c.arc(px,py,r*.12,0,TAU); c.fill(); } }
     if(m.pois>0){ c.fillStyle='rgba(155,227,106,.9)'; for(let i=0;i<Math.min(5,m.pois);i++){ c.beginPath(); c.arc(x-r+i*r*.5,y+r*1.3,r*.1,0,TAU); c.fill(); } }
@@ -138,11 +138,51 @@
       else if(f.k==='pillar'){ c.fillStyle=f.c; c.globalAlpha=(1-q)*.5; c.fillRect(X(f.x)-U*.5*(1-q),E.OY,U*(1-q),Y(f.y)-E.OY); }
       else if(f.k==='crack'){ c.strokeStyle=f.c; c.lineWidth=2; for(const j of f.j) ln(c,X(f.x),Y(f.y),X(f.x+j[0]*f.r*Math.min(1,q*3)),Y(f.y+j[1]*f.r*Math.min(1,q*3))); } }
     c.globalAlpha=1; };
-  /* 도트 그리기(시험): 낮은 해상도 세 겹에 그린 뒤 번짐을 없애고(몸에는 외곽선) 크게 붙인다. 숫자는 제 해상도로 */
+  /* ── 도트 적(r1): 직접 찍은 그림. 글자 = 색(a 몸 · b 어두운 몸 · c 밝은 몸 · k 검정 · w 흰색 · r 빨강 · y 노랑 · g 나무 · s 쇠 · p 보라 · o 뼈 · n 어둠) ── */
+  const SPAL={k:'#0a0612',w:'#ffffff',r:'#ff5a6e',y:'#ffe46b',g:'#8a6a3a',s:'#e8ecff',p:'#e58bff',o:'#e8dcc8',n:'#2a2238'},SHM={};
+  const shd=(col,k)=>{ if(col[0]!=='#'||col.length!==7) return col; const id=col+k; return SHM[id]||(SHM[id]=k<0?mix(col,0,0,0,-k):mix(col,255,255,255,k)); };
+  const SPR={
+    ghoul:[['....aaaa....','..aaaaaaaa..','.aaccaaaaaa.','.aacaaaaaaa.','aaakkaakkaaa','aaakkaakkaaa','aaaaaaaaaaaa','aaaaakkaaaaa','baaaaaaaaaab','baaaaaaaaaab','bab.baab.bab','b...b..b...b'],
+           ['....aaaa....','..aaaaaaaa..','.aaccaaaaaa.','.aacaaaaaaa.','aaakkaakkaaa','aaakkaakkaaa','aaaaaaaaaaaa','aaaaakkaaaaa','baaaaaaaaaab','baaaaaaaaaab','.bab.bab.bab','..b...b...b.']],
+    bat:[['a............a','aa..........aa','aab...aa...baa','aaabaaaaaabaaa','.aaaawaawaaaa.','..baakaakaab..','....aaaaaa....','.....b..b.....'],
+         ['..............','......aa......','...baaaaaab...','.aaaawaawaaaa.','aaabakaakabaaa','aab..aaaa..baa','aa....bb....aa','a............a']],
+    rusher:[['.........ss.','...aaaa.ss..','..aaaaaass..','.aaccaaaaa..','.aacaakaaka.','aaaaaakaakaa','aaaaaaaaaaaa','aaaaawwwwwaa','baaaaaaaaaab','baaaaaaaaaab','.bbaa..aabb.','.kk......kk.'],
+            ['.........ss.','...aaaa.ss..','..aaaaaass..','.aaccaaaaa..','.aacaakaaka.','aaaaaakaakaa','aaaaaaaaaaaa','aaaaawwwwwaa','baaaaaaaaaab','baaaaaaaaaab','..bbaa.aabb.','..kk....kk..']],
+    archer:[['.....aa.....','....aaaa....','...aaaaaa...','...akaaka..s','..aakaakaas.','..aaaaaaaa.s','.aaaaaaaaaas','.aabaaaabaas','.aabaaaabas.','aaabaaaabaas','aaaaaaaaaa..','.kk.....kk..']],
+    bomber:[['.......y....','......g.....','.....g......','...aaaaaa...','..aaccaaaa..','.aaccaaaaaa.','.aakkaakkaa.','.aakkaakkaa.','.aaaaaaaaab.','..aaaaaabb..','...abbbbb...','..kk....kk..'],
+            ['......y.y...','......gy....','.....g......','...aaaaaa...','..aaccaaaa..','.aaccaaaaaa.','.aakkaakkaa.','.aakkaakkaa.','.aaaaaaaaab.','..aaaaaabb..','...abbbbb...','...kk..kk...']],
+    hexer:[['.....aa.....','....aaaa....','....aaaa....','...aaaaaa...','..aaaaaaaa..','.bbbbbbbbbb.','...wkwwkw..p','...wwwwww.pp','..aaaaaaaa.p','..aabaabaa..','.aaabaabaaa.','.aaaaaaaaaa.'],
+           ['.....aa.....','....aaaa....','....aaaa....','...aaaaaa...','..aaaaaaaa..','.bbbbbbbbbb.','...wkwwkw.pp','...wwwwww..p','..aaaaaaaa..','..aabaabaa..','.aaabaabaaa.','.aaaaaaaaaa.']],
+    brute:[['....aaaaaa....','...aaaaaaaa...','...akkaakka...','...aaaaaaaa...','.aaaaawwaaaaa.','aaccaaaaaaaaaa','aacaaaaaaaaaaa','aaaabbbbbbaaaa','aaa.aaaaaa.aaa','aaa.aaaaaa.aaa','bb..aabbaa..bb','....aa..aa....','....kk..kk....']],
+    slime:[['....aaaa....','..aaaaaaaa..','.aaccaaaaaa.','.aacaaaaaaa.','aaakkaakkaaa','aaakkaakkaaa','aaaaaaaaaaaa','aaaaaaaaaaab','.baaaaaaabb.'],
+           ['...aaaaaa...','.aaccaaaaaa.','aaacaaaaaaaa','aaakkaakkaaa','aaakkaakkaaa','aaaaaaaaaaaa','aaaaaaaaaabb','bbaaaaaabbb.']],
+    caller:[['...pppppp...','..p......p..','...pppppp...','.....aa.....','....aaaa....','...aaaaaa...','...awaawa...','..aakaakaa..','..aaaaaaaa..','.aaabaabaaa.','.aaabaabaaa.','aaaaaaaaaaaa']],
+    turret:[['...aaaaaa...','..aaaaaaaa..','..aawwwwaa..','..awwrrwwa..','..awwrrwwa..','..aawwwwaa..','..aaaaaaaa..','.nnnnnnnnnn.','nnnnnnnnnnnn','nnbnnnnnnbnn','nnnnnnnnnnnn']] };
+  SPR.mite=SPR.slime;
+  const BSPR=[
+    {f:[['....y.y..y.y....','....yyyyyyyy....','....yryyyyry....','....aaaaaaaa....','...aakkaakkaa...','...aaaaaaaaaa...','.aaaaawwwwaaaaa.','aaccaaaaaaaaaaaa','aacaaaaaaaaaaaaa','aaaabbbbbbbbaaaa','aaaabyybbyybaaaa','aaa.aaaaaaaa.aaa','aaa.aaaaaaaa.aaa','bbb.aaabbaaa.bbb','....aaa..aaa....','....kkk..kkk....']]},
+    {f:[['..s..........s..','...s........s...','....s.aaaa.s....','a....aaaaaa....a','.a..aarraarra.a.','..aaaarraarraa..','a.aaaaaaaaaaaa.a','.aaaaawwwwaaaaa.','..aaaaaaaaaaaa..','aaabaaaaaaaabaaa','..aabaaaaaabaa..','.a.aabbbbbbaa.a.','a...aaaaaaaa...a','...a..aaaa..a...','..a..........a..','.a............a.'],
+        ['..s..........s..','...s........s...','....s.aaaa.s....','.a...aaaaaa...a.','a...aarraarra..a','..aaaarraarraa..','.aaaaaaaaaaaaaa.','a.aaaawwwwaaaa.a','..aaaaaaaaaaaa..','.aabaaaaaaaabaa.','a.aabaaaaaabaa.a','...aabbbbbbaa...','.a..aaaaaaaa..a.','a..a..aaaa..a..a','...a........a...','..a..........a..']]},
+    {f:[['.....yyyyyy.....','....y......y....','.....yyyyyy....s','......aaaa.....s','.....aaaaaa....s','.....akaaka....s','.....aaaaaa...ss','....aaaaaaaa..s.','...aaaccaaaaa.s.','..aaaacaaaaaaas.','..aaaaaaaaaaa.s.','..abaaaaaaaba.s.','.aabaaaaaaabaas.','.aabaaaaaaabaa..','aaaaaaaaaaaaaaa.','ccc.ccc.ccc.ccc.']]},
+    {f:[['oo..........oo','.oo........oo.','..oooooooooo..','.oooooooooooo.','.ooaaaooaaaoo.','.ooaaaooaaaoo.','.oooookkooooo.','..oooooooooo..','..okokokokoo..','...oooooooo...','....o.oo.o....','..oooooooooo..','.o..oooooo..o.','..oooooooooo..','.o...oooo...o.']]},
+    {p:{b:'#16172e'},f:[['.....nnnn....sss','....nnnnnn..s..s','...nnnnnnnn...gs','...nnaannaan..g.','...nnaannaan..g.','...nnnnnnnn...g.','..nnnnnnnnnn..g.','.nnnnnnnnnnnn.g.','.nnnbnnnnbnnnng.','.nnnbnnnnbnnn.g.','nnnnbnnnnbnnnng.','nnnnnnnnnnnnn.g.','nnnnnnnnnnnnn.g.','nbn.nbnn.nbn..g.','n...n..n...n....'],
+        ['.....nnnn....sss','....nnnnnn..s..s','...nnnnnnnn...gs','...nnaannaan..g.','...nnaannaan..g.','...nnnnnnnn...g.','..nnnnnnnnnn..g.','.nnnnnnnnnnnn.g.','.nnnbnnnnbnnnng.','.nnnbnnnnbnnn.g.','nnnnbnnnnbnnnng.','nnnnnnnnnnnnn.g.','nnnnnnnnnnnnn.g.','.nbn.nbn.nbnn.g.','..n...n...n.....']]},
+    {f:[['.......yy.......','.......yy.......','..y...aaaa...y..','...y.aaaaaa.y...','....aaaaaaaa....','..aaaccaaaaaaa..','yyaaacaaaaaaaayy','yyaaakkaakkaaayy','..aaakkaakkaaa..','..aaaaaaaaaaaa..','....aaawwaaa....','...y.aaaaaa.y...','..y...aaaa...y..','.......yy.......','.......yy.......'],
+        ['................','.......yy.......','......aaaa......','..y..aaaaaa..y..','...yaaaaaaaay...','..aaaccaaaaaaa..','.yaaacaaaaaaaay.','.yaaakkaakkaaay.','..aaakkaakkaaa..','..aaaaaaaaaaaa..','...yaaawwaaay...','..y..aaaaaa..y..','......aaaa......','.......yy.......','................']]},
+    {p:{n:'#1a0f2b'},f:[['a....a....a....a','.a...a....a...a.','..a..aaaaaa..a..','...aannnnnnaa...','..annnnnnnnnna..','aannwwwwwwwwnnaa','..nwwwaaaawwwn..','..nwwaakkaawwn..','..nwwwaaaawwwn..','aannwwwwwwwwnnaa','..annnnnnnnnna..','...aannnnnnaa...','..a..aaaaaa..a..','.a...a....a...a.','a....a....a....a'],
+        ['.a...a....a...a.','.a....a..a....a.','..a..aaaaaa..a..','...aannnnnnaa...','a.annnnnnnnnna.a','.annwwwwwwwwnna.','..nwwwaaaawwwn..','..nwwaakkaawwn..','..nwwwaaaawwwn..','.annwwwwwwwwnna.','a.annnnnnnnnna.a','...aannnnnnaa...','..a..aaaaaa..a..','.a....a..a....a.','.a...a....a...a.']]} ];
+  const spr=(c,x,yf,q,rows,col,dx,sc,pal)=>{ const fl=col==='#ffffff',H=rows.length,k=sc*q,X0=Math.round(x/q)*q,Y0=Math.round(yf/q)*q-H*k;
+    for(let j=0;j<H;j++){ const row=rows[j],W=row.length,h0=W>>1; let i=0; while(i<W){ const ch=row[i]; if(ch==='.'){ i++; continue; } let n=1; while(i+n<W&&row[i+n]===ch) n++;
+        c.fillStyle=fl?'#ffffff':ch==='a'?col:ch==='b'?((pal&&pal.b)||shd(col,-.42)):ch==='c'?shd(col,.4):((pal&&pal[ch])||SPAL[ch]||col);
+        const a=dx>0?i-h0:W-i-n-h0; c.fillRect(X0+a*k,Y0+j*k,n*k,k); i+=n; } } };
+  const pxMob=(c,x,y,r,m,t,dx,col,q)=>{ if(m.boss){ const B=BSPR[m.bi]||BSPR[0],F=B.f[B.f.length>1?(Math.floor(t*3)&1):0]; spr(c,x,y+r,q,F,col,dx,Math.max(2,Math.round(2*r/(q*16))),B.p); return; }
+    const S=SPR[m.t]||SPR.ghoul,sp=m.t==='bat'?10:m.t==='slime'||m.t==='mite'?4:6,F=S[S.length>1?(Math.floor(t*sp+m.id*1.7)&1):0];
+    spr(c,x,y+r,q,F,m.t==='bomber'&&m.st==='wind'&&Math.sin(t*30)>0&&col!=='#ffffff'?'#ff5a6e':col,dx,Math.max(1,Math.round(2*r/(q*F[0].length))),null); };
+  /* 도트 그리기: 낮은 해상도 세 겹에 그린 뒤 번짐을 없애고(몸에는 외곽선) 크게 붙인다. 숫자는 제 해상도로 */
   const PX={on:true,u:16,m:2,k:1.25,L:null};
   /* 뒤처리: 몸 겹(ol)은 번짐을 없애고 왼쪽 위 테두리를 밝게 · 오른쪽 아래를 어둡게 한 뒤 1px 외곽선. 나머지 겹의 반투명은 망점으로 */
   const pxPost=(x,w,h,ol)=>{ const im=x.getImageData(0,0,w,h),d=im.data,n=w*h; if(!PX.b||PX.b.length!==n) PX.b=new Uint8Array(n); const o=PX.b;
-    if(!ol){ for(let i=0;i<n;i++){ const a=d[i*4+3]; if(a>=200) d[i*4+3]=255; else if(a<24) d[i*4+3]=0; else { const xx=i%w,yy=(i/w)|0; d[i*4+3]=(a<110?(!(xx&1)&&!(yy&1)):!((xx+yy)&1))?255:0; } } x.putImageData(im,0,0); return; }
+    if(!ol){ /* 반투명은 납작한 단계 셋으로(가장자리가 번지지 않는다) */ for(let i=0;i<n;i++){ const a=d[i*4+3]; d[i*4+3]=a<18?0:a<96?72:a<176?140:255; } x.putImageData(im,0,0); return; }
     for(let i=0;i<n;i++){ o[i]=d[i*4+3]>=96?1:0; d[i*4+3]=o[i]?255:0; }
     const oc=[5,3,9];
     for(let y=0;y<h;y++) for(let xx=0;xx<w;xx++){ const i=y*w+xx,j=i*4, L=xx>0&&o[i-1],R=xx<w-1&&o[i+1],T=y>0&&o[i-w],B=y<h-1&&o[i+w];
@@ -159,6 +199,7 @@
     const blob=(x,y)=>(h2(Math.floor(x/3)+ST.z*13,Math.floor(y/3))*.6+h2(Math.floor(x/2)+ST.z*31,Math.floor(y/2))*.4)<.44;
     for(let y=0;y<Math.ceil(G.H);y++) for(let x=0;x<Math.ceil(G.W);x++){ const pa=blob(x,y); c.fillStyle=pa?B:A; c.fillRect(x*u,y*u,u,u);
       if(pa){ c.fillStyle=D; if(!blob(x,y-1)) c.fillRect(x*u,y*u,u,1); if(!blob(x-1,y)) c.fillRect(x*u,y*u,1,u); c.fillStyle=A2; if(!blob(x+1,y)) c.fillRect(x*u+u-1,y*u,1,u); if(!blob(x,y+1)) c.fillRect(x*u,y*u+u-1,u,1); }
+      c.fillStyle=D; c.globalAlpha=.32; c.fillRect(x*u,y*u+u-1,u,1); c.fillRect(x*u+u-1,y*u,1,u); if(h2(x*3+ST.z,y*11)<.3){ c.fillRect(x*u+(u>>1),y*u,1,u-1); } c.globalAlpha=1;
       const r2=h2(x*7+3,y*5+ST.z),tx=x*u+2+Math.floor(r2*400)%(u-7),ty=y*u+3+Math.floor(r2*970)%(u-8);
       if(r2<.05){ c.fillStyle=T; c.fillRect(tx,ty+1,1,3); c.fillRect(tx+2,ty,1,4); c.fillRect(tx+4,ty+2,1,2); }
       else if(r2<.09){ c.fillStyle=D; c.fillRect(tx,ty+1,4,2); c.fillRect(tx+1,ty,2,1); c.fillStyle=T; c.fillRect(tx+1,ty,2,1); }
@@ -168,7 +209,7 @@
     PX.fl=cv; PX.fk=key; return cv; };
   const drawPx=E=>{ const c=E.c,G=E.G,U=E.U,u=PX.u,m=PX.m,w=Math.ceil((G.W+m*2)*u),h=Math.ceil((G.H+m*2)*u),s=u/U;
     if(!PX.L||PX.L[0].width!==w||PX.L[0].height!==h) PX.L=[0,1,2].map(()=>{ const k=document.createElement('canvas'); k.width=w; k.height=h; return k; });
-    const fns=[wBg,wSp,e=>wFx(e,1)]; for(let i=0;i<3;i++){ const x=PX.L[i].getContext('2d',{willReadFrequently:i>0}); x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; x.clearRect(0,0,w,h); x.setTransform(s,0,0,s,m*u,m*u); fns[i](Object.assign({},E,{c:x,OX:0,OY:0})); x.setTransform(1,0,0,1,0,0); if(i) pxPost(x,w,h,i===1); }
+    const fns=[wBg,wSp,e=>wFx(e,1)]; for(let i=0;i<3;i++){ const x=PX.L[i].getContext('2d',{willReadFrequently:true}); x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; x.clearRect(0,0,w,h); x.setTransform(s,0,0,s,m*u,m*u); fns[i](Object.assign({},E,{c:x,OX:0,OY:0})); x.setTransform(1,0,0,1,0,0); pxPost(x,w,h,i===1); }
     c.imageSmoothingEnabled=false; c.drawImage(pxFloor(E),E.OX,E.OY,G.W*U,G.H*U); for(const k of PX.L) c.drawImage(k,E.OX-m*U,E.OY-m*U,w/s,h/s); c.imageSmoothingEnabled=true; wFx(E,2); };
   const draw=E=>{ if(!ST||ST.G!==E.G) init(E); const c=E.c,G=E.G,U=E.U,cv=E.cv,p=G.p,V=ST.V,X=x=>E.OX+x*U,Y=y=>E.OY+y*U; ST.t+=E.dt;
     c.setTransform(1,0,0,1,0,0); c.globalAlpha=1; c.fillStyle=V.bg; c.fillRect(0,0,cv.width,cv.height);
