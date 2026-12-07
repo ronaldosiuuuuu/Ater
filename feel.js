@@ -15,7 +15,7 @@ on('kill',(src,t)=>{ if(practice) return; if(src===me||t===me) slowUntil=Math.ma
 
 /* 스킬 윤곽선: 실제로 맞는 범위를 편 색의 또렷한 선으로 덧그린다. 상대 투사체에는 붉은 고리를 두른다. */
 on('draw:world',()=>{ if(!OPT.tele||!me) return; g.lineJoin='round';
-  for(const f of fx){ if(f.thin||f.team===undefined) continue; const foeFx=f.team!==me.team; if(!foeFx&&OPT.tele<2) continue; const D=f.dur||.28,q=(now-f.t0)/D; if(q>=1) continue;
+  for(const f of fx){ if(f.thin||f.team===undefined) continue; const foeFx=f.team!==me.team; if(!foeFx&&OPT.tele<2) continue; const D=f.dur||.28,q=(now-f.t0)/D; if(q>=1) continue; if(pfOn()){ pxFxTele(f,foeFx,Math.max(0,f.dur?q*.5:q)); continue; }
     g.globalAlpha=(foeFx?.95:.6)*(1-q*q); g.strokeStyle=foeFx?'#ff5a6e':'#8fe9ff'; g.lineWidth=(foeFx?3:2)/cell; g.beginPath();
     if(f.k==='arc'){ g.moveTo(f.x,f.y); g.arc(f.x,f.y,f.r,f.a-f.half,f.a+f.half); g.closePath(); }
     else if(f.k==='circle') g.arc(f.x,f.y,f.r,0,7);

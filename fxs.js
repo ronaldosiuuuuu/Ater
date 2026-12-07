@@ -39,6 +39,7 @@ function styOf(f,kind){ if(f.sty!==undefined) return f.sty; const e=f.src||f.own
 const ease=q=>1-(1-q)*(1-q);
 const hsh=i=>{ const x=Math.sin(i*127.1)*43758.5453; return x-Math.floor(x); };
 
+function fxRailPuff(bx,by){ if(Math.random()<.7) puff(bx,by,'steam',1,2); }
 function fxBlastPuff(f,st,rr,n){ if(Math.random()<.8) puff(f.x+Math.cos(f.a)*rr*.7,f.y+Math.sin(f.a)*rr*.7,st.el,1,n); }
 function drawFx(f){ const st=styOf(f,f.k==='seg'?'seg':f.k); if(!st) return false; if(f.fol&&!f.fol.dead){ f.x=f.fol.x; f.y=f.fol.y; }
   const D=f.dur||.28,q=Math.min(1,(now-f.t0)/D),a=1-q,{v,c1,c2}=st,tc='rgba('+TC[f.team]+','; g.lineCap='round'; g.lineJoin='round';
@@ -55,7 +56,7 @@ function drawFx(f){ const st=styOf(f,f.k==='seg'?'seg':f.k); if(!st) return fals
      default: { const rr=r*(thin?.8:.9),wid=r*(thin?.07:.2)*(.35+a*.65); g.strokeStyle=c1; g.globalAlpha=(thin?.7:.85)*a; g.lineWidth=wid; g.beginPath(); g.arc(f.x,f.y,rr,a0,a0+(a1-a0)*p); g.stroke(); g.strokeStyle=c2; g.lineWidth=wid*.3; g.globalAlpha=a; g.beginPath(); g.arc(f.x,f.y,rr+wid*.25,a0+(a1-a0)*Math.max(0,p-.5),a0+(a1-a0)*p); g.stroke(); } }
     g.globalAlpha=1; return true; }
   if(f.k==='circle'){ const r=f.r,x=f.x,y=f.y;
-    g.fillStyle=c1; g.globalAlpha=(f.dur?.07:pfOn()?0:.1)*Math.max(.4,a); g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.globalAlpha=1; g.strokeStyle=tc+(f.dur?.7:.45*Math.max(.3,a))+')'; g.lineWidth=1.5/cell; if(f.dur||!pfOn()) g.stroke();
+    g.fillStyle=c1; g.globalAlpha=(pfOn()?(f.dur?.05:0):f.dur?.07:.1)*Math.max(.4,a); g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.globalAlpha=1; g.strokeStyle=tc+(f.dur?.7:.45*Math.max(.3,a))+')'; g.lineWidth=1.5/cell; if(!pfOn()) g.stroke();
     if(pfOn()&&pxFxCircle(f,st,q,a)){ g.globalAlpha=1; return true; }
     switch(v){
      case 'spin': { const rot=q*6.283*1.1; for(let i=0;i<2;i++){ const b=rot+i*3.1416; g.strokeStyle=c1; g.globalAlpha=.85*a; g.lineWidth=r*.16*(.4+a*.6); g.beginPath(); g.arc(x,y,r*.88,b,b+1.7); g.stroke(); g.strokeStyle=c2; g.lineWidth=r*.04; g.globalAlpha=a; g.beginPath(); g.arc(x,y,r*.93,b+.9,b+1.7); g.stroke(); } break; }
@@ -84,7 +85,7 @@ function drawFx(f){ const st=styOf(f,f.k==='seg'?'seg':f.k); if(!st) return fals
      case 'thrust': g.fillStyle=c1; g.globalAlpha=.85*a; g.beginPath(); g.moveTo(f.x0+px*w*.3,f.y0+py*w*.3); g.lineTo(ex,ey); g.lineTo(f.x0-px*w*.3,f.y0-py*w*.3); g.closePath(); g.fill(); g.strokeStyle=c2; g.globalAlpha=a; g.lineWidth=3/cell; g.beginPath(); g.moveTo(f.x0,f.y0); g.lineTo(ex,ey); g.stroke(); break;
      case 'beam': g.strokeStyle=c1; g.globalAlpha=.55*a; g.lineWidth=w*(1-q*.4); g.shadowColor=c1; g.shadowBlur=18; g.beginPath(); g.moveTo(f.x0,f.y0); g.lineTo(f.x1,f.y1); g.stroke(); g.shadowBlur=0; g.strokeStyle=c2; g.globalAlpha=a; g.lineWidth=w*.3; g.beginPath(); g.moveTo(f.x0,f.y0); g.lineTo(f.x1,f.y1); g.stroke(); break;
      case 'tracer': g.strokeStyle=c2; g.globalAlpha=a; g.lineWidth=2.5/cell; g.beginPath(); g.moveTo(f.x0+dx*Math.max(0,p-.6),f.y0+dy*Math.max(0,p-.6)); g.lineTo(ex,ey); g.stroke(); g.strokeStyle=c1; g.globalAlpha=.3*a; g.lineWidth=5/cell; g.beginPath(); g.moveTo(f.x0,f.y0); g.lineTo(f.x1,f.y1); g.stroke(); break;
-     case 'rail': { const bx=f.x0+dx*ease(q),by=f.y0+dy*ease(q); g.strokeStyle=c2; g.globalAlpha=.5*a; g.lineWidth=w*.5; g.beginPath(); g.moveTo(f.x0,f.y0); g.lineTo(bx,by); g.stroke(); g.save(); g.translate(bx,by); g.rotate(Math.atan2(dy,dx)); g.globalAlpha=Math.min(1,a*2); g.fillStyle='#8a6a3a'; g.strokeStyle=c1; g.lineWidth=2.5/cell; g.fillRect(-.45,-w*.3,.9,w*.6); g.strokeRect(-.45,-w*.3,.9,w*.6); g.fillStyle=c1; g.fillRect(.25,-w*.2,.2,w*.4); g.restore(); if(Math.random()<.7) puff(bx,by,'steam',1,2); break; }
+     case 'rail': { const bx=f.x0+dx*ease(q),by=f.y0+dy*ease(q); g.strokeStyle=c2; g.globalAlpha=.5*a; g.lineWidth=w*.5; g.beginPath(); g.moveTo(f.x0,f.y0); g.lineTo(bx,by); g.stroke(); g.save(); g.translate(bx,by); g.rotate(Math.atan2(dy,dx)); g.globalAlpha=Math.min(1,a*2); g.fillStyle='#8a6a3a'; g.strokeStyle=c1; g.lineWidth=2.5/cell; g.fillRect(-.45,-w*.3,.9,w*.6); g.strokeRect(-.45,-w*.3,.9,w*.6); g.fillStyle=c1; g.fillRect(.25,-w*.2,.2,w*.4); g.restore(); fxRailPuff(bx,by); break; }
      case 'dash': g.strokeStyle=c1; g.globalAlpha=.6*a; g.lineWidth=3/cell; g.beginPath(); g.moveTo(f.x0,f.y0); g.lineTo(f.x1,f.y1); g.stroke(); g.strokeStyle=c2; g.globalAlpha=a; g.lineWidth=2.5/cell; for(let i=1;i<=4;i++){ const u=i/5,cx=f.x0+dx*u,cy=f.y0+dy*u,s=(i&1?1:-1),h=.7*Math.min(1,q*4); g.beginPath(); g.moveTo(cx-nx*.3*s+px*h,cy-ny*.3*s+py*h); g.lineTo(cx+nx*.3*s-px*h,cy+ny*.3*s-py*h); g.stroke(); } break;
      case 'grab': g.strokeStyle=c1; g.globalAlpha=a; g.lineWidth=4/cell; g.beginPath(); g.moveTo(f.x0,f.y0); g.lineTo(ex,ey); g.stroke(); g.lineWidth=3/cell; g.beginPath(); g.arc(ex,ey,.36,Math.atan2(dy,dx)-2,Math.atan2(dy,dx)+2); g.stroke(); break;
      case 'whip': g.strokeStyle=c1; g.globalAlpha=a; g.lineWidth=4/cell; g.beginPath(); for(let k=0;k<=18;k++){ const u=p*k/18,s=Math.sin(u*9+now*18)*.32*(1-u*.4); g.lineTo(f.x0+dx*u+px*s,f.y0+dy*u+py*s); } g.stroke(); g.strokeStyle=c2; g.lineWidth=1.5/cell; g.stroke(); break;
@@ -101,7 +102,7 @@ function drawProj(p){ const st=styOf(p,'proj')||{v:null,c1:p.owner.c.col,c2:'#ff
   if(Math.random()<(p.big?.6:.3)) puff(p.x-Math.cos(a)*.3,py-Math.sin(a)*.3,st.el,1,1,.35);
   if(p.z>0.4){ g.fillStyle='rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(p.x,p.y,.16,.09,0,0,7); g.fill(); }
   if(pfOn()&&pxFxProj(p,st,v,py,a,big)){ g.globalAlpha=1; return; }
-  g.save(); g.translate(p.x,py); g.rotate(a); g.scale(big,big); g.shadowColor=c1; g.shadowBlur=10; g.fillStyle=c2; g.strokeStyle=c1; g.lineWidth=.04;
+  g.save(); g.translate(p.x,py); g.rotate(a); g.scale(big,big); g.shadowColor=c1; g.shadowBlur=pfOn()?0:10; g.fillStyle=c2; g.strokeStyle=c1; g.lineWidth=.04;
   switch(v){
    case 'arrow': case 'bigarrow': case 'bolt': case 'stake': { const L=v==='bigarrow'?1.5:v==='arrow'?.95:v==='stake'?.8:.6,w=v==='stake'?.11:v==='bigarrow'?.08:.045; g.strokeStyle=v==='stake'?'#8a5a2b':c2; g.lineWidth=w; g.beginPath(); g.moveTo(-L*.6,0); g.lineTo(L*.3,0); g.stroke(); g.fillStyle=c1; g.beginPath(); g.moveTo(L*.5,0); g.lineTo(L*.22,w*2.2+.04); g.lineTo(L*.22,-w*2.2-.04); g.closePath(); g.fill();
        if(v!=='stake'){ g.strokeStyle=c1; g.lineWidth=.03; g.beginPath(); g.moveTo(-L*.6,0); g.lineTo(-L*.72,.09); g.moveTo(-L*.6,0); g.lineTo(-L*.72,-.09); g.stroke(); } break; }
@@ -119,7 +120,7 @@ function drawProj(p){ const st=styOf(p,'proj')||{v:null,c1:p.owner.c.col,c2:'#ff
   g.restore(); g.shadowBlur=0; g.globalAlpha=1; }
 
 /* ───── 장판·벽 ───── */
-function zoneFx(z){ const E=elOf(z.owner); g.strokeStyle=E[0]; g.globalAlpha=.5; g.lineWidth=1.5/cell; g.beginPath(); g.arc(z.x,z.y,z.r*.94,now*.6,now*.6+5.2); g.stroke(); g.globalAlpha=1;
+function zoneFx(z){ const E=elOf(z.owner); if(pfOn()) pxFxZone(z,E); else { g.strokeStyle=E[0]; g.globalAlpha=.5; g.lineWidth=1.5/cell; g.beginPath(); g.arc(z.x,z.y,z.r*.94,now*.6,now*.6+5.2); g.stroke(); g.globalAlpha=1; }
   if(Math.random()<Math.min(.9,z.r*.09)){ const a=Math.random()*6.283,d=Math.sqrt(Math.random())*z.r; puff(z.x+Math.cos(a)*d,z.y+Math.sin(a)*d,E,1,.8,.8); }
   if(z.label==='성역'||z.label==='역장'){ g.strokeStyle='rgba(255,233,160,.35)'; g.lineWidth=2/cell; g.beginPath(); g.moveTo(z.x-z.r*.7,z.y); g.lineTo(z.x+z.r*.7,z.y); g.moveTo(z.x,z.y-z.r*.7); g.lineTo(z.x,z.y+z.r*.7); g.stroke(); } }
 function wallFx(w){ g.strokeStyle='rgba(201,236,255,.8)'; g.lineWidth=2/cell; const horiz=(w.x1-w.x0)>(w.y1-w.y0);
