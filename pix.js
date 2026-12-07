@@ -13,7 +13,7 @@ function pxHook(x,S,F,thin){ const P=CanvasRenderingContext2D.prototype;
   x.fillText=function(){ rec('f',[...arguments]); }; x.strokeText=function(){ rec('s',[...arguments]); };
   x.drawImage=function(src){ if(src instanceof HTMLCanvasElement&&!src.__px){ rec('i',[...arguments]); return; } return P.drawImage.apply(x,arguments); };
   if(thin){ /* 캐릭터 층: 한 점보다 가는 먹선은 긋지 않는다(외곽선은 뒤에서 입힌다). 다른 가는 선은 한 점 굵기로 */
-    x.stroke=function(p){ const m=x.getTransform(),k=Math.sqrt(Math.abs(m.a*m.d-m.b*m.c))/PXK,w=x.lineWidth*k; if(w<.95){ if(thin>1&&x.strokeStyle==='#070b1c') return; const o=x.lineWidth; x.lineWidth=1/k; p?P.stroke.call(x,p):P.stroke.call(x); x.lineWidth=o; return; } p?P.stroke.call(x,p):P.stroke.call(x); }; } }
+    x.stroke=function(p){ const m=x.getTransform(),k=Math.sqrt(Math.abs(m.a*m.d-m.b*m.c))/PXK,w=x.lineWidth*k; if(w<.95){ const o=x.lineWidth; x.lineWidth=1/k; p?P.stroke.call(x,p):P.stroke.call(x); x.lineWidth=o; return; } p?P.stroke.call(x,p):P.stroke.call(x); }; } }
 function pxInit(){ const S={txt:[],live:false}; S.A=pxMk(true); S.B=pxMk(true); S.S=pxMk(true); S.T=pxMk(true); S.TB=pxMk(true); /* 모두 메모리에서 그린다: 층이 작아 빠르고, 읽어 올 때 그래픽 장치를 기다리지 않는다 */ for(const L of [S.A,S.B,S.S,S.T,S.TB]){ L.c.__px=1; L.x.imageSmoothingEnabled=false; }
   pxHook(S.A.x,S,()=>S.F); pxHook(S.B.x,S,()=>S.F/PXK,1); pxHook(S.S.x,S,()=>S.F/PXK,2); return S; }
 function pxBegin(){ if(!pxOn()||typeof document==='undefined') return null; const S=PXS||(PXS=pxInit()); if(S.live) pxRestore();
@@ -36,16 +36,16 @@ function pxHex(c){ if(c[0]==='#'){ const h=c.length===4?c.replace(/[0-9a-f]/gi,'
 function pxRgb(c,k,add){ const a=add||0; return 'rgb('+Math.max(0,Math.min(255,Math.round(c[0]*k+a)))+','+Math.max(0,Math.min(255,Math.round(c[1]*k+a)))+','+Math.max(0,Math.min(255,Math.round(c[2]*k+a)))+')'; }
 function pxFloor(){ const S=PXS,TH=MAP.theme,key=OPT.map+'|'+W+'x'+H+'|'+TH.floor+TH.edge+(MAP.rings||'').toString(); if(S.fk!==key){ S.fk=key; const u=PXU,c=S.fc||(S.fc=document.createElement('canvas')),x=c.getContext('2d'); c.__px=1; c.width=W*u; c.height=H*u;
     const fl=pxHex(TH.floor),ed=pxHex(TH.edge),rg=pxHex('rgb('+TH.ring+')'); let sd=(W*73856093^H*19349663^(fl[0]<<16|fl[1]<<8|fl[2]))>>>0; const rnd=()=>{ sd=(sd*1664525+1013904223)>>>0; return sd/4294967296; };
-    x.fillStyle=TH.floor; x.fillRect(0,0,c.width,c.height);
-    /* 큰 얼룩: 조금 밝은 돌바닥 · 조금 어두운 돌바닥 */
-    const blob=(col,n,r0,r1)=>{ x.fillStyle=col; for(let i=0;i<n;i++){ const bx=rnd()*c.width,by=rnd()*c.height,r=(r0+rnd()*(r1-r0))*u; for(let j=0;j<7;j++){ const a=rnd()*6.283,d=rnd()*r*.6,w=Math.round(r*(.5+rnd()*.6)),h=Math.round(r*(.35+rnd()*.5)); x.fillRect(Math.round(bx+Math.cos(a)*d-w/2),Math.round(by+Math.sin(a)*d-h/2),w,h); } } };
-    blob(pxRgb(fl,1.16,3),Math.ceil(W*H/46),1.4,3.2); blob(pxRgb(fl,.84),Math.ceil(W*H/60),1.2,2.6);
-    /* 판석 줄눈: 네 칸마다 굵게, 칸마다 점선 */
-    x.fillStyle=pxRgb(fl,.7); for(let gx=0;gx<=W;gx+=4) x.fillRect(gx*u,0,1,c.height); for(let gy=0;gy<=H;gy+=4) x.fillRect(0,gy*u,c.width,1);
-    x.fillStyle=pxRgb(fl,1.32,6); for(let gx=0;gx<=W;gx+=4) x.fillRect(gx*u+1,0,1,c.height); for(let gy=0;gy<=H;gy+=4) x.fillRect(0,gy*u+1,c.width,1);
-    x.fillStyle=pxRgb(fl,1.4,8); for(let gx=0;gx<=W;gx++) for(let gy=0;gy<=H;gy++) if(gx%4||gy%4) x.fillRect(gx*u,gy*u,1,1);
-    /* 드문드문 자갈 · 금 */
-    for(let i=0,n=Math.ceil(W*H/9);i<n;i++){ const px=Math.floor(rnd()*c.width),py=Math.floor(rnd()*c.height),k=rnd(); if(k<.45){ x.fillStyle=pxRgb(fl,1.5,10); x.fillRect(px,py,2,1); x.fillStyle=pxRgb(fl,.6); x.fillRect(px,py+1,2,1); } else if(k<.8){ x.fillStyle=pxRgb(fl,.62); x.fillRect(px,py,1,1); x.fillRect(px+1,py+1,1,1); x.fillRect(px+2,py+1,1,1); x.fillRect(px+3,py+2,1,1); } else { x.fillStyle=pxRgb(fl,1.7,14); x.fillRect(px,py,1,1); } }
+    x.fillStyle=pxRgb(fl,.6); x.fillRect(0,0,c.width,c.height);
+    /* 돌바닥: 칸마다 판석 하나. 밝기는 이웃끼리 비슷하게(덩어리로), 위 · 왼쪽 모서리는 밝게, 아래 · 오른쪽 줄눈은 어둡게 */
+    const hs=(a,b)=>{ let h=(a*374761393+b*668265263+sd)>>>0; h=((h^(h>>>13))*1274126177)>>>0; return ((h^(h>>>16))>>>0)/4294967296; },
+      vn=(a,b)=>{ const ia=Math.floor(a),ib=Math.floor(b),fa=a-ia,fb=b-ib,sa=fa*fa*(3-2*fa),sb=fb*fb*(3-2*fb); return (hs(ia,ib)*(1-sa)+hs(ia+1,ib)*sa)*(1-sb)+(hs(ia,ib+1)*(1-sa)+hs(ia+1,ib+1)*sa)*sb; },
+      slab=(X,Y,w,h,k)=>{ x.fillStyle=pxRgb(fl,k); x.fillRect(X,Y,w-1,h-1); x.fillStyle=pxRgb(fl,k*1.3,5); x.fillRect(X,Y,w-1,1); x.fillRect(X,Y,1,h-1); x.fillStyle=pxRgb(fl,k*.8); x.fillRect(X+1,Y+h-2,w-2,1); x.fillRect(X+w-2,Y+1,1,h-2); };
+    for(let gy=0;gy<H;gy++) for(let gx=0;gx<W;gx++){ const n=vn(gx/3.2,gy/3.2),k=(n<.36?.86:n<.68?1:1.15)+(hs(gx+91,gy+17)-.5)*.06,X=gx*u,Y=gy*u,r=hs(gx+7,gy+131);
+      if(r<.07){ slab(X,Y,u/2,u,k); slab(X+u/2,Y,u/2,u,k*1.05); } else if(r<.13){ slab(X,Y,u,u/2,k*1.04); slab(X,Y+u/2,u,u/2,k); } else slab(X,Y,u,u,k);
+      const q=hs(gx+311,gy+53); if(q<.07){ /* 금 */ x.fillStyle=pxRgb(fl,k*.55); let cx=X+4+Math.floor(hs(gx,gy+9)*8),cy=Y+3; for(let t=0;t<9;t++){ x.fillRect(cx,cy,1,1); cy++; if(hs(gx+t,gy-t)<.5) cx+=hs(gx-t,gy+t)<.5?1:-1; } }
+      else if(q<.13){ /* 자갈 */ const px=X+4+Math.floor(hs(gx+3,gy)*10),py=Y+5+Math.floor(hs(gx,gy+3)*9); x.fillStyle=pxRgb(fl,k*1.55,10); x.fillRect(px,py,2,1); x.fillStyle=pxRgb(fl,k*.6); x.fillRect(px,py+1,2,1); }
+      else if(q<.17){ /* 이끼 · 얼룩: 맵 테두리 빛깔 */ const px=X+3+Math.floor(hs(gx+5,gy)*9),py=Y+4+Math.floor(hs(gx,gy+5)*9); x.fillStyle=pxRgb([fl[0]*.7+ed[0]*.3,fl[1]*.7+ed[1]*.3,fl[2]*.7+ed[2]*.3],k*1.05); x.fillRect(px,py,3,2); x.fillRect(px+1,py-1,2,1); x.fillRect(px+3,py+1,1,1); } }
     /* 고리: 한 점 건너 한 점 */
     x.fillStyle=pxRgb(rg,.55); for(const r of (MAP.rings||[5,9])){ const n=Math.ceil(r*u*6.283/2); for(let i=0;i<n;i++){ const a=i/n*6.283; x.fillRect(Math.round(W/2*u+Math.cos(a)*r*u),Math.round(H/2*u+Math.sin(a)*r*u),1,1); } }
     /* 가장자리: 어두운 두 점 + 밝은 한 점 */

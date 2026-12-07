@@ -220,6 +220,7 @@ function drawBody(e,by,rr,col){ const L=LOOK[e.key]||{el:'steel',w:'sword',hair:
   if(acc.includes('goggles')){ g.strokeStyle='#ffb15e'; g.lineWidth=.07; g.beginPath(); g.arc(hx,0,.25,-.9,.9); g.stroke(); }
   if(acc.includes('sprout')){ g.fillStyle='#b6f08a'; g.strokeStyle=INK; g.lineWidth=.03; for(const a of [-.7,.7]){ g.save(); g.translate(hx-.05,0); g.rotate(a+3.14); g.beginPath(); g.ellipse(.16,0,.15,.07,0,0,7); g.fill(); g.stroke(); g.restore(); } }
   if(acc.includes('ribbon')){ g.fillStyle='#ff6fb8'; g.strokeStyle=INK; g.lineWidth=.03; for(const sy of [-1,1]){ g.beginPath(); g.moveTo(hx-.18,0); g.lineTo(hx-.36,.22*sy); g.lineTo(hx-.4,.04*sy); g.closePath(); g.fill(); g.stroke(); } }
+  if(PXB&&!acc.includes('mask')&&!acc.includes('jester')){ /* 도트 그리기: 얼굴에 눈 두 점 */ g.fillStyle=INK; g.fillRect(hx+.13,-.12,.07,.07); g.fillRect(hx+.13,.05,.07,.07); }
   if(fl){ g.fillStyle='rgba(255,255,255,.75)'; g.beginPath(); g.arc(hx,0,.27,0,7); g.fill(); }
   g.restore(); g.globalAlpha=A; drawStatus(e,by,rr); g.globalAlpha=A; }
 
