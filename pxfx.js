@@ -96,7 +96,10 @@ function pxFxProj(p,st,v,py,a,big){ g.globalAlpha=1; const {c1}=st,dk=pfSh(c1,.5
    case 'arrow': case 'bigarrow': case 'bolt': case 'stake': { const L=(v==='bigarrow'?1.7:v==='arrow'?1.05:v==='stake'?.9:.7)*big,w=(v==='stake'?.2:v==='bigarrow'?.2:.13)*big,A=at(-L*.6,0),B=at(L*.25,0),T=at(-L*(1.3+tk*.15),0);
      pfSpike(A[0],A[1],T[0],T[1],w*1.5,c1); pfBand(A[0],A[1],B[0],B[1],w+.1,dk); pfBand(A[0],A[1],B[0],B[1],w*.5,v==='stake'?'#b98a55':PFW); sp(L*.62,L*.02,w*3.4,dk); sp(L*.55,L*.08,w*2.4,v==='stake'?PFW:c1); return true; }
    case 'bullet': { sp(.16*big,-1.5*big,.3*big,dk); sp(.1*big,-1.25*big,.2*big,c1); sp(.14*big,-.5*big,.13*big,PFW); return true; }
-   case 'shard': case 'chain': { sp(.5*big,-.75*big,.46*big,dk); sp(.42*big,-.6*big,.34*big,c1); sp(.36*big,-.2*big,.17*big,PFW); return true; }
+   case 'dog': { const run=((now*10)|0)&1,b=run?-1:0,fl=c<0; pfSpr(x,py+b/PXU,PF_DOG[run],{o:dk,w:PFW,c:c1,k:'#1a1d2a'},fl,big); return true; }
+   case 'robot': { const b=tk?-1:0; pfSpr(x,py+b/PXU,PF_BOT,{o:dk,w:PFW,c:c1,k:'#1a1d2a',a:(now*6|0)&1?'#ff5a2a':PFW},false,big); return true; }
+   case 'chain': { sp(.46*big,-.5*big,.5*big,dk); sp(.4*big,-.4*big,.36*big,c1); sp(.34*big,-.1*big,.16*big,PFW); const H=at(-.18*big,.2*big),H2=at(-.18*big,-.2*big),M=at(-.02*big,0); pfSpike(H[0],H[1],M[0],M[1],.14*big,dk); pfSpike(H2[0],H2[1],M[0],M[1],.14*big,dk); return true; }
+   case 'shard': { sp(.5*big,-.75*big,.46*big,dk); sp(.42*big,-.6*big,.34*big,c1); sp(.36*big,-.2*big,.17*big,PFW); return true; }
    case null: case undefined: case 'orb': { const r=.24*big,T=at(-r*(3.2+tk*.5),0),B=at(-r*.3,0); pfSpike(B[0],B[1],T[0],T[1],r*1.9,dk); pfSpike(B[0],B[1],at(-r*2.4,0)[0],at(-r*2.4,0)[1],r*1.3,c1); pfRing(x,py,r*1.3,0,dk); pfRing(x,py,r*1.05,0,c1); pfRing(x-c*r*.1,py-s*r*.1-r*.12,r*.6,0,PFW); pfBit(T[0]+(hsh(sd+tk)-.5)*.3,T[1]+(hsh(sd+tk+3)-.5)*.3,1,PFW); return true; }
    case 'axe': { const t=a+now*16,cc=Math.cos(t),ss=Math.sin(t),L=(d,o)=>[x+(cc*d-ss*o)*big,py+(ss*d+cc*o)*big],H=L(-.34,0),T=L(.34,0); pfBand(H[0],H[1],T[0],T[1],.16*big,dk); pfBand(H[0],H[1],T[0],T[1],.08*big,'#b98a55');
      pfPoly([L(.06,-.02),L(.16,-.46),L(.52,-.36),L(.4,-.06),L(.52,.2),L(.24,.16),L(.06,.06)],dk); pfPoly([L(.12,-.04),L(.2,-.38),L(.45,-.31),L(.34,-.06),L(.44,.14),L(.24,.1),L(.12,.03)],PFW); pfPoly([L(.34,-.3),L(.45,-.31),L(.34,-.06),L(.44,.14),L(.34,.1),L(.27,-.06)],c1); return true; }
@@ -116,3 +119,69 @@ function pxFxTele(f,foe,q){ g.globalAlpha=1; const col=foe?'#ff5a6e':'#8fe9ff',d
 
 /* ── 장판(zoneFx): 도는 속성 색 토막 ── */
 function pxFxZone(z,E){ g.globalAlpha=1; const n=3,rot=now*.6; for(let i=0;i<n;i++){ const b=rot+i*PFT/n; pfCres(z.x,z.y,z.r*.94,b,b+PFT/n*.6,.09,E[0]); pfCres(z.x,z.y,z.r*.94-.03,b+.05,b+PFT/n*.3,.04,PFW); } }
+
+/* ── r5: 남은 투사체(사냥개 · 로봇 · 뿌리 · 사슬) · 벽 · 시전 문양의 도트 그림 ── */
+/* 글자로 찍은 작은 도트 표: 한 글자 = 한 점. 가운데를 (x,y)에 둔다. fl이면 좌우를 뒤집는다 */
+function pfSpr(x,y,rows,pal,fl,big){ const u=(big||1)/PXU,H=rows.length,W=Math.max(...rows.map(r=>r.length)),ox=Math.round((x-W*u/2)*PXU)/PXU,oy=Math.round((y-H*u/2)*PXU)/PXU;
+  for(let j=0;j<H;j++){ const r=rows[j]; for(let i=0;i<r.length;i++){ const col=pal[r[i]]; if(!col) continue; g.fillStyle=col; g.fillRect(ox+(fl?W-1-i:i)*u,oy+j*u,u,u); } } }
+const PF_DOG=[[
+ '..........oo.oo..',
+ '.........owwowwo.',
+ 'oo.......owwwwwwoo',
+ 'owo......owwwkwwwwo',
+ '.owooooooowwwwwwoo',
+ '..owwwwwwwwwwwwo..',
+ '..occwwwwwwwwwo...',
+ '..occcccccccco....',
+ '...occo...occo....',
+ '...oo......oo.....'],[
+ '..........oo.oo..',
+ '.........owwowwo.',
+ 'oo.......owwwwwwoo',
+ 'owo......owwwkwwwwo',
+ '.owooooooowwwwwwoo',
+ '..owwwwwwwwwwwwo..',
+ '..occwwwwwwwwwo...',
+ '..occcccccccco....',
+ '.occo.......occo..',
+ '.oo...........oo..']];
+const PF_BOT=[
+ '.....aa.....',
+ '.....oo.....',
+ '..oooooooo..',
+ '.owwwwwwwwo.',
+ '.owccwwccwo.',
+ '.owccwwccwo.',
+ '.owwwwwwwwo.',
+ 'oowkkkkkkwoo',
+ 'ocwwwwwwwwco',
+ 'oooccccccooo',
+ '..occccccco.',
+ '..oo....oo..'];
+/* 뿌리: 시전자 발밑부터 맞은 곳까지 땅을 따라 굽이치는 줄기 · 끝에 돋는 싹 */
+function pxFxRoot(p,c1){ const dx=p.x-p.sx,dy=p.y-p.sy,L=Math.hypot(dx,dy)||1,nx=dx/L,ny=dy/L,N=Math.max(2,Math.floor(L*2.5)),sd=(p.t0||0)*7+(p.sx||0)*3,P=[];
+  for(let k=0;k<=N;k++){ const u=k/N,s=(k&1?1:-1)*.14*(k<N?1:0)*(k?1:0); P.push([p.sx+dx*u-ny*s,p.sy+dy*u+nx*s,.12+.1*hsh(k+sd)]); }
+  for(let k=1;k<=N;k++){ const A=P[k-1],B=P[k]; pfBand(A[0],A[1],B[0],B[1],B[2]+.1,'#3a2614'); }
+  for(let k=1;k<=N;k++){ const A=P[k-1],B=P[k]; pfBand(A[0],A[1],B[0],B[1],B[2],'#8a5a2b'); pfBand(A[0],A[1]-B[2]*.25,B[0],B[1]-B[2]*.25,B[2]*.3,'#c49058'); }
+  for(let k=1;k<N;k+=2) pfBit(P[k][0],P[k][1],3,'#3a2614');
+  const x=p.x,y=p.y,t=((now*6)|0)&1; pfSpike(x,y+.05,x-.28,y-.32-t*.04,.24,'#2d5a1e'); pfSpike(x,y+.05,x+.28,y-.36+t*.04,.24,'#2d5a1e'); pfSpike(x,y,x-.24,y-.3-t*.04,.15,'#6fd36a'); pfSpike(x,y,x+.24,y-.34+t*.04,.15,'#6fd36a'); pfBand(x,y+.08,x,y-.3,.1,'#2d5a1e'); pfBand(x,y+.06,x,y-.26,.05,'#cfe8b0'); }
+/* 사슬: 시전자와 투사체를 잇는 고리 줄. 둥근 고리와 옆으로 선 고리가 엇갈린다 */
+function pxFxChain(x0,y0,x1,y1,c1){ const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy); if(L<.1) return; const N=Math.max(1,Math.floor(L/.2)),ux=dx/N,uy=dy/N;
+  for(let i=0;i<N;i++){ const cx=x0+ux*(i+.5),cy=y0+uy*(i+.5); if(i&1){ pfBand(cx-ux*.6,cy-uy*.6,cx+ux*.6,cy+uy*.6,.11,'#262a36'); pfBand(cx-ux*.5,cy-uy*.5,cx+ux*.5,cy+uy*.5,.05,'#c9d2e0'); } else { pfRing(cx,cy,.12,.04,'#262a36'); pfRing(cx,cy,.095,.055,i%4?'#c9d2e0':c1); } } }
+/* 벽: 팀 색 벽돌을 쌓는다(테는 어두운 색 · 맨 윗줄은 밝은 색). 빛이 벽돌을 한 칸씩 훑고 지나간다 */
+const pfHex=rgb=>'#'+rgb.split(',').map(v=>(+v).toString(16).padStart(2,'0')).join('');
+function pxFxWall(w){ const sn=v=>Math.round(v*PXU)/PXU,x0=sn(w.x0),y0=sn(w.y0),x1=sn(w.x1),y1=sn(w.y1),W=x1-x0,H=y1-y0,u=1/PXU; if(W<=0||H<=0) return;
+  const base=pfHex(TC[w.team]||'200,200,200'),dk=pfSh(base,.35),md=pfSh(base,.7),lt=pfSh(base,1.25),bw=.5,bh=.25,rows=Math.max(1,Math.round(H/bh)),rh=H/rows,cols=Math.max(1,Math.round(W/bw)),cw=W/cols,sweep=((now*9)|0)%(cols+rows+6);
+  g.fillStyle=dk; g.fillRect(x0,y0,W,H);
+  for(let j=0;j<rows;j++){ const off=j&1?cw/2:0; for(let i=-1;i<cols;i++){ let bx=x0+off+i*cw,bx1=bx+cw; bx=Math.max(x0,bx); bx1=Math.min(x1,bx1); if(bx1-bx<u*2) continue; const by=y0+j*rh,hot=(i+j)===sweep||(i+j)===sweep-1;
+    g.fillStyle=hot?PFW:j===0?lt:md; g.fillRect(sn(bx)+u,sn(by)+u,sn(bx1-bx)-u*2,sn(rh)-u*2); if(!hot){ g.fillStyle=lt; g.fillRect(sn(bx)+u,sn(by)+u,sn(bx1-bx)-u*2,u); } } }
+  g.fillStyle=dk; g.fillRect(x0,y0,W,u); g.fillRect(x0,y1-u,W,u); g.fillRect(x0,y0,u,H); g.fillRect(x1-u,y0,u,H); }
+/* 시전 문양: 끊긴 도트 고리 두 겹과 별 모양 점. 흐려지지 않고 바깥부터 깎여 나간다(바닥에 눕힌 모양이라 세로를 눌러 그린다) */
+function pfSeg(ro,ri,a0,a1,col){ g.fillStyle=col; g.beginPath(); g.arc(0,0,ro,a0,a1); g.arc(0,0,ri,a1,a0,true); g.closePath(); g.fill(); }
+function pxFxSigil(r,q){ const x=r.e.x,y=r.e.y+.15,R=(r.ult?2.3:1.5)*(.6+.4*Math.min(1,q*3)),rot=now*2.2,dk=pfSh(r.c,.45),o1=1-pfCl((q-.5)/.3,0,1),o2=1-pfCl((q-.68)/.3,0,1),n=r.ult?8:6,th=.13;
+  g.save(); g.globalCompositeOperation='source-over'; g.globalAlpha=1; g.translate(x,y); g.scale(1,.46);
+  const ring=(rr,cnt,show,sp,col,gap)=>{ const m=Math.ceil(cnt*show); for(let j=0;j<m;j++){ const b=sp+j*PFT/cnt; pfSeg(rr+th*.6,rr-th*.6,b,b+PFT/cnt*gap,dk); pfSeg(rr+th*.3,rr-th*.3,b+.03,b+PFT/cnt*gap-.03,col); } };
+  if(o1>0) ring(R,r.ult?16:12,o1,rot,r.c,.62);
+  if(o2>0){ ring(R*.7,n,o2,-rot*1.3,PFW,.5); const m=Math.ceil(n*o2); for(let j=0;j<m;j++){ const an=-rot*1.3+(j+.75)*PFT/n,sx=Math.cos(an)*R*.86,sy=Math.sin(an)*R*.86,s=.16*o2+.05; g.fillStyle=dk; g.beginPath(); for(let k=0;k<8;k++){ const t=k*Math.PI/4,rr=k&1?s*.45:s*1.35; g.lineTo(sx+Math.cos(t)*rr,sy+Math.sin(t)*rr*2); } g.closePath(); g.fill(); g.fillStyle=k2(r); g.beginPath(); for(let k=0;k<8;k++){ const t=k*Math.PI/4,rr=k&1?s*.25:s; g.lineTo(sx+Math.cos(t)*rr,sy+Math.sin(t)*rr*2); } g.closePath(); g.fill(); } }
+  g.restore(); }
+const k2=r=>r.c2&&r.c2[0]==='#'?r.c2:PFW;

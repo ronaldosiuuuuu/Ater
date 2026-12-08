@@ -465,7 +465,7 @@ function draw(){ const PX=typeof pxBegin==='function'?pxBegin():null; try{ g.set
   g.strokeStyle=TH.edge; g.lineWidth=3/cell; g.strokeRect(0,0,W,H); }
   if(PX) pxTo(1);
   for(const f of feats) if(!f.solid&&f.t!=='storm') FEAT[f.t].draw(f);
-  for(const w of walls){ g.fillStyle='rgba('+TC[w.team]+',.35)'; g.strokeStyle='rgb('+TC[w.team]+')'; g.lineWidth=2/cell; g.fillRect(w.x0,w.y0,w.x1-w.x0,w.y1-w.y0); g.strokeRect(w.x0,w.y0,w.x1-w.x0,w.y1-w.y0); wallFx(w); }
+  for(const w of walls){ if(typeof pfOn==='function'&&pfOn()){ wallFx(w); continue; } g.fillStyle='rgba('+TC[w.team]+',.35)'; g.strokeStyle='rgb('+TC[w.team]+')'; g.lineWidth=2/cell; g.fillRect(w.x0,w.y0,w.x1-w.x0,w.y1-w.y0); g.strokeRect(w.x0,w.y0,w.x1-w.x0,w.y1-w.y0); wallFx(w); }
   for(const z of zones){ if(z.hid) continue; const c=z.good?'127,227,181':TC[z.owner.team]; g.fillStyle='rgba('+c+',.1)'; g.strokeStyle='rgba('+c+',.6)'; g.lineWidth=1.5/cell; g.setLineDash([.3,.2]); g.beginPath(); g.arc(z.x,z.y,z.r,0,7); g.fill(); g.stroke(); g.setLineDash([]);
     if(z.label){ g.font='600 .45px "Galmuri11","Gothic A1",sans-serif'; g.textAlign='center'; g.fillStyle='rgba('+c+',.9)'; g.fillText(z.label,z.x,z.y-z.r+.6); } zoneFx(z); }
   for(const f of fx){ if(drawFx(f)) continue; const D=f.dur||.28,q=(now-f.t0)/D,a=1-q,c=f.col||('rgb('+TC[f.team]+')'); g.lineWidth=2/cell; g.strokeStyle='rgba('+TC[f.team]+','+.85*Math.max(.3,a)+')'; g.fillStyle=c; g.globalAlpha=(f.thin?.1:.3)*Math.max(.3,a); g.beginPath();
