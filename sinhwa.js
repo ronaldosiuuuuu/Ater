@@ -40,7 +40,7 @@ girl:{name:'혼돈, 소녀',cls:'신화',grade:'신화',range:6,unknowable:true,
    aw:{name:'병리',kind:'일반',cd:6,r:9,cast(e){ S.circle(e,2,26,'병리',{stun:1,air:2,v:'hex',zfree:true},spot(e,9,4)); }},
    x1:{name:'혼돈 세계',kind:'신화',cd:180,r:99,cast(e){ e.r.world=now+60; chaosUntil=now+60; chaosName='혼돈 세계'; add(e,'resist',60,.5); ents.forEach(o=>{ if(!o.dead) add(o,'slow',60,.2,{by:e,self:o===e}); });
         for(let i=1;i<=60;i++) after(i,()=>{ if(e.dead){ chaosUntil=0; return; } ents.forEach(o=>{ if(o.dead) return; damage(e,o,2,'붕괴',{amp:true}); if(!o.dead&&o.hp<=o.max*.1) damage(e,o,o.hp+1,'붕괴 (사망)',FIX); }); }); }}
-  },note:"불가해: 고정 피해가 아닌 모든 피해를 절반만 받는다. 병리는 9칸 안의 적이 선 자리에 일어난다. 혼돈 세계 60초 동안은 소녀 자신을 포함한 모두가 붕괴된다(기동력 20% 감소, 매초 2 피해, 체력 10% 이하면 사망). 재림 카드는 '궁창의 혼재, 아에르'다."},
+  },note:"불가해: 고정 피해가 아닌 모든 피해를 절반만 받는다. 병리는 9칸 안의 적이 선 자리에 일어난다. 혼돈 세계 60초 동안 소녀는 저항 50% 증가와 별개로 고정 피해가 아닌 피해를 한 번 더 절반만 받는다. 이때 소녀 자신을 포함한 모두가 붕괴된다(기동력 20% 감소, 매초 2 피해, 체력 10% 이하면 사망). 재림 카드는 '궁창의 혼재, 아에르'다."},
 arthur:{name:'전란의 휘광, 아서',cls:'신화',grade:'신화',range:2.5,
   init:e=>{e.r={hn:0,dn:0,open:0,king:0,holy:0,rf:0}}, hud:e=>(e.r.king>now?'왕의 귀환 · ':e.r.open>now?'성검 개방 · ':'')+'신성 '+e.r.holy,
   P:{sh:10,nova:[4,10],openHaste:.2},
@@ -51,7 +51,7 @@ arthur:{name:'전란의 휘광, 아서',cls:'신화',grade:'신화',range:2.5,
   onHurt(e,src,amt,label,o){ if(src===e) return; if(e.r.open>now||e.r.king>now) e.r.holy++; if(e.r.rf>now&&!(o&&o.amp)){ const P=CH[e.key].P; if(P.rfHeal) heal(e,2,true); else if(!src.dead) damage(e,src,2,'광염 (반사)',{amp:true}); }
     if(e.r.king>now||++e.r.hn>=3){ e.r.hn=0; CH[e.key].guard(e); } },
   onDeal(e,t,amt,label,o){ if(o&&o.amp) return; const act=e.r.open>now||e.r.king>now; if(!act) return; e.r.holy++; if(e.r.king>now||++e.r.dn>=3){ e.r.dn=0; const P=CH[e.key].P; fx.push({k:'circle',x:e.x,y:e.y,r:P.nova[0],t0:now,team:e.team,lab:'성휘',src:e,v:'nova'}); foes(e).forEach(x=>{ if(dist(e,x)<=P.nova[0]+R) damage(e,x,P.nova[1],'성휘',{amp:true}); }); } },
-  onKill(e){ if(e.r.open>now||e.r.king>now) for(let i=1;i<=8;i++) after(i,()=>heal(e,(e.max-e.hp)*.3/8)); },
+  onKill(e){ if(e.r.open>now||e.r.king>now){ const v=(e.max-e.hp)*.3/8; for(let i=1;i<=8;i++) after(i,()=>heal(e,v)); } },
   skills:{
    n1:{name:'십자검',cd:6,r:4,cast(e){ if(e.r.open>now) S.proj(e,e.aim,{speed:26,range:14,dmg:20,label:'십자검 (검기)',big:true,v:'shard'}); else for(let i=0;i<2;i++) after(i*.12,()=>{ if(!e.dead){ e.swingT=now; S.line(e,4,6,'십자검',{v:'cut'}); } }); }},
    n2:{name:'광염',cd:9,r:4,cast(e){ if(e.r.open>now) S.circle(e,4,25,'광염 (개방)',{knock:1.5,v:'burst'}); else { add(e,'resist',3,.1); e.r.rf=now+3; } }},

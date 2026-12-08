@@ -54,7 +54,7 @@ ganaan:{name:'소모라의 왕, 가나안',cls:'척후병',grade:'전설',range:
     /* 바라보는 쪽으로 아주 좁은 부채꼴(좌우 6도, 6.5칸). 그 안에서 가장 가까운 적 하나가 맞는다. 아무도 없으면 헛쏜다 */
     const RG=6.5,HALF=6*Math.PI/180,a0=Math.atan2(e.aim.y,e.aim.x),t=foes(e).filter(x=>{ const d=dist(e,x); if(d>RG+(x.rad||R)||!zok(e,x)) return false; if(d<.7) return true; let da=Math.atan2(x.y-e.y,x.x-e.x)-a0; da=Math.atan2(Math.sin(da),Math.cos(da)); return Math.abs(da)<=HALF+Math.atan2((x.rad||R),d); }).sort((p,q)=>dist(e,p)-dist(e,q))[0];
     e.cd.b=K?.25:.5; fx.push({k:'arc',x:e.x,y:e.y,a:a0,r:RG,half:HALF,t0:now,team:e.team,thin:true,src:e,lab:'원죄'}); fx.push({k:'seg',x0:e.x,y0:e.y,x1:t?t.x:e.x+Math.cos(a0)*RG,y1:t?t.y:e.y+Math.sin(a0)*RG,w:.5,t0:now,team:e.team,lab:'원죄',src:e,v:'tracer'}); if(!t){ e.r.sin+=5; CH.ganaan.chk(e); return true; } const c=e.r.cold,d=e.r.dark; e.r.cold=false; e.r.dark=false;
-    strike(e,t,9+(d?12:0),'원죄',{basic:true,blind:d?1:0,knock:0,post:x=>{ if(c){ add(x,'slow',3,.2,{by:e}); dot(e,x,18,3,'냉혈'); } }}); if(K) heal(e,3,true); e.r.sin+=5; CH.ganaan.chk(e); return true; },
+    strike(e,t,9+(d?12:0),'원죄',{basic:true,blind:d?1:0,knock:d?1.5:0,post:x=>{ if(c){ add(x,'slow',3,.2,{by:e}); dot(e,x,18,3,'냉혈'); } }}); if(K) heal(e,3,true); e.r.sin+=5; CH.ganaan.chk(e); return true; },
   skills:{
    crouch:CROUCH,
    n1:{name:'냉혈',cd:6,ai:(e,d)=>d<=8&&e.r.sin<=55,cast(e){ e.r.sin+=40; e.r.cold=true; CH.ganaan.chk(e); }},

@@ -47,7 +47,7 @@
 2. 새 파일에서 정의한 함수를 앞 파일이 읽는 즉시(파일을 읽는 동안) 부르면 안 된다. 그래야 하면 그 함수를 `game/hoisted.js`로 옮긴다.
 3. 판 번호는 r1부터 「r + 차례 번호」로 적는다(r1 다음은 r2. 5.3.1까지는 숫자 셋이었다). `net.js`의 `APPV`는 10000 + 차례 번호(r1 = 10001)이다. 고칠 곳: `game/core.js`의 `VER`, `net.js`의 `APPV`(함께 하기에서 같은 판인지 보는 숫자), `game/v1.0-1.2.js`의 `PATCH` 맨 위, `CHANGELOG.md`, `README.md` 배지, `sw.js`의 `V`.
 4. 파일을 더하거나 빼면 `sw.js`의 `FILES`도 고친다.
-5. 점검: `python tools/smoke.py`. 동작을 바꾸지 않는 정리라면 `--chars 134`의 지문이 그대로여야 한다(1.9.6부터 134명). 4.0.0 리빌딩 동안에는 관문 묶음이 모두 통과해야 한다: 지문 셋(`smoke.py --expect 10afdd215413dd98` · `--chars 40 --n 1 --expect fdd3f966c9b69e25` · `--chars 134 --expect 810aff4e96b3ce39`, 3.4.1 그대로) · `node tools/yuhui_check.js` · `node tools/narak_check.js` · `layers.py --check` · `ui_lint.py` · `mp_check.py` · `ui_check.py --quick` · `flow_check.py --quick` · `fight_check.py --quick` · `tower_check.py --quick` · `ui_contract_scan.py --quick --check`. 브라우저를 여는 무거운 도구는 하나씩 돌린다. `bash tools/gate.sh`가 이 묶음을 차례로 돌리고 표로 알려 준다.
+5. 점검: `python tools/smoke.py`. 동작을 바꾸지 않는 정리라면 `--chars 134`의 지문이 그대로여야 한다(1.9.6부터 134명). 4.0.0 리빌딩 동안에는 관문 묶음이 모두 통과해야 한다: 지문 셋(`smoke.py --expect 10afdd215413dd98` · `--chars 40 --n 1 --expect fdd3f966c9b69e25` · `--chars 134 --expect 314812b2fa9b16e3`. 앞 둘은 3.4.1 그대로 · 134명은 r6에서 아서 성휘 · 가나안 암광 · 재림 유클라인 격파랑 동작을 설명대로 고쳐 새 기준) · `node tools/yuhui_check.js` · `node tools/narak_check.js` · `layers.py --check` · `ui_lint.py` · `mp_check.py` · `ui_check.py --quick` · `flow_check.py --quick` · `fight_check.py --quick` · `tower_check.py --quick` · `ui_contract_scan.py --quick --check`. 브라우저를 여는 무거운 도구는 하나씩 돌린다. `bash tools/gate.sh`가 이 묶음을 차례로 돌리고 표로 알려 준다.
 
 ## 지킬 규칙 (요청에 없어도 늘 지킨다)
 

@@ -3,7 +3,7 @@
 #   bash tools/gate.sh          모두(브라우저를 여는 무거운 것까지 · 15분쯤)
 #   bash tools/gate.sh --fast   가벼운 것만(지문 하나 · node 점검 · 정적 점검 · 2분쯤)
 # 무거운 도구는 하나씩 차례로 돈다. 끝에 통과 · 실패 표를 적고, 하나라도 실패하면 1로 끝난다.
-# 앞 판과 견주는 도구의 기준은 AETHER_PREV(기본 git:origin/main). 지문은 3.4.1 그대로여야 한다.
+# 앞 판과 견주는 도구의 기준은 AETHER_PREV(기본 git:origin/main). 지문은 3.4.1 그대로여야 한다(134명은 r6 새 기준).
 cd "$(dirname "$0")/.." || exit 2
 export AETHER_PREV="${AETHER_PREV:-git:origin/main}"
 FAST=0; [ "$1" = "--fast" ] && FAST=1
@@ -20,7 +20,7 @@ run "겹 지도"              python3 tools/layers.py --check
 run "정적 점검"            python3 tools/ui_lint.py
 if [ $FAST -eq 0 ]; then
   run "지문 40명"          python3 tools/smoke.py --chars 40 --n 1 --expect fdd3f966c9b69e25
-  run "지문 134명"         python3 tools/smoke.py --chars 134 --expect 810aff4e96b3ce39
+  run "지문 134명"         python3 tools/smoke.py --chars 134 --expect 314812b2fa9b16e3
   run "함께 하기"          python3 tools/mp_check.py
   run "화면 크기"          python3 tools/ui_check.py --quick
   run "흐름"               python3 tools/flow_check.py --quick

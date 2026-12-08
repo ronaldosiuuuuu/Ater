@@ -122,7 +122,7 @@ JW.IV=[
 ].map(r=>({id:r[0],f:r[1],n:r[2],k:r[3],v:r[4]||0,t:r[5]||0,bad:!!r[6]}));
 JW.IVT={heal:'체력을 {v}% 되찾습니다',shield:'{t}초 동안 최대 체력의 {v}%만큼 보호막을 두릅니다',deal:'{t}초 동안 주는 피해 +{v}%',basic:'{t}초 동안 기본 공격 피해 +{v}%',skill:'{t}초 동안 스킬 피해 +{v}%',take:'{t}초 동안 받는 피해 -{v}%',speed:'{t}초 동안 이동 속도 +{v}%',cd:'모든 스킬의 재사용 대기시간이 {v}% 줄어듭니다',cdx:'무기와 권능의 스킬이 곧바로 다시 준비됩니다',ult:'궁극기를 한 번 더 쓸 수 있습니다',pwcd:'모든 권능이 곧바로 다시 준비됩니다',plup:'권능 「{x}」의 레벨이 이번 싸움 동안 +{n}',plall:'모든 권능의 레벨이 이번 싸움 동안 +1',gearup:'장비 「{x}」의 주는 피해 효과가 이번 싸움 동안 강해집니다',smite:'상대에게 최대 체력의 {v}% 피해를 줍니다',slowfoe:'상대가 {t}초 동안 {v}% 느려집니다',stunfoe:'상대가 {t}초 동안 기절합니다',gold:'증표 {n}개를 얻습니다',pot:'물약 하나가 다시 채워집니다',pact:'{t}초 동안 주는 피해 +{v}% · 증표 2개를 잃습니다',
  slowme:'당신이 {t}초 동안 {v}% 느려집니다',goldsteal:'증표 {n}개를 잃습니다',foeheal:'상대가 체력을 {v}% 되찾습니다',foeshield:'상대가 {t}초 동안 보호막을 두릅니다',pldown:'권능 「{x}」의 레벨이 이번 싸움 동안 -{n}',cdup:'모든 스킬의 재사용 대기시간이 {n}초 늘어납니다',silme:'당신이 {t}초 동안 침묵합니다',trialoff:'걸려 있던 위업 재현의 시련이 무효가 됩니다'};
-JW.ivText=(iv,x)=>JW.IVT[iv.k].replace('{v}',String(Math.round(iv.v*100))).replace('{t}',String(iv.t)).replace('{n}',String(iv.v)).replace('{x}',x||'');
+JW.ivText=(iv,x)=>JW.IVT[iv.k].replace('{v}',String(Math.round(iv.v*1000)/10)).replace('{t}',String(iv.t)).replace('{n}',String(iv.v)).replace('{x}',x||'');
 /* ── 3.1.1: 개입을 그 존재의 설정에 맞춘다 ──
    ① 원문에 관심 표현이 적힌 존재는 제 것만 쓴다(JW.BIV · 칭호로 찾는다 · [이름, 종류, 값, 시간, 해로운가]).
    ② 그 밖의 존재는 칭호 · 정체의 낱말(JW.IVKEY)과 내리는 가호의 성격(JW.GIVK)으로 종류를 정한다(b.iv). 제 진영에 그 종류가 없으면 이름은 JW.IVN의 것으로 뜬다.

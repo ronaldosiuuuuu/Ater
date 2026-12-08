@@ -116,7 +116,7 @@ RB('baron',{name:'격동하는 창, 바론',
   },note:'스킬을 쓴 뒤 다음 기본기 단추가 연격섬(올려치기 9, 잠시 뒤 내려치기 12)이다.'});
 RB('euclein',{name:'파도검제, 유클라인',
   init:e=>{e.r={}}, hud:()=>'격파랑',
-  tick(e){ const t=foes(e).filter(x=>dist(e,x)<=10)[0]; foes(e).forEach(x=>{ const s=has(x,'surge'); if(s&&s.by===e&&x!==t) rm(x,'surge'); }); if(t){ rm(t,'surge'); add(t,'surge',.4,0,{by:e}); } },
+  tick(e){ const t=foes(e).filter(x=>dist(e,x)<=10).sort((p,q)=>dist(e,p)-dist(e,q))[0]; foes(e).forEach(x=>{ const s=has(x,'surge'); if(s&&s.by===e&&x!==t) rm(x,'surge'); }); if(t){ rm(t,'surge'); add(t,'surge',.4,0,{by:e}); } },
   sg:(e,t)=>{ const s=has(t,'surge'); return !!s&&s.by===e; },
   modTake(e,src,amt){ return src!==e&&!CH.euclein_r.sg(e,src)?amt*.75:amt; },
   onSkillHit(e,t,label){ if(label!=='격파랑'&&CH.euclein_r.sg(e,t)) after(1,()=>{ if(!e.dead) S.circle(e,5,12,'격파랑',{v:'geyser',post:x=>add(x,'weak',2,1,{by:e})}); }); },
