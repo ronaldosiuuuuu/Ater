@@ -38,7 +38,7 @@ pluto:{name:'명계의 왕자, 플루토',cls:'마법사',grade:'서사',range:6
    n2:{name:'빙접',cd:8,r:4,cast(e){ S.circle(e,4,30,'빙접',{slow:[.2,2],v:'burst',el:'ice'}); }},
    aw:{name:'피안의 길',cd:30,r:9,cast(e){ S.focus(e,1); after(1,()=>{ if(!e.dead) S.line(e,9,40,'피안의 길',{silence:1,v:'beam',el:'blood',post:t=>{ if(t.hp<=t.max*.25){ add(t,'hades',9999,0,{by:e}); say(t,'명부','#c9c2ff'); } }}); }); }},
    ult:{name:'추수하는 자',cd:0,r:5,can:e=>foes(e).some(t=>has(t,'hades')),need:'명부에 걸린 적',cast(e){ S.focus(e,1.5); after(1.5,()=>{ if(!e.dead) S.arc(e,5,t=>has(t,'hades')?100:50,'추수하는 자',{v:'scythe',post:t=>add(t,'silence',has(t,'hades')?4:2,0,{by:e})}); }); }}
-  },note:"사멸의 투사체는 1.5초 동안 9칸을 날아가고, 그 자리로 옮겨 가 터진다. 궁극기는 카드 그대로 '명부'에 걸린 적이 둘 이상일 때만 쓸 수 있어, 1대1에서는 쓸 수 없다. 명부는 그 판(목숨)이 끝날 때까지 남는다."},
+  },note:"사멸의 투사체는 1.5초 동안 9칸을 날아가고, 그 자리로 옮겨 가 터진다. 궁극기는 '명부'에 걸린 적이 하나라도 있으면 쓸 수 있다. 명부는 그 판(목숨)이 끝날 때까지 남는다."},
 piana:{name:'고결한 아집, 피아나',cls:'마법사',grade:'서사',range:2.4,
   init:e=>{e.r={sa:0,acc:0,bloom:0,n:0}}, hud:e=>'사력 '+e.r.sa+'/200'+(e.r.bloom>now?' · 화무십일홍':''),
   tick(e,dt){ if(!inFight(e)){ e.r.acc+=dt; if(e.r.acc>=1){ e.r.acc-=1; heal(e,5,true); } } if(e.r.bloom&&e.r.bloom<=now) e.r.bloom=0; },

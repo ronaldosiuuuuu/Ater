@@ -74,7 +74,7 @@ teor:{name:'움직이는 땅, 테오르',cls:'지원가',grade:'서사',range:7,
    aw:{name:'지각 변동',cd:30,r:5,ai:e=>hurtNow(e)&&e.hp<e.max*.6,cast(e){ S.focus(e,1); after(1,()=>{ if(e.dead) return; const x=e.x,y=e.y; wall(e,x,y-4.5,9,1,5); wall(e,x,y+4.5,9,1,5); wall(e,x-4.5,y,1,9,5); wall(e,x+4.5,y,1,9,5); add(e,'resist',5,.2); }); }},
    ult:{name:'대지 진각',cd:0,r:9,can:e=>e.r.taken>=350,need:'받은 피해 350',cast(e){ S.focus(e,3); after(3,()=>{ if(e.dead) return; for(let i=0;i<3;i++) after(i*.12,()=>ring(e,2+i*3.5,'대지 진각','quake','earth')); S.circle(e,9,30,'대지 진각',{air:3,disarm:4,knock:0,zfree:true,v:'quake',el:'earth'}); }); }},
    crouch:{name:'벽 세우기',cd:.5,can:e=>e.r.gd>0,need:'격동',ai:e=>hurtNow(e),cast(e){ e.r.gd--; const p=front(e,1.6),hz=Math.abs(e.aim.x)>Math.abs(e.aim.y); wall(e,p.x,p.y,hz?1:3,hz?3:1,8); }}
-  },note:"격동의 벽(2x3)은 바라보는 쪽 1.6칸 앞에 가로 3칸으로 선다. 지각 변동의 벽은 자신을 가운데 둔 9x9칸 테두리다. 강화된 쇠약은 쇠약의 두 배(기본 공격 -8, 스킬 -4)로 잡았다."},
+  },note:"격동의 벽(1x3)은 바라보는 쪽 1.6칸 앞에 가로 3칸으로 선다. 지각 변동의 벽은 자신을 가운데 둔 9x9칸 테두리다. 강화된 쇠약은 쇠약의 두 배(기본 공격 -8, 스킬 -4)로 잡았다."},
 
 /* ───────── 전설 ───────── */
 albion:{name:'풍뢰의 진룡, 알비온',cls:'암살자',grade:'전설',range:2.4,
@@ -91,9 +91,9 @@ albion:{name:'풍뢰의 진룡, 알비온',cls:'암살자',grade:'전설',range:
    n1:{name:'삭풍',cd:7,r:5,can:e=>!(e.r.up>now),cast(e){ S.focus(e,.5); after(.5,()=>{ if(e.dead) return; const p0={x:e.x,y:e.y},p1={x:e.x+e.aim.x*5,y:e.y+e.aim.y*5}; for(let i=0;i<10;i++) after(i*.2,()=>{ if(!e.dead) S.seg(e,p0,p1,1.6,2,'삭풍',{knock:0,v:'windcut',el:'wind'}); }); }); }},
    n2:{name:'뇌명',cd:4,r:4,can:e=>e.r.nm>=1&&!(e.r.up>now),need:'뇌명 1',cast(e){ e.r.nm--; S.blink(e,moveDir(e),3); S.circle(e,1,8,'뇌명',{silence:.5,knock:0,v:'bolt'}); }},
    aw:{name:'백룡 강림',kind:'초월',cd:60,r:7,can:e=>!(e.r.up>now),cast(e){ e.r.up=now+3; e.r.org={x:e.x,y:e.y}; e.vz=G*1.5; e.launched=false; const id=++e.r.uid; after(3,()=>{ if(!e.dead&&e.r.uid===id&&e.r.up>0) CH.albion.land(e); }); }},
-   ult:{name:'풍뇌이검룡',cd:0,r:8,can:e=>e.r.yl>=12&&e.r.up>now,need:'역린 12 + 백룡 강림 직후',cast(e){ e.r.up=0; e.z=0; e.vz=0; e.r.pr=now+7; e.r.ph=0; add(e,'resist',7,.2); rm(e,'slow'); }},
+   ult:{name:'풍뢰이검룡',cd:0,r:8,can:e=>e.r.yl>=12&&e.r.up>now,need:'역린 12 + 백룡 강림 직후',cast(e){ e.r.up=0; e.z=0; e.vz=0; e.r.pr=now+7; e.r.ph=0; add(e,'resist',7,.2); rm(e,'slow'); }},
    crouch:{name:'뇌명 충전',cd:.3,can:e=>e.r.yl>=4&&e.r.nm<2,need:'역린 4',cast(e){ e.r.yl-=4; e.r.nm++; }}
-  },note:"진룡은 세 번에 나눠 '역린 x 3'을 준다. 백룡 강림은 3초 동안 높이 떠 있다가 날아오른 자리로 떨어진다(떠 있는 동안 궁극기로만 끊을 수 있다). 풍뇌룡의 '기동력 변동 무효'는 둔화를 받지 않는 것으로 처리했다."},
+  },note:"진룡은 세 번에 나눠 '역린 x 3'을 준다. 백룡 강림은 3초 동안 높이 떠 있다가 날아오른 자리로 떨어진다(떠 있는 동안 궁극기로만 끊을 수 있다). 풍뢰룡의 '기동력 변동 무효'는 둔화를 받지 않는 것으로 처리했다."},
 kivi:{name:'전쟁의 효시, 키비',cls:'암살자',grade:'전설',range:1.4,
   init:e=>{e.r={cr:0,nx:new Map(),cn:new Map(),wire:null,wT:0,gan:0,sa:0}}, hud:e=>'절단 '+Math.max(0,...e.r.cn.values())+'/7'+(e.r.wire&&e.r.wire.until>now?' · 와이어':'')+(e.r.gan>now?' · 간계':''),
   altBasic:e=>crouching(e),
@@ -235,7 +235,7 @@ Object.assign(AURA,{
 });
 Object.assign(STATES,{
  duke:e=>[e.r.gd>now&&['수호자',until(e.r.gd)],crouching(e)&&['웅크림']], wolfen:e=>[e.r.oh>now&&['과열',until(e.r.oh)]], teor:e=>[],
- albion:e=>[e.r.up>now&&['백룡 강림',until(e.r.up)],e.r.pr>now&&['풍뇌룡',until(e.r.pr)]], kivi:e=>[crouching(e)&&['웅크림'],e.r.gan>now&&['간계',until(e.r.gan)],e.r.sa>now&&['사살 추섬',until(e.r.sa)]],
+ albion:e=>[e.r.up>now&&['백룡 강림',until(e.r.up)],e.r.pr>now&&['풍뢰룡',until(e.r.pr)]], kivi:e=>[crouching(e)&&['웅크림'],e.r.gan>now&&['간계',until(e.r.gan)],e.r.sa>now&&['사살 추섬',until(e.r.sa)]],
  vivi:e=>[], start:e=>[e.r.iron&&['철갑'],e.r.light&&!e.r.iron&&['경갑']], amon:e=>[e.r.rec&&['기록'],e.r.god>now&&['신의 언어',until(e.r.god)],e.r.cap>2&&['잊혀진 문장']],
  alonso:e=>[e.r.star&&['별 헤는 기사'],e.r.lost>now&&['상실',until(e.r.lost)],e.r.ideal&&['이상']], rasa:e=>[crouching(e)&&['힘 모으는 중']], cheongal:e=>[e.r.st>=3&&['부동심'],e.r.fix>now&&['체력 고정',until(e.r.fix)]],
  nagato:e=>[e.r.ph>0&&['환영 '+e.r.ph]]

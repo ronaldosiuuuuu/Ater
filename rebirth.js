@@ -4,7 +4,7 @@ function RB(base,o){ const b=CH[base]; CH[base+'_r']=Object.assign({cls:b.cls,gr
 const stat3=['slow','root','silence','stun','weak','freeze','blind','vuln'];
 
 RB('castor',{name:'멸화의 잔향, 카스토르',
-  init:e=>{e.r={nb:0}}, hud:e=>(e.hp<=e.max/2?'열광(강화) · ':'')+(e.r.nb>now?'다음 기본 공격 +6':'열광'),
+  init:e=>{e.r={nb:0}}, hud:e=>(e.hp<=e.max/2?'열광(강화)':'열광')+(e.r.nb>now?' · 다음 기본 공격 +6':''),
   onSkillHit(e){ e.r.nb=now+3; }, basicBonus(e,t){ if(e.r.nb>now){ e.r.nb=0; damage(e,t,6,'열광'); } },
   skills:{
    n1:{name:'대분화',cd:8,r:3.2,cast(e){ const E=e.hp<=e.max/2; S.arc(e,3,10,'대분화',{el:'fire'}); after(.18,()=>{ if(e.dead) return; hop(e,4); S.line(e,3,10,'대분화 (올려베기)',{air:3,v:'thrust',el:'fire',post:t=>{ if(E){ near(e,t); after(.35,()=>{ if(!e.dead&&!t.dead&&down(t)) damage(e,t,0.01,'대분화 (내리꽂기)'); e.z=0; e.vz=0; }); } }}); }); }},
@@ -49,7 +49,7 @@ RB('ross',{name:'숙명의 기사, 로스',
   skills:{
    n1:{name:'진의',cd:10,r:3.5,cast(e){ shield(e,12,3); add(e,'haste',3,.1); e.r.adv=now+3; }},
    n2:{name:'기례',cd:10,ai:(e,d)=>d<=4&&hurtNow(e),cast(e){ shield(e,16,1); add(e,'resist',1,.2); }},
-   aw:{name:'질서 정의',cd:45,r:4,cast(e){ const p=spot(e,4,3); fx.push({k:'circle',x:p.x,y:p.y,r:1,t0:now,team:e.team,dur:1.5,lab:'정의 집행',src:e,v:'judge'}); after(1.5,()=>{ if(!e.dead) S.circle(e,1,45,'질서 정의',{zfree:true,post:t=>damage(e,t,(t.max-t.hp)*.3,'질서 정의 (잃체비)')},p); }); }}
+   aw:{name:'질서 정의',cd:45,r:4,cast(e){ const p=spot(e,4,3); fx.push({k:'circle',x:p.x,y:p.y,r:1,t0:now,team:e.team,dur:1.5,lab:'질서 정의',src:e,v:'judge'}); after(1.5,()=>{ if(!e.dead) S.circle(e,1,45,'질서 정의',{zfree:true,post:t=>damage(e,t,(t.max-t.hp)*.3,'질서 정의 (잃체비)')},p); }); }}
   },note:'질서 정의는 4칸 안의 적이 선 자리에 검을 꽂고, 1.5초 뒤 그 자리(반지름 1칸)에 있는 적만 맞는다.'});
 RB('harmund',{name:'빙계의 백검, 하르문드',
   init:e=>{e.r={pcd:0,snow:0}}, hud:e=>(e.r.snow>now?'설백 · ':'')+'빙계 '+(e.r.pcd>0?e.r.pcd.toFixed(0)+'s':'준비'),
@@ -161,7 +161,7 @@ RB('barsa',{name:'폭정의 마녀, 바르사',
   skills:{
    n1:{name:'번제',cd:8,r:9,cast(e){ S.focus(e,.5); after(.5,()=>{ if(e.dead) return; const p=spot(e,9,4); for(let i=0;i<4;i++) after(i*.12,()=>{ if(!e.dead) S.circle(e,3,4,'번제',{v:'burst',post:()=>add(e,'haste',1,.1)},p); }); }); }},
    n2:{name:'맹화',cd:16,ai:(e,d)=>d<3.5||(d>5&&d<=9),cast(e){ const p0={x:e.x,y:e.y}; S.leap(e,moveDir(e),8,28,()=>{ const p1={x:e.x,y:e.y}; for(let i=0;i<3;i++) after(i*.07,()=>{ if(!e.dead) S.seg(e,p0,p1,1.4,10,'맹화',{v:'beam',post:t=>{ rm(t,'offer'); add(t,'offer',8,0,{by:e}); }}); }); },true); }},
-   aw:{name:'원망의 꽃',cd:45,r:11,cast(e){ S.proj(e,e.aim,{speed:16,range:12,dmg:0,label:'작열의 꽃',big:true,nohit:true,v:'leaf',onEnd:p=>{ zone(e,{x:p.x,y:p.y,r:6,dur:5,every:.33,label:'원망의 꽃',tick:(z,inn)=>inn.forEach(t=>{ strike(e,t,5,'원망의 꽃'); if(has(t,'offer')&&e.r.hm<5) e.r.hm++; })}); }}); }}
+   aw:{name:'원망의 꽃',cd:45,r:11,cast(e){ S.proj(e,e.aim,{speed:16,range:12,dmg:0,label:'원망의 꽃',big:true,nohit:true,v:'leaf',onEnd:p=>{ zone(e,{x:p.x,y:p.y,r:6,dur:5,every:.33,label:'원망의 꽃',tick:(z,inn)=>inn.forEach(t=>{ strike(e,t,5,'원망의 꽃'); if(has(t,'offer')&&e.r.hm<5) e.r.hm++; })}); }}); }}
   },note:'번제는 9칸 안의 적이 선 자리에 4타(4씩)로 떨어진다. 맹화는 3타(10씩).'});
 
 /* ───── 서사 재림 2 · 전설 재림 1 ───── */
@@ -174,7 +174,7 @@ RB('fomal',{name:'바다의 왕, 포말',
    n1:{name:'해일',cd:2,r:6,can:e=>e.r.ch>=1||e.r.ok>=3,need:'해일 충전 또는 해옥 3',cast(e){ if(e.r.ch>=1) e.r.ch--; else e.r.ok-=3; const d={x:e.aim.x,y:e.aim.y},n=new Map(); e.r.sw=now+.55; add(e,'resist',.55,.7); e.busy=now+.52;
         for(let i=0;i<6;i++) after(i*.08,()=>{ if(e.dead) return; const p0=S.blink(e,d,1); puff(p0.x,p0.y,'water',3,2); foes(e).forEach(t=>{ const k=n.get(t)||0; if(k<2&&dist(e,t)<=1.2+R&&zok(e,t)){ n.set(t,k+1); strike(e,t,10,'해일',{air:k?0:1}); } }); }); }},
    n2:{name:'강태공',cd:15,r:10,cast(e){ S.focus(e,1); after(1,()=>{ if(e.dead) return; const a0=Math.atan2(e.aim.y,e.aim.x); for(const da of [-.14,.14]) S.proj(e,{x:Math.cos(a0+da),y:Math.sin(a0+da)},{speed:22,range:11,dmg:20,label:'강태공',v:'chain',o:{post:t=>{ near(t,e,1.2); say(t,'끌당','#f0b458'); }}}); }); }},
-   aw:{name:'해룡 강림',cd:45,r:4,can:e=>e.r.ok>=1,need:'해옥',cast(e){ const n=e.r.ok; e.r.ok=0; const p={x:e.x,y:e.y,z:0}; fx.push({k:'circle',x:p.x,y:p.y,r:4,t0:now,team:e.team,dur:3,lab:'향유 고래',src:e}); for(let i=0;i<n;i++) after(3+i*.2,()=>{ if(!e.dead) S.circle(e,4,12,'해룡 강림',{air:i?0:2,v:'geyser',zfree:true},p); }); }}
+   aw:{name:'해룡 강림',cd:45,r:4,can:e=>e.r.ok>=1,need:'해옥',cast(e){ const n=e.r.ok; e.r.ok=0; const p={x:e.x,y:e.y,z:0}; fx.push({k:'circle',x:p.x,y:p.y,r:4,t0:now,team:e.team,dur:3,lab:'해룡 강림',src:e}); for(let i=0;i<n;i++) after(3+i*.2,()=>{ if(!e.dead) S.circle(e,4,12,'해룡 강림',{air:i?0:2,v:'geyser',zfree:true},p); }); }}
   },note:'해옥은 6칸 안에서 체력 비율이 가장 낮은 아군(없으면 자신)에게 준다. 해일은 지나가며 같은 적을 두 번까지 친다(10씩).'});
 RB('stern',{name:'소모라의 주인, 스테른',
   init:e=>{e.r={cap:0,acc:0,od:0}}, hud:e=>'결정 '+e.r.cap+'/5'+(e.r.od>now?' · 재각성':''),

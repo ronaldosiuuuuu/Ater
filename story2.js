@@ -3,7 +3,7 @@
    두 쪽 모두 카드가 있는 싸움만 만들 수 있다(리나 · 비아누스 · 이루 · 울란 · 레테 · 몬트 · 사공 셋은 카드가 없다).
    묶음을 더하려면 STORY.push 한 덩이. cfg.solo = 숫자: 나 혼자서 상대 그 수와 싸운다(섬멸전으로 판을 만든 뒤 남는 자리를 비운다). */
 { const REUNION='투쟁의 세계에서 무한의 군주가 맥스를 되살려 불러내고, 맥스는 카스토르·우르·레우스·알비온·스텔라·아서 등과 다시 만나 싸운다.';
-  STORY.push({id:'reunion',name:'무한관 · 재회',sub:'외전 · 되살아난 맥스가 옛 얼굴들과 다시 만나 싸운다',ch:[
+  STORY.push({id:'reunion',name:'무한관 · 재회',sub:'외전 · 되살아난 맥스가 옛 얼굴들과 다시 만나 싸우고, 마도왕 살로몬과 냉기의 화신 베닐의 싸움도 함께 담았다',ch:[
    {name:'흉성의 잔향',cfg:{me:'max',foe:'castor',mode:1,diff:1,map:'basic'},goal:['hp',.6],src:REUNION,how:'1대1 · 맥스 대 카스토르'},
    {name:'백룡',cfg:{me:'max',foe:'albion',mode:1,diff:1,map:'plain'},goal:['hp',.5],src:REUNION,how:'1대1 · 맥스 대 알비온, 대평원'},
    {name:'별의 대사제',cfg:{me:'max',foe:'stella',mode:1,diff:2,map:'pillars'},goal:['time',75],src:REUNION,how:'1대1 · 맥스 대 스텔라, 기둥 숲'},

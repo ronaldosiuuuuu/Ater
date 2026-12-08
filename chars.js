@@ -159,8 +159,8 @@ plaus:{name:'세계수의 묘목, 플라우스',cls:'마법사',grade:'고화',r
    n1:{name:'나뭇잎',cd:4,r:12,can:e=>e.r.ji>=25,need:'지력 25',cast(e){ e.r.ji-=25; S.proj(e,e.aim,{speed:20,range:14,dmg:20,label:'나뭇잎',o:{knock:1,post:t=>add(t,'spirit',4)}}); }},
    n2:{name:'뿌리',cd:8,r:10,can:e=>e.r.ji>=40&&e.z<.05,need:'지력 40 · 지상',cast(e){ e.r.ji-=40; S.proj(e,e.aim,{speed:16,range:12,z:0,dmg:30,label:'뿌리',big:true,o:{knock:1,post:t=>{ if(has(t,'spirit')){ e.r.sp++; damage(e,t,10,'뿌리 (정령)'); add(t,'root',1); } }}}); }},
    aw:{name:'자연의 힘',cd:30,r:9,can:e=>e.r.ji>=20&&e.z<.05,need:'지력 · 지상',cast(e){ const u=e.r.ji; e.r.ji=0; S.focus(e,.5); after(.5,()=>{ if(e.dead) return; S.circle(e,3,0,'자연의 힘',{root:1}); S.line(e,10,t=>{ const sp=has(t,'spirit'); if(sp) e.r.sp++; return u/2*(sp?2:1); },'자연의 힘 (레이저)'); }); }},
-   ult:{name:'생명의 샘',cd:0,r:6,can:e=>e.r.ft>=90&&e.r.sp>=12&&e.r.ji>=10&&e.z<.05,need:'자연체 90초 + 정령 12회',cast(e){ const u=e.r.ji; e.r.ji=0; S.focus(e,2); after(2,()=>{ if(e.dead) return; zone(e,{x:e.x,y:e.y,r:6,dur:u/10,every:1,label:'생명의 샘',tick:(z,inn)=>{ heal(e,6); inn.forEach(t=>{ const sp=has(t,'spirit'); damage(e,t,sp?10:5,'생명의 샘'); add(t,'dealdown',1,sp?.2:.1); }); }}); }); }}
-  },note:'자연체는 웅크리기 단추로 켜고 끈다. 켜 둔 동안 이동이 30%로 준다(마인크래프트 웅크리기 속도). 자연의 힘은 지력 20부터 쓰게 했다.'},
+   ult:{name:'생명의 샘',cd:0,r:6,can:e=>e.r.ft>=90&&e.r.sp>=12&&e.r.ji>=10&&e.z<.05,need:'자연체 90초 + 정령 12회 + 지력 10',cast(e){ const u=e.r.ji; e.r.ji=0; S.focus(e,2); after(2,()=>{ if(e.dead) return; zone(e,{x:e.x,y:e.y,r:6,dur:u/10,every:1,label:'생명의 샘',tick:(z,inn)=>{ heal(e,6); inn.forEach(t=>{ const sp=has(t,'spirit'); damage(e,t,sp?10:5,'생명의 샘'); add(t,'dealdown',1,sp?.2:.1); }); }}); }); }}
+  },note:'자연체는 웅크리기 단추로 켜고 끈다. 켜 둔 동안 이동이 30%로 준다(마인크래프트 웅크리기 속도). 자연의 힘은 지력 20부터, 생명의 샘은 지력 10부터 쓰게 했다.'},
 epoch:{name:'기계공학자, 에포크',cls:'마법사',grade:'고화',range:7,
   init:e=>{e.r={casts:0,emp:false}}, hud:e=>(inFight(e)?'증명':'실험')+' · 시전 '+e.r.casts+'/12'+(e.r.emp?' · 강화':''),
   tick(e,dt){ if(!inFight(e)) for(const k in e.cd) if(k!=='b'&&e.cd[k]>0) e.cd[k]=Math.max(0,e.cd[k]-dt); },
@@ -222,7 +222,7 @@ kur:{name:'분방한 늑대, 쿠르',cls:'암살자',grade:'고화',range:2.4,
    n2:{name:'낭파',cd:14,r:5,cast(e){ S.line(e,5,24,'낭파',{slow:[.2,2]}); }},
    aw:{name:'낭아 질주',cd:30,r:4,cast(e){ const up=foes(e).filter(aired); const hit=S.arc(e,4,20,'낭아 질주'); hop(e,3); if(hit.some(t=>up.includes(t))) after(.25,()=>{ if(e.dead) return; S.arc(e,5,40,'낭아 질주 (공중)',{zfree:true}).forEach(t=>{ if(t.dead) e.r.kill=true; }); }); }},
    ult:{name:'낭고 풍랑',cd:0,r:6,can:e=>e.r.kill,need:'낭아 질주 처치',cast(e){ S.focus(e,1); after(1,()=>{ for(let i=0;i<9;i++) after(i*.1,()=>{ if(e.dead) return; const d=moveDir(e); e.x+=d.x; e.y+=d.y; clamp(e); S.circle(e,3,5,'낭고 풍랑'); if(i===8) S.arc(e,6,40,'낭고 풍랑'); }); }); }}
-  },note:'낭고 풍랑은 낭아 질주로 처치해야 열려서 5판 3선승에서만 쓸 수 있다.'},
+  },note:'낭고 풍랑은 낭아 질주의 두 번째 할퀴기(공중의 적에게 40 피해)로 처치해야 열려서 5판 3선승에서만 쓸 수 있다.'},
 valtma:{name:'종족 사냥꾼, 발트마',cls:'암살자',grade:'고화',range:2.4,
   init:e=>{e.r={cnt:0,emp:false,used:false,bn:0,bt:0,up:0,hitAny:false,seen:{}}}, hud:e=>(e.r.emp?'강화 준비':'동태 '+e.r.cnt+'/3')+' · 직업 '+CH.valtma.need(e).filter(c=>e.r.seen[c]).length+'/'+CH.valtma.need(e).length,
   /* 사냥감 포착의 조건: 이 판의 상대 편에 있는 직업군 모두에게 한 번 이상 피해 */
@@ -279,7 +279,7 @@ breck:{name:'섬뜩한 부두술, 브렉',cls:'지원가',grade:'고화',range:7
    n2:{name:'의식용 칼',cd:12,r:11,can:e=>e.r.ju>=10,need:'주술 10',cast(e){ e.r.ju-=10; for(let i=0;i<2;i++) after(i*.12,()=>{ if(!e.dead) S.proj(e,e.aim,{speed:22,range:14,dmg:7,label:'의식용 칼',o:{post:t=>{ rm(t,'sick'); add(t,'sick',5,1,{by:e}); }}}); }); }},
    aw:{name:'강령 의식',cd:45,r:11,cast(e){ S.proj(e,e.aim,{speed:18,range:14,dmg:0,label:'강령 의식',big:true,nohit:true,touch:t=>{ rm(t,'sick'); add(t,'sick',10,1,{by:e}); for(let i=0;i<10;i++) after(i,()=>{ if(e.dead||t.dead||e.r.ju<4) return; e.r.ju-=4; add(t,'slow',1.05,Math.min(.9,.2+.05*i),{by:e}); }); }}); }},
    ult:{name:'타락의 제단',cd:0,r:6,can:e=>e.r.cc>=60,need:'상태이상 부여 60초',cast(e){ S.focus(e,2); after(2,()=>{ if(e.dead) return; e.r.alt=now+8; zone(e,{x:e.x,y:e.y,r:6,dur:8,label:'타락의 제단',altar:true}); }); }}
-  },note:'병세는 걸린 적이 체력을 회복할 때 3(증폭 중 6) 피해를 준다. 병세에 걸린 쪽은 화면이 울렁인다(증폭 중에는 두 배). 강령 의식은 주술이 4 밑으로 떨어지면 둔화가 끊긴다.'},
+  },note:'병세는 걸린 적이 체력을 회복할 때 3(증폭 중 6) 피해를 준다. 병세에 걸린 쪽은 화면이 울렁인다(증폭 중에는 두 배). 강령 의식은 주술이 4 밑으로 떨어지면 둔화가 끊긴다. 부두술 증폭은 웅크리기 단추로 켜고 끈다. 켜 둔 동안 1초마다 주술 3을 쓰고, 주술이 바닥나면 저절로 꺼진다. 의식용 칼은 두 자루가 7씩(합 14) 들어간다.'},
 vega:{name:'정령의 말예, 베가',cls:'지원가',grade:'고화',range:2.6,
   init:e=>{e.r={bind:new Map(),form:0,mist:0}}, hud:e=>(e.r.form>now?'정령체 · ':'')+(e.r.mist>now?'연무 중':'정령 결속'),
   onDeal(e,t,amt,label,o){ if(t.dead||!(o&&(o.basic||o.skill))) return; if(t.st.some(s=>['slow','vuln','root','silence','stun','weak','blind'].includes(s.k))&&(e.r.bind.get(t)||0)<=now){ e.r.bind.set(t,now+10); add(t,'root',1); proc(e,'정령 결속','속박 1초'); } },
@@ -345,7 +345,7 @@ shale:{name:'꿈꾸는 소녀, 샬레',cls:'척후병',grade:'고화',range:8,
    n2:{name:'높이 뛰기',cd:7,ai:(e,d)=>d<4,cast(e){ if(e.z<.05) e.vz=Math.sqrt(2*G*3); else S.leap(e,moveDir(e),2); }},
    aw:{name:'말뚝 석궁',cd:30,r:11,cast(e){ S.proj(e,e.aim,{speed:22,range:13,dmg:35,label:'말뚝 석궁',big:true,grav:1.1,onEnd:p=>{ const q={x:p.x,y:p.y,z:0}; fx.push({k:'circle',x:q.x,y:q.y,r:.5,t0:now,team:e.team,dur:3}); after(3,()=>{ if(!e.dead) S.circle(e,3,0,'말뚝 석궁',{root:1},q); }); }}); }},
    ult:{name:'멀티 액션',cd:0,r:99,can:e=>e.r.re>=20&&!!e.r.any,need:'액션 재시전 20회',cast(e){ e.r.bok=e.r.any; say(e,'복기','#7fe3b5'); }}
-  },note:'스왑 키 대신 웅크리기 단추가 액션이다. 한 번 누르면 연습, 다시 누르면 재시전하고 6초를 센다. 멀티 액션을 쓰면 다음 액션이 마지막 스킬(각성 포함)을 복기한다. 석궁은 포물선으로 날아가 사거리 끝에서 땅에 떨어진다(높이 1칸).'},
+  },note:'스왑 키 대신 웅크리기 단추가 액션이다. 한 번 누르면 연습, 다시 누르면 재시전하고 6초를 센다. 멀티 액션을 쓰는 순간 마지막으로 쓴 스킬(각성 포함)을 복기하고, 다음 액션 한 번에 그 스킬을 재시전한 뒤 14초를 센다. 석궁은 포물선으로 날아가 사거리 끝에서 땅에 떨어진다(높이 1칸).'},
 nertina:{name:'아카데미 수석, 네르티나',cls:'척후병',grade:'서사',range:9,
   init:e=>{e.r={ar:0,acc:0,hits:0,acro:0,steps:0,stepT:0}}, hud:e=>'화살 '+e.r.ar+(e.r.acro>now?' · 곡예':'')+(e.r.stepT>now?' · 순보 '+e.r.steps:''),
   tick(e,dt){ e.r.acc+=dt; if(e.r.acc>=3){ e.r.acc-=3; e.r.ar=Math.min(10,e.r.ar+1); } },

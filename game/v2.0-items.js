@@ -62,8 +62,8 @@ const twSetN=()=>{ const n={}; if(typeof TW!=='undefined'&&TW&&TW.gear) for(cons
 
 /* ── 물약 ── [번호, 이름, 등급(0 공설~), 횟수, 글] */
 const POT={};
-for(const [id,name,g,n,text] of [['heal','회복 물약',0,2,'최대 체력의 20% 회복'],['rage','분노의 물약',1,1,'6초간 주는 피해 15% 증가'],['iron','철피 물약',1,1,'5초간 받는 피해 20% 감소'],['wind','바람 물약',1,2,'5초간 이동속도 25% 증가'],['pure','정화수',2,1,'상태이상을 모두 풀고 1.5초간 걸리지 않는다'],['fire','화염병',2,2,'앞 4칸 자리의 둘레 3칸에 기본 공격의 150% 피해 + 2초 화상'],['heal2','큰 회복 물약',3,1,'최대 체력의 40% 회복'],['time','시간 물약',4,1,'모든 스킬의 남은 재사용 대기시간이 절반이 된다'],['feather','부활의 깃털',4,1,'쓰러지면 자동으로 체력 30%로 일어난다(버튼으로 쓰지 않는다)']])
-  { POT['pot:'+id]={id:'pot:'+id,name,g,n,text}; BOONS['pot:'+id]={name:'물약 · '+name,text:text+'.\n등반 한 판에 '+n+'번. 휴식처에서 1번씩 되찾는다. 주머니(두 칸)가 가득이면 둘째 칸과 바뀐다.',price:15+g*8,pot:true}; }
+for(const [id,name,g,n,text] of [['heal','회복 물약',0,2,'최대 체력의 20% 회복'],['rage','분노의 물약',1,1,'6초간 주는 피해 15% 증가'],['iron','철피 물약',1,1,'5초간 받는 피해 20% 감소'],['wind','바람 물약',1,2,'5초간 이동속도 25% 증가'],['pure','정화수',2,1,'상태이상을 모두 풀고 1.5초간 걸리지 않는다'],['fire','화염병',2,2,'바라보는 쪽 4칸 앞을 중심으로 둘레 3칸에 기본 공격의 150% 피해 + 2초 화상'],['heal2','큰 회복 물약',3,1,'최대 체력의 40% 회복'],['time','시간 물약',4,1,'모든 스킬의 남은 재사용 대기시간이 절반이 된다'],['feather','부활의 깃털',4,1,'쓰러지면 자동으로 체력 30%로 일어난다(버튼으로 쓰지 않는다)']])
+  { POT['pot:'+id]={id:'pot:'+id,name,g,n,text}; BOONS['pot:'+id]={name:'물약 · '+name,text:text+'.\n등반 한 판에 '+n+'번. 휴식처에서 1번씩 되찾는다. 주머니(두 칸)가 가득 차 있으면 둘째 칸의 물약과 바뀐다.',price:15+g*8,pot:true}; }
 const twPots=()=>(typeof TW!=='undefined'&&TW&&Array.isArray(TW.pot)?TW.pot:[]);
 function potFix(){ if(typeof TW==='undefined'||!TW) return; TW.pot=(Array.isArray(TW.pot)?TW.pot:[]).filter(p=>p&&typeof p==='object'&&hasK(POT,p.id)).slice(0,2).map(p=>({id:p.id,max:Math.max(1,Math.min(9,p.max|0)),n:Math.max(0,Math.min(9,p.n|0))})); for(const p of TW.pot) p.n=Math.min(p.n,p.max);
   const g=TW.grow&&typeof TW.grow==='object'?TW.grow:{},q={}; for(const k of Object.keys(g)) if(hasK(POWERS,k)&&Number.isFinite(+g[k])) q[k]=Math.max(0,Math.min(100,+g[k])); TW.grow=q; }
