@@ -13,7 +13,12 @@
       "mcp__Notion__notion-query-data-sources",
       "mcp__Notion__notion-get-file-download-urls",
       "WebSearch",
-      "WebFetch"
+      "WebFetch",
+      "Bash(bash tools/gate.sh)", 
+      "Bash(python tools/smoke.py *)", 
+      "Bash(node tools/narak_check.js)", 
+      "Bash(git add *)", 
+      "Bash(git push origin main)"
     ]
   }
 }
