@@ -14,11 +14,17 @@
       "mcp__Notion__notion-get-file-download-urls",
       "WebSearch",
       "WebFetch",
-      "Bash(bash tools/gate.sh)", 
-      "Bash(python tools/smoke.py *)", 
-      "Bash(node tools/narak_check.js)", 
-      "Bash(git add *)", 
+      "Bash(bash tools/gate.sh)",
+      "Bash(python tools/smoke.py *)",
+      "Bash(node tools/narak_check.js)",
+      "Bash(git add *)",
       "Bash(git push origin main)"
     ]
-  }
+  },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "includeCoAuthoredBy": false
 }
