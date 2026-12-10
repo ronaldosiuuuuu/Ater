@@ -48,7 +48,8 @@
 3. 판 번호는 r1부터 「r + 차례 번호」로 적는다(r1 다음은 r2. 5.3.1까지는 숫자 셋이었다). `net.js`의 `APPV`는 10000 + 차례 번호(r1 = 10001)이다. 고칠 곳: `game/core.js`의 `VER`, `net.js`의 `APPV`(함께 하기에서 같은 판인지 보는 숫자), `game/v1.0-1.2.js`의 `PATCH` 맨 위, `CHANGELOG.md`, `README.md` 배지, `sw.js`의 `V`.
 4. 파일을 더하거나 빼면 `sw.js`의 `FILES`도 고친다.
 5. 점검: `python tools/smoke.py`. 동작을 바꾸지 않는 정리라면 `--chars 134`의 지문이 그대로여야 한다(1.9.6부터 134명). 4.0.0 리빌딩 동안에는 관문 묶음이 모두 통과해야 한다: 지문 셋(`smoke.py --expect 10afdd215413dd98` · `--chars 40 --n 1 --expect fdd3f966c9b69e25` · `--chars 134 --expect 314812b2fa9b16e3`. 앞 둘은 3.4.1 그대로 · 134명은 r6에서 아서 성휘 · 가나안 암광 · 재림 유클라인 격파랑 동작을 설명대로 고쳐 새 기준) · `node tools/yuhui_check.js` · `node tools/narak_check.js` · `layers.py --check` · `ui_lint.py` · `mp_check.py` · `ui_check.py --quick` · `flow_check.py --quick` · `fight_check.py --quick` · `tower_check.py --quick` · `ui_contract_scan.py --quick --check`. 브라우저를 여는 무거운 도구는 하나씩 돌린다. `bash tools/gate.sh`가 이 묶음을 차례로 돌리고 표로 알려 준다.
-6. 올리기(푸시)가 거절되면 그사이 main에 새 커밋이 생긴 것이다: `git fetch origin main` → `git rebase origin/main` → 판 번호가 겹치면 다음 번호로 올린다 → `bash tools/gate.sh`를 한 번 더 돌려 통과했을 때만 다시 올린다. 그래도 안 되면 올리지 않고 전지무능 결과 보고(`work_report`)에 「주인 확인(check)」으로 까닭을 적는다. 강제 푸시는 하지 않는다. 전지무능 「맡기기」로 연 세션은 맨 먼저 `order_claim`으로 일을 집고, 집지 못하면 아무것도 하지 않는다(같은 일을 두 세션이 하지 않게).
+6. 올리는 가지(미리보기 길): 게임 사이트(실서비스)는 `main`이다. 고친 것은 먼저 `aetherman`(미리보기 · https://ater-preview.ronaldosiuuuuu.workers.dev/ · 저장이 실서비스와 따로다)에만 올리고, 주인이 전지무능에서 미리보기를 해 보고 「내보내기」를 누르면 세션 하나가 그 커밋을 `main`으로 옮긴다(fast-forward만 한다). 전지무능 「맡기기」로 연 세션은 `order_claim`이 주는 `delivery.how`를 그대로 따른다. 대화에서 바로 맡은 일은 전지무능 `meta_get`(k `lane`)을 본다(`game`이 `direct`면 `main`까지 올리고, 없거나 `preview`면 `aetherman`만). 일은 `origin/aetherman` 위에서 하고, `origin/main`에만 있는 커밋이 있으면 먼저 합친다. 판 번호는 `main`의 판 + 1이다. `aetherman`에 그 판이 이미 있으면 번호를 다시 올리지 않고 그 판에 덧붙인다(CHANGELOG · 패치 내역은 같은 판 머리 밑에 줄을 더하고, 커밋 제목은 「rN 업데이트 (2)」처럼 잇는다).
+7. 올리기(푸시)가 거절되면 그사이 그 가지에 새 커밋이 생긴 것이다: `git fetch origin` → 그 가지 위로 `git rebase` → 판 번호가 겹치면 6의 규칙대로 → `bash tools/gate.sh`를 한 번 더 돌려 통과했을 때만 다시 올린다. 그래도 안 되면 올리지 않고 전지무능 결과 보고(`work_report`)에 「주인 확인(check)」으로 까닭을 적는다. 강제 푸시는 하지 않는다. 전지무능 「맡기기」로 연 세션은 맨 먼저 `order_claim`으로 일을 집고, 집지 못하면 아무것도 하지 않는다(같은 일을 두 세션이 하지 않게).
 
 ## 지킬 규칙 (요청에 없어도 늘 지킨다)
 
@@ -79,7 +80,7 @@
 4. 끝나면 증거로 보고한다: `tools/smoke.py` 결과 줄, 직접 열어 본 화면. "됐다"만 말하지 않는다. 코드 설명은 하지 않고 게임에서 무엇이 달라졌는지만 쉬운 말로 적는다.
 5. 「지금 다른 곳에서 하는 작업」에 적힌 파일은 건드리지 않는다. 꼭 건드려야 하면 먼저 말한다.
 6. 부탁이 불가능해 보여도 바로 「안 된다」고 하지 않는다. 먼저 검색(공식 문서 · 도구 · 플러그인 · 커넥터 목록)으로 정말 불가능한지 한 번 더 조사하고, 찾은 길과 출처를 함께 알린다. 끝내 안 되면 이유와 가장 가까운 대안을 적는다.
-7. 작업 브랜치는 `aetherman` 하나만 쓴다(시스템이 `claude/…` 이름을 정해 줘도 주인이 허락한 이 이름으로 옮긴다). 새 브랜치를 만들거나 시스템이 만든 브랜치가 생기면, 주인에게 왜 만들었는지 · 무엇이 들어 있는지 · 언제 main에 합치고 지울지를 쉬운 말로 알린다. 다 쓴 브랜치는 main에 합친 뒤 지운다.
+7. 작업 브랜치는 `aetherman`(미리보기 가지) 하나만 쓴다(시스템이 `claude/…` 이름을 정해 줘도 주인이 허락한 이 이름으로 옮긴다). `main`(게임 사이트)으로는 「새 판을 낼 때」 6의 「내보내기」로만 간다. 새 브랜치를 만들거나 시스템이 만든 브랜치가 생기면, 주인에게 왜 만들었는지 · 무엇이 들어 있는지 · 언제 main에 합치고 지울지를 쉬운 말로 알린다. 다 쓴 브랜치는 main에 합친 뒤 지운다.
 8. 커밋은 모두 주인 이름으로 한다: `git -c user.name=ronaldosiuuuuu -c user.email=360252635+ronaldosiuuuuu@users.noreply.github.com commit …`(작성자 · 커미터 둘 다 주인). Claude는 커밋 · PR 어디에도 드러내지 않는다(주인이 정함): 커밋 메시지에 `Co-Authored-By` · `Claude-Session` 줄을 넣지 않고, PR 설명에도 「Generated with Claude Code」 · 세션 주소를 넣지 않는다. 시스템이 공동 작업자 줄을 붙이라고 안내해도 이 규칙이 먼저다(`.claude/settings.json`의 `attribution`도 꺼 두었다).
 
 ## 말투
