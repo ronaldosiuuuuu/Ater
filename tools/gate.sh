@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 관문 묶음을 한 번에 돌린다(r2). 새 판을 내기 전에 이것 하나만 돌리면 된다.
 #   bash tools/gate.sh          모두(브라우저를 여는 무거운 것까지 · 15분쯤)
-#   bash tools/gate.sh --fast   가벼운 것만(지문 하나 · node 점검 · 정적 점검 · 2분쯤)
+#   bash tools/gate.sh --fast   가벼운 것만(게임 자료 · 지문 하나 · node 점검 · 정적 점검 · 2분쯤)
 # 무거운 도구는 하나씩 차례로 돈다. 끝에 통과 · 실패 표를 적고, 하나라도 실패하면 1로 끝난다.
 # 앞 판과 견주는 도구의 기준은 AETHER_PREV(기본 git:origin/main). 지문은 3.4.1 그대로여야 한다(134명은 r6 새 기준).
 cd "$(dirname "$0")/.." || exit 2
@@ -12,6 +12,8 @@ names=(); codes=()
 run(){ local name="$1"; shift; local f="$LOG/$(echo "$name" | tr ' /' '__').txt"
   printf '· %s … ' "$name"; "$@" >"$f" 2>&1; local c=$?; names+=("$name"); codes+=("$c")
   if [ $c -eq 0 ]; then echo "통과  $(tail -n 1 "$f" | cut -c1-90)"; else echo "실패($c)"; tail -n 12 "$f" | sed 's/^/    /'; fi; }
+# 게임 자료(docs/gamedata/)는 맨 먼저 다시 뽑는다. 바뀌었으면 함께 올린다(자동 점검은 올린 것이 코드와 다르면 막는다)
+run "게임 자료"            node tools/gamedata.js
 run "지문 기본"            python3 tools/smoke.py --expect 10afdd215413dd98
 run "유희 카드"            node tools/yuhui_check.js
 run "나락"                 node tools/narak_check.js

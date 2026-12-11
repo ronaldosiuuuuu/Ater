@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "ver": "r6",
+  "files": {
+    "chars.json": {"n":{"chars":134,"classes":7,"monsters":56,"balance":5},"hash":"8597939c34d6","bytes":707477},
+    "kits.json": {"n":{"kits":50,"perks":7},"hash":"bbe2cbd95941","bytes":119498},
+    "tower.json": {"n":{"numbers":31,"powers":269,"gear":239,"synergies":38,"charSyn":134,"unique":11,"gearSets":4,"shop":12,"curses":3,"tagging":3},"hash":"b47de6c1a145","bytes":179202},
+    "narak.json": {"n":{"numbers":28,"zones":7,"sets":12,"relics":300,"tablets":41,"weapons":8,"garb":9,"pacts":24,"events":14,"keywords":27,"stats":55,"paths":8,"rarity":4,"conds":6,"mobs":11,"simNumbers":4},"hash":"d2c475d41a5a","bytes":150926},
+    "juwi.json": {"n":{"numbers":18,"factions":7,"beings":224,"gifts":34,"interventions":134,"trials":56,"bonds":38,"bondValues":50,"fxText":20,"ivText":55,"ivName":34,"sit":34,"full":34,"watchText":24,"lines":2,"rules":3},"hash":"499b196b65de","bytes":162523},
+    "yuhui.json": {"n":{"rules":7,"cards":73,"weapons":9,"presets":9,"tags":6,"series":11,"status":19,"ailments":3,"summons":3},"hash":"9a46d32bc75f","bytes":33813}
+  }
+}
