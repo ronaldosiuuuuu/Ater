@@ -38,6 +38,7 @@
 - `tools/smoke.py`: 자동 점검(대전표 지문 · 저장 파일), `tools/mp_check.py`: 함께 하기 점검, `tools/yuhui_check.js`: 유희 카드 효과 점검(`node tools/yuhui_check.js`), `tools/narak_check.js`: 나락 자료 · 가방 셈 · 자동으로 여러 판 돌리기(`node tools/narak_check.js`) — 모두 GitHub에 올릴 때마다 돈다
 - `tools/gate.sh`: 관문 묶음을 한 번에(r2). `bash tools/gate.sh`(모두) · `--fast`(가벼운 것만). 새 판을 내기 전에 이것을 돌린다
 - `tools/gamedata.js`: 게임 표(캐릭터 · 스킬 꾸러미 · 등반 · 나락 · 주시 · 유희)를 `docs/gamedata/*.json`으로 내보낸다(브라우저 없이 · 셈 난수를 건드리지 않는다). 전지무능 「게임」 화면이 이 자료를 커밋마다 읽어 보여 주고, 주인이 값을 눌러 만든 수정안에는 그 자리(`파일/묶음/id/칸`)와 정의한 파일(`src`)이 적혀 온다(숫자는 이 자료가 아니라 원래 코드 파일에서 고친다). 게임 숫자 · 카드 글을 바꾸면 `node tools/gamedata.js`로 다시 뽑아 함께 올린다(`gate.sh`가 맨 먼저 돌리고, GitHub 점검은 `--check`로 코드와 다르면 실패한다)
+- `tools/bump.js`: 판 번호 · 패치 노트를 여섯 곳에 한 번에 적는다(「새 판을 낼 때」 3). `--check`는 여섯 곳의 판 번호가 맞는지 본다(`gate.sh` · GitHub 점검이 돌린다)
 - `tools/sprites.js`: 도트 표(`pxmon.js`)를 브라우저 없이 PNG로 뽑고 줄 길이 · 모르는 글자를 잡는다. `tools/gallery.js`: 게임을 열어 캐릭터 · 몬스터 · 전투 장면을 찍고(`chars` · `mons` · `fight`) 곡이 오류 없이 깔리는지 본다(`bgm`). 그림은 `shots/`에 남는다(올리지 않는다)
 - `tools/layers.py`: 겹 지도(`docs/겹지도.md`), `tools/perf.py`: 성능 기록(`docs/성능.md`), `tools/balance.py`: 밸런스 보고(`docs/밸런스.md`). `--json docs/밸런스.json`으로 짝마다 승패까지 남긴 것이 캐릭터 손보기의 기준선이고, 손본 뒤 `--base docs/밸런스.json`으로 돌리면 달라진 캐릭터가 보고에 함께 적힌다(기준선 파일은 손보기 한 묶음이 끝났을 때만 새로 쓴다)
 - 4.0.0 리빌딩 점검(앞 판은 `git:main` · 환경 변수 `AETHER_PREV`로 바꾼다): `tools/ui_lint.py`(정적 점검 · 톱니 기준 `ui_lint_base.json`), `tools/ui_check.py`(화면 크기마다 넘침 · 손가락 크기 · 창 겹침 · 뒤로/Esc · 기준 `ui_base.json`), `tools/flow_check.py` · `fight_check.py` · `tower_check.py`(흐름 · 싸움 · 등반의 셈이 앞 판과 같은지), `tools/ui_contract_scan.py`(여는 동안 꼭 있어야 하는 노드 찾기), `tools/vm_check.py`(화면 자료 묶음 `UI.vm`의 값이 게임 자료와 맞는지), `tools/tlib.py`(함께 쓰는 도우미). `ui_contract_scan` 말고는 GitHub에서도 알림용으로 돈다(실패해도 판 내기를 막지 않는다). 지킬 것 목록은 `tools/ui_contract.json`, 알려진 문제는 `tools/*_known.json`(고치면 지운다). 톱니가 줄면 `ui_lint.py --update`로 낮추고 올리지 않는다(다시 정의가 줄면 `layers.py --update-base`)
@@ -46,7 +47,8 @@
 
 1. 고친 내용은 새 덩어리 파일 `game/vX.Y.Z.js`에 쓰거나 해당 파일에서 고친다. 새 파일은 `index.html`의 `game/` 스크립트 줄 맨 뒤(`ui/bridge.js` 앞)에 넣는다.
 2. 새 파일에서 정의한 함수를 앞 파일이 읽는 즉시(파일을 읽는 동안) 부르면 안 된다. 그래야 하면 그 함수를 `game/hoisted.js`로 옮긴다.
-3. 판 번호는 r1부터 「r + 차례 번호」로 적는다(r1 다음은 r2. 5.3.1까지는 숫자 셋이었다). `net.js`의 `APPV`는 10000 + 차례 번호(r1 = 10001)이다. 고칠 곳: `game/core.js`의 `VER`, `net.js`의 `APPV`(함께 하기에서 같은 판인지 보는 숫자), `game/v1.0-1.2.js`의 `PATCH` 맨 위, `CHANGELOG.md`, `README.md` 배지, `sw.js`의 `V`.
+3. 판 번호는 r1부터 「r + 차례 번호」로 적는다(r1 다음은 r2. 5.3.1까지는 숫자 셋이었다). `net.js`의 `APPV`는 10000 + 차례 번호(r1 = 10001)이다. 고칠 곳은 여섯이다: `game/core.js`의 `VER`, `net.js`의 `APPV`(함께 하기에서 같은 판인지 보는 숫자), `game/v1.0-1.2.js`의 `PATCH` 맨 위, `CHANGELOG.md`, `README.md` 배지, `sw.js`의 `V`.
+   - 여섯 곳은 손으로 고치지 않고 `node tools/bump.js rN "[분류] 줄" …`(줄이 많으면 `--from 파일`)로 한 번에 적는다. 같은 판이 이미 있으면 번호는 그대로 두고 그 판 머리 밑에 줄만 더한다(이미 있는 줄은 다시 넣지 않는다). 게임 자료도 다시 뽑고, 다음 커밋 제목(「rN 업데이트 (k)」)을 알려 준다. 인자 없이 돌리면 지금 판 · 다음 커밋 제목만 알려 준다.
    - 패치 노트 초안: 전지무능에서 맡은 일이면 `order_claim` · `work_context`(에테르)의 `patch_draft`에 주인이 미리 쓴 다음 판 패치 노트 줄이 온다. 이 판에 들어간 일에 맞는 줄을 분류 · 문장 그대로 게임 안 패치 내역 · CHANGELOG에 넣고, `work_report`의 `patch_used`에 그 줄 id를 적는다(그 줄은 전지무능에서 「들어감」이 된다).
 4. 파일을 더하거나 빼면 `sw.js`의 `FILES`도 고친다.
 5. 점검: `python tools/smoke.py`. 동작을 바꾸지 않는 정리라면 `--chars 134`의 지문이 그대로여야 한다(1.9.6부터 134명). 4.0.0 리빌딩 동안에는 관문 묶음이 모두 통과해야 한다: 지문 셋(`smoke.py --expect 10afdd215413dd98` · `--chars 40 --n 1 --expect fdd3f966c9b69e25` · `--chars 134 --expect 314812b2fa9b16e3`. 앞 둘은 3.4.1 그대로 · 134명은 r6에서 아서 성휘 · 가나안 암광 · 재림 유클라인 격파랑 동작을 설명대로 고쳐 새 기준) · `node tools/yuhui_check.js` · `node tools/narak_check.js` · `layers.py --check` · `ui_lint.py` · `mp_check.py` · `ui_check.py --quick` · `flow_check.py --quick` · `fight_check.py --quick` · `tower_check.py --quick` · `ui_contract_scan.py --quick --check`. 브라우저를 여는 무거운 도구는 하나씩 돌린다. `bash tools/gate.sh`가 이 묶음을 차례로 돌리고 표로 알려 준다.
@@ -77,6 +79,7 @@
 요청은 대개 `docs/작업요청.md` 양식으로, 게임을 하는 사람의 말로 온다. 파일 이름이나 코드 말은 없다.
 
 1. 어떤 파일을 고칠지는 네가 찾는다. 시작 전에 쉬운 말로 계획(무엇을 · 어느 파일 · 어떻게 확인)을 보이고 "좋아"를 받은 뒤 고친다. 오타 같은 작은 일은 바로 해도 된다.
+   - 전지무능 「맡기기」로 연 세션은 계획을 다시 묻지 않는다: `order_claim`이 준 `mode`가 `go`이면 주인이 전지무능에서 이미 「좋아」를 누른 것이니 바로 고친다. `plan`이면 계획만 세워 `order_update`로 올리고 끝낸다(주인은 전지무능에서 보고 정한다).
 2. 요청이 흐리면 짐작하지 말고 고를 수 있는 질문으로 되묻는다(인터뷰). 「완성 기준」이 비어 있으면 네가 제안하고 확인받는다.
 3. 판 번호 · 점검 · `sw.js` 같은 위의 규칙은 요청에 없어도 지킨다.
 4. 끝나면 증거로 보고한다: `tools/smoke.py` 결과 줄, 직접 열어 본 화면. "됐다"만 말하지 않는다. 코드 설명은 하지 않고 게임에서 무엇이 달라졌는지만 쉬운 말로 적는다.

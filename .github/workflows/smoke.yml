@@ -31,6 +31,8 @@ jobs:
       # 게임 자료(docs/gamedata/)가 지금 코드와 같은지 본다. 다르면 node tools/gamedata.js로 다시 뽑아 함께 올린다
       - name: 점검 6
         run: node tools/gamedata.js --check
+      - name: 점검 7
+        run: node tools/bump.js --check
 
   # 화면 리빌딩 동안의 알림용 점검. 실패해도 위의 점검(판 내기)을 막지 않는다
   screens:

@@ -14,6 +14,7 @@ run(){ local name="$1"; shift; local f="$LOG/$(echo "$name" | tr ' /' '__').txt"
   if [ $c -eq 0 ]; then echo "통과  $(tail -n 1 "$f" | cut -c1-90)"; else echo "실패($c)"; tail -n 12 "$f" | sed 's/^/    /'; fi; }
 # 게임 자료(docs/gamedata/)는 맨 먼저 다시 뽑는다. 바뀌었으면 함께 올린다(자동 점검은 올린 것이 코드와 다르면 막는다)
 run "게임 자료"            node tools/gamedata.js
+run "판 번호"              node tools/bump.js --check
 run "지문 기본"            python3 tools/smoke.py --expect 10afdd215413dd98
 run "유희 카드"            node tools/yuhui_check.js
 run "나락"                 node tools/narak_check.js
