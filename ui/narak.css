@@ -334,3 +334,19 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 .nk-ready .go{flex:0 0 auto;width:auto;min-width:160px;margin:0}
 .nk-spr.big{width:64px;height:64px;border:2px solid var(--line-2);background:var(--bg-0)}
 @media (max-width:520px){ .nk-ready{flex-wrap:wrap} .nk-ready .go{flex:1 1 100%} }
+
+/* 등급 표시(v.0.0.7): 딱지 · 가방 칸의 ◆ · 카드 테 */
+.nk-gr{display:inline-flex;align-items:center;gap:3px;flex:none;padding:1px 6px;font:800 var(--t1) var(--font-body);font-style:normal;line-height:1.3;color:var(--bg-1);background:var(--rc);border:1px solid var(--rc)}
+.nk-gr i{font-style:normal;font-size:.72em;letter-spacing:-1px}
+.nk-gr.r1{background:transparent;color:var(--rc)}
+.nk-opt small .nk-gr{margin-right:2px}
+.nk-pw{color:var(--ink-2)}
+.nk-dex li .nk-gr{align-self:flex-start;margin:1px 0}
+.nk-c.has::after{content:'◆';position:absolute;left:2px;bottom:1px;font-size:8px;line-height:1;letter-spacing:-1px;color:var(--rc);pointer-events:none}
+.nk-c.has.r2::after{content:'◆◆'}.nk-c.has.r3::after{content:'◆◆◆'}.nk-c.has.r4::after{content:'◆◆◆◆'}
+.nk-c.has.r2{background:linear-gradient(160deg,var(--g-seol-a),var(--bg-3))}
+.nk-c.has.r3{background:linear-gradient(160deg,var(--g-seo-a),var(--bg-3));border-width:2px}
+.nk-c.has.r4{background:linear-gradient(160deg,var(--g-jeon-a),var(--bg-3));border-width:2px}
+.nk-opt.r2{border-left-width:4px;background-image:linear-gradient(90deg,var(--g-seol-a),transparent 40%)}
+.nk-opt.r3{border-left-width:5px;background-image:linear-gradient(90deg,var(--g-seo-a),transparent 55%)}
+.nk-opt.r4{border-left-width:6px;background-image:linear-gradient(90deg,var(--g-jeon-a),transparent 70%)}
