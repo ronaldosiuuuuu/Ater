@@ -324,3 +324,13 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 .nk-opt span.nk-fxs{flex-direction:row;flex:0 0 auto}
 .nk-opt span.nk-fx{gap:5px;flex-direction:row;flex:0 1 auto;min-width:0}
 .nk-opt span.nk-cond{display:block}
+
+/* ── 첫 화면(v.0.0.6): 도트 띠 · 출정 카드 ── */
+.nk-hero{display:block;width:100%;max-width:672px;height:auto;aspect-ratio:224/64;margin:0 auto 10px;image-rendering:pixelated;image-rendering:crisp-edges;border:2px solid var(--line-2);background:var(--bg-0)}
+.nk-ready{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px;border:2px solid var(--gold-lo);background:var(--bg-2)}
+.nk-ready>span{flex:1 1 160px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.nk-ready b{font:800 var(--t4) var(--font-display);color:var(--gold)}
+.nk-ready small{font-size:var(--t2);color:var(--ink-2)}
+.nk-ready .go{flex:0 0 auto;width:auto;min-width:160px;margin:0}
+.nk-spr.big{width:64px;height:64px;border:2px solid var(--line-2);background:var(--bg-0)}
+@media (max-width:520px){ .nk-ready{flex-wrap:wrap} .nk-ready .go{flex:1 1 100%} }

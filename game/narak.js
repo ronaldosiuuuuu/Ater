@@ -1,4 +1,4 @@
-/* 떨어지는 나락(4.1.0) 자료와 셈: 유물 300 · 석판 41 · 계열 12(세트 효과 2/4/6/8) · 무기 여덟과 강화(특성 · 제련 트리) · 가방 셈 · 한 판의 흐름(경로 · 보상 · 상점 · 휴식처).
+/* 떨어지는 나락(4.1.0) 자료와 셈: 유물 300 · 석판 41 · 계열 12(세트 효과 2/4/6/8/10/12) · 무기 여덟과 강화(특성 · 제련 트리) · 가방 셈 · 한 판의 흐름(경로 · 보상 · 상점 · 휴식처).
    일곱 구역 × 다섯 층 = 35층. 화면과 떨어진 순수 계산이라 node로도 돈다(tools/narak_check.js). 싸움은 game/narak-sim.js, 화면은 ui/screens/narak.js.
    밸런스는 이 파일의 표만 고친다: 유물 NK.A · 석판 NK.T · 세트 NK.SET · 무기 NK.WP · 구역 NK.ZONE · 수치 NK.N.
    세계관 글(구역 · 계열 · 무기 · 유물의 한 줄)은 초안이며, 이미 세계관에 적힌 낱말만 빌렸다.
@@ -370,13 +370,13 @@ n25|거꾸로 난 비늘|4/2|pierce:2:1,atk:28:22,elite:25:20`);
   tb('t36','꺾쇠 석판',1,[[1,0,1],[0,1,1]]); tb('t37','계단 석판',1,[[1,-1,1],[-1,1,1]]);
   tb('t40','메아리 석판',3,[[0,1,1],[0,2,3]]); tb('t41','성장의 석판',4,[],{cond:'bottom',top:1});
   tb('t38','성좌의 석판',2,mk(O4,2),{fam:'star'}); tb('t39','용의 석판',2,mk(O4,2),{fam:'dragon'});
-  /* 세트 효과: 같은 계열 유물(발동 중인 것)이 2 · 4 · 6 · 8개일 때 */
-  const SET={fire:[[2,{burnx:40}],[4,{boom:80}],[6,{burnx:100,burn:30,aura:30}],[8,{aura:120,burnd:40}]],frost:[[2,{chill:20}],[4,{slowd:35}],[6,{nova:160,novacd:50}],[8,{slowd:50,chill:15,def:8}]],
-    bolt:[[2,{chain:15}],[4,{chainn:2,chaind:20}],[6,{bolt:200,boltcd:50}],[8,{chain:30,chaind:80}]],venom:[[2,{poisonx:40}],[4,{spread:1,poison:5}],[6,{poisonx:100,poison:10}],[8,{toxd:50,poison:12}]],
-    blade:[[2,{crit:10}],[4,{critd:50}],[6,{echo:50,aspd:10}],[8,{crit:15,critd:80}]],guard:[[2,{shield:30}],[4,{def:15}],[6,{shieldatk:40}],[8,{def:10,thorns:300,shield:40}]],
-    life:[[2,{hp:50}],[4,{killheal:3,regen:1}],[6,{revive:1,hp:40}],[8,{hpp:30,regen:3}]],swift:[[2,{mv:12}],[4,{dashcd:30}],[6,{dashhaste:60,dodge:5}],[8,{aspd:30,dashn:1}]],
-    greed:[[2,{gold:30}],[4,{price:25}],[6,{goldatk:3}],[8,{gold:50,luck:4}]],abyss:[[2,{atk:20,hpp:-10}],[4,{lowatk:60}],[6,{exec:12,ls:2}],[8,{lowatk:70,ls:4}]],
-    star:[[2,{skilld:30}],[4,{skillcd:25}],[6,{echo:30,crit:10,skilld:20}],[8,{skilld:80,skillcd:20}]],dragon:[[2,{hp:50}],[4,{elite:40}],[6,{atk:35,area:20}],[8,{atk:30,elite:40}]]};
+  /* 세트 효과: 같은 계열 유물(발동 중인 것)이 2 · 4 · 6 · 8 · 10 · 12개일 때(v.0.0.6에서 10 · 12개 단계를 더했다) */
+  const SET={fire:[[2,{burnx:40}],[4,{boom:80}],[6,{burnx:100,burn:30,aura:30}],[8,{aura:120,burnd:40}],[10,{burn:40,boom:60}],[12,{burnx:100,aura:100,atk:20}]],frost:[[2,{chill:20}],[4,{slowd:35}],[6,{nova:160,novacd:50}],[8,{slowd:50,chill:15,def:8}],[10,{nova:150,slowd:30}],[12,{slowd:60,nova:200,def:10}]],
+    bolt:[[2,{chain:15}],[4,{chainn:2,chaind:20}],[6,{bolt:200,boltcd:50}],[8,{chain:30,chaind:80}],[10,{bolt:150,chainn:1}],[12,{chain:30,chaind:100,boltcd:20}]],venom:[[2,{poisonx:40}],[4,{spread:1,poison:5}],[6,{poisonx:100,poison:10}],[8,{toxd:50,poison:12}],[10,{poison:12,toxd:30}],[12,{poisonx:100,toxd:50,exec:6}]],
+    blade:[[2,{crit:10}],[4,{critd:50}],[6,{echo:50,aspd:10}],[8,{crit:15,critd:80}],[10,{echo:30,aspd:15}],[12,{crit:20,critd:100}]],guard:[[2,{shield:30}],[4,{def:15}],[6,{shieldatk:40}],[8,{def:10,thorns:300,shield:40}],[10,{shield:60,shieldatk:30}],[12,{def:10,thorns:400,revive:1}]],
+    life:[[2,{hp:50}],[4,{killheal:3,regen:1}],[6,{revive:1,hp:40}],[8,{hpp:30,regen:3}],[10,{hp:80,killheal:3}],[12,{hpp:30,regen:4,revive:1}]],swift:[[2,{mv:12}],[4,{dashcd:30}],[6,{dashhaste:60,dodge:5}],[8,{aspd:30,dashn:1}],[10,{mv:10,dashcd:20,dashd:150}],[12,{aspd:30,dashn:1,dodge:10}]],
+    greed:[[2,{gold:30}],[4,{price:25}],[6,{goldatk:3}],[8,{gold:50,luck:4}],[10,{goldatk:2,gold:30}],[12,{luck:5,price:15,atk:25}]],abyss:[[2,{atk:20,hpp:-10}],[4,{lowatk:60}],[6,{exec:12,ls:2}],[8,{lowatk:70,ls:4}],[10,{atk:25,exec:6}],[12,{lowatk:80,ls:4}]],
+    star:[[2,{skilld:30}],[4,{skillcd:25}],[6,{echo:30,crit:10,skilld:20}],[8,{skilld:80,skillcd:20}],[10,{skilld:60,echo:20}],[12,{skilld:100,skillcd:20,crit:10}]],dragon:[[2,{hp:50}],[4,{elite:40}],[6,{atk:35,area:20}],[8,{atk:30,elite:40}],[10,{hp:80,atk:20}],[12,{atk:40,elite:50,area:20}]]};
   /* 무기: 기본 공격과 스킬(sk = [이름, 설명, 쿨타임, 피해, 종류]). 강화는 셋으로 나뉜다.
      특성(up) = 2 · 4 · 6번째 보스 뒤에 셋 중 하나(1 · 3 · 5번째 보스는 유물 고르기를 한 번 더 준다) · 제련 = 모루에서 트리를 따라 세 번(FG) */
   const WP={sword:{n:'무명검',d:'넓게 휩쓰는 근접 무기',lore:'이름은 없어도 날은 서 있다.',dmg:22,cd:.45,range:1.6,arc:1.9,sk:['회전 베기','주변을 한 바퀴 벤다',7,60,'spin'],
