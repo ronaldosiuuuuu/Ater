@@ -12,10 +12,10 @@ for(const t of T) ok(NK.descT(t.id).length>0,'석판 설명 '+t.id);
 for(const f in NK.SET) for(const [n] of NK.SET[f]) ok(NK.descSet(f,n).length>0,'덤 설명 '+f+n);
 /* 가방 셈 */
 { const bag=new Array(30).fill(null); bag[0]={t:'a',id:'k1'}; bag[1]={t:'t',id:'t1'}; bag[2]={t:'a',id:'k2'};
-  let c=NK.calc(bag,12); ok(c.lv[0]===2&&c.lv[2]===2,'받침 석판은 양옆 +1'); ok(c.S.atk===12&&c.S.crit===14,'레벨 2 수치(칼날 덤 +8 포함)'); ok(c.sets.some(s=>s[0]==='blade'&&s[1]===2),'칼날 2개 덤');
+  let c=NK.calc(bag,12); ok(c.lv[0]===2&&c.lv[2]===2,'받침 석판은 양옆 +1'); ok(c.S.atk===NK.valOf(NK.A[bag[0].id],'atk',2)&&c.S.crit===NK.valOf(NK.A[bag[2].id],'crit',2)+NK.SET.blade[0][1].crit,'레벨 2 수치(칼날 2개 세트 포함): '+c.S.atk+' '+c.S.crit); ok(c.sets.some(s=>s[0]==='blade'&&s[1]===2),'칼날 2개 덤');
   bag[1]={t:'t',id:'t15'}; c=NK.calc(bag,12); ok(c.lv[0]===2&&c.lv[2]===2,'기반 석판(맨 윗줄)');
   bag[6]=bag[1]; bag[1]=null; c=NK.calc(bag,12); ok(c.lv[0]===1,'기반 석판은 윗줄이 아니면 꺼진다');
-  bag[6]={t:'t',id:'t24'}; bag[7]={t:'a',id:'f1'}; c=NK.calc(bag,12); ok(c.lv[7]===5&&c.lv[0]===0,'폭군 석판 +4 / -2'); ok(!c.fam.blade||c.fam.blade===1,'꺼진 유물은 계열에서 빠진다'); }
+  bag[6]={t:'t',id:'t24'}; bag[7]={t:'a',id:'f1'}; c=NK.calc(bag,12); ok(c.lv[7]===NK.A.f1.mx&&c.lv[0]===0,'폭군 석판 +4(최대 레벨까지) / -2'); ok(!c.fam.blade||c.fam.blade===1,'꺼진 유물은 계열에서 빠진다'); }
 /* 심도 · 콤보 · 엘리트 특성 */
 { const R0=NK.newRun({},'sword',5),R2=NK.newRun({dep:3,dsel:2},'sword',5),R9=NK.newRun({dep:1,dsel:5},'sword',5); ok(R0.dep===0&&R2.dep===2&&R9.dep===1,'심도는 열린 데까지만');
   R0.floor=11; R2.floor=11; R0.bosses=R2.bosses=2; ok(NK.payout(R2).stone>NK.payout(R0).stone&&NK.payout(R2).coin===NK.payout(R0).coin,'심도는 나락석만 늘린다');
@@ -29,7 +29,7 @@ for(const f in NK.SET) for(const [n] of NK.SET[f]) ok(NK.descSet(f,n).length>0,'
   const n=R2.tray.length; ok(NK.lvPick(R2,0)===''&&R2.phase==='reward'&&R2.tray.length===n+1&&R2.hp>50,'고르면 보관함으로 · 체력 회복 · 보상으로');
   const R3=NK.newRun({},'sword',9); R3.floor=1; R3.room={k:'fight',seed:5}; R3.phase='fight'; R3.hp=50; NK.fought(R3,{win:1,hp:50,xp:NK.lvNeed(1)}); R3.tray=[{t:'a',id:'k1'},{t:'a',id:'k2'},{t:'a',id:'k3'},{t:'a',id:'k4'}]; ok(NK.lvPick(R3,0)!==''&&R3.phase==='lvup','보관함이 차면 못 받는다'); const g=R3.gold; ok(NK.lvSkip(R3)&&R3.gold>g&&R3.phase==='reward','건너뛰면 골드');
   /* 최대 레벨: 석판을 아무리 붙여도 넘지 않는다 */
-  const bag=new Array(30).fill(null); bag[7]={t:'a',id:'s19'}; bag[1]={t:'t',id:'t24',r:1}; bag[6]={t:'t',id:'t13'}; bag[8]={t:'t',id:'t1'}; let c=NK.calc(bag,30); ok(c.lv[7]===NK.A.s19.mx&&c.lv[7]===2,'최대 레벨에서 멈춘다: '+c.lv[7]);
+  const bag=new Array(30).fill(null); bag[7]={t:'a',id:'s19'}; bag[1]={t:'t',id:'t24',r:1}; bag[6]={t:'t',id:'t13'}; bag[8]={t:'t',id:'t1'}; let c=NK.calc(bag,30); ok(c.lv[7]===NK.A.s19.mx&&c.lv[7]===1,'최대 레벨에서 멈춘다: '+c.lv[7]);
   /* 제단 */
   const R4=NK.newRun({},'sword',9); R4.tray=[]; R4.bag[0]={t:'a',id:'k1'}; R4.bag[1]={t:'a',id:'s19',p:1}; R4.floor=5; R4.fg='0'; R4.phase='path'; R4.paths=[{k:'altar'}]; ok(NK.go(R4,0)&&R4.phase==='altar'&&R4.alt===NK.N.altar.n,'제단에 들어선다'); ok(NK.okRun(JSON.parse(JSON.stringify(R4))),'제단 저장');
   ok(NK.enchant(R4,['b',1])!==''&&R4.alt===NK.N.altar.n,'최대 레벨은 못 올린다'); const a0=NK.stats(R4).S.atk; ok(NK.enchant(R4,['b',0])===''&&R4.bag[0].p===1&&NK.stats(R4).lv[0]===2&&NK.stats(R4).S.atk>a0,'제단 +1'); NK.move(R4,['b',0],['b',2]); ok(NK.stats(R4).lv[2]===2,'옮겨도 남는다'); ok(NK.enchant(R4,['b',2])===''&&R4.phase==='path','횟수를 다 쓰면 길로');
@@ -41,6 +41,10 @@ for(const f in NK.SET) for(const [n] of NK.SET[f]) ok(NK.descSet(f,n).length>0,'
   /* 사건: 경험치 · 최대 체력 */
   const R5=NK.newRun({},'sword',9); R5.tray=[]; R5.floor=2; R5.phase='event'; R5.ev='sprout'; const m0=NK.stats(R5).max; ok(NK.choose(R5,0)!==''&&NK.stats(R5).max===m0+15,'최대 체력 +15');
   const R6=NK.newRun({},'sword',9); R6.tray=[]; R6.floor=2; R6.phase='event'; R6.ev='glow'; ok(NK.choose(R6,0)!==''&&R6.phase==='lvup'&&R6.after==='path'&&NK.okRun(JSON.parse(JSON.stringify(R6))),'사건 경험치 → 레벨 업'); ok(NK.lvPick(R6,0)===''&&R6.phase==='path','고르면 길로'); }
+/* 유물 리워크(v.0.0.5): 최대 레벨은 5 이하 · 최대 레벨에 닿으면 각성(효과가 더 붙는다) · 개수 능력치는 각성으로 늘지 않는다 */
+{ for(const a of A){ ok(a.mx<=5,'최대 레벨 절반 '+a.id); for(const k in a.e){ const v1=NK.valOf(a,k,Math.max(1,a.mx-1)),v2=NK.valOf(a,k,a.mx); ok(Number.isFinite(v2)&&(a.e[k][0]<0||v2>=v1),'레벨이 오르면 값이 줄지 않는다 '+a.id+' '+k); } }
+  const a=NK.A.f1; ok(NK.awake(a,a.mx)&&!NK.awake(a,a.mx-1)&&Math.abs(NK.valOf(a,'burn',a.mx)-(a.e.burn[0]+a.e.burn[1]*(a.mx-1))*(1+NK.N.awk/100))<1e-9,'각성 수치');
+  const O=JSON.parse(JSON.stringify(NK.newRun({},'sword',4))); O.bag[0]={t:'a',id:'f1',p:7}; ok(NK.okRun(O)&&O.bag[0].p===NK.A.f1.mx-1,'옛 판의 높은 레벨은 새 최대 레벨에 맞춘다'); }
 /* 제련 트리(v.0.0.4): 무기마다 15종 이상 · 셋 → 둘 → 둘 · 모든 마디의 능력치와 표시가 셈에 있다 · 길마다 싸움이 만들어진다 */
 { let all=0; for(const wp in NK.WP){ const F=NK.FG[wp]; ok(Array.isArray(F)&&F.length===3,'1단계 제련 셋 '+wp); let n=0; const names=new Set();
     const walk=(L,st,pre)=>{ L.forEach((nd,i)=>{ n++; ok(nd.n&&!names.has(nd.n),'제련 이름 겹침 '+wp+' '+nd.n); names.add(nd.n); ok(st===2?nd.c.length===0:nd.c.length>=2,'다음 단계 수 '+nd.n);

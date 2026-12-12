@@ -293,3 +293,34 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 .nk-spr.wp{width:40px;height:40px;margin-bottom:6px}
 .nk-fgo .nk-gl{width:56px;height:56px}
 .nk-wpn{display:inline-flex;align-items:center}
+
+/* ── 가독성(v.0.0.5): 효과는 이름 · 값 칩으로, 값은 굵고 밝게. 카드 글자를 한 단계 키운다 ── */
+.nk-fxs{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:3px}
+.nk-fx{display:inline-flex;align-items:baseline;gap:5px;padding:2px 7px;background:var(--bg-1);border-left:2px solid var(--line-2);font-size:var(--t2);line-height:1.45;color:var(--ink-2)}
+.nk-fx i{font-style:normal}
+.nk-fx i u{margin-left:3px;text-decoration:none;font-size:var(--t1);color:var(--ink-4)}
+.nk-fx b{font:800 var(--t3) var(--font-body);color:var(--gold-hi);white-space:nowrap}
+.nk-fx b.neg{color:var(--danger)}
+.nk-fx.txt{color:var(--ink-1)}
+.nk-cond{display:block;margin-top:3px;padding:2px 7px;font-size:var(--t1);color:var(--warn);border-left:2px solid var(--warn)}
+.nk-opt b{font-size:var(--t3)}
+.nk-opt p{font-size:var(--t2)}
+.nk-opt.sold .nk-fx b{color:var(--ink-3)}
+.nk-awk{color:var(--gold)!important;font-weight:800}
+.nk-info p.nk-nx em,.nk-setl p em{display:inline-block;margin-right:6px;padding:0 6px;font-style:normal;font-size:var(--t1);color:var(--ink-3);border:1px solid var(--line-2)}
+.nk-info p.nk-nx.nk-mxl em{color:var(--gold);border-color:var(--gold-lo)}
+.nk-info p.nk-nx .nk-fxs,.nk-setl p .nk-fxs{display:inline-flex;margin-top:0;vertical-align:middle}
+.nk-info p.nk-nx .nk-fx b{font-size:var(--t2);color:var(--ink-2)}
+.nk-setl p{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:var(--t2)}
+.nk-setl p>u{margin-left:6px;padding:0 6px;text-decoration:none;font-size:var(--t1);color:var(--bg-0);background:var(--ok)}
+.nk-setl p:not(.on) .nk-fx{opacity:.55}
+.nk-setl p.on em{color:var(--ok);border-color:var(--ok)}
+.nk-st li .nk-fxs{margin-top:0}
+.nk-fgl small .nk-fxs,.nk-dex small .nk-fxs{margin-top:2px}
+.nk-fgl small .nk-fx b,.nk-dex small .nk-fx b{font-size:var(--t2)}
+.nk-lv{font-size:11px}
+/* 넓은 화면: 고른 유물의 정보 칸이 가방 밑으로 밀려 안 보이던 것 → 가방 단의 아래에 붙여 둔다 */
+@media (min-width:900px){ .nk-colB .nk-info{position:sticky;bottom:0;z-index:2;box-shadow:0 -6px 0 var(--bg-1)} }
+.nk-opt span.nk-fxs{flex-direction:row;flex:0 0 auto}
+.nk-opt span.nk-fx{gap:5px;flex-direction:row;flex:0 1 auto;min-width:0}
+.nk-opt span.nk-cond{display:block}

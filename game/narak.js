@@ -4,11 +4,11 @@
    세계관 글(구역 · 계열 · 무기 · 유물의 한 줄)은 초안이며, 이미 세계관에 적힌 낱말만 빌렸다.
    난수는 판마다의 씨앗(R.rs)으로 돌린다(싸움 셈의 Math.random과 섞이지 않는다). */
 const NK=(()=>{ 'use strict';
-  const N={ W:6,H:7,open0:24,bossCell:2,tray:4,floors:35,chap:5,zones:7,lvMax:9,
+  const N={ W:6,H:7,open0:24,bossCell:2,tray:4,floors:35,chap:5,zones:7,lvMax:5,awk:25,
     hp:100,heal:{boss:.3,rest:.4,potion:.3},pot:{max:3,start:1},
     depth:{max:5,hp:[0,25,50,80,115,155],dmg:[0,12,24,38,54,72],stone:[0,30,60,95,135,180],elite:3},   /* 심도: 단계별 적 체력% · 적 피해% · 나락석% · 3단계부터는 일반 방의 마지막 웨이브에도 엘리트가 나온다. 완주하면 다음 단계가 열린다 */
     lv:{base:45,step:45,heal:.05,up:1},   /* 레벨: 다음 레벨까지 경험치 = 45 + 45 × (레벨 - 1) · 오르면 유물 · 석판 셋 가운데 하나(등급 덤 1) · 고르면 체력 5% 회복 */
-    mx:[0,8,7,6,5],   /* 유물 최대 레벨: 등급마다의 기본값(유물 줄에 「등급/최대」로 적힌 것은 그 값) */
+    mx:[0,4,4,3,3],   /* 유물 최대 레벨: 등급마다의 기본값(유물 줄에 「등급/최대」로 적힌 것은 그 값). v.0.0.5에서 절반으로 줄이고 레벨당 값을 두 배로 올렸다 · 최대 레벨에 닿으면 각성: 효과 +awk%(개수 능력치 · 깎는 값 · 최대 레벨 1은 빼고) */
     altar:{n:2,from:3,w:13},   /* 강화 제단: 한 번 들르면 유물 둘의 레벨을 +1(석판 없이도 남는다) · 3층부터 나온다 */
     dash:{n:2,re:1.4},   /* 대시: 기본 2회 · 한 칸이 다시 차는 데 1.4초(대시 쿨타임 감소가 줄인다) */
     combo:{per:.4,max:20,t:2.5},   /* 콤보: 한 대마다 피해 +0.4%(최대 +20%) · 2.5초 동안 못 치거나 맞으면 끊긴다 */
@@ -54,306 +54,306 @@ const NK=(()=>{ 'use strict';
   const ACOND={top:'맨 윗줄에 놓아야 발동한다',bottom:'열린 칸의 맨 아랫줄에 놓아야 발동한다',edge:'맨 왼쪽이나 맨 오른쪽 세로줄에 놓아야 발동한다',inner:'가장자리가 아닌 안쪽 칸에 놓아야 발동한다',corner:'열린 가방의 네 귀퉁이 중 한 곳에 놓아야 발동한다',lone:'상하좌우에 다른 유물이 없어야 발동한다'};
   /* 유물 한 줄: 번호|이름|등급|능력치:1레벨:레벨당|서사 한 줄(없어도 된다) */
   const pA=(fam,s)=>{ for(const ln of s.trim().split('\n')){ const [id,nm,r0,e,lore,cond]=ln.trim().split('|'),[r,mx0]=r0.split('/'); const ef={}; for(const x of e.split(',')){ const [k,b,p]=x.split(':'); ef[k]=[+b,+p]; if(!ST[k]) throw new Error('모르는 능력치 '+k); } A[id]={id,n:nm,f:fam,r:+r,mx:Math.max(1,Math.min(N.lvMax,+mx0||N.mx[+r])),e:ef,lore:lore||'',cond:cond||'',u:(+r===4||!!cond||Object.keys(ef).some(k=>UK[k]))?1:0}; if(cond&&!ACOND[cond]) throw new Error('모르는 자리 조건 '+cond); } };
-  pA('fire',`f1|잔불 조각|1|burn:20:10
-f2|그을린 부싯돌|1|atk:6:3,burn:8:4
-f3|숯 목걸이|1|burnd:10:5
-f4|불씨 주머니|1|aura:12:6
-f5|재 묻은 장갑|1|atk:8:4
-f6|화덕의 심장|2|burn:30:15,area:6:3
-f7|용암 구슬|2|boom:30:15
-f8|불꽃 고리|2|aura:25:12
-f9|타오르는 깃털|2|burnd:18:8,aspd:5:2
-f10|화염의 문장|3|burn:45:20,boom:25:10
-f11|태양의 파편|3|atk:14:7,aura:30:15
-f12|꺼지지 않는 불꽃|4|burn:60:30,burnd:25:12,boom:40:15|태울 것이 없어도 탄다. 누가 처음 붙였는지는 아무도 모른다.
-f13|식은 화산의 심지|2|burn:20:10,burnd:10:5
-f14|마탑의 화염식|3|burn:35:16,skilld:15:8|마법의 진리를 파헤치던 자들이 불에 대해 적어 둔 것. 절반은 타서 없다.
-f15|불쏘시개|1/8|burn:14:7,aspd:3:1.5
-f16|달군 쇠못|1/7|atk:5:2.5,burnd:6:3
-f17|화로 재|1/6|aura:8:4,def:2:1
-f18|불티 망토|2/6|aura:18:9,mv:4:2
-f19|녹은 쇳물|2/6|burn:24:12,boom:15:8
-f20|터지는 숯|2/5|boom:40:20
-f21|불길의 인장|3/5|burnd:25:12,elite:10:5
-f22|잿더미의 왕관|4/4|burn:50:25,aura:40:18,fullatk:15:6
-f23|가마 밑불|2/6|burn:40:18,aura:22:10||bottom
-f24|부지깽이|1/8|burn:16:8,crit:2:1
-f25|꺼진 줄 알았던 불씨|4/4|revive:1:0,burn:40:20,aura:30:14`);
-  pA('frost',`r1|서릿발 조각|1|chill:10:4
-r2|얼음 송곳|1|slowd:10:5
-r3|눈꽃 장식|1|nova:40:20
-r4|차가운 숨결|1|chill:6:3,def:3:1.5
-r5|성에 낀 방울|1|chill:6:3
-r6|빙하의 핵|2|nova:70:35
-r7|겨울 외투|2|def:6:3,chill:8:3
-r8|얼어붙은 눈물|2|slowd:18:9
-r9|북풍의 뿔피리|2|chill:14:5,area:6:3
-r10|만년설의 왕관|3|nova:100:50,slowd:15:8
-r11|만년빙 조각|3|atk:12:6,chill:15:5
-r12|끝나지 않는 겨울|4|nova:150:70,chill:20:6,slowd:25:10|봄을 기다리던 사람들은 결국 기다리는 법을 잊었다.
-r13|얼어붙은 종|2|nova:55:28,chill:6:3
-r14|녹지 않는 고드름|3|slowd:22:10,crit:5:2.5
-r15|언 물방울|1/8|chill:5:2.5,regen:0.3:0.15
-r16|서리 낀 장갑|1/7|atk:5:2.5,slowd:6:3
-r17|눈 뭉치|1/6|nova:30:15,area:3:1.5
-r18|얼음 거울|2/6|dodge:4:2,chill:8:3
-r19|살얼음 방패|2/6|shield:20:10,chill:8:3
-r20|눈보라 병|2/5|nova:60:30,novacd:6:3
-r21|서리 문장|3/5|slowd:20:9,elite:10:5
-r22|한겨울의 숨|4/4|nova:130:60,novacd:15:5,def:8:3
-r23|처마 고드름|2/6|chill:18:7,slowd:22:10||top
-r24|성에 낀 유리|1/8|chill:8:3,def:2:1
-r25|만년설의 심장|4/4|nova:150:60,chill:20:6,slowd:25:10`);
-  pA('bolt',`b1|정전기 털뭉치|1|chain:8:4
-b2|구리 바늘|1|chaind:15:8
-b3|번쩍이는 돌|1|bolt:50:25
-b4|천둥 방울|1|aspd:6:3
-b5|축전 구슬|1|chain:5:3,aspd:4:2
-b6|뇌운 조각|2|bolt:90:45
-b7|번개 사슬|2|chain:14:6,chaind:10:5
-b8|피뢰침|2|crit:5:2.5,chaind:15:8
-b9|폭풍의 눈|2|aspd:10:5
-b10|벼락 박힌 못|3|bolt:140:70,chain:10:5
-b11|벼락 맞은 심장|3|chaind:35:15,aspd:8:4
-b12|하늘을 가르는 창|4|bolt:220:100,chain:20:8,chaind:30:12|던진 자리에서 하늘 끝까지, 벼락이 창보다 먼저 닿는다.
-b13|폭풍의 깃털|2|chain:10:5,mv:4:2|폭풍 한가운데서 뽑아 온 깃털.
-b14|벼락 맞은 창날|3|bolt:110:55,crit:5:2.5
-b15|찌릿한 조약돌|1/8|chain:6:3,crit:2:1
-b16|구리 반지|1/7|aspd:4:2,chaind:8:4
-b17|번개 무늬 천|1/6|bolt:40:20,mv:2:1
-b18|먹구름 병|2/6|bolt:70:35,boltcd:6:3
-b19|갈라진 피뢰침|2/6|chain:10:5,echo:4:2
-b20|감전 장갑|2/5|chaind:20:10,atk:6:3
-b21|뇌성의 북|3/5|bolt:120:55,boltcd:10:4
-b22|마른하늘의 벼락|4/4|chain:18:7,chainn:1:0,bolt:160:70
-b23|지붕 위 벼락받이|3/5|bolt:150:60,boltcd:12:5||top
-b24|감긴 구리선|1/8|chain:8:3,aspd:3:1.5
-b25|뇌운의 눈|4/4|chainn:2:0,chain:20:8,chaind:40:18`);
-  pA('venom',`v1|독샘|1|poison:6:3
-v2|썩은 이빨|1|poison:4:2,atk:4:2
-v3|독버섯 포자|1|toxd:10:5
-v4|뱀 허물|1|dodge:3:1.5
-v5|늪의 진흙|1|poison:5:2.5,chill:4:2
-v6|맹독 주머니|2|poison:10:5
-v7|전갈 꼬리|2|poison:7:3,crit:4:2
-v8|역병 향로|2|poisonx:15:8,poison:6:3
-v9|거미줄 망토|2|toxd:18:9
-v10|늪뱀의 송곳니|3|poison:14:7,echo:8:4
-v11|부패의 성배|3|toxd:25:12,ls:2:1
-v12|만독의 근원|4|poison:22:10,toxd:30:12,exec:4:1|모든 독은 여기서 한 방울씩 덜어 간 것이다.
-v13|수해의 덩굴|2|poison:8:4,chill:6:3|한번 감긴 것은 풀려난 적이 없다.
-v14|소모라의 독주|3|poison:12:6,toxd:15:8|뒷골목에서는 술잔을 남에게 맡기지 않는다.
-v15|쓴 뿌리|1/8|poison:4:2,regen:0.3:0.15
-v16|녹슨 바늘|1/7|poison:5:2.5,aspd:3:1.5
-v17|독 안개 병|1/6|toxd:8:4,area:3:1.5
-v18|썩은 붕대|2/6|poison:8:4,ls:1:0.5
-v19|두꺼비 기름|2/6|poisonx:12:6,dodge:3:1.5
-v20|독침 통|2/5|poison:9:4,echo:5:2.5
-v21|역병 의사의 가면|3/5|toxd:22:10,def:5:2
-v22|마르지 않는 독|4/4|poison:18:8,poisonx:30:12,killheal:1.5:0.5
-v23|구석의 독버섯|2/6|poison:14:6,toxd:20:9||corner
-v24|말린 독버섯|1/8|poison:6:3,ls:0.5:0.2
-v25|역병이 피는 향로|4/4|spread:1:0,poison:16:7,toxd:25:10`);
-  pA('blade',`k1|숫돌|1|atk:8:4
-k2|날 선 파편|1|crit:4:2
-k3|무딘 단도|1|critd:15:8
-k4|가죽 손잡이|1|aspd:5:2.5
-k5|쇠 징|1|atk:5:2.5,crit:2:1
-k6|잘 벼린 날|2|atk:14:7
-k7|암살자의 표식|2|crit:7:3.5
-k8|처형인의 도끼날|2|critd:28:14
-k9|회전하는 검|2/4|orbit:1:0.5,orbd:20:10
-k10|검무의 고리|3/4|orbit:2:0.5,orbd:30:15
-k11|피 묻은 깃발|3|atk:18:9,echo:8:4
-k12|천 개의 칼날|4/4|orbit:3:1,crit:10:4,critd:40:15|멈추지 않는 자의 검 끝에는 언제나 바람이 먼저 닿는다.
-k13|천검문의 숫돌|3|atk:14:7,crit:6:3|모든 검수가 선망하는 명가에서는 검보다 숫돌을 먼저 쥐여 준다.
-k14|이름 없는 검의 조각|2|critd:22:11,aspd:4:2|이름은 얻지 못했어도 벤 것의 수는 뒤지지 않는다.
-k15|이 빠진 칼|1/8|atk:6:3,echo:3:1.5
-k16|칼집 끈|1/7|aspd:4:2,crit:2:1
-k17|부러진 창날|1/6|critd:12:6,elite:5:2.5
-k18|쌍날 도끼|2/6|atk:10:5,area:6:3
-k19|맴도는 단검|2/4|orbit:1:0.34,orbd:15:10
-k20|결투자의 장갑|2/5|crit:6:3,fullatk:8:4
-k21|피 고랑|3/5|critd:30:14,ls:1.5:0.7
-k22|검의 무덤|4/4|atk:24:10,echo:14:6,orbit:1:0.34
-k23|칼집 끝 장식|2/6|crit:10:4,critd:30:12||edge
-k24|거친 숫돌|1/8|atk:6:3,crit:3:1.5
-k25|천 번 벼린 날|4/4|orbit:2:0.5,orbd:40:18,critd:40:16`);
-  pA('guard',`g1|나무 방패|1|shield:15:8
-g2|가시 박힌 판금|1|thorns:40:20
-g3|쇠 미늘|1|def:4:2
-g4|두꺼운 가죽|1|hp:20:10
-g5|방패 끈|1|shield:10:5,def:2:1
-g6|강철 흉갑|2|def:7:3.5
-g7|가시 갑옷|2|thorns:80:40,def:3:1.5
-g8|수호의 부적|2|shield:30:15
-g9|성벽 조각|2|hp:35:18,def:3:1.5
-g10|불굴의 문장|3|def:10:4,shield:30:15
-g11|반격의 거울|3|thorns:150:70,crit:4:2
-g12|무너지지 않는 성벽|4|def:14:5,shield:60:25,hp:50:20|움직이지 않는 것은 무너지지 않는다.
-g13|철혈 기사의 투구|3|def:8:4,hp:40:20|옛 기사단의 이름을 걸고 쓰던 투구. 사자의 용맹, 올빼미의 지혜, 기사의 심장.
-g14|별철 조각|2|shield:25:12,thorns:40:20|시련의 별이 든 방패와 같은 쇠.
-g15|낡은 투구|1/8|hp:15:8,def:2:1
-g16|덧댄 가죽|1/7|shield:12:6,hp:10:5
-g17|가시 팔찌|1/6|thorns:30:15,atk:3:1.5
-g18|버팀목|2/6|def:5:2.5,regen:0.5:0.25
-g19|방패 징|2/6|shield:22:11,shieldatk:6:3
-g20|쇠사슬 갑옷|2/5|def:6:3,thorns:50:25
-g21|파수꾼의 등불|3/5|shield:35:16,dodge:4:2
-g22|마지막 보루|4/3|def:12:5,revive:1:0,shield:40:20
-g23|주춧돌|3/5|def:12:4,shield:50:22||bottom
-g24|기운 방패끈|1/8|def:3:1.2,hp:15:8
-g25|무너지지 않는 벽|4/4|def:14:5,thorns:200:90,shield:50:25`);
-  pA('life',`l1|말린 약초|1|regen:0.6:0.3
-l2|붉은 열매|1|hp:25:12
-l3|작은 성배|1|ls:1.5:0.8
-l4|낡은 붕대|1|killheal:1:0.5
-l5|이슬 병|1|hp:15:8,regen:0.3:0.2
-l6|세계수의 잎|2|regen:1.2:0.6|으스러진 나무에서 떨어진 잎. 아직 푸르다.
-l7|거인의 심장|2|hp:50:25
-l8|흡혈 송곳니|2|ls:3:1.5
-l9|수확의 낫|2|killheal:2:1,atk:5:2.5
-l10|생명의 샘|3|regen:2:1,hpp:8:4
-l11|붉은 달|3|ls:4:2,lowatk:15:8
-l12|꺼지지 않는 깃털|4/3|revive:1:0,hpp:15:6,regen:1.5:0.8|멈춘 심장이 다시 뛴다. 단 한 번, 그 한 번이 전부를 뒤집는다.
-l13|세계수의 수액|3|regen:1.6:0.8,killheal:1.5:0.8|위대한 나무는 마지막까지 품은 것을 놓지 않았다.
-l14|알리샤르 한 방울|2|hpp:5:2.5,regen:0.6:0.3|재능을 여는 비약. 한 방울로는 기운만 조금 돋는다.
-l15|마른 빵|1/8|hp:18:9
-l16|박하 잎|1/7|regen:0.5:0.25,mv:2:1
-l17|작은 심장|1/6|hpp:3:1.5,killheal:0.5:0.25
-l18|따뜻한 수프|2/6|hp:30:15,regen:0.6:0.3
-l19|붉은 실|2/6|ls:2:1,hp:15:8
-l20|새살 연고|2/5|regen:1:0.5,def:3:1.5
-l21|두 번째 숨|3/5|killheal:2:1,hpp:6:3
-l22|세계수의 씨앗|4/4|hpp:12:5,regen:2:0.8,fullatk:12:5
-l23|뿌리 깊은 싹|2/6|hp:60:25,regen:1.5:0.6||bottom
-l24|마른 열매|1/8|hp:25:12,killheal:0.5:0.25
-l25|마르지 않는 옹이|4/4|revive:1:0,hpp:15:5,regen:2.5:1`);
-  pA('swift',`s1|가벼운 신발|1|mv:6:3
-s2|바람 깃털|1|dashcd:8:4
-s3|감긴 태엽|1|aspd:6:3
-s4|날랜 손목띠|1|aspd:4:2,mv:3:1.5
-s5|잔상 가루|1|dodge:3:1.5
-s6|질풍의 장화|2|mv:10:5,dashcd:6:3
-s7|칼바람|2|dashd:80:40
-s8|시계 톱니|2|skillcd:8:4
-s9|쾌속의 고리|2|aspd:11:5
-s10|그림자 걸음|3|dodge:7:3,dashd:80:40|벤 것은 그림자였고, 그림자가 베어 온 것은 진짜였다.
-s11|멈춘 초침|3|skillcd:14:6,skilld:20:10
-s12|반 박자 빠른 걸음|4|aspd:18:8,mv:12:5,dashcd:15:6|세상이 알아차리기 전에 이미 지나가 있다.
-s13|하겔의 바람 매듭|2|mv:8:4,dodge:3:1.5|초원의 바람을 묶어 두었다는 매듭. 먼 길을 떠나는 이가 지닌다.
-s14|빈 에스툼 병|3|aspd:14:6,dashcd:8:4|제국이 법으로 관리하는 각성제. 병에 남은 냄새만으로도 손이 빨라진다.
-s15|닳은 밑창|1/8|mv:4:2,dodge:2:1
-s16|휘파람|1/7|dashcd:6:3,aspd:3:1.5
-s17|가벼운 망토|1/6|dodge:3:1.5,dashd:30:15
-s18|바람개비|2/6|aspd:8:4,mv:4:2
-s19|잔걸음 부적|2/2|dashn:1:1,dashcd:5:5
-s20|미끄러운 기름|2/5|dashcd:10:5,dashd:50:25
-s21|먼저 뽑은 칼|3/5|dashhaste:20:10,crit:5:2.5
-s22|바람보다 앞선 발|4/3|dashn:1:0.5,mv:10:4,dodge:6:3
-s23|바람길 깃발|2/6|aspd:14:6,mv:10:4||edge
-s24|가벼운 신발끈|1/8|mv:5:2,aspd:3:1.5
-s25|돌풍의 발걸음|4/4|dashn:1:0.5,dashd:120:50,dashhaste:30:12`);
-  pA('greed',`d1|낡은 동전|1|gold:12:6
-d2|네잎클로버|1/6|luck:1:0.5
-d3|찢어진 지갑|1|gold:8:4,atk:4:2
-d4|장물|1|elite:8:4
-d5|깨진 주사위|1|luck:0.5:0.5,crit:2:1
-d6|황금 저울|2|gold:22:10
-d7|상인의 반지|2|price:8:4
-d8|현상금 명부|2|elite:16:8
-d9|행운의 토끼발|2|luck:2:1,dodge:2:1
-d10|황금 송아지|3|gold:35:15,goldatk:1:0.5
-d11|도박사의 패|3|crit:8:4,critd:20:10,luck:1:0.5|소모라의 도박장에서 지갑과 함께 털려 나온 패.
-d12|왕의 금고|4|gold:50:20,goldatk:2:1,price:10:4|무한은 나누어도 무한이다. 그러니 욕심에도 끝이 없다.
-d13|소모라의 위조 금화|2|gold:18:9,luck:1:0.5|죄악의 도시에서는 가짜도 돈 노릇을 한다.
-d14|판테온의 헌금함|3|gold:28:12,price:6:3|전설들의 성소에 바쳐진 것. 누가 들고 내려왔는지는 묻지 않는다.
-d15|구멍 난 주머니|1/8|gold:10:5,mv:2:1
-d16|가짜 보석|1/7|price:4:2,luck:0.5:0.25
-d17|전당표|1/6|gold:8:4,elite:5:2.5
-d18|금박 단추|2/6|goldatk:0.6:0.3,gold:10:5
-d19|흥정꾼의 혀|2/5|price:7:3.5,gold:10:5
-d20|눈먼 돈|2/6|gold:20:10,crit:3:1.5
-d21|금고 열쇠|3/5|luck:2:1,price:6:3
-d22|소모라의 장부|4/4|gold:40:16,elite:20:8,luck:2:1
-d23|금고 속 금괴|3/5|gold:45:18,goldatk:1.5:0.5||inner
-d24|닳은 동전|1/8|gold:10:5,luck:0.5:0.25
-d25|금화 더미|4/4|goldatk:2:0.6,gold:35:14,price:10:4`);
-  pA('abyss',`a1|금 간 가면|1|atk:12:5,hp:-10:-5
-a2|검은 눈물|1|lowatk:12:6
-a3|속삭이는 뼈|1|exec:3:1
-a4|저주받은 못|1|critd:22:10,def:-3:-1
-a5|텅 빈 눈|1|lowatk:10:5
-a6|나락의 파편|2|atk:20:9,hp:-15:-6
-a7|굶주린 입|2|ls:2.5:1.2,lowatk:10:5|삼킨 것들이 살이 되고 뼈가 된다. 허기는 끝내 채워지지 않는다.
-a8|사신의 낫자루|2|exec:5:1.5
-a9|금서|2/5|skilld:30:15,skillcd:-5:0
-a10|무저갱의 심장|3|atk:28:12,def:-6:-2
-a11|죽음의 시계|3|lowatk:30:14,exec:4:1
-a12|끝없는 추락|4|atk:40:16,critd:40:16,hpp:-15:-3|바닥이 있다고 믿는 동안에만 떨어지는 것이 두렵다.
-a13|첨병의 눈|3|exec:5:1.5,elite:15:8|이계에서 가장 먼저 건너온 것들은 강자를 먹잇감으로 본다.
-a14|밤의 석류석 가루|2|lowatk:16:8,ls:1.5:0.8|밤의 석류석 왕관에서 떨어져 나온 가루. 명계의 빛이 어려 있다.
-a15|갈라진 손톱|1/8|atk:9:4,def:-2:-1
-a16|굶주림|1/7|ls:1.5:0.7,hp:-8:-4
-a17|빈 맹세|1/6|lowatk:9:4.5,critd:8:4
-a18|가라앉는 돌|2/6|atk:16:7,mv:-3:-1
-a19|피로 쓴 글|2/6|skilld:22:11,hp:-12:-5
-a20|밑 빠진 잔|2/5|ls:3:1.2,def:-4:-1.5
-a21|되돌아오지 않는 메아리|3/5|lowatk:24:11,echo:6:3
-a22|바닥 없는 바닥|4/4|atk:34:14,exec:5:1.5,hpp:-12:-3
-a23|외딴 제단|3/5|atk:30:12,lowatk:25:10||lone
-a24|깨진 거울 조각|1/8|atk:8:4,hpp:-3:-1
-a25|끝없는 구덩이|4/4|exec:6:1.5,lowatk:35:14,ls:2:0.8`);
-  pA('star',`c1|별가루|1|skilld:12:6
-c2|금 간 망원경|1|range:8:4,crit:2:1
-c3|점성술사의 분필|1|skillcd:5:2.5
-c4|길잡이 별|1/6|luck:1:0.5
-c5|빛바랜 성도|1|skilld:8:4,luck:0.5:0.5
-c6|별을 가리키는 바늘|2|crit:6:3,range:6:3|바늘은 북쪽이 아니라 별을 가리킨다.
-c7|유성 조각|2|skilld:25:12
-c8|쌍둥이 별|2/3|proj:1:0.5
-c9|별빛 실타래|2|skillcd:9:4,aspd:4:2
-c10|운명의 별 조각|3|luck:2:1,echo:8:4|끝내 움켜쥔 자는 잠시 다른 그릇이 된다.
-c11|하늘에 오른 이름|3|skilld:35:15,crit:5:2.5
-c12|식지 않은 별|3|skillcd:12:5,skilld:15:8
-c13|성좌의 빈자리|4/3|skilld:50:20,skillcd:15:5,proj:1:0.5|누군가 떨어진 자리. 아직 아무도 채우지 못했다.
-c14|떨어진 별의 심장|4|crit:10:4,echo:15:6,luck:2:1|하늘에서는 식었어도 손안에서는 여전히 뜨겁다.
-c15|별 모양 조약돌|1/8|skilld:9:4.5,crit:2:1
-c16|밤눈|1/7|range:6:3,luck:0.5:0.25
-c17|깨진 렌즈|1/6|skillcd:4:2,range:4:2
-c18|별자리 부채|2/6|skilld:18:9,area:4:2
-c19|꿰뚫는 별빛|2/3|pierce:1:1,range:5:2.5
-c20|새벽별|2/5|skillcd:8:4,fullatk:8:4
-c21|겹쳐 뜬 별|3/3|proj:1:0.5,skilld:15:8
-c22|밤하늘의 지도|4/4|skilld:40:18,skillcd:12:5,echo:10:4
-c23|천장의 별자리|3/5|skilld:45:20,skillcd:10:4||top
-c24|별가루 한 줌|1/8|skilld:10:5,crit:2:1
-c25|식지 않은 유성|4/4|echo:18:7,skilld:50:20,skillcd:10:4`);
-  pA('dragon',`n1|아룡의 비늘 조각|1|hp:18:9,def:2:1
-n2|그을린 발톱|1|atk:7:3.5
-n3|용의 숨결 자국|1|aura:10:5
-n4|깨진 알껍데기|1|hp:22:11
-n5|용기사의 안장 끈|1|elite:8:4
-n6|아룡의 이빨 파편|2|atk:12:6,elite:8:4
-n7|용골 갑주|2|hp:40:20,thorns:40:20
-n8|식지 않는 비늘|2|aura:22:11,def:3:1.5
-n9|포효가 밴 뿔|2|area:10:5,atk:6:3
-n10|사룡의 눈|3|elite:25:12,crit:5:2.5
-n11|용의 고동|3|fullatk:22:10,hpp:6:3|초원의 고동과 용의 고동이 한 가슴에서 함께 뛴다.
-n12|용기사의 창끝|3|atk:16:8,area:8:4
-n13|진룡의 역린|4|atk:30:12,elite:30:12,hpp:10:4|신성을 지닌 용의 비늘 가운데 단 하나, 거꾸로 난 것.
-n14|하늘을 덮던 날개|4|area:20:8,aura:40:18,hp:60:25|날개가 접힌 뒤에야 사람들은 하늘이 그렇게 넓었다는 것을 알았다.
-n15|비늘 가루|1/8|def:2:1,atk:4:2
-n16|부러진 뿔|1/7|area:5:2.5,hp:10:5
-n17|용의 그을음|1/6|aura:8:4,burn:8:4
-n18|아룡의 힘줄|2/6|atk:10:5,aspd:4:2
-n19|용기사의 박차|2/5|mv:6:3,elite:10:5
-n20|불 뿜는 턱뼈|2/6|aura:18:9,area:6:3
-n21|사룡의 발톱|3/5|atk:18:8,critd:18:9
-n22|진룡의 심장|4/4|hpp:14:5,fullatk:20:8,elite:20:8
-n23|용의 둥지알|3/5|atk:20:8,elite:22:9,hpp:8:3||inner
-n24|닳은 발톱|1/8|atk:6:3,elite:5:2.5
-n25|거꾸로 난 비늘|4/4|pierce:2:0.5,atk:28:11,elite:25:10`);
+  pA('fire',`f1|잔불 조각|1|burn:20:20
+f2|그을린 부싯돌|1|atk:6:6,burn:8:8
+f3|숯 목걸이|1|burnd:10:10
+f4|불씨 주머니|1|aura:12:12
+f5|재 묻은 장갑|1|atk:8:8
+f6|화덕의 심장|2|burn:30:30,area:6:6
+f7|용암 구슬|2|boom:30:30
+f8|불꽃 고리|2|aura:25:24
+f9|타오르는 깃털|2|burnd:18:16,aspd:5:4
+f10|화염의 문장|3|burn:45:40,boom:25:20
+f11|태양의 파편|3|atk:14:14,aura:30:30
+f12|꺼지지 않는 불꽃|4|burn:60:60,burnd:25:24,boom:40:30|태울 것이 없어도 탄다. 누가 처음 붙였는지는 아무도 모른다.
+f13|식은 화산의 심지|2|burn:20:20,burnd:10:10
+f14|마탑의 화염식|3|burn:35:32,skilld:15:16|마법의 진리를 파헤치던 자들이 불에 대해 적어 둔 것. 절반은 타서 없다.
+f15|불쏘시개|1/4|burn:14:14,aspd:3:3
+f16|달군 쇠못|1/4|atk:5:5,burnd:6:6
+f17|화로 재|1/3|aura:8:8,def:2:2
+f18|불티 망토|2/3|aura:18:18,mv:4:4
+f19|녹은 쇳물|2/3|burn:24:24,boom:15:16
+f20|터지는 숯|2/3|boom:40:40
+f21|불길의 인장|3/3|burnd:25:24,elite:10:10
+f22|잿더미의 왕관|4/2|burn:50:50,aura:40:36,fullatk:15:12
+f23|가마 밑불|2/3|burn:40:36,aura:22:20||bottom
+f24|부지깽이|1/4|burn:16:16,crit:2:2
+f25|꺼진 줄 알았던 불씨|4/2|revive:1:0,burn:40:40,aura:30:28`);
+  pA('frost',`r1|서릿발 조각|1|chill:10:8
+r2|얼음 송곳|1|slowd:10:10
+r3|눈꽃 장식|1|nova:40:40
+r4|차가운 숨결|1|chill:6:6,def:3:3
+r5|성에 낀 방울|1|chill:6:6
+r6|빙하의 핵|2|nova:70:70
+r7|겨울 외투|2|def:6:6,chill:8:6
+r8|얼어붙은 눈물|2|slowd:18:18
+r9|북풍의 뿔피리|2|chill:14:10,area:6:6
+r10|만년설의 왕관|3|nova:100:100,slowd:15:16
+r11|만년빙 조각|3|atk:12:12,chill:15:10
+r12|끝나지 않는 겨울|4|nova:150:140,chill:20:12,slowd:25:20|봄을 기다리던 사람들은 결국 기다리는 법을 잊었다.
+r13|얼어붙은 종|2|nova:55:56,chill:6:6
+r14|녹지 않는 고드름|3|slowd:22:20,crit:5:5
+r15|언 물방울|1/4|chill:5:5,regen:0.3:0.3
+r16|서리 낀 장갑|1/4|atk:5:5,slowd:6:6
+r17|눈 뭉치|1/3|nova:30:30,area:3:3
+r18|얼음 거울|2/3|dodge:4:4,chill:8:6
+r19|살얼음 방패|2/3|shield:20:20,chill:8:6
+r20|눈보라 병|2/3|nova:60:60,novacd:6:6
+r21|서리 문장|3/3|slowd:20:18,elite:10:10
+r22|한겨울의 숨|4/2|nova:130:120,novacd:15:10,def:8:6
+r23|처마 고드름|2/3|chill:18:14,slowd:22:20||top
+r24|성에 낀 유리|1/4|chill:8:6,def:2:2
+r25|만년설의 심장|4/2|nova:150:120,chill:20:12,slowd:25:20`);
+  pA('bolt',`b1|정전기 털뭉치|1|chain:8:8
+b2|구리 바늘|1|chaind:15:16
+b3|번쩍이는 돌|1|bolt:50:50
+b4|천둥 방울|1|aspd:6:6
+b5|축전 구슬|1|chain:5:6,aspd:4:4
+b6|뇌운 조각|2|bolt:90:90
+b7|번개 사슬|2|chain:14:12,chaind:10:10
+b8|피뢰침|2|crit:5:5,chaind:15:16
+b9|폭풍의 눈|2|aspd:10:10
+b10|벼락 박힌 못|3|bolt:140:140,chain:10:10
+b11|벼락 맞은 심장|3|chaind:35:30,aspd:8:8
+b12|하늘을 가르는 창|4|bolt:220:200,chain:20:16,chaind:30:24|던진 자리에서 하늘 끝까지, 벼락이 창보다 먼저 닿는다.
+b13|폭풍의 깃털|2|chain:10:10,mv:4:4|폭풍 한가운데서 뽑아 온 깃털.
+b14|벼락 맞은 창날|3|bolt:110:110,crit:5:5
+b15|찌릿한 조약돌|1/4|chain:6:6,crit:2:2
+b16|구리 반지|1/4|aspd:4:4,chaind:8:8
+b17|번개 무늬 천|1/3|bolt:40:40,mv:2:2
+b18|먹구름 병|2/3|bolt:70:70,boltcd:6:6
+b19|갈라진 피뢰침|2/3|chain:10:10,echo:4:4
+b20|감전 장갑|2/3|chaind:20:20,atk:6:6
+b21|뇌성의 북|3/3|bolt:120:110,boltcd:10:8
+b22|마른하늘의 벼락|4/2|chain:18:14,chainn:1:0,bolt:160:140
+b23|지붕 위 벼락받이|3/3|bolt:150:120,boltcd:12:10||top
+b24|감긴 구리선|1/4|chain:8:6,aspd:3:3
+b25|뇌운의 눈|4/2|chainn:2:0,chain:20:16,chaind:40:36`);
+  pA('venom',`v1|독샘|1|poison:6:6
+v2|썩은 이빨|1|poison:4:4,atk:4:4
+v3|독버섯 포자|1|toxd:10:10
+v4|뱀 허물|1|dodge:3:3
+v5|늪의 진흙|1|poison:5:5,chill:4:4
+v6|맹독 주머니|2|poison:10:10
+v7|전갈 꼬리|2|poison:7:6,crit:4:4
+v8|역병 향로|2|poisonx:15:16,poison:6:6
+v9|거미줄 망토|2|toxd:18:18
+v10|늪뱀의 송곳니|3|poison:14:14,echo:8:8
+v11|부패의 성배|3|toxd:25:24,ls:2:2
+v12|만독의 근원|4|poison:22:20,toxd:30:24,exec:4:2|모든 독은 여기서 한 방울씩 덜어 간 것이다.
+v13|수해의 덩굴|2|poison:8:8,chill:6:6|한번 감긴 것은 풀려난 적이 없다.
+v14|소모라의 독주|3|poison:12:12,toxd:15:16|뒷골목에서는 술잔을 남에게 맡기지 않는다.
+v15|쓴 뿌리|1/4|poison:4:4,regen:0.3:0.3
+v16|녹슨 바늘|1/4|poison:5:5,aspd:3:3
+v17|독 안개 병|1/3|toxd:8:8,area:3:3
+v18|썩은 붕대|2/3|poison:8:8,ls:1:1
+v19|두꺼비 기름|2/3|poisonx:12:12,dodge:3:3
+v20|독침 통|2/3|poison:9:8,echo:5:5
+v21|역병 의사의 가면|3/3|toxd:22:20,def:5:4
+v22|마르지 않는 독|4/2|poison:18:16,poisonx:30:24,killheal:1.5:1
+v23|구석의 독버섯|2/3|poison:14:12,toxd:20:18||corner
+v24|말린 독버섯|1/4|poison:6:6,ls:0.5:0.4
+v25|역병이 피는 향로|4/2|spread:1:0,poison:16:14,toxd:25:20`);
+  pA('blade',`k1|숫돌|1|atk:8:8
+k2|날 선 파편|1|crit:4:4
+k3|무딘 단도|1|critd:15:16
+k4|가죽 손잡이|1|aspd:5:5
+k5|쇠 징|1|atk:5:5,crit:2:2
+k6|잘 벼린 날|2|atk:14:14
+k7|암살자의 표식|2|crit:7:7
+k8|처형인의 도끼날|2|critd:28:28
+k9|회전하는 검|2/2|orbit:1:1,orbd:20:20
+k10|검무의 고리|3/2|orbit:2:1,orbd:30:30
+k11|피 묻은 깃발|3|atk:18:18,echo:8:8
+k12|천 개의 칼날|4/2|orbit:3:2,crit:10:8,critd:40:30|멈추지 않는 자의 검 끝에는 언제나 바람이 먼저 닿는다.
+k13|천검문의 숫돌|3|atk:14:14,crit:6:6|모든 검수가 선망하는 명가에서는 검보다 숫돌을 먼저 쥐여 준다.
+k14|이름 없는 검의 조각|2|critd:22:22,aspd:4:4|이름은 얻지 못했어도 벤 것의 수는 뒤지지 않는다.
+k15|이 빠진 칼|1/4|atk:6:6,echo:3:3
+k16|칼집 끈|1/4|aspd:4:4,crit:2:2
+k17|부러진 창날|1/3|critd:12:12,elite:5:5
+k18|쌍날 도끼|2/3|atk:10:10,area:6:6
+k19|맴도는 단검|2/2|orbit:1:0.68,orbd:15:20
+k20|결투자의 장갑|2/3|crit:6:6,fullatk:8:8
+k21|피 고랑|3/3|critd:30:28,ls:1.5:1.4
+k22|검의 무덤|4/2|atk:24:20,echo:14:12,orbit:1:0.68
+k23|칼집 끝 장식|2/3|crit:10:8,critd:30:24||edge
+k24|거친 숫돌|1/4|atk:6:6,crit:3:3
+k25|천 번 벼린 날|4/2|orbit:2:1,orbd:40:36,critd:40:32`);
+  pA('guard',`g1|나무 방패|1|shield:15:16
+g2|가시 박힌 판금|1|thorns:40:40
+g3|쇠 미늘|1|def:4:4
+g4|두꺼운 가죽|1|hp:20:20
+g5|방패 끈|1|shield:10:10,def:2:2
+g6|강철 흉갑|2|def:7:7
+g7|가시 갑옷|2|thorns:80:80,def:3:3
+g8|수호의 부적|2|shield:30:30
+g9|성벽 조각|2|hp:35:36,def:3:3
+g10|불굴의 문장|3|def:10:8,shield:30:30
+g11|반격의 거울|3|thorns:150:140,crit:4:4
+g12|무너지지 않는 성벽|4|def:14:10,shield:60:50,hp:50:40|움직이지 않는 것은 무너지지 않는다.
+g13|철혈 기사의 투구|3|def:8:8,hp:40:40|옛 기사단의 이름을 걸고 쓰던 투구. 사자의 용맹, 올빼미의 지혜, 기사의 심장.
+g14|별철 조각|2|shield:25:24,thorns:40:40|시련의 별이 든 방패와 같은 쇠.
+g15|낡은 투구|1/4|hp:15:16,def:2:2
+g16|덧댄 가죽|1/4|shield:12:12,hp:10:10
+g17|가시 팔찌|1/3|thorns:30:30,atk:3:3
+g18|버팀목|2/3|def:5:5,regen:0.5:0.5
+g19|방패 징|2/3|shield:22:22,shieldatk:6:6
+g20|쇠사슬 갑옷|2/3|def:6:6,thorns:50:50
+g21|파수꾼의 등불|3/3|shield:35:32,dodge:4:4
+g22|마지막 보루|4/2|def:12:10,revive:1:0,shield:40:40
+g23|주춧돌|3/3|def:12:8,shield:50:44||bottom
+g24|기운 방패끈|1/4|def:3:2.4,hp:15:16
+g25|무너지지 않는 벽|4/2|def:14:10,thorns:200:180,shield:50:50`);
+  pA('life',`l1|말린 약초|1|regen:0.6:0.6
+l2|붉은 열매|1|hp:25:24
+l3|작은 성배|1|ls:1.5:1.6
+l4|낡은 붕대|1|killheal:1:1
+l5|이슬 병|1|hp:15:16,regen:0.3:0.4
+l6|세계수의 잎|2|regen:1.2:1.2|으스러진 나무에서 떨어진 잎. 아직 푸르다.
+l7|거인의 심장|2|hp:50:50
+l8|흡혈 송곳니|2|ls:3:3
+l9|수확의 낫|2|killheal:2:2,atk:5:5
+l10|생명의 샘|3|regen:2:2,hpp:8:8
+l11|붉은 달|3|ls:4:4,lowatk:15:16
+l12|꺼지지 않는 깃털|4/2|revive:1:0,hpp:15:12,regen:1.5:1.6|멈춘 심장이 다시 뛴다. 단 한 번, 그 한 번이 전부를 뒤집는다.
+l13|세계수의 수액|3|regen:1.6:1.6,killheal:1.5:1.6|위대한 나무는 마지막까지 품은 것을 놓지 않았다.
+l14|알리샤르 한 방울|2|hpp:5:5,regen:0.6:0.6|재능을 여는 비약. 한 방울로는 기운만 조금 돋는다.
+l15|마른 빵|1/4|hp:18:18
+l16|박하 잎|1/4|regen:0.5:0.5,mv:2:2
+l17|작은 심장|1/3|hpp:3:3,killheal:0.5:0.5
+l18|따뜻한 수프|2/3|hp:30:30,regen:0.6:0.6
+l19|붉은 실|2/3|ls:2:2,hp:15:16
+l20|새살 연고|2/3|regen:1:1,def:3:3
+l21|두 번째 숨|3/3|killheal:2:2,hpp:6:6
+l22|세계수의 씨앗|4/2|hpp:12:10,regen:2:1.6,fullatk:12:10
+l23|뿌리 깊은 싹|2/3|hp:60:50,regen:1.5:1.2||bottom
+l24|마른 열매|1/4|hp:25:24,killheal:0.5:0.5
+l25|마르지 않는 옹이|4/2|revive:1:0,hpp:15:10,regen:2.5:2`);
+  pA('swift',`s1|가벼운 신발|1|mv:6:6
+s2|바람 깃털|1|dashcd:8:8
+s3|감긴 태엽|1|aspd:6:6
+s4|날랜 손목띠|1|aspd:4:4,mv:3:3
+s5|잔상 가루|1|dodge:3:3
+s6|질풍의 장화|2|mv:10:10,dashcd:6:6
+s7|칼바람|2|dashd:80:80
+s8|시계 톱니|2|skillcd:8:8
+s9|쾌속의 고리|2|aspd:11:10
+s10|그림자 걸음|3|dodge:7:6,dashd:80:80|벤 것은 그림자였고, 그림자가 베어 온 것은 진짜였다.
+s11|멈춘 초침|3|skillcd:14:12,skilld:20:20
+s12|반 박자 빠른 걸음|4|aspd:18:16,mv:12:10,dashcd:15:12|세상이 알아차리기 전에 이미 지나가 있다.
+s13|하겔의 바람 매듭|2|mv:8:8,dodge:3:3|초원의 바람을 묶어 두었다는 매듭. 먼 길을 떠나는 이가 지닌다.
+s14|빈 에스툼 병|3|aspd:14:12,dashcd:8:8|제국이 법으로 관리하는 각성제. 병에 남은 냄새만으로도 손이 빨라진다.
+s15|닳은 밑창|1/4|mv:4:4,dodge:2:2
+s16|휘파람|1/4|dashcd:6:6,aspd:3:3
+s17|가벼운 망토|1/3|dodge:3:3,dashd:30:30
+s18|바람개비|2/3|aspd:8:8,mv:4:4
+s19|잔걸음 부적|2/1|dashn:1:2,dashcd:5:10
+s20|미끄러운 기름|2/3|dashcd:10:10,dashd:50:50
+s21|먼저 뽑은 칼|3/3|dashhaste:20:20,crit:5:5
+s22|바람보다 앞선 발|4/2|dashn:1:1,mv:10:8,dodge:6:6
+s23|바람길 깃발|2/3|aspd:14:12,mv:10:8||edge
+s24|가벼운 신발끈|1/4|mv:5:4,aspd:3:3
+s25|돌풍의 발걸음|4/2|dashn:1:1,dashd:120:100,dashhaste:30:24`);
+  pA('greed',`d1|낡은 동전|1|gold:12:12
+d2|네잎클로버|1/3|luck:1:1
+d3|찢어진 지갑|1|gold:8:8,atk:4:4
+d4|장물|1|elite:8:8
+d5|깨진 주사위|1|luck:0.5:1,crit:2:2
+d6|황금 저울|2|gold:22:20
+d7|상인의 반지|2|price:8:8
+d8|현상금 명부|2|elite:16:16
+d9|행운의 토끼발|2|luck:2:2,dodge:2:2
+d10|황금 송아지|3|gold:35:30,goldatk:1:1
+d11|도박사의 패|3|crit:8:8,critd:20:20,luck:1:1|소모라의 도박장에서 지갑과 함께 털려 나온 패.
+d12|왕의 금고|4|gold:50:40,goldatk:2:2,price:10:8|무한은 나누어도 무한이다. 그러니 욕심에도 끝이 없다.
+d13|소모라의 위조 금화|2|gold:18:18,luck:1:1|죄악의 도시에서는 가짜도 돈 노릇을 한다.
+d14|판테온의 헌금함|3|gold:28:24,price:6:6|전설들의 성소에 바쳐진 것. 누가 들고 내려왔는지는 묻지 않는다.
+d15|구멍 난 주머니|1/4|gold:10:10,mv:2:2
+d16|가짜 보석|1/4|price:4:4,luck:0.5:0.5
+d17|전당표|1/3|gold:8:8,elite:5:5
+d18|금박 단추|2/3|goldatk:0.6:0.6,gold:10:10
+d19|흥정꾼의 혀|2/3|price:7:7,gold:10:10
+d20|눈먼 돈|2/3|gold:20:20,crit:3:3
+d21|금고 열쇠|3/3|luck:2:2,price:6:6
+d22|소모라의 장부|4/2|gold:40:32,elite:20:16,luck:2:2
+d23|금고 속 금괴|3/3|gold:45:36,goldatk:1.5:1||inner
+d24|닳은 동전|1/4|gold:10:10,luck:0.5:0.5
+d25|금화 더미|4/2|goldatk:2:1.2,gold:35:28,price:10:8`);
+  pA('abyss',`a1|금 간 가면|1|atk:12:10,hp:-10:-10
+a2|검은 눈물|1|lowatk:12:12
+a3|속삭이는 뼈|1|exec:3:2
+a4|저주받은 못|1|critd:22:20,def:-3:-2
+a5|텅 빈 눈|1|lowatk:10:10
+a6|나락의 파편|2|atk:20:18,hp:-15:-12
+a7|굶주린 입|2|ls:2.5:2.4,lowatk:10:10|삼킨 것들이 살이 되고 뼈가 된다. 허기는 끝내 채워지지 않는다.
+a8|사신의 낫자루|2|exec:5:3
+a9|금서|2/3|skilld:30:30,skillcd:-5:0
+a10|무저갱의 심장|3|atk:28:24,def:-6:-4
+a11|죽음의 시계|3|lowatk:30:28,exec:4:2
+a12|끝없는 추락|4|atk:40:32,critd:40:32,hpp:-15:-6|바닥이 있다고 믿는 동안에만 떨어지는 것이 두렵다.
+a13|첨병의 눈|3|exec:5:3,elite:15:16|이계에서 가장 먼저 건너온 것들은 강자를 먹잇감으로 본다.
+a14|밤의 석류석 가루|2|lowatk:16:16,ls:1.5:1.6|밤의 석류석 왕관에서 떨어져 나온 가루. 명계의 빛이 어려 있다.
+a15|갈라진 손톱|1/4|atk:9:8,def:-2:-2
+a16|굶주림|1/4|ls:1.5:1.4,hp:-8:-8
+a17|빈 맹세|1/3|lowatk:9:9,critd:8:8
+a18|가라앉는 돌|2/3|atk:16:14,mv:-3:-2
+a19|피로 쓴 글|2/3|skilld:22:22,hp:-12:-10
+a20|밑 빠진 잔|2/3|ls:3:2.4,def:-4:-3
+a21|되돌아오지 않는 메아리|3/3|lowatk:24:22,echo:6:6
+a22|바닥 없는 바닥|4/2|atk:34:28,exec:5:3,hpp:-12:-6
+a23|외딴 제단|3/3|atk:30:24,lowatk:25:20||lone
+a24|깨진 거울 조각|1/4|atk:8:8,hpp:-3:-2
+a25|끝없는 구덩이|4/2|exec:6:3,lowatk:35:28,ls:2:1.6`);
+  pA('star',`c1|별가루|1|skilld:12:12
+c2|금 간 망원경|1|range:8:8,crit:2:2
+c3|점성술사의 분필|1|skillcd:5:5
+c4|길잡이 별|1/3|luck:1:1
+c5|빛바랜 성도|1|skilld:8:8,luck:0.5:1
+c6|별을 가리키는 바늘|2|crit:6:6,range:6:6|바늘은 북쪽이 아니라 별을 가리킨다.
+c7|유성 조각|2|skilld:25:24
+c8|쌍둥이 별|2/2|proj:1:1
+c9|별빛 실타래|2|skillcd:9:8,aspd:4:4
+c10|운명의 별 조각|3|luck:2:2,echo:8:8|끝내 움켜쥔 자는 잠시 다른 그릇이 된다.
+c11|하늘에 오른 이름|3|skilld:35:30,crit:5:5
+c12|식지 않은 별|3|skillcd:12:10,skilld:15:16
+c13|성좌의 빈자리|4/2|skilld:50:40,skillcd:15:10,proj:1:1|누군가 떨어진 자리. 아직 아무도 채우지 못했다.
+c14|떨어진 별의 심장|4|crit:10:8,echo:15:12,luck:2:2|하늘에서는 식었어도 손안에서는 여전히 뜨겁다.
+c15|별 모양 조약돌|1/4|skilld:9:9,crit:2:2
+c16|밤눈|1/4|range:6:6,luck:0.5:0.5
+c17|깨진 렌즈|1/3|skillcd:4:4,range:4:4
+c18|별자리 부채|2/3|skilld:18:18,area:4:4
+c19|꿰뚫는 별빛|2/2|pierce:1:2,range:5:5
+c20|새벽별|2/3|skillcd:8:8,fullatk:8:8
+c21|겹쳐 뜬 별|3/2|proj:1:1,skilld:15:16
+c22|밤하늘의 지도|4/2|skilld:40:36,skillcd:12:10,echo:10:8
+c23|천장의 별자리|3/3|skilld:45:40,skillcd:10:8||top
+c24|별가루 한 줌|1/4|skilld:10:10,crit:2:2
+c25|식지 않은 유성|4/2|echo:18:14,skilld:50:40,skillcd:10:8`);
+  pA('dragon',`n1|아룡의 비늘 조각|1|hp:18:18,def:2:2
+n2|그을린 발톱|1|atk:7:7
+n3|용의 숨결 자국|1|aura:10:10
+n4|깨진 알껍데기|1|hp:22:22
+n5|용기사의 안장 끈|1|elite:8:8
+n6|아룡의 이빨 파편|2|atk:12:12,elite:8:8
+n7|용골 갑주|2|hp:40:40,thorns:40:40
+n8|식지 않는 비늘|2|aura:22:22,def:3:3
+n9|포효가 밴 뿔|2|area:10:10,atk:6:6
+n10|사룡의 눈|3|elite:25:24,crit:5:5
+n11|용의 고동|3|fullatk:22:20,hpp:6:6|초원의 고동과 용의 고동이 한 가슴에서 함께 뛴다.
+n12|용기사의 창끝|3|atk:16:16,area:8:8
+n13|진룡의 역린|4|atk:30:24,elite:30:24,hpp:10:8|신성을 지닌 용의 비늘 가운데 단 하나, 거꾸로 난 것.
+n14|하늘을 덮던 날개|4|area:20:16,aura:40:36,hp:60:50|날개가 접힌 뒤에야 사람들은 하늘이 그렇게 넓었다는 것을 알았다.
+n15|비늘 가루|1/4|def:2:2,atk:4:4
+n16|부러진 뿔|1/4|area:5:5,hp:10:10
+n17|용의 그을음|1/3|aura:8:8,burn:8:8
+n18|아룡의 힘줄|2/3|atk:10:10,aspd:4:4
+n19|용기사의 박차|2/3|mv:6:6,elite:10:10
+n20|불 뿜는 턱뼈|2/3|aura:18:18,area:6:6
+n21|사룡의 발톱|3/3|atk:18:16,critd:18:18
+n22|진룡의 심장|4/2|hpp:14:10,fullatk:20:16,elite:20:16
+n23|용의 둥지알|3/3|atk:20:16,elite:22:18,hpp:8:6||inner
+n24|닳은 발톱|1/4|atk:6:6,elite:5:5
+n25|거꾸로 난 비늘|4/2|pierce:2:1,atk:28:22,elite:25:20`);
   /* 석판: c = [dx,dy,더하기] 목록(아래가 +y) · 특별한 꼴: row(같은 줄 모두) · col(같은 열 모두) · cond: top(맨 윗줄) · left(맨 왼쪽 열) · corner(판의 모서리) · alone(둘레에 다른 석판 없음) · fam(그 계열만) */
   const O4=[[0,-1],[1,0],[0,1],[-1,0]],D4=[[-1,-1],[1,-1],[1,1],[-1,1]],K8=[[1,-2],[2,-1],[2,1],[1,2],[-1,2],[-2,1],[-2,-1],[-1,-2]];
   const mk=(L,v)=>L.map(p=>[p[0],p[1],v]);
@@ -371,12 +371,12 @@ n25|거꾸로 난 비늘|4/4|pierce:2:0.5,atk:28:11,elite:25:10`);
   tb('t40','메아리 석판',3,[[0,1,1],[0,2,3]]); tb('t41','성장의 석판',4,[],{cond:'bottom',top:1});
   tb('t38','성좌의 석판',2,mk(O4,2),{fam:'star'}); tb('t39','용의 석판',2,mk(O4,2),{fam:'dragon'});
   /* 세트 효과: 같은 계열 유물(발동 중인 것)이 2 · 4 · 6 · 8개일 때 */
-  const SET={fire:[[2,{burnx:30}],[4,{boom:60}],[6,{burnx:100,burn:30}],[8,{aura:80,burnd:30}]],frost:[[2,{chill:15}],[4,{slowd:25}],[6,{nova:120,novacd:40}],[8,{slowd:40,chill:15}]],
-    bolt:[[2,{chain:10}],[4,{chainn:2}],[6,{bolt:150,boltcd:40}],[8,{chain:25,chaind:60}]],venom:[[2,{poisonx:30}],[4,{spread:1}],[6,{poisonx:100,poison:8}],[8,{toxd:40,poison:10}]],
-    blade:[[2,{crit:8}],[4,{critd:40}],[6,{echo:50}],[8,{crit:12,critd:60}]],guard:[[2,{shield:20}],[4,{def:12}],[6,{shieldatk:30}],[8,{def:10,thorns:200}]],
-    life:[[2,{hp:40}],[4,{killheal:2}],[6,{revive:1}],[8,{hpp:25,regen:2}]],swift:[[2,{mv:10}],[4,{dashcd:25}],[6,{dashhaste:50}],[8,{aspd:25,dashn:1}]],
-    greed:[[2,{gold:25}],[4,{price:20}],[6,{goldatk:2}],[8,{gold:40,luck:3}]],abyss:[[2,{atk:15,hpp:-10}],[4,{lowatk:50}],[6,{exec:12}],[8,{lowatk:60,ls:3}]],
-    star:[[2,{skilld:20}],[4,{skillcd:20}],[6,{echo:30,crit:10}],[8,{skilld:60,skillcd:15}]],dragon:[[2,{hp:40}],[4,{elite:30}],[6,{atk:35,area:15}],[8,{atk:25,elite:30}]]};
+  const SET={fire:[[2,{burnx:40}],[4,{boom:80}],[6,{burnx:100,burn:30,aura:30}],[8,{aura:120,burnd:40}]],frost:[[2,{chill:20}],[4,{slowd:35}],[6,{nova:160,novacd:50}],[8,{slowd:50,chill:15,def:8}]],
+    bolt:[[2,{chain:15}],[4,{chainn:2,chaind:20}],[6,{bolt:200,boltcd:50}],[8,{chain:30,chaind:80}]],venom:[[2,{poisonx:40}],[4,{spread:1,poison:5}],[6,{poisonx:100,poison:10}],[8,{toxd:50,poison:12}]],
+    blade:[[2,{crit:10}],[4,{critd:50}],[6,{echo:50,aspd:10}],[8,{crit:15,critd:80}]],guard:[[2,{shield:30}],[4,{def:15}],[6,{shieldatk:40}],[8,{def:10,thorns:300,shield:40}]],
+    life:[[2,{hp:50}],[4,{killheal:3,regen:1}],[6,{revive:1,hp:40}],[8,{hpp:30,regen:3}]],swift:[[2,{mv:12}],[4,{dashcd:30}],[6,{dashhaste:60,dodge:5}],[8,{aspd:30,dashn:1}]],
+    greed:[[2,{gold:30}],[4,{price:25}],[6,{goldatk:3}],[8,{gold:50,luck:4}]],abyss:[[2,{atk:20,hpp:-10}],[4,{lowatk:60}],[6,{exec:12,ls:2}],[8,{lowatk:70,ls:4}]],
+    star:[[2,{skilld:30}],[4,{skillcd:25}],[6,{echo:30,crit:10,skilld:20}],[8,{skilld:80,skillcd:20}]],dragon:[[2,{hp:50}],[4,{elite:40}],[6,{atk:35,area:20}],[8,{atk:30,elite:40}]]};
   /* 무기: 기본 공격과 스킬(sk = [이름, 설명, 쿨타임, 피해, 종류]). 강화는 셋으로 나뉜다.
      특성(up) = 2 · 4 · 6번째 보스 뒤에 셋 중 하나(1 · 3 · 5번째 보스는 유물 고르기를 한 번 더 준다) · 제련 = 모루에서 트리를 따라 세 번(FG) */
   const WP={sword:{n:'무명검',d:'넓게 휩쓰는 근접 무기',lore:'이름은 없어도 날은 서 있다.',dmg:22,cd:.45,range:1.6,arc:1.9,sk:['회전 베기','주변을 한 바퀴 벤다',7,60,'spin'],
@@ -504,12 +504,13 @@ n25|거꾸로 난 비늘|4/4|pierce:2:0.5,atk:28:11,elite:25:10`);
     for(let i=0;i<bag.length;i++){ const it=bag[i]; if(!it||it.t!=='a'||!O.has(i)) continue; const a=A[it.id]; lv[i]=Math.max(0,Math.min(a.mx,lv[i])); if(a.cond&&!condOk(a.cond,i,bag,open)) lv[i]=0;
       if(a.u&&lv[i]>0){ const b=best[it.id]; if(b==null) best[it.id]=i; else if(lv[i]>lv[b]){ dup.add(b); best[it.id]=i; } else dup.add(i); } }
     for(let i=0;i<bag.length;i++){ const it=bag[i]; if(!it||it.t!=='a'||!O.has(i)) continue; const a=A[it.id]; if(dup.has(i)) lv[i]=0; if(lv[i]<=0) continue;
-      fam[a.f]=(fam[a.f]||0)+1; for(const k in a.e) addS(k,a.e[k][0]+a.e[k][1]*(lv[i]-1)); }
+      fam[a.f]=(fam[a.f]||0)+1; for(const k in a.e) addS(k,valOf(a,k,lv[i])); }
     for(const f in fam) for(const [n,e] of SET[f]) if(fam[f]>=n){ sets.push([f,n]); for(const k in e) addS(k,e[k]); }
     return {lv,S,fam,sets,dup}; };
-  const valOf=(a,k,lv)=>a.e[k][0]+a.e[k][1]*(Math.max(1,lv)-1);
+  const awake=(a,lv)=>a.mx>1&&lv>=a.mx;
+  const valOf=(a,k,lv)=>{ const v=a.e[k][0]+a.e[k][1]*(Math.max(1,lv)-1); return awake(a,lv)&&!UK[k]&&v>0?v*(1+N.awk/100):v; };
   const fmt=(k,v)=>{ const s=ST[k],d=s[2]||0; let x=d?Math.round(v*10)/10:s[1]==='개'||s[1]==='회'||s[1]==='명'?Math.floor(v+1e-9):Math.round(v),nm=s[0]; if(x<0&&/ 감소$/.test(nm)){ nm=nm.replace(/ 감소$/,' 증가'); x=-x; } return nm+' '+(x>=0?'+':'')+x+s[1]; };
-  const descA=(id,lv)=>{ const a=A[id]; return (a.cond?ACOND[a.cond]+'. ':'')+Object.keys(a.e).map(k=>fmt(k,valOf(a,k,lv))).join(' · '); };
+  const descA=(id,lv)=>{ const a=A[id]; return (a.cond?ACOND[a.cond]+'. ':'')+Object.keys(a.e).map(k=>fmt(k,valOf(a,k,lv))).join(' · '); };   /* 각성 표시는 화면이 awake로 따로 단다 */
   /* 석판이 건드리는 칸을 말로: 묶음(상하좌우 · 대각선 · 둘레)이면 그 이름, 아니면 방향을 늘어놓는다 */
   const cellN=(dx,dy)=>{ const h=dx>0?'오른쪽':dx<0?'왼쪽':'',v=dy<0?'위':dy>0?'아래':''; if(h&&v) return h+' '+v; const far=Math.abs(dx)>1||Math.abs(dy)>1; return (h||v+'쪽')+(far?' 두 번째':''); };
   const cellsN=L=>{ const K=L.map(x=>x[0]+','+x[1]).sort().join(' '),is=a=>a.map(x=>x[0]+','+x[1]).sort().join(' ')===K;
@@ -736,11 +737,12 @@ n25|거꾸로 난 비늘|4/4|pierce:2:0.5,atk:28:11,elite:25:10`);
       if(R&&typeof R==='object'&&R.v===3&&Array.isArray(R.bag)&&R.bag.length===30){ while(R.bag.length<N.W*N.H) R.bag.push(null); R.open=Math.max(N.open0,R.open|0); }   /* 4.5.0까지의 판(가로 6 × 세로 5): 칸 번호는 그대로이고 위 네 줄을 모두 연다 */
       if(R&&R.phase==='pact'&&!(Array.isArray(R.popts)&&R.popts.length&&R.popts.every(k=>PACT[k]))) return false; if(R&&R.pact!=null&&!PACT[R.pact]) return false; if(R&&R.garb!=null&&!GARB[R.garb]) return false;
       if(R&&R.phase==='event'&&!EV[R.ev]) return false; if(!R||typeof R!=='object'||R.v!==3||!WP[R.wp]||!Array.isArray(R.bag)||R.bag.length!==N.W*N.H||!Array.isArray(R.tray)) return false;
+      for(const it of R.bag.concat(R.tray)) if(it&&it.t==='a'&&A[it.id]&&it.p>A[it.id].mx-1) it.p=A[it.id].mx-1;   /* v.0.0.4까지의 판: 줄어든 최대 레벨에 맞춘다 */
       for(const it of R.bag.concat(R.tray)) if(it&&(!item(it)||(it.p!=null&&!(it.t==='a'&&it.p>=0&&it.p<N.lvMax&&Number.isInteger(it.p))))) return false; if(!Number.isFinite(R.hp)||!Number.isFinite(R.gold)||!Number.isFinite(R.floor)||R.floor<0||R.floor>N.floors) return false;
       if(!['path','fight','reward','shop','rest','wup','lvup','altar','event','end','pact','forge'].includes(R.phase)) return false; if(R.phase==='lvup'&&(!Array.isArray(R.lopts)||!R.lopts.length||R.lopts.some(it=>!item(it))||!['reward','wup','path','forge'].includes(R.after))) return false; if(R.phase==='altar'&&!(R.alt>0)) return false; if(R.bhp!=null&&!(R.bhp>=0&&R.bhp<=999)) return false; if(!Array.isArray(R.wup)||R.wup.some(u=>!Array.isArray(u)||u[0]!=='s'||!WP[R.wp].up[u[1]]||!WP[R.wp].up[u[1]][u[2]])) return false;
       if(R.fg==null){ R.fg=''; delete R.wlv; if(Array.isArray(R.shop)) R.shop=R.shop.filter(it=>!it||it.k!=='forge'); }   /* v.0.0.3까지의 판: 옛 제련 단계는 버리고 모루를 다시 만난다 */ if(!fgOk(R.wp,R.fg)) return false; if(R.phase==='forge'&&!fgOpts(R).length) return false; if(R.dep!=null&&!(R.dep>=0&&R.dep<=N.depth.max)) return false; if(R.phase==='wup'&&!WP[R.wp].up[wupTier(R)]) return false;
       if(R.opts&&(!Array.isArray(R.opts)||R.opts.some(it=>!item(it)))) return false; if(R.shop&&(!Array.isArray(R.shop)||R.shop.some(it=>!it||(it.k?!['potion','dice','cell','ench','heal'].includes(it.k):!item(it))))) return false;
       stats(R); return true; }catch(e){ return false; } };
-  return {N,ZONE,GARB,garbOk,garbNeed,descGarb,shopReroll,rerollCost,bagCode,bagFrom,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,FG,FGF,fgPath,fgOpts,fgDesc,fgDue,fgDmg,wpName,forge,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
+  return {N,ZONE,GARB,garbOk,garbNeed,descGarb,shopReroll,rerollCost,bagCode,bagFrom,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,awake,FG,FGF,fgPath,fgOpts,fgDesc,fgDue,fgDmg,wpName,forge,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
 })();
 if(typeof module!=='undefined') module.exports=NK;
