@@ -1,6 +1,6 @@
 /* 판 번호 · 패치 노트를 한 번에 적는다. 새 판을 낼 때 여섯 곳(VER · APPV · PATCH · CHANGELOG · README 배지 · sw.js V)을 손으로 고치지 않는다.
    node tools/bump.js                       지금 판 · 다음 판 · 다음 커밋 제목만 알려 준다
-   node tools/bump.js r7 "[신규] …" "[개선] …"   지금이 r6이면 여섯 곳을 r7로 바꾸고 줄을 맨 위 판에 넣는다.
+   node tools/bump.js v.0.0.2 "[신규] …" "[개선] …"   지금이 v.0.0.1이면 여섯 곳을 v.0.0.2로 바꾸고 줄을 맨 위 판에 넣는다(판 번호는 v.큰.작은.고침 · r8까지는 r + 차례였다).
                                             지금이 이미 r7이면 번호는 그대로 두고 r7 머리 밑에 줄만 더한다(같은 줄은 다시 넣지 않는다)
    node tools/bump.js r7 --from <파일>       줄을 파일에서 읽는다(한 줄에 하나 · 빈 줄과 #로 시작하는 줄은 건너뛴다)
    node tools/bump.js --check               여섯 곳의 판 번호가 서로 맞는지 본다(어긋나면 1로 끝난다)
@@ -23,24 +23,27 @@ function once(s, re, what) {
   if (all.length !== 1) die(what + '을(를) 한 곳에서 찾지 못했다(' + all.length + '곳)');
   return all[0];
 }
-const PATCH_ROW = /^ \['(r\d+)','(\d{4}-\d{2})',(\[.*\])\],?$/;
+const PATCH_ROW = /^ \['((?:r\d+|v\.\d+\.\d+\.\d+))','(\d{4}-\d{2})',(\[.*\])\],?$/;
 function places() {
   const p = read(F.patch), log = read(F.log);
   const first = p.split('\n')[p.split('\n').indexOf('const PATCH=[') + 1] || '';
   return {
-    ver: once(read(F.ver), /const VER='(r\d+)';/, 'game/core.js의 VER')[1],
+    ver: once(read(F.ver), /const VER='((?:r\d+|v\.\d+\.\d+\.\d+))';/, 'game/core.js의 VER')[1],
     appv: Number(once(read(F.appv), /const APPV=(\d+);/, 'net.js의 APPV')[1]),
     patch: (PATCH_ROW.exec(first) || [])[1] || null,
-    log: (/^## (r\d+) 업데이트/m.exec(log) || [])[1] || null,
-    readme: once(read(F.readme), /badge\/버전-(r\d+)-/, 'README 배지')[1],
-    sw: once(read(F.sw), /const V='aether-(r\d+)';/, 'sw.js의 V')[1],
+    log: (/^## ((?:r\d+|v\.\d+\.\d+\.\d+)) 업데이트/m.exec(log) || [])[1] || null,
+    readme: once(read(F.readme), /badge\/버전-((?:r\d+|v\.\d+\.\d+\.\d+))-/, 'README 배지')[1],
+    sw: once(read(F.sw), /const V='aether-((?:r\d+|v\.\d+\.\d+\.\d+))';/, 'sw.js의 V')[1],
   };
 }
-const num = (v) => Number(String(v).slice(1));
+// 판 번호 꼴은 둘이다: r8까지의 「r + 차례」, 그 뒤의 「v.큰.작은.고침」(v.0.0.1부터 · 주인이 정함)
+const sem = (v) => { const m = /^v\.(\d+)\.(\d+)\.(\d+)$/.exec(String(v)); return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null; };
+const appvOf = (v) => { const m = sem(v); return m ? 20000 + m[0] * 10000 + m[1] * 100 + m[2] : 10000 + Number(String(v).slice(1)); };   // 함께 하기에서 같은 판인지 보는 숫자(늘 커진다)
+const nexts = (v) => { const m = sem(v); return m ? ['v.' + m[0] + '.' + m[1] + '.' + (m[2] + 1), 'v.' + m[0] + '.' + (m[1] + 1) + '.0', 'v.' + (m[0] + 1) + '.0.0'] : ['v.0.0.1']; };   // 받아 주는 다음 판
 function check() {
   const P = places(), v = P.ver, bad = [];
   for (const k of ['patch', 'log', 'readme', 'sw']) if (P[k] !== v) bad.push(F[k] + ': ' + P[k]);
-  if (P.appv !== 10000 + num(v)) bad.push(F.appv + ': APPV ' + P.appv + '(' + (10000 + num(v)) + '이어야 한다)');
+  if (P.appv !== appvOf(v)) bad.push(F.appv + ': APPV ' + P.appv + '(' + appvOf(v) + '이어야 한다)');
   return { v, bad };
 }
 // 다음 커밋 제목: 같은 판 커밋이 이미 있으면 (2) (3) …
@@ -69,7 +72,7 @@ function addPatch(v, lines, fresh) {
 }
 function addLog(v, lines, fresh) {
   const s = read(F.log), L = s.split('\n');
-  const head = L.findIndex((x) => /^## r\d+ 업데이트/.test(x));
+  const head = L.findIndex((x) => /^## (?:r\d+|v\.\d+\.\d+\.\d+) 업데이트/.test(x));
   if (fresh) {
     const at = head < 0 ? L.length : head;
     L.splice(at, 0, '## ' + v + ' 업데이트 · ' + month(), '', ...lines.map((x) => '- ' + x), '');
@@ -87,12 +90,11 @@ function addLog(v, lines, fresh) {
   return add.length;
 }
 function setVersion(v) {
-  const n = num(v);
   const rep = (f, re, to) => { const s = read(F[f]); once(s, re, F[f]); write(F[f], s.replace(re, to)); };
-  rep('ver', /const VER='r\d+';/, "const VER='" + v + "';");
-  rep('appv', /const APPV=\d+;/, 'const APPV=' + (10000 + n) + ';');
-  rep('readme', /badge\/버전-r\d+-/, 'badge/버전-' + v + '-');
-  rep('sw', /const V='aether-r\d+';/, "const V='aether-" + v + "';");
+  rep('ver', /const VER='(?:r\d+|v\.\d+\.\d+\.\d+)';/, "const VER='" + v + "';");
+  rep('appv', /const APPV=\d+;/, 'const APPV=' + appvOf(v) + ';');
+  rep('readme', /badge\/버전-(?:r\d+|v\.\d+\.\d+\.\d+)-/, 'badge/버전-' + v + '-');
+  rep('sw', /const V='aether-(?:r\d+|v\.\d+\.\d+\.\d+)';/, "const V='aether-" + v + "';");
 }
 
 const args = process.argv.slice(2);
@@ -105,12 +107,12 @@ if (args[0] === '--check') {
 const { v: cur, bad } = check();
 if (bad.length) die('판 번호가 이미 어긋나 있다(VER ' + cur + '). 먼저 손으로 맞춘다:\n  ' + bad.join('\n  '));
 if (!args.length) {
-  console.log('지금 판 ' + cur + ' · 다음 판 r' + (num(cur) + 1) + ' · 다음 커밋 제목(지금 판에 덧붙이면): ' + title(cur));
+  console.log('지금 판 ' + cur + ' · 다음 판 ' + nexts(cur)[0] + ' · 다음 커밋 제목(지금 판에 덧붙이면): ' + title(cur));
   process.exit(0);
 }
 const v = args[0];
-if (!/^r\d+$/.test(v)) die('판은 r7처럼 적는다');
-if (num(v) !== num(cur) && num(v) !== num(cur) + 1) die('지금 판(' + cur + ')이나 그다음 판(r' + (num(cur) + 1) + ')만 받는다');
+if (!sem(v) && v !== cur) die('판은 v.0.0.1처럼 적는다');
+if (v !== cur && !nexts(cur).includes(v)) die('지금 판(' + cur + ')이나 그다음 판(' + nexts(cur).join(' · ') + ')만 받는다');
 let lines = args.slice(1);
 const fi = lines.indexOf('--from');
 if (fi >= 0) {
@@ -122,7 +124,7 @@ lines = lines.map((x) => String(x).trim()).filter((x) => x && !x.startsWith('#')
 const wrong = lines.filter((x) => !KIND.some((k) => x.startsWith(k + ' ')));
 if (wrong.length) die('분류로 시작하지 않는 줄이 있다(' + KIND.join(' ') + '):\n  ' + wrong.join('\n  '));
 if (new Set(lines).size !== lines.length) die('같은 줄이 두 번 있다');
-const fresh = num(v) === num(cur) + 1;
+const fresh = v !== cur;
 if (fresh && !lines.length) die('새 판에는 패치 노트 줄이 하나 이상 있어야 한다');
 if (fresh) setVersion(v);
 const a = addPatch(v, lines, fresh), b = addLog(v, lines, fresh);

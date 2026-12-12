@@ -45,7 +45,7 @@ const TRACK={ ch:'Object.getOwnPropertyNames(CH)', card:'Object.keys(CARDTEXT)',
   sy:'Object.keys(SY)', twsyn:'Object.keys(TWSYN)', twset:'Object.keys(TWSET)', uniq:'Object.keys(UNIQ)', boon:'Object.keys(BOONS)', curse:'Object.keys(CURSES)', twb:'Object.keys(TWB)', tag:'TAGRULE.map(r=>r.t)',
   nkN:'Object.keys(NK.N)', nkZ:'NK.ZONE.map((z,i)=>i+1)', nkF:'Object.keys(NK.FAM)', nkA:'Object.keys(NK.A)', nkT:'Object.keys(NK.T)', nkW:'Object.keys(NK.WP)', nkG:'Object.keys(NK.GARB)', nkP:'Object.keys(NK.PACT)',
   nkE:'Object.keys(NK.EV)', nkK:'Object.keys(NK.KW)', nkS:'Object.keys(NK.ST)', nkPa:'Object.keys(NK.PATHN)', nkC:'Object.keys(NK.ACOND)', nkM:'Object.keys(NK.sim.MOB)', nkSK:'Object.keys(NK.sim.K)',
-  mdN:'Object.keys(MD.N)', mdO:'Object.keys(MD.ORIGIN)', mdG:'Object.keys(MD.GEAR)', mdS:'Object.keys(MD.SK)', mdM:'Object.keys(MD.MOB)', mdT:'Object.keys(MD.TRIAL)', mdE:'Object.keys(MD.EV)',
+  mdN:'Object.keys(MD.N)', mdO:'Object.keys(MD.ORIGIN)', mdG:'Object.keys(MD.GEAR)', mdS:'Object.keys(MD.SK)', mdM:'Object.keys(MD.MOB)', mdT:'Object.keys(MD.TRAIT)', mdP:'Object.keys(MD.PATRON)', mdC:'Object.keys(MD.CO)', mdD:'Object.keys(MD.END)', mdF:'Object.keys(MD.FEAT)', mdE:'Object.keys(MD.EV)',
   jwF:'JW.F', jwB:'JW.B.map(b=>b.id)', jwG:'Object.keys(JW.GT)', jwI:'JW.IV.map(x=>x.id)', jwT:'Object.keys(JW.TR)', jwY:'Object.keys(JW.SYX)', jwN:'Object.keys(JW.N)', jwV:'Object.keys(JW.BV)', jwX:'Object.keys(JW.FXT)',
   yhC:'Object.keys(YH.C)', yhW:'Object.keys(YH.W)', yhP:'YH.PRE.map(p=>p.n)', yhR:'Object.keys(YH.STD)' };
 const tracker=vm.runInContext('(()=>{ const K=f=>{ try{ const v=f(); return Array.isArray(v)?v.map(String):null; }catch(e){ return null; } }; return ()=>({'+Object.entries(TRACK).map(([k,e])=>k+':K(()=>'+e+')').join(',')+'}); })()',ctx);
@@ -144,12 +144,15 @@ function narakGroup(){ const NK=G('NK'),N=NK.N,S=NK.sim||{},BOSS=S.BOSS||[],POOL
   return {sets:{numbers:J(N),zones,sets,relics,tablets,weapons,garb,pacts,events,keywords,stats,paths,rarity,conds:J(NK.ACOND),mobs,simNumbers:J(S.K||{})},
     src:{numbers:tsrc('nkN'),conds:tsrc('nkC'),simNumbers:tsrc('nkSK')}}; }
 
-/* ── 7-2. 전사의 무덤(game/mudeom.js · game/mudeom-data.js) ── */
-function mudeomGroup(){ const MD=G('MD'),T=(tab,k,o)=>Object.keys(tab).map(id=>rec(id,tab[id].n,tab[id],srcOf(k,id),Object.assign({skip:['n']},o||{})));
-  const events=Object.keys(MD.EV).map(id=>{ const E=MD.EV[id]; return {id,name:E.n,kind:E.k,origin:E.org,floors:J(E.f),text:E.t,
-    options:E.o.map(o=>o.chk?{label:o.l,check:J(o.chk),need:J(o.need),ok:{text:o.ok.t,eff:J(o.ok.e)},no:{text:o.no.t,eff:J(o.no.e)}}:{label:o.l,need:J(o.need),text:o.t,eff:J(o.e)}),src:srcOf('mdE',id)}; });
+/* ── 7-2. 전사의 무덤(game/mudeom.js · game/mudeom-data.js · game/mudeom-ev2~5.js) ── */
+function mudeomGroup(){ const MD=G('MD'),T=(tab,k,o)=>Object.keys(tab).map(id=>rec(id,tab[id].n||tab[id].by,tab[id],srcOf(k,id),Object.assign({skip:['n','c']},o||{})));
+  const br=b=>Array.isArray(b)?b.map(x=>({text:x.t,eff:J(x.e)})):{text:(b||{}).t,eff:J((b||{}).e)};
+  const events=Object.keys(MD.EV).map(id=>{ const E=MD.EV[id]; return {id,name:E.n,kind:E.k,zone:E.z==null?1:E.z,origin:E.org,floors:J(E.f),need:J(E.need),text:E.t,
+    options:E.o.map(o=>o.chk?{label:o.l,check:J(o.chk),tag:o.tag,hide:o.hide,need:J(o.need),ok:br(o.ok),no:br(o.no)}:{label:o.l,hide:o.hide,need:J(o.need),text:o.t,eff:J(o.e)}),src:srcOf('mdE',id)}; });
   const abilities=MD.ABK.map(k=>({id:k,name:MD.AB[k][0],trait:MD.AB[k][1],text:MD.AB[k][2],src:tsrc('mdN')}));
-  return {sets:{numbers:J(MD.N),abilities,origins:T(MD.ORIGIN,'mdO'),gear:T(MD.GEAR,'mdG'),skills:T(MD.SK,'mdS'),mobs:T(MD.MOB,'mdM'),trials:T(MD.TRIAL,'mdT'),events,epitaphs:MD.EPI.map((t,i)=>({id:i,text:t,src:tsrc('mdO')}))},
+  const zones=MD.ZONE.map((z,i)=>z?{id:i,name:z.n,sub:z.s,text:z.d,out:z.out,src:tsrc('mdO')}:null).filter(Boolean);
+  return {sets:{numbers:J(MD.N),abilities,zones,origins:T(MD.ORIGIN,'mdO'),gear:T(MD.GEAR,'mdG'),skills:T(MD.SK,'mdS'),traits:T(MD.TRAIT,'mdT'),patrons:T(MD.PATRON,'mdP'),companions:T(MD.CO,'mdC'),mobs:T(MD.MOB,'mdM'),
+      endings:T(MD.END,'mdD'),feats:T(MD.FEAT,'mdF'),events,epitaphs:MD.EPI.map((t,i)=>({id:i,text:t,src:tsrc('mdO')}))},
     src:{numbers:tsrc('mdN')}}; }
 
 /* ── 8. 주시(game/juwi.js) ── */
