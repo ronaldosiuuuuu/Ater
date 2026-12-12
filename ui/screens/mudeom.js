@@ -24,14 +24,34 @@
   const locked=k=>{ const l=MD.ORIGIN[k].lock; return !!l&&M.best<l; };
   const dexAll=()=>Object.keys(MD.EV).length+Object.keys(MD.MOB).length+Object.keys(MD.GEAR).length;
 
-  const put=(el,html)=>{ if(!el) return; const s=String(html); if(el.__h!==s){ el.__h=s; el.innerHTML=UI.h`${html}`; } el.querySelectorAll('[data-w]').forEach(i=>{ i.style.width=i.dataset.w+'%'; }); };
+  /* 도트 그림: 글자 한 칸 = 한 점 · 왼쪽 절반(8칸)만 적고 거울로 뒤집는다 · o = 덧점 [x,y,글자] */
+  const SPR={
+    corpse:{p:{a:'#9fb38a',b:'#6b5540'},g:['........','.....kkk','....kaaa','...kaaaa','...kakka','...kaaaa','....kabk','..kkkbbb','.kbbkbbb','.kbkkbbb','.kak.kbb','..k..kbb','.....kbk','....kbk.','....kbk.','...kkkk.']},
+    armor:{p:{a:'#aab4c8',b:'#5f6a86'},g:['........','.....kkk','....kaaa','...kaaaa','...kakkk','...kaaka','...kkaaa','.kkkabbb','kaaakbbb','kaakkbab','.kak.kbb','.kak.kbb','..k..kbk','....kak.','....kak.','...kkkk.']},
+    gnaw:{p:{a:'#8a7f92',b:'#5a5062',c:'#ff5a6e',d:'#f2ead8'},g:['........','........','..kk....','.kaak...','.kabak.k','..kaakka','...kaaaa','..kaacaa','..kaaaaa','..kaaaad','...kaadd','..kkaaaa','.kbkkaaa','.kbbkkaa','..kk..kk','........']},
+    wail:{p:{a:'#4b4a78',b:'#2d2c52',c:'#b8f0ff'},g:['........','......kk','....kkaa','...kaaaa','..kaaaaa','..kaacka','..kaacca','..kaaaaa','..kaaakk','..kaaakk','...kaaaa','...kaaaa','..kaabaa','..kabkaa','...kk.ka','.......k']},
+    spear:{p:{a:'#c9c2a4',b:'#7a5a3c',c:'#8a6a44',e:'#d8e2f0'},g:['........','.....kkk','....kbbb','...kaaaa','...kakka','...kaaaa','....kabk','..kkkbbb','.kbbkbbb','.kbkkbbb','.kak.kbb','..k..kbb','.....kbk','....kbk.','....kbk.','...kkkk.'],o:[[14,0,'e'],[14,1,'e'],[13,1,'k'],[15,1,'k'],[14,2,'c'],[14,3,'c'],[14,4,'c'],[14,5,'c'],[14,6,'c'],[14,7,'c'],[14,8,'c'],[14,9,'c'],[14,10,'a'],[14,11,'c'],[14,12,'c'],[14,13,'c'],[14,14,'c']]},
+    robber:{p:{a:'#3c3a52',b:'#59503f',c:'#ffd66b',d:'#d9b08c',e:'#d8e2f0'},g:['........','.....kkk','....kaaa','...kaaaa','...kadcd','...kaaaa','....kaak','..kkkbbb','.kbbkbbb','.kbkkbbb','.kdk.kbb','..k..kbb','.....kbk','....kbk.','....kbk.','...kkkk.'],o:[[14,6,'e'],[14,7,'e'],[14,8,'e'],[14,9,'e'],[13,10,'k'],[14,10,'b'],[15,10,'k']]},
+    cleaner:{p:{a:'#6f8f86',b:'#3f5a56',c:'#ffb347'},g:['........','....kkkk','..kkaaaa','.kaaaaaa','.kaaaakk','.kaaakcc','.kaaaakk','kbaaaaaa','kbbaaaaa','kbbbaaaa','kbkbbaaa','kbkbbbbb','.k.kbbbb','...kbbkk','...kbk..','..kkkk..']},
+    regret:{p:{a:'#7a4a66',b:'#4a2a44',c:'#f2ead8'},g:['........','........','........','........','........','....kkkk','..kkaaaa','.kaacaaa','kaaaaaca','kacaaaaa','kaaaabaa','kbaabbba','.kbbkbbb','k.kk.kbk','k....k.k','........']},
+    echo:{p:{a:'#e8d9a0',b:'#b08a3a',c:'#ff6b5a'},g:['......cc','.....kcc','....kaaa','...kaaaa','...kakkk','...kaaka','....kaaa','.kkkkbbb','kaakbbcb','kaakbbbb','.kkkkbbb','..k.kbbb','....kbkb','....kak.','....kak.','...kkkk.']},
+    keeper:{p:{a:'#3a2d5c',b:'#241a3e',c:'#ffd66b',d:'#e9e4f5'},g:['......kk','....kkaa','...kaaaa','..kaakkk','..kakddd','..kakddd','..kakddd','..kaakkk','.kaaaaaa','kaabaaaa','kabbaaca','kabkaaaa','kak.kaaa','.k..kaaa','...kaaaa','...kkkkk']},
+    me:{p:{a:'#4a6fa8',b:'#3a3550',c:'#ffd66b',d:'#e0b894'},g:['........','.....kkk','....kaaa','...kaaaa','...kaddd','...kadkd','....kadd','..kkkaaa','.kaaaaac','.kaaaaaa','.kaakaaa','..kakbbb','..kk.kbb','....kbk.','....kbk.','...kkkk.']}
+  };
+  const MEP={adv:'#4a6fa8',grave:'#6b5a48',drift:'#3f8f7a',rout:'#8a3f4a'};
+  const sprOf=k=>SPR[k]?k:(MEP[k]?'me':'');
+  const sprTag=(k,cls)=>sprOf(k)?h`<canvas class="${'md-spr '+(cls||'')}" width="16" height="16" data-spr="${k}" aria-hidden="true"></canvas>`:'';
+  const sprPaint=el=>{ el.querySelectorAll('canvas[data-spr]').forEach(c=>{ const k=c.dataset.spr; if(c.__k===k) return; const S=SPR[sprOf(k)]; if(!S) return; c.__k=k; const x=c.getContext('2d'); x.clearRect(0,0,16,16);
+    const col=ch=>ch==='k'?'#0b0d1e':ch==='a'&&MEP[k]?MEP[k]:S.p[ch]; const dot=(px,py,ch)=>{ const f=col(ch); if(!f) return; x.fillStyle=f; x.fillRect(px,py,1,1); };
+    S.g.forEach((row,py)=>{ for(let i=0;i<8;i++){ const ch=row[i]; if(ch==='.') continue; dot(i,py,ch); dot(15-i,py,ch); } }); (S.o||[]).forEach(o=>dot(o[0],o[1],o[2])); }); };
+  const put=(el,html)=>{ if(!el) return; const s=String(html); if(el.__h!==s){ el.__h=s; el.innerHTML=UI.h`${html}`; } el.querySelectorAll('[data-w]').forEach(i=>{ i.style.width=i.dataset.w+'%'; }); sprPaint(el); };
   const abChip=(ab,v)=>{ const m=MD.mod(v); return h`<span class="md-ab" data-a="${ab}"><small>${MD.AB[ab][0]}</small><b>${v}</b><em>${(m>=0?'+':'')+m}</em></span>`; };
   const graveLi=g=>h`<li class="${g.c?'c':''}"><b>${g.c?'완주':g.f+'층'}</b><span>${MD.ORIGIN[g.o].n}</span><small>${MD.epitaph(g)}</small></li>`;
 
   /* ── 첫 화면(#tomb) ── */
   const home=()=>{ const el=$('tomb'); if(!el) return; const R=M.run,inRoom=safe(()=>UI.vm.roomRole()!=='solo',false); if(locked(M.pick)) M.pick=OK[0];
     const O=MD.ORIGIN[M.pick];
-    const cards=OK.map(k=>{ const o=MD.ORIGIN[k],lk=locked(k),on=M.pick===k; return h`<button type="button" class="${'md-org'+(on?' on':'')+(lk?' lock':'')}" data-md="org" data-k="${k}" aria-pressed="${String(on)}"><b>${o.n}</b><small>${lk?o.lock+'층에 닿으면 열린다':o.d}</small>${lk?h`<em>${ic('lock')}</em>`:h`<i class="md-main" data-a="${o.main}">${MD.AB[o.main][0]}</i>`}</button>`; });
+    const cards=OK.map(k=>{ const o=MD.ORIGIN[k],lk=locked(k),on=M.pick===k; return h`<button type="button" class="${'md-org'+(on?' on':'')+(lk?' lock':'')}" data-md="org" data-k="${k}" aria-pressed="${String(on)}">${lk?'':sprTag(k,'sm')}<b>${o.n}</b><small>${lk?o.lock+'층에 닿으면 열린다':o.d}</small>${lk?h`<em>${ic('lock')}</em>`:h`<i class="md-main" data-a="${o.main}">${MD.AB[o.main][0]}</i>`}</button>`; });
     put(el,h`<div class="md-home">
       <header class="md-hd"><small>TOMB OF WARRIORS</small><h1>전사의 무덤</h1><p>영웅의 한 걸음을 위해 쓰러진 이름 없는 전사들이 묻힌 곳. 묻힌 위업은 식지 않는다. 기억될 수 없는 이방인만이 이 무덤에 들어설 수 있다.</p></header>
       <div class="md-sum"><span><b>${M.best}</b><small>최고 기록(층)</small></span><span><b>${M.clears}</b><small>완주</small></span><span><b>${M.runs}</b><small>도전</small></span><span><b>${M.seen.length+' / '+dexAll()}</b><small>기록한 것</small></span></div>
@@ -60,6 +80,7 @@
     if(e.hp) E.push('최대 체력 +'+e.hp); if(e.dr) E.push('받는 피해 -'+e.dr+'%'); if(e.dmg) E.push('주는 피해 +'+e.dmg+'%'); if(e.skd) E.push('스킬 피해 +'+e.skd+'%'); if(e.crit) E.push('치명 주사위 -'+e.crit); if(e.en) E.push('기력 최대 +'+e.en);
     if(e.wgain) E.push('가중치 획득 +'+e.wgain+'%'); if(e.regen) E.push('전투 뒤 체력 +'+e.regen+'%'); if(e.chk){ const K=Object.keys(e.chk); E.push(K.length>=6?'모든 판정 +1':K.map(a=>MD.AB[a][0]+' 판정 +'+e.chk[a]).join(' · ')); } return E.join(' · '); };
   const gearCard=(id,up,cls)=>{ const g=MD.GEAR[id]; return h`<div class="${'md-gear g'+g.g+(cls?' '+cls:'')}"><b>${"'"+g.n+"'"+(up?' +'+up:'')}</b><em class="ae-tag">${g.s==='boon'?'가호':MD.GRADE[g.g]+'급'}</em><small>${gearLine(id,up)}</small>${(g.t||[]).length?h`<small class="md-tags">${g.t.map(t=>'#'+t).join(' ')}</small>`:''}<small class="md-lore">${g.d}</small></div>`; };
+
   const planIc={event:'book',fight:'swords',pick:'swords',rest:'flame',trial:'star',late:'book',boss:'skull'};
   const top=()=>h`<header class="md-top"><div class="md-pips" role="img" aria-label="${R.floor+'층 / '+N.floors+'층'}">${N.plan.map((p,i)=>h`<i class="${(i+1<R.floor?'done':i+1===R.floor?'now':'')+' p-'+p}" title="${(i+1)+'층'}">${ic(planIc[p])}</i>`)}</div>
       <b class="md-fl">${R.floor+'층'}<small>${R.floor<N.floors?' · 보스까지 '+(N.floors-R.floor):' · 보스'}</small></b>
@@ -67,7 +88,7 @@
     <div class="md-strip"><span class="md-hpb"><i data-w="${Math.max(0,Math.min(100,100*R.hp/MD.maxHp(R)))}"></i><b>${'체력 '+Math.ceil(R.hp)+' / '+MD.maxHp(R)}</b></span>
       <span class="md-en" role="img" aria-label="${'기력 '+R.en+' / '+MD.maxEn(R)}"><small>기력</small>${Array.from({length:MD.maxEn(R)},(x,i)=>h`<i class="${i<R.en?'on':''}"></i>`)}</span><span class="md-w"><small>가중치</small><b>${R.w}</b></span><span class="md-w"><small>물약</small><b>${R.pot}</b></span></div>`;
   const sheet=()=>{ const P=MD.passive(R),tr=R.tr&&MD.TRIAL[R.tr.id];
-    return h`<aside class="md-sheet"><h3>${MD.ORIGIN[R.o].n}</h3>
+    return h`<aside class="md-sheet"><h3 class="md-me">${sprTag(R.o)}<span>${MD.ORIGIN[R.o].n}</span></h3>
       <div class="md-abs">${MD.ABK.map(a=>abChip(a,R.ab[a]))}</div>
       ${MD.ABK.filter(a=>MD.mod(R.ab[a])>=2).map(a=>h`<p class="md-trait" data-a="${a}"><b>${'('+MD.AB[a][0]+'+'+MD.mod(R.ab[a])+') '+MD.AB[a][1]}</b><small>${MD.AB[a][2]}</small></p>`)}
       ${R.bonus?h`<p class="md-note ok">${'다음 판정 +'+R.bonus}</p>`:''}${R.en<=0?h`<p class="md-note no">기력이 바닥났다 · 모든 판정 -1</p>`:''}
@@ -96,7 +117,7 @@
       ${r.done?h`<div class="md-txt md-res">${paras(r.t)}</div>${r.fx&&r.fx.length?h`<p class="md-fx">${r.fx.map(x=>h`<span class="${/-\d/.test(x)?'no':'ok'}">${x}</span>`)}</p>`:''}<div class="md-go"><button type="button" class="go" data-md="cont">${R.after&&R.after.k==='fight'?'전투 시작':'다음'}</button></div>`
         :h`<div class="md-txt"><p>아직 받아들이지 않았다. 기력을 써서 한 번 더 굴릴 수 있다.</p></div><div class="md-opts">${optB(0,'다시 굴린다','기력 -1 · 남은 기력 '+R.en,{act:'reroll',right:MD.odds(R,o.chk[0],o.chk[1],r.push).p+'%'})}${optB(1,'받아들인다','실패: '+sumFx(o.no.e),{act:'accept',c2:'no'})}</div>`}</section>`; }
     if(p==='fight'){ const F=R.F,m=MD.MOB[F.m],it=MD.intent(R),big=it.k==='heavy'||it.k==='burst',dm=MD.pdmg(R),tr=R.tr&&R.tr.on&&F.k==='trial'?MD.TRIAL[R.tr.id]:null;
-      return h`<section class="md-sc md-fight"><div class="${'md-mob'+(F.k==='boss'?' boss':F.k!=='fight'?' elite':'')}"><i class="md-mobi">${ic(F.k==='boss'?'skull':'swords')}</i><div><b>${m.n}</b><em class="ae-tag">${F.k==='boss'?'보스':F.k==='trial'?'위업 재현':MD.KIND[F.k]}</em><span class="md-hpb foe"><i data-w="${Math.max(0,100*F.hp/F.max)}"></i><b>${Math.ceil(F.hp)+' / '+F.max}</b></span>
+      return h`<section class="md-sc md-fight"><div class="${'md-mob'+(F.k==='boss'?' boss':F.k!=='fight'?' elite':'')}"><i class="md-mobi">${sprOf(F.m)?sprTag(F.m):ic(F.k==='boss'?'skull':'swords')}</i><div><b>${m.n}</b><em class="ae-tag">${F.k==='boss'?'보스':F.k==='trial'?'위업 재현':MD.KIND[F.k]}</em><span class="md-hpb foe"><i data-w="${Math.max(0,100*F.hp/F.max)}"></i><b>${Math.ceil(F.hp)+' / '+F.max}</b></span>
           <small class="md-st">${[F.stun>0?'비틀거림':'',F.weak>0?'피해 -30%':'',F.vuln>0?'받는 피해 +30%':'',F.dotT>0?'상처 '+F.dotT+'턴':'',F.emp?'다음 내 공격 +'+F.emp+'%':''].filter(Boolean).join(' · ')}</small></div></div>
         <div class="${'md-intent'+(big?' big':it.k==='wait'?' wait':'')}"><small>${F.t+'턴 · 다음 행동'}</small><b>${it.stun?'움직이지 못한다':it.t}</b><em>${it.stun?'':intentTxt[it.k]+(it.d?' · 피해 '+(it.n>1?it.one+' × '+it.n:it.d):'')+(it.k==='guard'?' · 이번 턴 받는 피해 절반':it.k==='wait'?' · 다음 턴에 큰 공격이 온다':it.k==='curse'?' · 기력 -1':'')}</em></div>
         ${tr?h`<p class="md-trial"><b>${tr.by+'의 시련'}</b><small>${tr.d+(tr.c==='turns'?' · 지금 '+F.t+'턴째':tr.c==='lost'?' · 잃은 체력 '+F.lost+' / '+Math.floor(MD.maxHp(R)*tr.v/100):F.def?' · 이미 방어했다':'')}</small></p>`:''}
@@ -132,9 +153,9 @@
   const render=()=>{ const v=V(); if(!v||v.hidden||!R) return; const a=v.querySelector('.md-colA'),y=a?a.scrollTop:0,k0=R.phase+'|'+R.floor+'|'+view+'|'+(R.ev||'');
     put($('md-body'),R.phase==='end'?h`<div class="md-run">${endHtml()}</div>`:h`<div class="md-run two">${top()}<div class="md-cols"><div class="md-colA">${view==='log'?logHtml():scene()}</div><div class="md-colB">${sheet()}</div></div></div>`);
     const a2=v.querySelector('.md-colA'); if(a2) a2.scrollTop=view==='log'?a2.scrollHeight:k0===lastK?y:0; lastK=k0; rollK=''; };
-  const openV=()=>{ const v=V(); if(!v) return; view='run'; push=false; v.hidden=false; render(); };
+  const openV=()=>{ const v=V(); if(!v) return; view='run'; push=false; v.hidden=false; render(); try{ if(typeof bgmPlay==='function'&&!(typeof BOOTQ!=='undefined'&&BOOTQ.auto)&&OPT.bgf!==0) bgmPlay('tomb'); }catch(e){} };
   const commit=()=>{ M.run=R&&R.phase!=='end'?R:null; if(R) for(const id of R.seen.concat(R.used.map(x=>'e:'+x))) if(!M.seen.includes(id)) M.seen.push(id); save(); };
-  const closeV=()=>{ const v=V(); if(!v||v.hidden) return; v.hidden=true; if(R&&R.phase!=='end') commit(); home(); if(UI.emit) UI.emit('tower'); };
+  const closeV=()=>{ const v=V(); if(!v||v.hidden) return; v.hidden=true; try{ if(typeof bgm!=='undefined'&&bgm&&bgmCur==='tomb') bgmStop(); }catch(e){} if(R&&R.phase!=='end') commit(); home(); if(UI.emit) UI.emit('tower'); };
   const finish=()=>{ if(R.pay) return; const P=MD.payout(R); R.pay=P; M.runs++; if(R.done) M.clears++; M.best=Math.max(M.best,R.done?N.floors:R.floor);
     for(const g of M.graves) if(R.gtook.includes(g.s)) g.u=1; M.graves.unshift(MD.mkGrave(R)); M.graves.length=Math.min(N.grave.keep,M.graves.length);
     M.recent=R.used.concat(M.recent).filter((x,i,a)=>a.indexOf(x)===i).slice(0,40); commit(); M.run=null; save();

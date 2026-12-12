@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "ver": "r7",
+  "ver": "r8",
   "files": {
     "chars.json": {"n":{"chars":134,"classes":7,"monsters":56,"balance":5},"hash":"8597939c34d6","bytes":707477},
     "kits.json": {"n":{"kits":50,"perks":7},"hash":"bbe2cbd95941","bytes":119498},

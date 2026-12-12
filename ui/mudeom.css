@@ -179,3 +179,10 @@
 }
 body.rm .md-roll.go .md-die,body.rm .md-roll.go strong,body.rm .md-roll.go .md-eq,body.rm .md-roll.go~*{animation:none}
 body.rm .md-hpb i{transition:none}
+
+/* 도트 그림(r8) */
+.md-spr{display:block;width:48px;height:48px;image-rendering:pixelated;image-rendering:crisp-edges}
+.md-mobi .md-spr{width:56px;height:56px}
+.md-mob.boss .md-mobi{width:88px;height:88px}.md-mob.boss .md-mobi .md-spr{width:80px;height:80px}
+.md-me{display:flex;align-items:center;gap:10px}.md-me .md-spr{flex:none;width:40px;height:40px;border:2px solid var(--line-2);background:var(--bg-0)}
+.md-org .md-spr.sm{width:32px;height:32px}
