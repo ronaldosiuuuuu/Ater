@@ -87,6 +87,7 @@ const fightStep=(R,pol)=>{ const F=R.F; if(pol!=='smart') return MD.act(R,'atk')
   if((big||lethal)&&(i=find(e=>e.block))>=0) return MD.act(R,'sk',i);
   if(it.k==='tread'&&R.co&&!noDef&&inc*.5<R.hp) return MD.act(R,'def');
   if(lethal){ if(it.k!=='shatter'&&!noDef&&inc*.5<R.hp) return MD.act(R,'def'); if(R.pot>0&&!noPot&&R.hp+MD.maxHp(R)*N.pot.heal/100>inc) return MD.act(R,'pot'); if((i=find(e=>e.heal||e.guard||e.ward))>=0) return MD.act(R,'sk',i); if(MD.canFlee(R)) return MD.act(R,'flee'); }
+  if((F.mo|0)>=N.mo.max&&!lethal) return MD.act(R,'fin');
   if(h<.35&&R.pot>0&&!noPot) return MD.act(R,'pot'); if(h<.5&&(i=find(e=>e.heal))>=0) return MD.act(R,'sk',i);
   if(big&&it.k!=='shatter'&&!noDef) return MD.act(R,'def');
   if(it.k==='guard'&&!it.stun){ if((i=find(e=>e.pierce&&e.x))>=0) return MD.act(R,'sk',i); if((i=find(e=>!e.x&&!e.block&&!e.heal&&(e.en||e.emp||e.ward||e.vuln)))>=0) return MD.act(R,'sk',i); }

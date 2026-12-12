@@ -15,22 +15,23 @@ const MD=(()=>{ 'use strict';
     upMax:5, upCost:[25,35,50,70,95], upAtk:2,
     pot:{heal:35,max:3,start:1}, skip:15, abUp:2, abMax:24,
     rest:{heal:35,tune:2,care:15,nook:20},
-    w:{fight:[18,26],elite:[32,42],trial:[36,46],boss:[55,70],start:20,zk:[1,1.3,1.6]},
-    scale:.045, zk:[1.1,1.1,1],             /* 구역 안에서 층마다 적이 이만큼 세진다 · 구역마다의 배율(밸런스 손잡이) */
+    w:{fight:[18,26],elite:[32,42],trial:[36,46],boss:[55,70],start:20,zk:[1.15,1.18,1.1]},
+    scale:.045, zk:[1.15,1.18,1.1],             /* 구역 안에서 층마다 적이 이만큼 세진다 · 구역마다의 배율(밸런스 손잡이) */
     flee:{fight:8,elite:10}, talkUp:{elite:2},
-    heavy:1.6, crit:1.5, graze:.5, reso:20,   /* 혼신의 일격(기력 1) · 치명 · 빗맞음 · 공명(스킬과 무구의 꼬리표가 같으면 +%) */
+    heavy:1.6, crit:1.5, graze:.5, reso:20, mo:{max:3,x:2.2,ctr:50},   /* 기세: 공격이 맞으면 +1(치명타 +2) · 큰 공격을 받아내면 +1 · 다 차면 결정타(피해 ×x · 막기를 뚫는다) · 큰 공격을 그대로 맞으면 0 · ctr = 받아낸 뒤 다음 공격 +% */
+       /* 혼신의 일격(기력 1) · 치명 · 빗맞음 · 공명(스킬과 무구의 꼬리표가 같으면 +%) */
     skUp:1.25, rage:.12, coSave:20, bossHeal:50,
     price:{pot:25,gear:[40,70,110,170],sk:50,ab:65,en:20,cure:20},
     grave:{keep:12,use:3,w:25},
     pay:{floor:25,die:.6,boss:150,clear:300,out:[0,60,200],trial:40,feat:100,wt:.2},
-    wt:['적의 체력 +15%','적이 주는 피해 +10%','휴식처의 회복 -10%p · 물약 없이 시작한다','모든 판정의 난이도 +1','적의 체력 +10% · 피해 +5% · 정예가 더 자주 나온다'],
+    wt:['적의 체력 +15%','적이 주는 피해 +10%','휴식처의 회복 -10%p · 물약 없이 시작한다','모든 판정의 난이도 +1','적의 체력 +10% · 피해 +5% · 엘리트가 더 자주 나온다'],
     intent:{hit:1,heavy:1.9,multi:.45,guard:.5,drain:.8,curse:.6,wait:0,burst:2.4,shatter:1.5,bind:.5,heal:0,rage:.7,steal:.5,tread:2.6},
     door:{elite:25,ev:30,nook:15,q:30}, q:{tre:30,ev:45,amb:25} };
-  const AB={str:['근력','상당한 완력','공격으로 주는 피해 +8%'],con:['내구','강인한 육체','받는 피해 -8%'],agi:['민첩','날랜 몸놀림','공격 주사위 9 이상이면 치명'],
-    int:['지능','밝은 머리','스킬로 주는 피해 +10% · 갈림길에서 문 너머가 보인다'],wil:['정신','굳은 심지','기력 최대 +1'],cha:['매력','사람을 끄는 말씨','상인의 값 -10%']};
+  const AB={str:['근력','상당한 완력','공격으로 주는 피해 +8%'],con:['내구','강인한 육체','받는 피해 -8%'],agi:['민첩','날랜 몸놀림','공격 주사위 9 이상이면 치명타'],
+    int:['지능','밝은 머리','스킬로 주는 피해 +10% · 경로 선택에서 방 안이 미리 보인다'],wil:['정신','굳은 심지','기력 최대 +1'],cha:['매력','사람을 끄는 말씨','상인의 값 -10%']};
   const ABK=Object.keys(AB), GRADE=['공설','고화','서사','전설','신화'];
-  const KIND={chk:'판정',deal:'거래',npc:'만남',trap:'함정',grave:'전승',fight:'전투',elite:'정예 전투',trial:'성좌의 시련',boss:'보스',rest:'휴식처',nook:'작은 쉼터'};
-  const IK={hit:'공격',heavy:'강한 공격',multi:'연타',guard:'막으며 공격',drain:'흡수',curse:'저주',wait:'힘을 모은다',burst:'모은 일격',shatter:'방어 부수기',bind:'스킬 봉인',heal:'회복',rage:'사나워진다',steal:'훔치기',tread:'걸음'};
+  const KIND={chk:'판정',deal:'거래',npc:'만남',trap:'함정',grave:'전승',fight:'전투',elite:'엘리트 전투',trial:'성좌의 시련',boss:'보스',rest:'휴식처',nook:'간이 휴식처'};
+  const IK={hit:'공격',heavy:'강한 공격',multi:'연타',guard:'막으며 공격',drain:'흡수',curse:'저주',wait:'힘을 모은다',burst:'모은 일격',shatter:'방어 부수기',bind:'스킬 봉인',heal:'회복',rage:'분노',steal:'훔치기',tread:'걸음'};
   const ZONE=[],ORIGIN={},EV={},MOB={},GEAR={},SK={},TRAIT={},WOUND={},PATRON={},PSAY={},CO={},END={},FEAT={},EPI=[];
   /* 난수(판마다의 씨앗) */
   const rnd=R=>{ let t=(R.rs=(R.rs+0x6D2B79F5)>>>0); t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; };
@@ -85,15 +86,15 @@ const MD=(()=>{ 'use strict';
     if(t==='gear'){ const g=GEAR[id]; if(!g||owned(R,id)) return ''; see(R,id); up=Math.max(0,Math.min(N.upMax,up|0));
       if(g.s==='wp'){ if(direct){ R.wp={id,up}; clamp(R); return "무구 '"+g.n+"'"+(up?' +'+up:''); } R.pend.push({t:'wp',id,up}); return "무구 '"+g.n+"'"+(up?' +'+up:'')+' 발견'; }
       if(g.s==='boon'){ R.boon.push(id); clamp(R); return "가호 '"+g.n+"'"; }
-      if(R.acc.length<R.accMax){ R.acc.push(id); clamp(R); return "장신구 '"+g.n+"'"; } R.pend.push({t:'acc',id}); return "장신구 '"+g.n+"'(칸이 찼다)"; }
-    if(t==='sk'){ const s=SK[id]; if(!s||R.sk.some(x=>x.id===id)) return ''; see(R,'s:'+id); if(R.sk.length<R.skMax){ R.sk.push({id,n:s.u,up:0}); return "스킬 '"+s.n+"'"; } R.pend.push({t:'sk',id}); return "스킬 '"+s.n+"'(칸이 찼다)"; }
+      if(R.acc.length<R.accMax){ R.acc.push(id); clamp(R); return "장신구 '"+g.n+"'"; } R.pend.push({t:'acc',id}); return "장신구 '"+g.n+"'(슬롯이 가득 찼다)"; }
+    if(t==='sk'){ const s=SK[id]; if(!s||R.sk.some(x=>x.id===id)) return ''; see(R,'s:'+id); if(R.sk.length<R.skMax){ R.sk.push({id,n:s.u,up:0}); return "스킬 '"+s.n+"'"; } R.pend.push({t:'sk',id}); return "스킬 '"+s.n+"'(슬롯이 가득 찼다)"; }
     return ''; };
   const heal=(R,pct)=>{ const h0=R.hp; R.hp+=maxHp(R)*pct/100; clamp(R); return R.hp-h0; };
   const hurt=(R,pct)=>{ const lose=Math.min(R.hp-1,Math.round(maxHp(R)*Math.min(N.hurtCap,pct)/100)); if(lose>0) R.hp-=lose; return Math.max(0,lose); };
   const addTrait=(R,id,L)=>{ if(id==='good'){ const P=Object.keys(TRAIT).filter(t=>TRAIT[t].k==='good'&&!R.trs.includes(t)); if(!P.length) return; id=pick(R,P); } const T=TRAIT[id]; if(!T||R.trs.includes(id)) return; R.trs.push(id); see(R,'t:'+id); if(L) L.push("특성 '"+T.n+"'"); clamp(R); };
   const addWound=(R,key,L)=>{ const W=wounds(R); let id=TRAIT[key]?key:WOUND[key]; if(!id||R.trs.includes(id)){ const P=Object.values(WOUND).filter(t=>!R.trs.includes(t)); id=P.length?pick(R,P):''; }
-    if(!id||W.length>=N.woundMax){ const l=hurt(R,8); if(l&&L) L.push('체력 -'+l); return; } R.trs.push(id); see(R,'t:'+id); if(L) L.push("상처 '"+TRAIT[id].n+"'"); clamp(R); };
-  const cure=(R,L)=>{ const W=wounds(R); if(!W.length) return false; const id=W[0]; R.trs.splice(R.trs.indexOf(id),1); if(L) L.push("상처 '"+TRAIT[id].n+"'"+josa(TRAIT[id].n,'이/가')+' 낫는다'); clamp(R); return true; };
+    if(!id||W.length>=N.woundMax){ const l=hurt(R,8); if(l&&L) L.push('체력 -'+l); return; } R.trs.push(id); see(R,'t:'+id); if(L) L.push("부상 '"+TRAIT[id].n+"'"); clamp(R); };
+  const cure=(R,L)=>{ const W=wounds(R); if(!W.length) return false; const id=W[0]; R.trs.splice(R.trs.indexOf(id),1); if(L) L.push("부상 '"+TRAIT[id].n+"' 회복"); clamp(R); return true; };
   const upSkill=(R,i,L)=>{ const s=R.sk[i]; if(!s||s.up) return false; s.up=1; s.n=Math.min(skU(s),s.n+1); if(L) L.push("스킬 '"+SK[s.id].n+"' 강화"); return true; };
   const mobFor=(R,kind,not)=>{ const z=zOf(R.floor),fi=fiOf(R.floor),A=Object.keys(MOB).filter(id=>MOB[id].k===kind&&(MOB[id].z||1)===z&&id!==not),L=A.filter(id=>!MOB[id].f||(fi>=MOB[id].f[0]&&fi<=MOB[id].f[1]));
     return L.length?pick(R,L):A.length?pick(R,A):Object.keys(MOB).find(id=>MOB[id].k===kind); };
@@ -115,7 +116,7 @@ const MD=(()=>{ 'use strict';
     if(e.trait) addTrait(R,e.trait,L);
     if(e.wound) addWound(R,e.wound,L);
     if(e.cure){ if(!cure(R,L)){ const g=heal(R,8); if(g>0) L.push('체력 +'+g); } }
-    if(e.co){ if(R.co){ R.w+=10; L.push('가중치 +10'); } else { let id=e.co; if(!CO[id]){ const P=Object.keys(CO).filter(c=>!R.fl['lost_'+c]); id=P.length?pick(R,P):''; } if(id){ R.co={id}; see(R,'c:'+id); L.push(CO[id].n+josa(CO[id].n,'이/가')+' 동행한다'); clamp(R); } } }
+    if(e.co){ if(R.co){ R.w+=10; L.push('가중치 +10'); } else { let id=e.co; if(!CO[id]){ const P=Object.keys(CO).filter(c=>!R.fl['lost_'+c]); id=P.length?pick(R,P):''; } if(id){ R.co={id}; see(R,'c:'+id); L.push(CO[id].n+josa(CO[id].n,'이/가')+' 동료가 된다'); clamp(R); } } }
     if(e.coLose&&R.co){ const n=CO[R.co.id].n; R.fl['lost_'+R.co.id]=1; R.co=null; L.push(n+josa(n,'이/가')+' 떠난다'); clamp(R); }
     if(e.step&&R.co){ const n=CO[R.co.id].n; R.fl['lost_'+R.co.id]=1; R.co=null; R.steps++; L.push(n+josa(n,'이/가')+' 당신의 걸음이 된다'); clamp(R); }
     if(e.name){ R.names=Math.min(9,(R.names|0)+1); L.push('이름 조각 '+R.names); }
@@ -183,9 +184,9 @@ const MD=(()=>{ 'use strict';
   const startEv=(R,id)=>{ R.ev=id; R.used.push(id); see(R,'e:'+id); R.phase='event'; say(R,'ev',R.floor+'층 · '+EV[id].n); say(R,'t',fmt(R,EV[id].t)); };
   const go=(R,i)=>{ if(R.phase!=='door'||!R.doors||!R.doors[i]) return false; const d=R.doors[i],z=zOf(R.floor); R.doors=null;
     if(d.k==='ev') startEv(R,d.id);
-    else if(d.k==='nook'){ R.fl['nook'+z]=1; R.phase='rest'; R.rest={camp:0}; say(R,'ev',R.floor+'층 · 작은 쉼터'); }
+    else if(d.k==='nook'){ R.fl['nook'+z]=1; R.phase='rest'; R.rest={camp:0}; say(R,'ev',R.floor+'층 · 간이 휴식처'); }
     else if(d.k==='trial') offerTrial(R,d.id);
-    else if(d.k==='q'){ const r=d.r||{k:'tre'}; say(R,'pick','▸ 알 수 없는 문을 연다');
+    else if(d.k==='q'){ const r=d.r||{k:'tre'}; say(R,'pick','▸ 미지의 방에 들어간다');
       if(r.k==='ev'&&EV[r.id]&&!R.used.includes(r.id)) startEv(R,r.id);
       else if(r.k==='amb'&&MOB[r.id]){ say(R,'no','문 너머에서 기다리던 것이 있다.'); startFight(R,r.id,MOB[r.id].k==='elite'?'elite':'fight',{amb:1}); }
       else { say(R,'ok','문 너머는 비어 있다. 누군가 숨겨 둔 부장품만 남아 있다.'); R.opts=offer(R,1); R.rg=1; R.rr=0; R.phase='reward'; } }
@@ -199,8 +200,8 @@ const MD=(()=>{ 'use strict';
   /* 사건 */
   const optNo=(R,o)=>{ const n=o.need; if(!n) return ''; if(n.w&&R.w<n.w) return '가중치 '+n.w+' 필요'; if(n.ab&&R.ab[n.ab[0]]<n.ab[1]) return AB[n.ab[0]][0]+' '+n.ab[1]+' 이상 필요'; if(n.pot&&R.pot<n.pot) return '물약 필요'; if(n.en&&R.en<n.en) return '기력 '+n.en+' 필요';
     if(n.tag&&!(GEAR[R.wp.id].t||[]).includes(n.tag)) return '#'+n.tag+' 무구 필요'; if(n.tr&&!R.trs.includes(n.tr)) return "특성 '"+(TRAIT[n.tr]?TRAIT[n.tr].n:'')+"' 필요";
-    if(n.co&&!(R.co&&(n.co===1||n.co===true||R.co.id===n.co))) return '동행이 필요하다'; if(n.noco&&R.co) return '동행이 있으면 할 수 없다'; if(n.org&&R.o!==n.org) return ORIGIN[n.org]?ORIGIN[n.org].n+'만 할 수 있다':'조건이 맞지 않는다';
-    if(n.pt&&R.pt!==n.pt) return '조건이 맞지 않는다'; if(n.wound&&!wounds(R).length) return '상처가 없다'; if(n.names&&(R.names|0)<n.names) return '이름 조각 '+n.names+' 필요'; if(n.fl&&!R.fl[n.fl]) return '조건이 맞지 않는다'; if(n.nofl&&R.fl[n.nofl]) return '조건이 맞지 않는다'; return ''; };
+    if(n.co&&!(R.co&&(n.co===1||n.co===true||R.co.id===n.co))) return '동료 필요'; if(n.noco&&R.co) return '동료가 있으면 선택할 수 없다'; if(n.org&&R.o!==n.org) return ORIGIN[n.org]?ORIGIN[n.org].n+'만 할 수 있다':'조건이 맞지 않는다';
+    if(n.pt&&R.pt!==n.pt) return '조건이 맞지 않는다'; if(n.wound&&!wounds(R).length) return '부상이 없다'; if(n.names&&(R.names|0)<n.names) return '이름 조각 '+n.names+' 필요'; if(n.fl&&!R.fl[n.fl]) return '조건이 맞지 않는다'; if(n.nofl&&R.fl[n.nofl]) return '조건이 맞지 않는다'; return ''; };
   /* 지금 사건에서 보이는 선택지: [{i, o, no(못 고르는 까닭), sp(조건으로 열린 선택지)}] */
   const optList=R=>{ const e=EV[R.ev]; if(!e) return []; const L=[]; e.o.forEach((o,i)=>{ const no=optNo(R,o); if(no&&o.hide) return; const n=o.need; L.push({i,o,no,sp:!!(n&&(n.ab||n.tag||n.tr||n.co||n.org||n.pt||n.fl||n.names))}); }); return L; };
   const forceCost=(R,short)=>{ if(short<1||short>N.forceMax) return 0; return Math.max(1,Math.round(maxHp(R)*N.force[short]/100*(1-passive(R).force/100))); };
@@ -252,11 +253,11 @@ const MD=(()=>{ 'use strict';
   const rerollReward=R=>{ if(R.phase!=='reward'||!R.opts||R.rr||R.en<=0) return false; R.en--; R.rr=1; R.opts=offer(R,R.rg|0); say(R,'fx','보상을 다시 살핀다. 기력 -1'); return true; };
   /* 휴식처(넷 가운데 하나 → 상인) · 작은 쉼터(셋 가운데 하나) */
   const restList=R=>{ const c=R.rest&&R.rest.camp,W=wounds(R).length,K=wtK(R),h=(c?N.rest.heal:N.rest.nook)-(c?K.rest:0);
-    const L=[{a:'heal',n:'쉰다',d:'체력을 '+h+'% 회복한다.'},{a:'tune',n:'가다듬는다',d:c?'스킬 횟수를 모두 되찾고 기력 +'+N.rest.tune+'.':'스킬 횟수 +1씩 · 기력 +1.'},{a:'care',n:'상처를 돌본다',d:c?'상처 하나가 낫고 체력을 '+N.rest.care+'% 회복한다.':'상처 하나가 낫는다.',no:W?'':'상처가 없다'}];
-    if(c) L.push({a:'recall',n:'되새긴다',d:'스킬 하나를 강화한다(횟수 +1 · 피해와 회복 +25%).',no:R.sk.some(s=>!s.up)?'':'강화할 스킬이 없다',pick:1}); return L; };
+    const L=[{a:'heal',n:'휴식',d:'체력을 '+h+'% 회복한다.'},{a:'tune',n:'정비',d:c?'스킬 횟수를 모두 되찾고 기력 +'+N.rest.tune+'.':'스킬 횟수 +1씩 · 기력 +1.'},{a:'care',n:'부상 치료',d:c?'부상 하나를 치료하고 체력을 '+N.rest.care+'% 회복한다.':'부상 하나를 치료한다.',no:W?'':'부상이 없다'}];
+    if(c) L.push({a:'recall',n:'스킬 강화',d:'스킬 하나를 강화한다(횟수 +1 · 피해와 회복 +25%).',no:R.sk.some(s=>!s.up)?'':'강화할 스킬이 없다',pick:1}); return L; };
   const rest=(R,a,i)=>{ if(R.phase!=='rest'||!R.rest) return false; const c=R.rest.camp,o=restList(R).find(x=>x.a===a); if(!o||o.no) return false; const L=[];
-    if(a==='heal'){ const g=heal(R,(c?N.rest.heal:N.rest.nook)-(c?wtK(R).rest:0)); L.push('쉰다. 체력 +'+g); }
-    else if(a==='tune'){ if(c){ for(const s of R.sk) s.n=skU(s); R.en=Math.min(maxEn(R),R.en+N.rest.tune); L.push('가다듬는다. 스킬 횟수 회복 · 기력 +'+N.rest.tune); } else { for(const s of R.sk) s.n=Math.min(skU(s),s.n+1); R.en=Math.min(maxEn(R),R.en+1); L.push('가다듬는다. 스킬 횟수 +1 · 기력 +1'); } }
+    if(a==='heal'){ const g=heal(R,(c?N.rest.heal:N.rest.nook)-(c?wtK(R).rest:0)); L.push('휴식. 체력 +'+g); }
+    else if(a==='tune'){ if(c){ for(const s of R.sk) s.n=skU(s); R.en=Math.min(maxEn(R),R.en+N.rest.tune); L.push('정비. 스킬 횟수 회복 · 기력 +'+N.rest.tune); } else { for(const s of R.sk) s.n=Math.min(skU(s),s.n+1); R.en=Math.min(maxEn(R),R.en+1); L.push('정비. 스킬 횟수 +1 · 기력 +1'); } }
     else if(a==='care'){ cure(R,L); if(c){ const g=heal(R,N.rest.care); L.push('체력 +'+g); } }
     else if(a==='recall'){ if(!upSkill(R,i|0,L)) return false; }
     say(R,'fx',L.join(' · ')); R.rest=null; R.after=c?{k:'shop'}:null; proceed(R); return true; };
@@ -265,10 +266,10 @@ const MD=(()=>{ 'use strict';
     for(let n=0;n<3&&G1.length;n++){ const id=pick(R,G1); G1.splice(G1.indexOf(id),1); L.push({t:'gear',id}); }
     if(SP.length) L.push({t:'sk',id:pick(R,SP)}); L.push({t:'ab',k:pick(R,ABK)}); L.push({t:'en'}); L.push({t:'forge'}); L.push({t:'cure'}); return L; };
   const buyNo=(R,it)=>{ if(!it||it.sold) return '팔렸다'; if(it.t==='pot'&&R.pot>=N.pot.max) return '물약을 더 들 수 없다'; if(it.t==='en'&&R.en>=maxEn(R)) return '기력이 가득하다'; if(it.t==='ab'&&R.ab[it.k]>=N.abMax) return '더 오르지 않는다';
-    if(it.t==='forge'&&R.wp.up>=N.upMax) return '더 벼릴 수 없다'; if(it.t==='cure'&&!wounds(R).length) return '상처가 없다'; if(R.w<priceOf(R,it)) return '가중치가 모자라다'; return ''; };
+    if(it.t==='forge'&&R.wp.up>=N.upMax) return '더 강화할 수 없다'; if(it.t==='cure'&&!wounds(R).length) return '부상이 없다'; if(R.w<priceOf(R,it)) return '가중치가 모자라다'; return ''; };
   const buy=(R,i)=>{ if(R.phase!=='shop'||!R.shop||!R.shop[i]) return false; const it=R.shop[i]; if(buyNo(R,it)) return false; const p=priceOf(R,it); R.w-=p; if(it.t!=='forge') it.sold=1; let t='';
     if(it.t==='pot'){ R.pot++; t='물약 +1'; } else if(it.t==='en'){ R.en=maxEn(R); t='기력을 모두 채운다'; } else if(it.t==='ab') t=applyFx(R,{ab:[it.k,N.abUp]}).join(' · ');
-    else if(it.t==='forge'){ R.wp.up++; t="'"+GEAR[R.wp.id].n+"'"+josa(GEAR[R.wp.id].n,'을/를')+' 벼린다. 강화 +'+R.wp.up; } else if(it.t==='cure'){ const L=[]; cure(R,L); t=L.join(' · '); } else t=give(R,it.t,it.id,0,1);
+    else if(it.t==='forge'){ R.wp.up++; t="'"+GEAR[R.wp.id].n+"'"+josa(GEAR[R.wp.id].n,'을/를')+' 강화한다. 강화 +'+R.wp.up; } else if(it.t==='cure'){ const L=[]; cure(R,L); t=L.join(' · '); } else t=give(R,it.t,it.id,0,1);
     say(R,'fx','산다. '+t+' (가중치 -'+p+')'); if(R.pend.length){ R.after={k:'shop2'}; R.phase='swap'; } return true; };
   const leave=R=>{ if(R.phase!=='shop') return false; R.shop=null; next(R); return true; };
 
@@ -293,8 +294,14 @@ const MD=(()=>{ 'use strict';
   const hitMob=(R,raw,L,what,pierce)=>{ const F=R.F,k=intent(R).k,gd=k==='guard'&&!pierce&&!F.stun; let d=raw*(1+passive(R).dmg/100)*(F.vuln>0?1.3:1); if(F.emp){ d*=1+F.emp/100; F.emp=0; } if(!F.fa){ F.fa=1; d*=1+passive(R).first/100; } if(gd) d*=.5; d=Math.max(1,Math.round(d)); F.hp=Math.max(0,F.hp-d); L.push(['p',what+' '+d+' 피해.'+(gd?' (막혀서 절반)':'')]); return d; };
   /* 적이 쓰러졌나(다시 일어서는 적은 한 번 버틴다) */
   const mobDown=(R,L)=>{ const F=R.F,m=MOB[F.m]; if(F.hp>0) return false; if(F.rev){ F.rev=0; F.hp=Math.round(F.max*.4); L.push(['m',m.n+josa(m.n,'이/가')+' 다시 일어선다.']); return false; } F.over='win'; L.push(['w',m.n+josa(m.n,'이/가')+' 쓰러진다.']); return true; };
-  const pushLog=(F,L)=>{ F.log=F.log.concat(L).slice(-12); };
-  const skillNo=(R,i)=>{ const s=R.sk[i]; if(!s||!SK[s.id]) return '없다'; if(R.F&&R.F.bind>0) return '묶였다'; if(s.n<=0) return '횟수가 없다'; return ''; };
+  const BIG=['heavy','burst','tread','shatter'];
+  const moUp=(F,n,L)=>{ const a=F.mo|0,b=Math.min(N.mo.max,a+n); F.mo=b; if(b>a&&b>=N.mo.max&&L) L.push(['s','기세가 가득 찼다. 결정타를 쓸 수 있다.']); };
+  /* 화면에 보일 예상 피해: 지금 걸린 보정(주는 피해 · 약점 · 다음 공격 강화 · 첫 공격 · 적의 막기)을 넣는다 */
+  const est=(R,raw,pierce)=>{ const F=R.F,k=intent(R).k,gd=k==='guard'&&!pierce&&!F.stun; return Math.max(1,Math.round(raw*(1+passive(R).dmg/100)*(F.vuln>0?1.3:1)*(1+(F.emp|0)/100)*(F.fa?1:1+passive(R).first/100)*(gd?.5:1))); };
+  const atkDmg=(R,k)=>est(R,pdmg(R)*(k==='push'?N.heavy:k==='fin'?N.mo.x:1),k==='push'||k==='fin');
+  const skDmg=(R,i)=>{ const s=R.sk[i],S=s&&SK[s.id]; if(!S||!S.e.x) return 0; const e=S.e,F=R.F,base=(pdmg(R)+(S.ab?mod(R.ab[S.ab])*6:0))*(1+passive(R).skd/100)*(s.up?N.skUp:1)*reso(R,S),ex=e.exec&&F.hp<=F.max*e.exec[0]?e.exec[1]:e.x; return est(R,base*ex*(F.sure>0?N.crit:1),e.pierce)*(e.hits||1); };
+  const pushLog=(F,L)=>{ F.log=F.log.concat(L).slice(-12); F.ln=Math.min(12,L.length); };
+  const skillNo=(R,i)=>{ const s=R.sk[i]; if(!s||!SK[s.id]) return '없다'; if(R.F&&R.F.bind>0) return '봉인됨'; if(s.n<=0) return '횟수가 없다'; return ''; };
   const canTalk=R=>{ const F=R.F; return !!(F&&MOB[F.m].talk&&!F.talked&&!F.amb&&F.k!=='boss'&&F.k!=='trial'); };
   const canFlee=R=>{ const F=R.F; return !!(F&&N.flee[F.k]&&!F.ev&&!F.amb); };
   const talkDc=R=>MOB[R.F.m].talk+(N.talkUp[R.F.k]|0);
@@ -304,14 +311,15 @@ const MD=(()=>{ 'use strict';
       if(e.block) F.cb=1; if(e.en){ R.en=Math.min(maxEn(R),R.en+e.en); L.push(['p','기력 +'+e.en]); } if(e.emp) F.emp=Math.max(F.emp,e.emp); if(e.heal){ const g=heal(R,e.heal); L.push(['p','체력 +'+g]); } if(e.vuln) F.vuln=Math.max(F.vuln,e.vuln);
       if(e.x) hitMob(R,pdmg(R)*e.x,L,C.n+josa(C.n,'이/가')+' 찌른다 ·',e.pierce); const dn=mobDown(R,L); pushLog(F,L); if(dn) return fightEnd(R); return true; }
     if(a==='atk'){ push=!!push&&R.en>0; if(push) R.en--; const x=d6(R),y=d6(R),s=x+y,crit=F.sure>0||s>=Math.max(7,10-P.crit),graze=!crit&&s<=3; if(F.sure>0) F.sure=0; if(crit) F.crits++;
-      hitMob(R,pdmg(R)*(crit?N.crit:graze?N.graze:1)*(push?N.heavy:1),L,'⚂ '+x+' + '+y+(crit?' · 치명!':graze?' · 빗맞았다.':' ·')+(push?' 혼신의 일격 ·':'')+" '"+GEAR[R.wp.id].n+"'"+josa(GEAR[R.wp.id].n,'으로/로'),push); if(crit) psay(R,'crit',L); }
+      hitMob(R,pdmg(R)*(crit?N.crit:graze?N.graze:1)*(push?N.heavy:1),L,'⚂ '+x+' + '+y+(crit?' · 치명타!':graze?' · 빗나감.':' ·')+(push?' 혼신의 일격 ·':'')+" '"+GEAR[R.wp.id].n+"'"+josa(GEAR[R.wp.id].n,'으로/로'),push); if(!graze) moUp(F,crit?2:1,L); if(crit) psay(R,'crit',L); }
+    else if(a==='fin'){ if((F.mo|0)<N.mo.max) return false; F.mo=0; F.fins=(F.fins|0)+1; hitMob(R,pdmg(R)*N.mo.x,L,"결정타 · '"+GEAR[R.wp.id].n+"'"+josa(GEAR[R.wp.id].n,'으로/로'),1); }
     else if(a==='def'){ guard=true; F.def++; R.en=Math.min(maxEn(R),R.en+1); L.push(['p','자세를 낮추고 막는다. 기력 +1']); }
     else if(a==='sk'){ if(skillNo(R,i)) return false; const s=R.sk[i],S=SK[s.id]; s.n--; F.sku++; const e=S.e,up=s.up?N.skUp:1,rs=reso(R,S),base=(pdmg(R)+(S.ab?mod(R.ab[S.ab])*6:0))*(1+P.skd/100)*up*rs; let dealt=0;
       if(e.self){ const c=Math.min(R.hp-1,Math.round(maxHp(R)*e.self/100)); if(c>0){ R.hp-=c; L.push(['p','체력 -'+c]); } }
-      if(e.x){ const n=e.hits||1,ex=e.exec&&F.hp<=F.max*e.exec[0]?e.exec[1]:e.x,crit=F.sure>0; if(crit){ F.sure=0; F.crits++; } for(let h=0;h<n&&F.hp>0;h++) dealt+=hitMob(R,base*ex*(crit?N.crit:1),L,"'"+S.n+"'"+(n>1?' '+(h+1)+'타':'')+(crit?' · 치명!':'')+' ·',e.pierce); } else L.push(['p',"'"+S.n+"'."]);
-      if(rs>1&&!F.rs){ F.rs=1; L.push(['p','무구와 스킬이 공명한다.']); }
+      if(e.x){ const n=e.hits||1,ex=e.exec&&F.hp<=F.max*e.exec[0]?e.exec[1]:e.x,crit=F.sure>0; if(crit){ F.sure=0; F.crits++; } for(let h=0;h<n&&F.hp>0;h++) dealt+=hitMob(R,base*ex*(crit?N.crit:1),L,"'"+S.n+"'"+(n>1?' '+(h+1)+'타':'')+(crit?' · 치명타!':'')+' ·',e.pierce); } else L.push(['p',"'"+S.n+"'."]);
+      if(rs>1&&!F.rs){ F.rs=1; L.push(['p','무구와 스킬이 공명한다.']); } if(dealt) moUp(F,1,L);
       if(e.block){ block=1; counter=e.counter||0; } if(e.guard) guard=true; if(e.ward) F.ward=Math.max(F.ward,e.ward);
-      if(e.stun){ if(F.k!=='boss'||rnd(R)<.5){ F.stun=e.stun; L.push(['p',m.n+josa(m.n,'이/가')+' 비틀거린다.']); } else L.push(['p',m.n+josa(m.n,'은/는')+' 버틴다.']); }
+      if(e.stun){ if(F.k!=='boss'||rnd(R)<.5){ F.stun=e.stun; L.push(['p',m.n+josa(m.n,'이/가')+' 기절한다.']); } else L.push(['p',m.n+josa(m.n,'은/는')+' 버틴다.']); }
       if(e.heal){ const g=heal(R,e.heal*up*rs); L.push(['p','체력 +'+g]); } if(e.leech&&dealt){ const h0=R.hp; R.hp+=dealt*e.leech/100; clamp(R); if(R.hp>h0) L.push(['p','체력 +'+(R.hp-h0)]); }
       if(e.en){ R.en=Math.min(maxEn(R),R.en+e.en); L.push(['p','기력 +'+e.en]); } if(e.w){ const g=Math.round(e.w*(1+P.wgain/100)); R.w+=g; L.push(['p','가중치 +'+g]); }
       if(e.dot){ F.dot=Math.round(base*e.dot[0]*(1+P.dmg/100)); F.dotT=e.dot[1]; } if(e.weak) F.weak=e.weak+1; if(e.vuln) F.vuln=e.vuln+1; if(e.emp) F.emp=Math.max(F.emp,e.emp); if(e.sure) F.sure=1; }
@@ -327,15 +335,16 @@ const MD=(()=>{ 'use strict';
     if(F.stun>0){ F.stun--; L.push(['m',m.n+josa(m.n,'은/는')+' 움직이지 못한다.']); }
     else { if(k==='wait') L.push(['m',it.t+'.']);
       else if(k==='heal'){ const g=Math.min(F.max-F.hp,Math.round(F.max*.12)); F.hp+=g; L.push(['m',it.t+'. '+m.n+josa(m.n,'이/가')+' 체력을 '+g+' 되찾는다.']); }
-      else if(block||F.cb){ L.push(['m',it.t+'. 완전히 막아 낸다.']); if(counter) hitMob(R,pdmg(R)*counter,L,'되받아친다 ·',1); }
+      else if(block||F.cb){ L.push(['m',it.t+'. 완전히 막아 낸다.']); if(counter) hitMob(R,pdmg(R)*counter,L,'반격 ·',1); if(BIG.includes(k)){ F.emp=Math.max(F.emp,N.mo.ctr); moUp(F,1,null); L.push(['s','받아냈다! 기세 +1 · 다음 공격 +'+N.mo.ctr+'%']); } }
       else if(k==='tread'&&R.co&&!guard){ const C=CO[R.co.id]; L.push(['m',it.t+'.']); L.push(['l',C.n+josa(C.n,'이/가')+' 걸음에 밟힌다. '+C.bye]); R.fl['lost_'+R.co.id]=1; R.co=null; R.fell++; F.cu=0; psay(R,'fell',L,1); clamp(R); }
-      else { const half=(guard||F.ward>0)&&k!=='shatter'; let tot=0; for(let h=0;h<it.n;h++) tot+=Math.max(1,Math.round(it.one*(half?.5:1))); R.hp-=tot; F.lost+=tot; if(k==='heavy'||k==='burst'||k==='tread'||k==='shatter') F.big++;
+      else { const half=(guard||F.ward>0)&&k!=='shatter'; let tot=0; for(let h=0;h<it.n;h++) tot+=Math.max(1,Math.round(it.one*(half?.5:1))); R.hp-=tot; F.lost+=tot; if(BIG.includes(k)){ if(half){ F.emp=Math.max(F.emp,N.mo.ctr); moUp(F,1,null); } else { F.big++; if(F.mo){ F.mo=0; L.push(['m','기세가 꺾인다.']); } } }
+        if(half&&BIG.includes(k)&&R.hp>0) L.push(['s','받아냈다! 기세 +1 · 다음 공격 +'+N.mo.ctr+'%']);
         L.push(['m',it.t+'. '+tot+' 피해'+(half?'(막아서 절반)':k==='shatter'&&(guard||F.ward>0)?'(방어가 부서진다)':'')+'.']);
         if(k==='drain'){ const g=Math.min(F.max-F.hp,Math.round(tot*.8)); F.hp+=g; if(g) L.push(['m',m.n+josa(m.n,'이/가')+' 체력을 '+g+' 되찾는다.']); }
         if(k==='curse'&&R.en>0){ R.en--; L.push(['m','기력 -1']); }
-        if(k==='bind'){ F.bind=2; L.push(['m','스킬이 묶인다(2턴).']); }
+        if(k==='bind'){ F.bind=2; L.push(['m','스킬이 봉인된다(2턴).']); }
         if(k==='steal'){ const s=Math.min(R.w,ri(R,10,18)); if(s>0){ R.w-=s; F.stolen+=s; L.push(['m','가중치 '+s+josa(String(s),'을/를')+' 빼앗긴다.']); } } }
-      if(k==='rage'){ F.rage=Math.min(6,F.rage+1); L.push(['m',m.n+josa(m.n,'이/가')+' 사나워진다.']); }
+      if(k==='rage'){ F.rage=Math.min(6,F.rage+1); L.push(['m',m.n+josa(m.n,'이/가')+' 분노한다.']); }
       F.i++; }
     F.cb=0; if(F.weak>0) F.weak--; if(F.vuln>0) F.vuln--; if(F.ward>0) F.ward--;
     if(mobDown(R,L)){ /* 되받아치기로 쓰러졌다 */ }
@@ -362,9 +371,9 @@ const MD=(()=>{ 'use strict';
     R.after={k:'reward',g:kind==='fight'?0:1}; proceed(R); return true; };
 
   /* ── 구역의 끝: 위업 하나를 고르고, 돌아갈지 더 내려갈지 정한다 ── */
-  const GATE={sk:{n:'익힌 것을 넓힌다',d:'스킬 칸 +1',ok:R=>R.skMax<N.skMax,f:R=>{ R.skMax++; }},acc:{n:'지닌 것을 넓힌다',d:'장신구 칸 +1',ok:R=>R.accMax<N.accMax,f:R=>{ R.accMax++; }},
+  const GATE={sk:{n:'익힌 것을 넓힌다',d:'스킬 슬롯 +1',ok:R=>R.skMax<N.skMax,f:R=>{ R.skMax++; }},acc:{n:'지닌 것을 넓힌다',d:'장신구 슬롯 +1',ok:R=>R.accMax<N.accMax,f:R=>{ R.accMax++; }},
     ab:{n:'기원을 되새긴다',d:'주 어빌리티 +3',ok:R=>R.ab[ORIGIN[R.o].main]<N.abMax,f:R=>{ applyFx(R,{ab:[ORIGIN[R.o].main,3]}); }},hp:{n:'몸을 다진다',d:'최대 체력 +60 · 체력을 모두 회복한다',ok:()=>true,f:R=>{ R.maxUp+=60; R.hp=maxHp(R); }},
-    up:{n:'무구를 벼린다',d:'무구 강화 +2',ok:R=>R.wp.up<N.upMax,f:R=>{ applyFx(R,{up:2}); }},en:{n:'숨을 고른다',d:'상처가 모두 낫는다 · 기력 최대 +1',ok:R=>!R.trs.includes('calm')||wounds(R).length>0,f:R=>{ R.trs=R.trs.filter(t=>!(TRAIT[t]&&TRAIT[t].k==='wound')); addTrait(R,'calm'); R.en=maxEn(R); }}};
+    up:{n:'무구를 벼린다',d:'무구 강화 +2',ok:R=>R.wp.up<N.upMax,f:R=>{ applyFx(R,{up:2}); }},en:{n:'숨을 고른다',d:'부상이 모두 회복된다 · 기력 최대 +1',ok:R=>!R.trs.includes('calm')||wounds(R).length>0,f:R=>{ R.trs=R.trs.filter(t=>!(TRAIT[t]&&TRAIT[t].k==='wound')); addTrait(R,'calm'); R.en=maxEn(R); }}};
   const openGate=R=>{ if(zOf(R.floor)>=N.zones){ finish(R); return; } const L=Object.keys(GATE).filter(k=>GATE[k].ok(R)),out=[]; while(out.length<3&&L.length){ const k=pick(R,L); out.push(k); L.splice(L.indexOf(k),1); }
     R.gate={st:out.length?'boon':'way',opts:out}; R.phase='gate'; say(R,'ev',ZONE[zOf(R.floor)].n+'의 끝'); };
   const gatePick=(R,i)=>{ if(R.phase!=='gate'||!R.gate||R.gate.st!=='boon') return false; const k=R.gate.opts[i]; if(!GATE[k]) return false; GATE[k].f(R); clamp(R); say(R,'fx','위업 · '+GATE[k].n+' · '+GATE[k].d); R.gate.st='way'; return true; };
@@ -381,8 +390,8 @@ const MD=(()=>{ 'use strict';
   /* 받는 코인: 줄마다의 몫(합 = coin) */
   const payout=R=>{ const P=[],alive=R.done||R.out,f=R.done?N.floors:R.out?R.out*N.zf:Math.max(0,R.floor-1),a=Math.round(f*N.pay.floor*(alive?1:N.pay.die));
     if(a) P.push([f+'층'+(alive?'':' (쓰러져서 '+Math.round(N.pay.die*100)+'%)'),a]); if(R.bossK) P.push(['보스 '+R.bossK,R.bossK*N.pay.boss]); if(R.trOk) P.push(['성좌의 시련 '+R.trOk,R.trOk*N.pay.trial]);
-    if(R.done) P.push(['무덤의 끝',N.pay.clear]); else if(R.out) P.push(['살아서 돌아옴',N.pay.out[R.out]|0]);
-    let s=0; for(const p of P) s+=p[1]; if(R.wt&&s){ const b=Math.round(s*N.pay.wt*R.wt); P.push(['가중 '+R.wt,b]); s+=b; } return {coin:s,parts:P}; };
+    if(R.done) P.push(['클리어',N.pay.clear]); else if(R.out) P.push(['탈출',N.pay.out[R.out]|0]);
+    let s=0; for(const p of P) s+=p[1]; if(R.wt&&s){ const b=Math.round(s*N.pay.wt*R.wt); P.push(['난이도 '+R.wt,b]); s+=b; } return {coin:s,parts:P}; };
   /* 이번 판으로 새로 이룬 위업(M은 이번 판의 기록까지 넣은 뒤의 것) */
   const featNew=(M,R)=>{ const have=Array.isArray(M&&M.feats)?M.feats:[],L=[]; for(const id in FEAT){ if(have.includes(id)) continue; let ok=false; try{ ok=!!FEAT[id].c(M||{},R); }catch(e){} if(ok) L.push(id); } return L; };
   const originOk=(M,id)=>{ const O=ORIGIN[id]; if(!O) return false; if(!O.lock) return true; const v=O.lock.k==='best'?(M&&M.best)|0:O.lock.k==='clears'?(M&&M.clears)|0:O.lock.k==='outs'?(M&&M.outs)|0:0; return v>=O.lock.v; };
@@ -408,7 +417,7 @@ const MD=(()=>{ 'use strict';
       const okD=d=>d&&(d.k==='nook'||(d.k==='ev'?!!EV[d.id]:d.k==='q'?!!(d.r&&(d.r.k==='tre'||(d.r.k==='ev'?EV[d.r.id]:d.r.k==='amb'&&MOB[d.r.id]))):(d.k==='fight'||d.k==='elite'||d.k==='trial')&&!!MOB[d.id]));
       if(R.phase==='door'&&!(arr(R.doors)&&R.doors.length&&R.doors.length<=4&&R.doors.every(okD))) return false;
       if((R.phase==='event'||R.phase==='result')&&!EV[R.ev]) return false; if(R.phase==='result'&&!(R.res&&EV[R.ev].o[R.res.i]&&(R.res.done||EV[R.ev].o[R.res.i].chk))) return false;
-      if(R.phase==='fight'){ const F=R.F; if(!(F&&MOB[F.m]&&KIND[F.k]&&Number.isFinite(F.hp)&&Number.isFinite(F.max)&&F.max>0&&Number.isFinite(F.atk)&&arr(F.log)&&F.log.length<=12&&int(F.i,0,1e5)&&int(F.t,1,1e5)&&int(F.ph,1,3)&&!F.over)) return false; for(const k of ['stun','weak','vuln','dotT','sure','ward','bind','rage','def','sku','big','potu','crits','cu','stolen']) if(!int(F[k]|0,0,1e5)) return false; if(F.log.some(l=>!arr(l)||!str(l[0])||!str(l[1]))) return false; }
+      if(R.phase==='fight'){ const F=R.F; if(!(F&&MOB[F.m]&&KIND[F.k]&&Number.isFinite(F.hp)&&Number.isFinite(F.max)&&F.max>0&&Number.isFinite(F.atk)&&arr(F.log)&&F.log.length<=12&&int(F.i,0,1e5)&&int(F.t,1,1e5)&&int(F.ph,1,3)&&!F.over)) return false; for(const k of ['stun','weak','vuln','dotT','sure','ward','bind','rage','def','sku','big','potu','crits','cu','stolen','mo','fins','ln']) if(!int(F[k]|0,0,1e5)) return false; if(F.log.some(l=>!arr(l)||!str(l[0])||!str(l[1]))) return false; }
       const okO=o=>o&&(o.t==='ab'?!!AB[o.k]:o.t==='sk'?!!SK[o.id]:o.t==='trait'?!!TRAIT[o.id]:o.t==='skup'?int(o.i,0,N.skMax-1):o.t==='gear'&&!!GEAR[o.id]);
       if(R.phase==='reward'&&!(arr(R.opts)&&R.opts.length<=4&&R.opts.every(okO))) return false;
       if(R.phase==='shop'&&!(arr(R.shop)&&R.shop.length<=12&&R.shop.every(o=>o&&(['pot','en','forge','cure'].includes(o.t)||okO(o))))) return false;
@@ -419,6 +428,6 @@ const MD=(()=>{ 'use strict';
       maxHp(R); maxEn(R); return true; }catch(e){ return false; } };
   return {N,AB,ABK,GRADE,KIND,IK,ZONE,ORIGIN,EV,MOB,GEAR,SK,TRAIT,WOUND,PATRON,PSAY,CO,END,ENDC,FEAT,GATE,EPI,
     rnd,josa,mod,zOf,fiOf,abText,passive,maxHp,maxEn,fmt,wounds,skU,wtK,odds,chkMod,advOf,newRun,patronPick,doorInfo,go,graveAct,optNo,optList,forceCost,canForce,canReroll,choose,reroll,force,accept,cont,swap,
-    take,rerollReward,restList,rest,priceOf,buyNo,buy,leave,trialGo,intent,pdmg,reso,skillNo,canTalk,canFlee,talkDc,act,gatePick,gateGo,mkGrave,epitaph,score,payout,featNew,originOk,okRun};
+    take,rerollReward,restList,rest,priceOf,buyNo,buy,leave,trialGo,intent,pdmg,atkDmg,skDmg,reso,skillNo,canTalk,canFlee,talkDc,act,gatePick,gateGo,mkGrave,epitaph,score,payout,featNew,originOk,okRun};
 })();
 if(typeof module!=='undefined') module.exports=MD;
