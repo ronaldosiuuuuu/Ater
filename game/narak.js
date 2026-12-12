@@ -1,4 +1,4 @@
-/* 떨어지는 나락(4.1.0) 자료와 셈: 유물 300 · 석판 41 · 계열 12(세트 효과 2/4/6/8) · 무기 여덟과 강화(특성 · 제련) · 가방 셈 · 한 판의 흐름(경로 · 보상 · 상점 · 휴식처).
+/* 떨어지는 나락(4.1.0) 자료와 셈: 유물 300 · 석판 41 · 계열 12(세트 효과 2/4/6/8) · 무기 여덟과 강화(특성 · 제련 트리) · 가방 셈 · 한 판의 흐름(경로 · 보상 · 상점 · 휴식처).
    일곱 구역 × 다섯 층 = 35층. 화면과 떨어진 순수 계산이라 node로도 돈다(tools/narak_check.js). 싸움은 game/narak-sim.js, 화면은 ui/screens/narak.js.
    밸런스는 이 파일의 표만 고친다: 유물 NK.A · 석판 NK.T · 세트 NK.SET · 무기 NK.WP · 구역 NK.ZONE · 수치 NK.N.
    세계관 글(구역 · 계열 · 무기 · 유물의 한 줄)은 초안이며, 이미 세계관에 적힌 낱말만 빌렸다.
@@ -19,7 +19,7 @@ const NK=(()=>{ 'use strict';
     meta:{hp:[10,10,6],atk:[3,10,8],dice:[1,3,15],slot:[1,4,20],gold:[10,5,10]},   /* [한 단계 값, 최대 단계, 값(나락석 × 단계)] */
     mile:[[5,'pot',1],[12,'slot',2],[20,'popt',1],[28,'hp',20]],   /* 영구 강화를 모두 합쳐 이만큼 올리면: 시작 물약 +1 · 시작 가방 +2칸 · 계약 선택지 +1 · 최대 체력 +20 */
     wpCost:{sword:0,dagger:15,spear:25,staff:35,bow:45,hammer:55,scythe:70,fist:85},
-    forge:{max:10,cost:[40,25],dmg:6,mile:{3:{aspd:5},6:{crit:5},9:{skilld:20}}},   /* 제련: 값 = 40 + 25 × 단계 · 단계마다 무기 피해 +6% · 3 · 6 · 9단계에 덤 */
+    forge:{at:[3,8,13],dmg:[10,15,20]},   /* 제련(v.0.0.4): 3 · 8 · 13층을 지나면 모루가 나온다(구역 1 · 2 · 3에 한 번씩 · 값 없음) · 단계마다 기본 공격 피해 +10 · 15 · 20% */
     pay:{stone:[1,5,30],coin:[30,200]} };   /* 나락석: 층 × 1 + 보스 × 5 + 끝까지 30 · 코인: 층 × 30 + 보스 × 200 */
   /* 구역: [이름, 들어설 때 한 줄, 보스] */
   const ZONE=[['소모라의 밑바닥','죄악의 도시는 버릴 것을 전부 아래로 흘려보냈다. 나락은 거기서 시작된다.','밑바닥의 왕초'],
@@ -378,7 +378,7 @@ n25|거꾸로 난 비늘|4/4|pierce:2:0.5,atk:28:11,elite:25:10`);
     greed:[[2,{gold:25}],[4,{price:20}],[6,{goldatk:2}],[8,{gold:40,luck:3}]],abyss:[[2,{atk:15,hpp:-10}],[4,{lowatk:50}],[6,{exec:12}],[8,{lowatk:60,ls:3}]],
     star:[[2,{skilld:20}],[4,{skillcd:20}],[6,{echo:30,crit:10}],[8,{skilld:60,skillcd:15}]],dragon:[[2,{hp:40}],[4,{elite:30}],[6,{atk:35,area:15}],[8,{atk:25,elite:30}]]};
   /* 무기: 기본 공격과 스킬(sk = [이름, 설명, 쿨타임, 피해, 종류]). 강화는 셋으로 나뉜다.
-     특성(up) = 2 · 4 · 6번째 보스 뒤에 셋 중 하나(1 · 3 · 5번째 보스는 유물 고르기를 한 번 더 준다) · 제련 = 골드로 +1 ~ +10 */
+     특성(up) = 2 · 4 · 6번째 보스 뒤에 셋 중 하나(1 · 3 · 5번째 보스는 유물 고르기를 한 번 더 준다) · 제련 = 모루에서 트리를 따라 세 번(FG) */
   const WP={sword:{n:'무명검',d:'넓게 휩쓰는 근접 무기',lore:'이름은 없어도 날은 서 있다.',dmg:22,cd:.45,range:1.6,arc:1.9,sk:['회전 베기','주변을 한 바퀴 벤다',7,60,'spin'],
       up:[[['넓은 날','공격 범위 +25%',{area:25}],['무거운 날','공격력 +20%',{atk:20}],['빠른 손놀림','공격 속도 +15%',{aspd:15}]],
           [['검기','휘두를 때마다 검기가 날아간다',{f_wave:1}],['연격','추가 타격 확률 +25%',{echo:25}],['받아치기','반사 피해 +120% · 받는 피해 -8%',{thorns:120,def:8}]],
@@ -519,20 +519,106 @@ n25|거꾸로 난 비늘|4/4|pierce:2:0.5,atk:28:11,elite:25:10`);
     const w=t.top?'맨 윗줄의 모든 유물 레벨 +1':t.row?'같은 가로줄의 유물 레벨 +1':t.col?'같은 세로줄의 유물 레벨 +1':t.fam?'상하좌우의 '+FAM[t.fam][0]+' 유물 레벨 +2(다른 계열은 오르지 않는다)':(()=>{ const G={}; for(const x of t.c) (G[x[2]]=G[x[2]]||[]).push(x); return Object.keys(G).map(Number).sort((a,b)=>b-a).map(d=>(t.cond==='corner'?'맞닿은':cellsN(G[d]))+' 칸의 유물 레벨 '+(d>0?'+':'')+d).join(' · '); })();
     return c+w; };
   const descSet=(f,n)=>{ const e=SET[f].find(x=>x[0]===n)[1]; return Object.keys(e).map(k=>k==='spread'?'중독된 적을 처치하면 독이 주변으로 퍼진다':fmt(k,e[k])).join(' · ')+(f==='venom'&&n===6?' · 중독이 10겹까지 쌓인다':''); };
+  /* 무기 제련 트리(v.0.0.4): 무기마다 1단계 셋 → 저마다 2단계 둘 → 저마다 3단계 둘 = 21종. 고른 길은 판의 R.fg(글자 하나가 한 단계: '0' · '01' · '010').
+     마디 = g(이름, 한 줄, 능력치와 표시(f_), 무기 모양 배율(dmg · cd · range · arc · slam · splash), 다음 단계). 설명 글은 fgDesc가 수치에서 만든다(글과 효과가 어긋나지 않게) */
+  const g=(n,d,e,w,c)=>({n,d:d||'',e:e||{},w:w||null,c:c||[]});
+  const FGF={f_wave:'기본 공격마다 충격파가 날아간다(기본 공격 피해의 60%)',f_shuri:'기본 공격이 투사체가 되어 날아간다',f_meteor3:'유성이 세 개 떨어진다',f_far:'3칸 넘게 떨어진 적에게 주는 피해 +35%',f_near:'1.8칸 안에 붙은 적에게 주는 피해 +30%',
+    f_first:'체력이 90% 이상인 적에게 주는 피해 +60%',f_low:'체력이 35% 이하인 적에게 주는 피해 +45%',f_killcd:'적을 처치할 때마다 스킬 쿨타임 -0.5초',f_stun:'치명타가 적을 0.6초 멈춰 세운다(보스 제외)'};
+  const FGW={dmg:'기본 공격 피해',cd:'공격 간격',range:'공격 거리',arc:'휘두르는 폭',slam:'내려찍는 범위',splash:'폭발 범위'};
+  const FG={
+    sword:[g('대검','느리지만 무겁고 길게 벤다',{},{dmg:1.35,cd:1.2,range:1.15},[
+        g('참마검','',{elite:30,atk:10},null,[g('용 사냥 대검','',{elite:35,critd:40}),g('단죄의 대검','',{f_low:1,exec:8})]),
+        g('파쇄검','',{area:25,boom:40},null,[g('지진검','',{boom:70,area:15}),g('폭풍 대검','',{skilld:90,skillcd:20})])]),
+      g('세검','가볍고 빠르게, 급소만 노린다',{crit:8},{dmg:.85,cd:.72,arc:.7},[
+        g('결투검','',{crit:15,critd:30},null,[g('처단의 세검','',{critd:60,f_stun:1}),g('일격검','',{f_first:1,crit:10})]),
+        g('쌍검','',{echo:30,aspd:10},null,[g('연환검','',{echo:30,aspd:15}),g('춤추는 칼날','',{orbit:2,orbd:40,mv:10})])]),
+      g('마검','휘두를 때마다 검기가 날아간다',{f_wave:1},null,[
+        g('화염검','',{burn:35,burnd:15},null,[g('업화의 검','',{burn:30,burnx:60,aura:25}),g('폭염검','',{boom:60,burnd:25})]),
+        g('뇌검','',{chain:25,chaind:25},null,[g('낙뢰검','',{bolt:120,boltcd:30,chainn:1}),g('폭풍검','',{chain:20,chaind:40,aspd:12})])])],
+    dagger:[g('암살 단검','한 번에 깊게 찌른다',{crit:10},{dmg:1.25},[
+        g('급소 찌르개','',{crit:12,critd:30},null,[g('그림자 송곳니','',{f_first:1,critd:40}),g('처형자의 단검','',{f_low:1,exec:8})]),
+        g('도약 단검','',{skilld:60,skillcd:15},null,[g('그림자 무희','',{skilld:80,f_killcd:1}),g('잔상 단검','',{dashcd:30,dashd:150,dashn:1})])]),
+      g('독니 단검','벨 때마다 독이 쌓인다',{poison:10},null,[
+        g('맹독 단검','',{poison:8,toxd:20},null,[g('역병 단검','',{poisonx:50,spread:1}),g('부식 단검','',{toxd:35,elite:20})]),
+        g('흡혈 단검','',{ls:3,killheal:2},null,[g('피의 송곳니','',{ls:3,lowatk:40}),g('거머리 단검','',{killheal:3,hp:40,regen:1.5})])]),
+      g('투척 단검','단검을 던져 멀리서 싸운다',{f_shuri:1,range:15},null,[
+        g('수리검 다발','',{proj:1},null,[g('칼날 폭풍','',{proj:1,aspd:12}),g('관통 수리검','',{pierce:2,f_far:1})]),
+        g('번개 수리검','',{chain:25,chaind:20},null,[g('뇌전 표창','',{chain:15,chainn:1,chaind:30}),g('서리 표창','',{chill:25,slowd:30})])])],
+    spear:[g('장창','더 멀리, 더 깊게 찌른다',{},{range:1.25,dmg:1.1},[
+        g('기병창','',{f_first:1,mv:8},null,[g('돌격창','',{dashd:150,dashhaste:40}),g('용기병의 창','',{elite:35,critd:30})]),
+        g('관통창','',{f_wave:1,skilld:30},null,[g('꿰뚫는 창','',{skilld:90,skillcd:15}),g('폭풍창','',{f_killcd:1,aspd:15})])]),
+      g('미늘창','찌르는 대신 넓게 휩쓴다',{area:10},{arc:2.2,dmg:1.05},[
+        g('참수창','',{area:20,boom:40},null,[g('처형의 미늘창','',{exec:8,f_low:1}),g('회오리 미늘창','',{orbit:2,orbd:40})]),
+        g('수호창','',{def:10,shield:40},null,[g('철벽창','',{thorns:150,def:8,hp:40}),g('불굴의 창','',{revive:1,shieldatk:25})])]),
+      g('뇌창','창끝에서 번개가 튄다',{chain:22},null,[
+        g('폭뢰창','',{chaind:30,chainn:1},null,[g('천둥창','',{bolt:140,boltcd:30}),g('번개 사슬창','',{chain:20,chaind:40})]),
+        g('빙창','',{chill:25,slowd:20},null,[g('서리 폭발창','',{nova:120,novacd:30}),g('얼음송곳','',{slowd:35,crit:12,f_stun:1})])])],
+    staff:[g('화염 지팡이','마력탄이 적을 불태운다',{burn:35},null,[
+        g('폭염 지팡이','',{burnd:20},{splash:1.5},[g('화산 지팡이','',{boom:70,area:15}),g('업화 지팡이','',{burnx:60,aura:25})]),
+        g('유성 지팡이','',{skilld:50,skillcd:15},null,[g('유성우 지팡이','',{f_meteor3:1,skilld:30}),g('별똥 지팡이','',{skillcd:30,f_killcd:1})])]),
+      g('서리 지팡이','맞은 적이 느려진다',{chill:22},null,[
+        g('빙결 지팡이','',{slowd:30},null,[g('눈보라 지팡이','',{nova:140,novacd:30}),g('얼음 창 지팡이','',{pierce:2,crit:12},{splash:.6,dmg:1.35})]),
+        g('수호 지팡이','',{shield:50,def:6},null,[g('얼음 갑옷 지팡이','',{shieldatk:30,shield:40}),g('고요의 지팡이','',{regen:2,hp:50,def:6})])]),
+      g('번개 지팡이','마력탄에서 번개가 옮겨 붙는다',{chain:25},null,[
+        g('다발 지팡이','',{proj:1},null,[g('탄막 지팡이','',{proj:1,aspd:12}),g('속사 지팡이','',{echo:20},{cd:.7,dmg:.9})]),
+        g('폭뢰 지팡이','',{chaind:30,chainn:1},null,[g('천벌 지팡이','',{bolt:150,boltcd:30}),g('저격 지팡이','',{range:30,f_far:1})])])],
+    bow:[g('강궁','느리지만 한 발이 무겁다',{},{dmg:1.3,cd:1.15},[
+        g('저격궁','',{range:25,f_far:1},null,[g('매의 눈','',{crit:18,critd:40}),g('일격궁','',{f_first:1,elite:25})]),
+        g('관통궁','',{pierce:2},null,[g('용 사냥 활','',{elite:35,pierce:1}),g('폭발 화살','',{boom:70})])]),
+      g('속사궁','가볍게 당겨 빠르게 쏜다',{},{cd:.72,dmg:.88},[
+        g('연발궁','',{proj:1},null,[g('화살 폭풍','',{proj:1,aspd:10}),g('화살비 활','',{skilld:100,skillcd:15})]),
+        g('사냥꾼의 활','',{mv:12,dodge:8},null,[g('바람 활','',{dashhaste:50,dashcd:25}),g('추적자의 활','',{f_low:1,f_killcd:1})])]),
+      g('독화살 활','화살촉에 독을 바른다',{poison:10},null,[
+        g('맹독궁','',{toxd:25,poison:6},null,[g('역병궁','',{spread:1,poisonx:50}),g('부식궁','',{toxd:30,elite:20})]),
+        g('불화살 활','',{burn:30},null,[g('들불 활','',{burnx:50,burnd:25}),g('서리 화살','',{chill:25,slowd:30})])])],
+    hammer:[g('대형 망치','더 느리게, 더 넓게 부순다',{},{dmg:1.3,slam:1.2,cd:1.1},[
+        g('분쇄 망치','',{crit:12,critd:40},null,[g('파성추','',{elite:40}),g('기절 망치','',{f_stun:1,crit:12})]),
+        g('지진 망치','',{skilld:60,skillcd:15},null,[g('지각 변동','',{skilld:90,area:15}),g('여진 망치','',{boom:80})])]),
+      g('전투 망치','머리를 줄여 빠르게 휘두른다',{},{cd:.75,dmg:.92},[
+        g('연타 망치','',{echo:25,aspd:10},null,[g('광전사의 망치','',{lowatk:45,ls:2}),g('쇄도 망치','',{f_killcd:1,mv:10,aspd:10})]),
+        g('수호 망치','',{hp:50,def:8},null,[g('불굴의 망치','',{revive:1,hp:30}),g('가시 망치','',{thorns:160,shield:40})])]),
+      g('서리 망치','내려찍은 자리가 얼어붙는다',{chill:25},null,[
+        g('빙하 망치','',{slowd:30,nova:80},null,[g('눈사태 망치','',{nova:120,novacd:30}),g('얼음 분쇄','',{slowd:35,critd:50})]),
+        g('화산 망치','',{burn:30,aura:20},null,[g('용암 망치','',{burnx:60,boom:50}),g('화염 오라 망치','',{aura:40,def:6})])])],
+    scythe:[g('대낫','자루를 늘려 더 멀리 벤다',{},{range:1.2,dmg:1.15},[
+        g('처형 낫','',{exec:8},null,[g('단두 낫','',{f_low:1,critd:40}),g('사신의 대낫','',{exec:6,elite:30})]),
+        g('회오리 낫','',{area:20,skilld:40},null,[g('대수확','',{skilld:90,skillcd:20}),g('칼바람 낫','',{orbit:2,orbd:40})])]),
+      g('흡혈 낫','벤 만큼 되찾는다',{ls:3},null,[
+        g('영혼 낫','',{killheal:3,hp:30},null,[g('영혼 폭발','',{boom:80}),g('영혼 수확자','',{f_killcd:1,killheal:2})]),
+        g('피의 낫','',{lowatk:35},null,[g('광기의 낫','',{lowatk:45,aspd:15}),g('불사의 낫','',{revive:1,ls:2})])]),
+      g('역병 낫','벤 자리에 독이 남는다',{poison:10},null,[
+        g('부패의 낫','',{toxd:25,poison:6},null,[g('전염의 낫','',{spread:1,poisonx:50}),g('썩은 날','',{toxd:35,area:15})]),
+        g('저주 낫','',{chill:22,slowd:15},null,[g('서리 낫','',{nova:120,slowd:25}),g('공포의 낫','',{f_first:1,slowd:30})])])],
+    fist:[g('철권','한 방 한 방을 무겁게 친다',{},{dmg:1.3},[
+        g('파쇄권','',{crit:12,critd:30},null,[g('급소 지르기','',{f_stun:1,crit:10}),g('일격필살','',{f_first:1,critd:50})]),
+        g('강철 주먹','',{shield:40,def:6},null,[g('반격의 주먹','',{thorns:160,def:8}),g('철벽 주먹','',{shieldatk:30,hp:40})])]),
+      g('연타권','쉬지 않고 몰아친다',{aspd:15,echo:15},null,[
+        g('폭풍 연타','',{skilld:70,skillcd:15},null,[g('무한 연타','',{f_killcd:1,skilld:60}),g('잔상권','',{dashcd:35,dashd:150})]),
+        g('투지의 주먹','',{lowatk:35},null,[g('투혼','',{lowatk:45,ls:3}),g('불굴의 주먹','',{revive:1,regen:1.5})])]),
+      g('기공권','주먹에서 충격파가 뻗어 나간다',{f_wave:1},null,[
+        g('뇌권','',{chain:25,chaind:20},null,[g('천둥 주먹','',{bolt:130,boltcd:30}),g('번개 연쇄권','',{chainn:1,chaind:35,chain:10})]),
+        g('화염권','',{burn:30},null,[g('폭염권','',{boom:60,burnd:25}),g('불꽃 오라','',{aura:35,burnx:40})])])]};
+  /* 길(글자열) → 마디들 · 지금 고를 수 있는 마디들 · 마디 설명 · 지금 무기 이름 */
+  const fgOk=(wp,f)=>{ if(typeof f!=='string'||f.length>N.forge.at.length||!FG[wp]) return false; let L=FG[wp]; for(const ch of f){ const n=L[+ch]; if(!/^[0-9]$/.test(ch)||!n) return false; L=n.c; } return true; };
+  const fgPath=(wp,f)=>{ const P=[]; let L=FG[wp]||[]; for(const ch of String(f||'')){ const n=L[+ch]; if(!n) break; P.push(n); L=n.c; } return P; };
+  const fgOpts=R=>{ const P=fgPath(R.wp,R.fg); if(P.length!==String(R.fg||'').length) return []; return P.length?P[P.length-1].c:FG[R.wp]; };
+  const fgDesc=(nd,stage)=>{ const pc=v=>(v>=0?'+':'')+v+'%',L=['기본 공격 피해 '+pc(Math.round(((1+N.forge.dmg[stage]/100)*(nd.w&&nd.w.dmg||1)-1)*100))]; if(nd.w) for(const k in nd.w) if(k!=='dmg') L.push(FGW[k]+' '+pc(Math.round((nd.w[k]-1)*100))); for(const k in nd.e) L.push(k.startsWith('f_')?FGF[k]:fmt(k,nd.e[k])); return L.join(' · '); };
+  const wpName=R=>{ const P=fgPath(R.wp,R.fg); return P.length?P[P.length-1].n:WP[R.wp].n; };
+  const fgDue=R=>{ const n=String(R.fg||'').length; return n<N.forge.at.length&&R.floor>=N.forge.at[n]&&R.floor<N.floors&&fgOpts(R).length>0; };
+  const fgDmg=R=>{ let d=0; const n=fgPath(R.wp,R.fg).length; for(let i=0;i<n;i++) d+=N.forge.dmg[i]; return d; };
   /* ── 한 판 ── */
   const metaOf=M=>{ M=M||{}; const u=M.up||{}; const g=k=>Math.max(0,Math.min(N.meta[k][1],u[k]|0))*N.meta[k][0]; const o={hp:g('hp'),atk:g('atk'),dice:g('dice'),slot:g('slot'),gold:g('gold'),pot:0,popt:0}; let sum=0; for(const k in N.meta) sum+=Math.max(0,Math.min(N.meta[k][1],u[k]|0)); o.sum=sum; for(const [n,k,v] of N.mile) if(sum>=n) o[k]+=v; return o; };
   const stats=R=>{ const c=calc(R.bag,R.open),S=Object.assign({},c.S),m=R.m||{}; const add=(k,v)=>{ S[k]=(S[k]||0)+v; };
     add('atk',m.atk||0); add('gold',m.gold||0); if(R.pact&&PACT[R.pact]){ const e=PACT[R.pact][2]; for(const k in e) if(ST[k]) add(k,e[k]); } if(R.garb&&GARB[R.garb]){ const e=GARB[R.garb][2]; for(const k in e) add(k,e[k]); } for(const u of R.wup||[]){ const e=wupOf(R,u)[2]; for(const k in e) if(!k.startsWith('f_')) add(k,e[k]); }
-    for(const lv in N.forge.mile) if((R.wlv|0)>=+lv){ const e=N.forge.mile[lv]; for(const k in e) add(k,e[k]); }
+    for(const nd of fgPath(R.wp,R.fg)) for(const k in nd.e) if(!k.startsWith('f_')) add(k,nd.e[k]);
     const max=Math.max(20,Math.round((N.hp+(m.hp||0)+(R.bhp|0)+(S.hp||0))*(1+(S.hpp||0)/100)));
     S.def=Math.max(-50,Math.min(75,S.def||0)); S.dodge=Math.min(50,S.dodge||0); S.crit=Math.min(100,S.crit||0); S.price=Math.min(60,S.price||0);
     return {S,max,lv:c.lv,fam:c.fam,sets:c.sets,dup:c.dup}; };
   /* 고른 특성 하나 → [이름, 설명, 효과]. u = ['s',특성 단계,번호] */
   const wupOf=(R,u)=>WP[R.wp].up[u[1]][u[2]];
-  const forgeCost=R=>N.forge.cost[0]+N.forge.cost[1]*(R.wlv|0);
   const chapOf=f=>Math.max(1,Math.min(N.zones,Math.ceil(f/N.chap))), isBoss=f=>f%N.chap===0;
   const newRun=(M,wp,seed)=>{ const m=metaOf(M); if(!WP[wp]) wp='sword';
-    const R={v:3,bhp:0,rs:(seed>>>0)||1,floor:0,wp,wup:[],wlv:0,wopts:null,pot:Math.min(N.pot.max,N.pot.start+(m.pot||0)),ev:null,dm:{},garb:M&&garbOk(M,M.garb)?M.garb:'wander',bag:new Array(N.W*N.H).fill(null),open:N.open0+m.slot,tray:[],gold:0,dice:1+m.dice,m,hp:0,lv:1,xp:0,lvp:0,lopts:null,after:null,dep:Math.max(0,Math.min(N.depth.max,M&&M.dep|0,M&&M.dsel|0)),cmax:0,
+    const R={v:3,bhp:0,rs:(seed>>>0)||1,floor:0,wp,wup:[],fg:'',wopts:null,pot:Math.min(N.pot.max,N.pot.start+(m.pot||0)),ev:null,dm:{},garb:M&&garbOk(M,M.garb)?M.garb:'wander',bag:new Array(N.W*N.H).fill(null),open:N.open0+m.slot,tray:[],gold:0,dice:1+m.dice,m,hp:0,lv:1,xp:0,lvp:0,lopts:null,after:null,dep:Math.max(0,Math.min(N.depth.max,M&&M.dep|0,M&&M.dsel|0)),cmax:0,
       phase:'path',opts:null,paths:null,room:null,kills:0,bosses:0,cells:0,seen:[],rev:0,done:0};
     R.hp=stats(R).max; R.paths=[{k:'fight'}]; R.opts=offer(R,3,0,1); R.first=1; const P=Object.keys(PACT),L=[]; while(L.length<3+(m.popt||0)){ const k=pick(R,P); if(!L.includes(k)) L.push(k); } R.popts=L; R.phase='pact'; return R; };
   const owned=R=>{ const s=new Set(); for(const it of R.bag.concat(R.tray)) if(it&&it.t==='a') s.add(it.id); return s; };
@@ -554,14 +640,14 @@ n25|거꾸로 난 비늘|4/4|pierce:2:0.5,atk:28:11,elite:25:10`);
   /* 사건: [이름, 글, 고를 것 [이름, 설명, 효과]]. 효과 = xp(경험치) · mhp(최대 체력) · gold(±) · hp(최대 체력의 ±%) · item [등급 덤, 석판만] · dice · pot · cell · forge · bet [거는 골드, 따는 골드] */
   const EV={altar:['버려진 제단','누군가 두고 간 제단. 돌에 아직 온기가 남아 있다.',[['피를 바친다','체력 -20% · 높은 등급 유물 또는 석판 하나',{hp:-20,item:[2,0]}],['골드를 바친다','골드 -60 · 석판 하나',{gold:-60,item:[1,1]}],['지나친다','아무 일도 일어나지 않는다',{}]]],
     peddler:['길 잃은 행상','위에서 떨어진 행상이 짐을 풀어 놓고 있다. 길을 알려 주면 하나를 주겠다고 한다.',[['물약을 받는다','물약 +1',{pot:1}],['주사위를 받는다','주사위 +1',{dice:1}],['골드를 받는다','골드 +40',{gold:40}]]],
-    spring:['고인 샘','바닥 틈에 맑은 물이 고여 있다. 손을 담그면 에테르가 희미하게 번진다.',[['마신다','체력 +25%',{hp:25}],['무기를 씻는다','체력 -10% · 무기 제련 +1',{hp:-10,forge:1}]]],
+    spring:['고인 샘','바닥 틈에 맑은 물이 고여 있다. 손을 담그면 에테르가 희미하게 번진다.',[['마신다','체력 +25%',{hp:25}],['병에 담는다','물약 +1',{pot:1}]]],
     chest:['잠긴 궤짝','녹슨 자물쇠가 걸린 궤짝. 누가 떨어뜨렸는지는 알 수 없다.',[['힘으로 부순다','체력 -12% · 유물 또는 석판 하나',{hp:-12,item:[1,0]}],['자물쇠를 녹인다','골드 -45 · 높은 등급 유물 또는 석판 하나',{gold:-45,item:[2,0]}],['지나친다','아무 일도 일어나지 않는다',{}]]],
     gamble:['밑바닥의 노름꾼','소모라에서 굴러떨어진 노름꾼이 주사위를 흔든다. 여기까지 와서도 판을 벌인다.',[['건다','골드 -50 · 절반의 확률로 골드 +130',{bet:[50,130]}],['지나친다','아무 일도 일어나지 않는다',{}]]],
     crack:['벌어진 틈','벽이 갈라진 자리에 무언가 반짝인다. 손을 넣으려면 조금 다쳐야 한다.',[['손을 넣는다','체력 -15% · 가방 칸 +1',{hp:-15,cell:1}],['지나친다','아무 일도 일어나지 않는다',{}]]],
     fallen:['쓰러진 모험가','먼저 내려온 누군가가 여기서 멈췄다. 짐은 아직 그대로다.',[['짐을 챙긴다','골드 +70',{gold:70}],['묻어 준다','체력 +15% · 주사위 +1',{hp:15,dice:1}]]],
     glow:['떠도는 빛','에테르가 뭉친 빛이 바닥 위를 떠다닌다. 손을 대면 스며든다.',[['받아들인다','경험치 +70',{xp:70}],['병에 담는다','물약 +1',{pot:1}],['흩어 버린다','골드 +35',{gold:35}]]],
     sprout:['돌 틈의 싹','빛도 없는 돌 틈에 싹 하나가 올라와 있다.',[['먹는다','최대 체력 +15',{mhp:15}],['곁에서 쉰다','체력 +20%',{hp:20}]]],
-    smith:['떠돌이 대장장이','모루 하나를 지고 내려온 대장장이. 값만 치르면 무엇이든 두드려 준다.',[['무기를 맡긴다','골드 -50 · 무기 제련 +1',{gold:-50,forge:1}],['석판을 깎아 달라고 한다','골드 -40 · 석판 하나',{gold:-40,item:[0,1]}],['지나친다','아무 일도 일어나지 않는다',{}]]],
+    smith:['떠돌이 대장장이','모루 하나를 지고 내려온 대장장이. 값만 치르면 무엇이든 두드려 준다.',[['날을 갈아 달라고 한다','골드 -50 · 경험치 +110',{gold:-50,xp:110}],['석판을 깎아 달라고 한다','골드 -40 · 석판 하나',{gold:-40,item:[0,1]}],['지나친다','아무 일도 일어나지 않는다',{}]]],
     statue:['금 간 석상','누구를 새긴 것인지는 닳아서 알 수 없다. 금 간 자리에서 빛이 샌다.',[['손을 얹는다','체력 -10% · 최대 체력 +10',{hp:-10,mhp:10}],['금을 메운다','골드 -40 · 경험치 +90',{gold:-40,xp:90}],['지나친다','아무 일도 일어나지 않는다',{}]]],
     bundle:['숨겨진 보따리','돌무더기 뒤에 누군가 숨겨 둔 보따리가 있다.',[['풀어 본다','유물 또는 석판 하나',{item:[0,0]}],['통째로 판다','골드 +55',{gold:55}]]],
     toll:['길을 막은 것','덩치 큰 것이 길 한가운데에 앉아 손을 내민다.',[['통행료를 낸다','골드 -30 · 주사위 +2',{gold:-30,dice:2}],['밀치고 지나간다','체력 -18% · 골드 +60',{hp:-18,gold:60}]]],
@@ -569,12 +655,12 @@ n25|거꾸로 난 비늘|4/4|pierce:2:0.5,atk:28:11,elite:25:10`);
   /* 고를 수 없는 까닭(없으면 빈 글) */
   const evNo=(R,i)=>{ const E=EV[R.ev],o=E&&E[2][i]; if(!o||R.phase!=='event') return '고를 수 없다'; const e=o[2];
     if(e.gold<0&&R.gold<-e.gold) return '골드가 부족하다'; if(e.bet&&R.gold<e.bet[0]) return '골드가 부족하다'; if(e.item&&R.tray.length>=N.tray) return '보관함이 가득 찼다';
-    if(e.cell&&R.open>=ORDER.length) return '가방을 더 넓힐 수 없다'; if(e.forge&&(R.wlv|0)>=N.forge.max) return '더 제련할 수 없다'; if(e.pot&&(R.pot|0)>=N.pot.max) return '물약을 더 들 수 없다'; return ''; };
+    if(e.cell&&R.open>=ORDER.length) return '가방을 더 넓힐 수 없다'; if(e.pot&&(R.pot|0)>=N.pot.max) return '물약을 더 들 수 없다'; return ''; };
   /* 사건에서 하나를 고른다 → 결과 글('' = 못 골랐다) */
   const choose=(R,i)=>{ if(evNo(R,i)) return ''; const e=EV[R.ev][2][i][2],mx=stats(R).max; let msg='';
     if(e.gold) R.gold+=e.gold; if(e.bet){ R.gold-=e.bet[0]; if(rnd(R)<.5){ R.gold+=e.bet[1]; msg='땄다 · 골드 +'+e.bet[1]; } else msg='잃었다 · 골드 -'+e.bet[0]; }
     if(e.hp) R.hp=Math.max(1,Math.min(mx,Math.round(R.hp+mx*e.hp/100))); if(e.item){ const it=rollItem(R,e.item[0],e.item[1]); give(R,it); msg=item(it).n+' 획득'; }
-    if(e.dice) R.dice+=e.dice; if(e.pot) R.pot=(R.pot|0)+e.pot; if(e.cell){ R.open++; } if(e.forge) R.wlv=(R.wlv|0)+1; if(e.mhp){ R.bhp=(R.bhp|0)+e.mhp; R.hp+=e.mhp; } if(e.xp) gainXp(R,e.xp); next(R); lvGate(R); return msg||'지나갔다'; };
+    if(e.dice) R.dice+=e.dice; if(e.pot) R.pot=(R.pot|0)+e.pot; if(e.cell){ R.open++; } if(e.mhp){ R.bhp=(R.bhp|0)+e.mhp; R.hp+=e.mhp; } if(e.xp) gainXp(R,e.xp); next(R); lvGate(R); return msg||'지나갔다'; };
   /* 물약: 싸움 밖에서 마신다(싸움 안에서는 sim이 센다) */
   const drink=R=>{ if(!R||R.phase==='fight'||R.phase==='end'||(R.pot|0)<=0) return false; if(R.hp>=stats(R).max) return false; R.pot--; heal(R,N.heal.potion); return true; };
   const rotate=(R,p)=>{ const it=p[0]==='b'?R.bag[p[1]]:R.tray[p[1]]; if(!it||it.t!=='t'||!canRot(it.id)) return false; it.r=((it.r|0)+1)&3; clampHp(R); return true; };
@@ -587,23 +673,22 @@ n25|거꾸로 난 비늘|4/4|pierce:2:0.5,atk:28:11,elite:25:10`);
     else if(p.k==='event'){ R.ev=pick(R,Object.keys(EV)); R.phase='event'; }
     else if(p.k==='altar'){ R.alt=N.altar.n; R.phase='altar'; }
     return true; };
-  const priceOf=(R,it)=>{ const S=stats(R).S,base=it.k==='potion'?N.price.potion:it.k==='dice'?N.price.dice:it.k==='cell'?N.price.cell+N.price.cellUp*(R.cells||0):it.k==='forge'?forgeCost(R):it.k==='ench'?N.price.ench+N.price.enchUp*(R.enchN|0):it.k==='heal'?N.price.heal:N.price[it.t][item(it).r]; return Math.max(1,Math.round(base*(1-(it.sale|0)/100)*(1-(S.price||0)/100))); };
+  const priceOf=(R,it)=>{ const S=stats(R).S,base=it.k==='potion'?N.price.potion:it.k==='dice'?N.price.dice:it.k==='cell'?N.price.cell+N.price.cellUp*(R.cells||0):it.k==='ench'?N.price.ench+N.price.enchUp*(R.enchN|0):it.k==='heal'?N.price.heal:N.price[it.t][item(it).r]; return Math.max(1,Math.round(base*(1-(it.sale|0)/100)*(1-(S.price||0)/100))); };
   /* 상점(5.0.0): 유물 다섯 + 내가 가장 많이 놓은 계열의 유물 하나 + 석판 둘. 그 가운데 하나는 할인. 그 밖에 물약 · 주사위 · 유물 강화 · 치료 · 가방 칸 · 제련 */
   const mkShop=R=>{ const L=offer(R,5,0).filter(it=>it.t==='a').map(it=>({t:it.t,id:it.id})); const fam=calc(R.bag,R.open).fam,top=Object.keys(fam).sort((a,b)=>fam[b]-fam[a])[0];
     if(top){ const P=Object.values(A).filter(a=>a.f===top&&!L.some(x=>x.id===a.id)&&!(a.u&&R.bag.concat(R.tray).some(b=>b&&b.t==='a'&&b.id===a.id))); if(P.length){ const W=N.rar[Math.max(0,chapOf(Math.max(1,R.floor))-1)]; L.push({t:'a',id:P[wpick(R,P.map(a=>W[a.r-1]+1))].id,main:1}); } }
     for(let g=0,n=0;n<2&&g<20;g++){ const it=rollItem(R,1,1); if(L.some(x=>x.t==='t'&&x.id===it.id)) continue; L.push({t:'t',id:it.id}); n++; }
-    if(L.length) L[Math.floor(rnd(R)*L.length)].sale=N.price.sale; L.push({k:'potion'},{k:'dice'},{k:'ench'},{k:'heal'}); if(R.open<ORDER.length) L.push({k:'cell'}); if((R.wlv|0)<N.forge.max) L.push({k:'forge'}); return L; };
+    if(L.length) L[Math.floor(rnd(R)*L.length)].sale=N.price.sale; L.push({k:'potion'},{k:'dice'},{k:'ench'},{k:'heal'}); if(R.open<ORDER.length) L.push({k:'cell'}); return L; };
   const buy=(R,i,pos)=>{ const it=R.shop&&R.shop[i]; if(!it||it.sold||R.phase!=='shop') return '살 수 없다';
     const p=priceOf(R,it); if(R.gold<p) return '골드가 부족하다';
     if(it.k==='potion'){ if((R.pot|0)>=N.pot.max) return '물약을 더 들 수 없다'; R.pot=(R.pot|0)+1; }
     else if(it.k==='dice') R.dice++; else if(it.k==='cell'){ if(R.open>=ORDER.length) return '가방을 더 넓힐 수 없다'; R.open++; R.cells=(R.cells||0)+1; }
-    else if(it.k==='forge'){ if((R.wlv|0)>=N.forge.max) return '더 제련할 수 없다'; R.wlv=(R.wlv|0)+1; }
     else if(it.k==='ench'){ const b=pos&&(pos[0]==='b'?R.bag[pos[1]]:pos[0]==='t'?R.tray[pos[1]]:null); if(!b||b.t!=='a') return '강화할 유물을 가방에서 먼저 누른다'; if(baseLv(b)>=A[b.id].mx) return '이미 최대 레벨이다'; b.p=(b.p|0)+1; R.enchN=(R.enchN|0)+1; }
     else if(it.k==='heal'){ if(R.hp>=stats(R).max) return '체력이 이미 가득하다'; heal(R,N.heal.potion); it.sold=1; }
     else if(!give(R,it)) return '보관함이 가득 찼다 · 먼저 가방에 놓거나 판매한다';
-    R.gold-=p; if(!it.k) it.sold=1; else if(it.k==='cell'&&R.open>=ORDER.length) it.sold=1; else if(it.k==='forge'&&R.wlv>=N.forge.max) it.sold=1; return ''; };
-  const rest=(R,k)=>{ if(R.phase!=='rest') return false; if(k==='heal') heal(R,N.heal.rest); else if(k==='cell'){ if(R.open>=ORDER.length) return false; R.open+=1; } else if(k==='tablet'){ if(!give(R,rollItem(R,0,1))) return false; } else if(k==='forge'){ if((R.wlv|0)>=N.forge.max) return false; R.wlv=(R.wlv|0)+1; } else return false; return next(R); };
-  const next=R=>{ if(R.floor>=N.floors){ R.phase='end'; R.done=1; return true; } R.paths=mkPaths(R); R.phase='path'; R.opts=null; R.shop=null; R.wopts=null; R.ev=null; R.alt=0; R.rk=''; return true; };
+    R.gold-=p; if(!it.k) it.sold=1; else if(it.k==='cell'&&R.open>=ORDER.length) it.sold=1; return ''; };
+  const rest=(R,k)=>{ if(R.phase!=='rest') return false; if(k==='heal') heal(R,N.heal.rest); else if(k==='cell'){ if(R.open>=ORDER.length) return false; R.open+=1; } else if(k==='tablet'){ if(!give(R,rollItem(R,0,1))) return false; } else return false; return next(R); };
+  const next=R=>{ if(R.floor>=N.floors){ R.phase='end'; R.done=1; return true; } if(fgDue(R)){ R.phase='forge'; R.opts=null; R.shop=null; R.wopts=null; R.ev=null; R.alt=0; R.rk=''; return true; } R.paths=mkPaths(R); R.phase='path'; R.opts=null; R.shop=null; R.wopts=null; R.ev=null; R.alt=0; R.rk=''; return true; };
   /* 싸움이 끝났다: win이면 보상 단계로, 아니면 끝 */
   const fought=(R,o)=>{ if(R.phase!=='fight') return; if(o.pot!=null) R.pot=Math.max(0,Math.min(N.pot.max,o.pot|0)); if(o.dm){ R.dm=R.dm||{}; for(const k in o.dm) if(Number.isFinite(o.dm[k])) R.dm[k]=(R.dm[k]||0)+o.dm[k]; } R.kills+=o.kills|0; R.gold+=o.gold|0; R.rev=(R.rev|0)+(o.rev|0); if(o.cmax>0) R.cmax=Math.max(R.cmax|0,Math.min(9999,o.cmax|0));
     if(!o.win){ R.hp=0; R.phase='end'; return; } R.hp=Math.max(1,Math.round(o.hp)); const k=R.room.k,S=stats(R).S;
@@ -623,6 +708,8 @@ n25|거꾸로 난 비늘|4/4|pierce:2:0.5,atk:28:11,elite:25:10`);
   const baseLv=it=>1+(it&&it.p|0);
   const enchant=(R,p)=>{ if(R.phase!=='altar'||!(R.alt>0)) return '올릴 수 없다'; const it=p&&(p[0]==='b'?R.bag[p[1]]:R.tray[p[1]]); if(!it||it.t!=='a') return '유물을 먼저 고른다'; if(baseLv(it)>=A[it.id].mx) return '이미 최대 레벨이다'; it.p=(it.p|0)+1; R.alt--; clampHp(R); if(R.alt<=0) next(R); return ''; };
   const altarLeave=R=>{ if(R.phase!=='altar') return false; R.alt=0; return next(R); };
+  /* 모루: 다음 단계 마디 하나를 고른다(값 없음 · 건너뛸 수 없다). 고르면 길로 */
+  const forge=(R,i)=>{ if(R.phase!=='forge') return false; const O=fgOpts(R); if(!O[i]) return false; R.fg=String(R.fg||'')+i; clampHp(R); return next(R); };
   const wupTier=R=>R.wup.filter(u=>u[0]==='s').length;
   const wup=(R,i)=>{ if(R.phase!=='wup'||!(i>=0&&i<3)) return false; { const t=wupTier(R); if(!WP[R.wp].up[t]||!WP[R.wp].up[t][i]) return false; R.wup.push(['s',t,i]); }
     R.wopts=null; clampHp(R); R.opts=offer(R,3,2); R.phase='reward'; return true; };
@@ -650,10 +737,10 @@ n25|거꾸로 난 비늘|4/4|pierce:2:0.5,atk:28:11,elite:25:10`);
       if(R&&R.phase==='pact'&&!(Array.isArray(R.popts)&&R.popts.length&&R.popts.every(k=>PACT[k]))) return false; if(R&&R.pact!=null&&!PACT[R.pact]) return false; if(R&&R.garb!=null&&!GARB[R.garb]) return false;
       if(R&&R.phase==='event'&&!EV[R.ev]) return false; if(!R||typeof R!=='object'||R.v!==3||!WP[R.wp]||!Array.isArray(R.bag)||R.bag.length!==N.W*N.H||!Array.isArray(R.tray)) return false;
       for(const it of R.bag.concat(R.tray)) if(it&&(!item(it)||(it.p!=null&&!(it.t==='a'&&it.p>=0&&it.p<N.lvMax&&Number.isInteger(it.p))))) return false; if(!Number.isFinite(R.hp)||!Number.isFinite(R.gold)||!Number.isFinite(R.floor)||R.floor<0||R.floor>N.floors) return false;
-      if(!['path','fight','reward','shop','rest','wup','lvup','altar','event','end','pact'].includes(R.phase)) return false; if(R.phase==='lvup'&&(!Array.isArray(R.lopts)||!R.lopts.length||R.lopts.some(it=>!item(it))||!['reward','wup','path'].includes(R.after))) return false; if(R.phase==='altar'&&!(R.alt>0)) return false; if(R.bhp!=null&&!(R.bhp>=0&&R.bhp<=999)) return false; if(!Array.isArray(R.wup)||R.wup.some(u=>!Array.isArray(u)||u[0]!=='s'||!WP[R.wp].up[u[1]]||!WP[R.wp].up[u[1]][u[2]])) return false;
-      if(!(R.wlv>=0&&R.wlv<=N.forge.max)) return false; if(R.dep!=null&&!(R.dep>=0&&R.dep<=N.depth.max)) return false; if(R.phase==='wup'&&!WP[R.wp].up[wupTier(R)]) return false;
-      if(R.opts&&(!Array.isArray(R.opts)||R.opts.some(it=>!item(it)))) return false; if(R.shop&&(!Array.isArray(R.shop)||R.shop.some(it=>!it||(it.k?!['potion','dice','cell','forge','ench','heal'].includes(it.k):!item(it))))) return false;
+      if(!['path','fight','reward','shop','rest','wup','lvup','altar','event','end','pact','forge'].includes(R.phase)) return false; if(R.phase==='lvup'&&(!Array.isArray(R.lopts)||!R.lopts.length||R.lopts.some(it=>!item(it))||!['reward','wup','path','forge'].includes(R.after))) return false; if(R.phase==='altar'&&!(R.alt>0)) return false; if(R.bhp!=null&&!(R.bhp>=0&&R.bhp<=999)) return false; if(!Array.isArray(R.wup)||R.wup.some(u=>!Array.isArray(u)||u[0]!=='s'||!WP[R.wp].up[u[1]]||!WP[R.wp].up[u[1]][u[2]])) return false;
+      if(R.fg==null){ R.fg=''; delete R.wlv; if(Array.isArray(R.shop)) R.shop=R.shop.filter(it=>!it||it.k!=='forge'); }   /* v.0.0.3까지의 판: 옛 제련 단계는 버리고 모루를 다시 만난다 */ if(!fgOk(R.wp,R.fg)) return false; if(R.phase==='forge'&&!fgOpts(R).length) return false; if(R.dep!=null&&!(R.dep>=0&&R.dep<=N.depth.max)) return false; if(R.phase==='wup'&&!WP[R.wp].up[wupTier(R)]) return false;
+      if(R.opts&&(!Array.isArray(R.opts)||R.opts.some(it=>!item(it)))) return false; if(R.shop&&(!Array.isArray(R.shop)||R.shop.some(it=>!it||(it.k?!['potion','dice','cell','ench','heal'].includes(it.k):!item(it))))) return false;
       stats(R); return true; }catch(e){ return false; } };
-  return {N,ZONE,GARB,garbOk,garbNeed,descGarb,shopReroll,rerollCost,bagCode,bagFrom,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,forgeCost,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
+  return {N,ZONE,GARB,garbOk,garbNeed,descGarb,shopReroll,rerollCost,bagCode,bagFrom,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,FG,FGF,fgPath,fgOpts,fgDesc,fgDue,fgDmg,wpName,forge,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
 })();
 if(typeof module!=='undefined') module.exports=NK;

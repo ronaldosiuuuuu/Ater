@@ -132,7 +132,8 @@ function narakGroup(){ const NK=G('NK'),N=NK.N,S=NK.sim||{},BOSS=S.BOSS||[],POOL
   const tablets=Object.values(NK.T).map(t=>rec(t.id,t.n,t,srcOf('nkT',t.id),{skip:['n'],ren:{r:'rar',c:'cells'},add:{desc:NK.descT(t.id),rot:NK.canRot(t.id)}}));
   const weapons=Object.keys(NK.WP).map(k=>{ const w=NK.WP[k],sk=w.sk||[];   /* 무기마다 다른 칸(투사체 속도 proj · 튀는 범위 splash · 관통 pierce · 내려찍기 slam …)은 있는 것만 */
     return rec(k,w.n,w,srcOf('nkW',k),{skip:['n','d','lore','sk','up'],add:{desc:w.d,lore:w.lore,cost:N.wpCost[k],
-      skill:{name:sk[0],text:sk[1],cd:sk[2],dmg:sk[3],type:sk[4]},up:(w.up||[]).map(T=>T.map(u=>({name:u[0],text:u[1],eff:J(u[2])})))}}); });
+      skill:{name:sk[0],text:sk[1],cd:sk[2],dmg:sk[3],type:sk[4]},up:(w.up||[]).map(T=>T.map(u=>({name:u[0],text:u[1],eff:J(u[2])}))),
+      forge:(()=>{ const L=[],walk=(A,st,pre)=>A.forEach((nd,i)=>{ const o={id:pre+i,stage:st+1,name:nd.n,desc:NK.fgDesc(nd,st),eff:J(nd.e)}; if(nd.d) o.line=nd.d; if(nd.w) o.shape=J(nd.w); L.push(o); walk(nd.c,st+1,pre+i); }); walk((NK.FG||{})[k]||[],0,''); return L; })()}}); });   /* 제련 트리(v.0.0.4): id = 길(글자 하나가 한 단계) */
   const garb=Object.keys(NK.GARB).map(k=>{ const g=NK.GARB[k]; return {id:k,name:g[0],lore:g[1],eff:J(g[2]),desc:NK.descGarb(k),need:NK.garbNeed(k),unlock:J(g[3]),src:srcOf('nkG',k)}; });
   const pacts=Object.keys(NK.PACT).map(k=>{ const p=NK.PACT[k]; return {id:k,name:p[0],lore:p[1],eff:J(p[2]),desc:NK.descPact(k),src:srcOf('nkP',k)}; });
   const events=Object.keys(NK.EV).map(k=>{ const E=NK.EV[k]; return {id:k,name:E[0],text:E[1],options:E[2].map(o=>({label:o[0],text:o[1],eff:J(o[2])})),src:srcOf('nkE',k)}; });

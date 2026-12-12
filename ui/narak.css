@@ -267,3 +267,29 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
   .nk-b{width:64px;height:64px}.nk-b.big{width:80px;height:80px}
   .nk-fb{opacity:.72}.nk-fb:hover{opacity:1}
 }
+
+/* ── 무기 제련 트리(v.0.0.4) ── */
+.nk-fgo small{display:block;margin-top:2px;color:var(--ink-3)}
+.nk-fgn{margin:8px 0 0;padding:8px 10px;list-style:none;border-left:3px solid var(--aether);background:var(--bg-1);font-size:var(--t1);line-height:1.5;color:var(--ink-2)}
+.nk-fgn li+li{margin-top:6px}
+.nk-fgn b{display:block;color:var(--ink-1)}
+.nk-fgd{margin:10px 0 0;border:2px solid var(--line,var(--bg-3));background:var(--bg-2)}
+.nk-fgd>summary{padding:10px 12px;min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:var(--t2);color:var(--gold)}
+.nk-fgd>.nk-hint{margin:0;padding:0 12px 8px}
+.nk-fgt{padding:0 10px 10px;overflow-x:auto}
+.nk-fgl{margin:0;padding:0;list-style:none}
+.nk-fgl .nk-fgl{margin:6px 0 0 6px;padding-left:10px;border-left:2px solid var(--bg-3)}
+.nk-fgl>li{margin-top:8px;padding:6px 8px;background:var(--bg-1);border-left:3px solid var(--bg-3)}
+.nk-fgl>li>b{display:block;font-size:var(--t2);color:var(--ink-1)}
+.nk-fgl>li>b u{margin-left:6px;padding:1px 5px;font-size:var(--t0,11px);text-decoration:none;color:var(--bg-0);background:var(--gold)}
+.nk-fgl>li>small{display:block;margin-top:2px;font-size:var(--t1);line-height:1.5;color:var(--ink-2)}
+.nk-fgl>li.on{border-left-color:var(--gold)}
+.nk-fgl>li.on>b{color:var(--gold)}
+.nk-fgl>li.nx{border-left-color:var(--aether)}
+.nk-fgl>li.off{opacity:.5}
+@media (min-width:900px){ .nk-fgl.s0{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px;align-items:start} }
+.nk-spr{display:block;flex:none;width:48px;height:48px;image-rendering:pixelated;image-rendering:crisp-edges}
+.nk-spr.sm{display:inline-block;width:24px;height:24px;margin-right:6px;vertical-align:middle}
+.nk-spr.wp{width:40px;height:40px;margin-bottom:6px}
+.nk-fgo .nk-gl{width:56px;height:56px}
+.nk-wpn{display:inline-flex;align-items:center}

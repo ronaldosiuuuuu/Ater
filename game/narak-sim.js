@@ -31,11 +31,12 @@
   const rnd=G=>{ let t=(G.rs=(G.rs+0x6D2B79F5)>>>0); t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; };
   const hyp=Math.hypot, clamp=(v,a,b)=>v<a?a:v>b?b:v;
   /* 방을 만든다. R = 한 판(NK), dim = [가로, 세로](칸) */
-  const make=(R,dim)=>{ const st=NK_.stats(R),S=st.S,f=R.floor,k=R.room.k,ch=NK_.chapOf(f),w=Object.assign({},NK_.WP[R.wp]); w.dmg*=1+NK_.N.forge.dmg/100*(R.wlv|0);
+  const make=(R,dim)=>{ const st=NK_.stats(R),S=st.S,f=R.floor,k=R.room.k,ch=NK_.chapOf(f),w=Object.assign({},NK_.WP[R.wp]),FP=NK_.fgPath(R.wp,R.fg); w.dmg*=1+NK_.fgDmg(R)/100; for(const nd of FP) if(nd.w) for(const x in nd.w) if(w[x]) w[x]*=nd.w[x];
     const G={rs:R.room.seed>>>0||1,W:dim[0],H:dim[1],t:0,f,k,S,wp:R.wp,w,flags:{},done:0,win:0,ev:[],gold:0,kills:0,rev:0,pot:R.pot|0,dm:{},dep:R.dep|0,xp:0,lv:R.lv||1,xpb:R.xp|0,combo:0,comboT:0,cmax:0,
       p:{x:dim[0]/2,y:dim[1]*.7,r:K.r,hp:R.hp,max:st.max,sh:S.shield||0,fx:0,fy:-1,acd:0,scd:1.5,dcd:0,dn:NK_.N.dash.n+Math.floor(S.dashn||0),dmax:NK_.N.dash.n+Math.floor(S.dashn||0),dr:0,drT:NK_.N.dash.re*Math.max(.3,1-(S.dashcd||0)/100),dt:0,inv:0,dvx:0,dvy:0,haste:0,swing:0,sa:0,revs:(S.revive||0)-(R.rev|0)},
       mobs:[],shots:[],eshots:[],tele:[],waves:[],wi:0,wt:.6,orb:0,boltT:1.5,novaT:2.5,auraT:0,regenT:0,id:1};
     for(const u of R.wup||[]){ const e=NK_.wupOf(R,u)[2]; for(const x in e) if(x.startsWith('f_')) G.flags[x]=1; }
+    for(const nd of FP) for(const x in nd.e) if(x.startsWith('f_')) G.flags[x]=1;
     const P=POOL[ch-1];
     if(k==='boss') G.waves=[[['boss',ch-1]]];
     else { const nw=k==='elite'?3:2+(f%5>=3?1:0),base=4+Math.floor(f/3)+(k==='elite'?1:0);
@@ -58,6 +59,7 @@
   /* 적을 친다. base = 이미 공격력을 곱한 피해 */
   const hit=(G,m,base,o)=>{ if(m.hp<=0||m.st==='in') return 0; o=o||{}; const S=G.S; let d=base,crit=false;
     if(!o.noproc&&!o.dot&&S.crit&&rnd(G)*100<S.crit){ crit=true; d*=1.5+(S.critd||0)/100; }
+    if(!o.dot){ const F=G.flags; if(F.f_first&&m.hp>=m.max*.9) d*=1.6; if(F.f_low&&m.hp<=m.max*.35) d*=1.45; if(F.f_far||F.f_near){ const dd=hyp(m.x-G.p.x,m.y-G.p.y)-m.r; if(F.f_far&&dd>3) d*=1.35; if(F.f_near&&dd<1.8) d*=1.3; } }
     if(m.el&&S.elite) d*=1+S.elite/100; if(m.slow>0&&S.slowd) d*=1+S.slowd/100; if(m.burn>0&&S.burnd) d*=1+S.burnd/100; if(m.pois>0&&S.toxd) d*=1+S.toxd/100;
     if(!o.dot){ const C=NK_.N.combo; d*=1+Math.min(C.max,G.combo*C.per)/100; if(!o.noproc){ G.combo++; G.comboT=C.t; if(G.combo>G.cmax) G.cmax=G.combo; } }
     m.hp-=d; m.flash=.12; G.dealt+=d; if(G.dm){ const dk=o.c||(o.dot?'dot':'atk'); G.dm[dk]=(G.dm[dk]||0)+d; } if(!o.dot||d>=1) G.ev.push(['hit',m.x,m.y,Math.round(d),crit?1:0,o.c||'']);
@@ -65,10 +67,12 @@
       if(S.ls){ G.p.hp=Math.min(G.p.max,G.p.hp+d*S.ls/100); }
       if(S.chain&&rnd(G)*100<S.chain){ let n=1+(S.chainn||0),last=m; const seen=new Set([m.id]); while(n-->0){ let best=null,bd=4.5; for(const q of G.mobs){ if(q.hp<=0||q.st==='in'||seen.has(q.id)) continue; const dd=hyp(q.x-last.x,q.y-last.y); if(dd<bd){ bd=dd; best=q; } } if(!best) break; seen.add(best.id); G.ev.push(['arc',last.x,last.y,best.x,best.y]); hit(G,best,atkOf(G)*G.w.dmg*(.6+(S.chaind||0)/100),{noproc:1,c:'bolt'}); last=best; } }
       if(S.echo&&!o.echo&&rnd(G)*100<S.echo) hit(G,m,base*.6,{echo:1,noproc:1}); }
+    if(crit&&G.flags.f_stun&&m.hp>0&&!m.boss&&m.st==='move'){ m.st='wind'; m.tt=.6; }
     if(m.hp>0&&S.exec&&!m.boss&&m.hp<=m.max*S.exec/100){ m.hp=0; G.ev.push(['exec',m.x,m.y]); }
     if(m.hp<=0) die(G,m); return d; };
   const die=(G,m)=>{ const S=G.S; G.kills++; const g=m.boss?0:Math.round((MOB[m.t].g+(m.el?8:0))*(1+(S.gold||0)/100)); G.gold+=g; G.ev.push(['kill',m.x,m.y,m.c,g]);
     { const x=m.boss?60:Math.round((MOB[m.t].hp/12+1)*(m.el?4:1)); G.xp+=x; G.xpb+=x; let n=0; while(G.xpb>=NK_.lvNeed(G.lv)&&n++<20){ G.xpb-=NK_.lvNeed(G.lv); G.lv++; G.ev.push(['lvup',G.p.x,G.p.y,G.lv]); } }
+    if(G.flags.f_killcd) G.p.scd-=.5;
     if(S.killheal) G.p.hp=Math.min(G.p.max,G.p.hp+S.killheal);
     if(m.af==='volatile'){ const A=NK_.N.affix.volatile; tele(G,{k:'circ',x:m.x,y:m.y,r:A[0],T:A[1],dmg:A[2]}); }
     if(S.boom){ G.ev.push(['boom',m.x,m.y,1.6]); for(const q of G.mobs) if(q.hp>0&&q!==m&&hyp(q.x-m.x,q.y-m.y)<1.6+q.r) hit(G,q,atkOf(G)*G.w.dmg*S.boom/100,{noproc:1,c:'fire'}); }

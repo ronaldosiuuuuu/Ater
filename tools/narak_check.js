@@ -31,7 +31,7 @@ for(const f in NK.SET) for(const [n] of NK.SET[f]) ok(NK.descSet(f,n).length>0,'
   /* 최대 레벨: 석판을 아무리 붙여도 넘지 않는다 */
   const bag=new Array(30).fill(null); bag[7]={t:'a',id:'s19'}; bag[1]={t:'t',id:'t24',r:1}; bag[6]={t:'t',id:'t13'}; bag[8]={t:'t',id:'t1'}; let c=NK.calc(bag,30); ok(c.lv[7]===NK.A.s19.mx&&c.lv[7]===2,'최대 레벨에서 멈춘다: '+c.lv[7]);
   /* 제단 */
-  const R4=NK.newRun({},'sword',9); R4.tray=[]; R4.bag[0]={t:'a',id:'k1'}; R4.bag[1]={t:'a',id:'s19',p:1}; R4.floor=5; R4.phase='path'; R4.paths=[{k:'altar'}]; ok(NK.go(R4,0)&&R4.phase==='altar'&&R4.alt===NK.N.altar.n,'제단에 들어선다'); ok(NK.okRun(JSON.parse(JSON.stringify(R4))),'제단 저장');
+  const R4=NK.newRun({},'sword',9); R4.tray=[]; R4.bag[0]={t:'a',id:'k1'}; R4.bag[1]={t:'a',id:'s19',p:1}; R4.floor=5; R4.fg='0'; R4.phase='path'; R4.paths=[{k:'altar'}]; ok(NK.go(R4,0)&&R4.phase==='altar'&&R4.alt===NK.N.altar.n,'제단에 들어선다'); ok(NK.okRun(JSON.parse(JSON.stringify(R4))),'제단 저장');
   ok(NK.enchant(R4,['b',1])!==''&&R4.alt===NK.N.altar.n,'최대 레벨은 못 올린다'); const a0=NK.stats(R4).S.atk; ok(NK.enchant(R4,['b',0])===''&&R4.bag[0].p===1&&NK.stats(R4).lv[0]===2&&NK.stats(R4).S.atk>a0,'제단 +1'); NK.move(R4,['b',0],['b',2]); ok(NK.stats(R4).lv[2]===2,'옮겨도 남는다'); ok(NK.enchant(R4,['b',2])===''&&R4.phase==='path','횟수를 다 쓰면 길로');
   /* 새 석판 */
   const b2=new Array(30).fill(null); b2[0]={t:'t',id:'t40'}; b2[6]={t:'a',id:'k1'}; b2[12]={t:'a',id:'k2'}; c=NK.calc(b2,30); ok(c.lv[6]===2&&c.lv[12]===4,'메아리 석판 +1 / +3');
@@ -39,12 +39,21 @@ for(const f in NK.SET) for(const [n] of NK.SET[f]) ok(NK.descSet(f,n).length>0,'
   /* 옛 저장(권능이 있던 판)은 권능만 걷어 내고 잇는다 */
   const O=JSON.parse(JSON.stringify(NK.newRun({},'sword',4))); O.v=2; delete O.bhp; O.wup=[['g','atk'],['s',0,1],['g','dashn']]; O.phase='lvup'; O.after='reward'; O.lopts=['atk','def','hp']; ok(NK.okRun(O)&&O.v===3&&O.wup.length===1&&O.phase==='reward','옛 저장 잇기');
   /* 사건: 경험치 · 최대 체력 */
-  const R5=NK.newRun({},'sword',9); R5.tray=[]; R5.floor=3; R5.phase='event'; R5.ev='sprout'; const m0=NK.stats(R5).max; ok(NK.choose(R5,0)!==''&&NK.stats(R5).max===m0+15,'최대 체력 +15');
-  const R6=NK.newRun({},'sword',9); R6.tray=[]; R6.floor=3; R6.phase='event'; R6.ev='glow'; ok(NK.choose(R6,0)!==''&&R6.phase==='lvup'&&R6.after==='path'&&NK.okRun(JSON.parse(JSON.stringify(R6))),'사건 경험치 → 레벨 업'); ok(NK.lvPick(R6,0)===''&&R6.phase==='path','고르면 길로'); }
+  const R5=NK.newRun({},'sword',9); R5.tray=[]; R5.floor=2; R5.phase='event'; R5.ev='sprout'; const m0=NK.stats(R5).max; ok(NK.choose(R5,0)!==''&&NK.stats(R5).max===m0+15,'최대 체력 +15');
+  const R6=NK.newRun({},'sword',9); R6.tray=[]; R6.floor=2; R6.phase='event'; R6.ev='glow'; ok(NK.choose(R6,0)!==''&&R6.phase==='lvup'&&R6.after==='path'&&NK.okRun(JSON.parse(JSON.stringify(R6))),'사건 경험치 → 레벨 업'); ok(NK.lvPick(R6,0)===''&&R6.phase==='path','고르면 길로'); }
+/* 제련 트리(v.0.0.4): 무기마다 15종 이상 · 셋 → 둘 → 둘 · 모든 마디의 능력치와 표시가 셈에 있다 · 길마다 싸움이 만들어진다 */
+{ let all=0; for(const wp in NK.WP){ const F=NK.FG[wp]; ok(Array.isArray(F)&&F.length===3,'1단계 제련 셋 '+wp); let n=0; const names=new Set();
+    const walk=(L,st,pre)=>{ L.forEach((nd,i)=>{ n++; ok(nd.n&&!names.has(nd.n),'제련 이름 겹침 '+wp+' '+nd.n); names.add(nd.n); ok(st===2?nd.c.length===0:nd.c.length>=2,'다음 단계 수 '+nd.n);
+      for(const k in nd.e) ok(k.startsWith('f_')?!!NK.FGF[k]:!!NK.ST[k],'제련 능력치 '+nd.n+' '+k); for(const k in nd.w||{}) ok(NK.WP[wp][k]>0&&nd.w[k]>0,'무기 모양 배율 '+nd.n+' '+k); ok(NK.fgDesc(nd,st).length>5,'제련 설명 '+nd.n);
+      const R=NK.newRun({},wp,5); R.fg=pre+i; R.floor=14; R.hp=100; R.room={k:'fight',seed:7}; R.phase='fight'; const G=NK.sim.make(R,[10,14]); ok(G.w.dmg>0&&G.w.cd>0&&Number.isFinite(NK.stats(R).max),'제련한 무기로 싸움 만들기 '+nd.n); ok(NK.okRun(JSON.parse(JSON.stringify(R))),'제련한 판 다시 읽기 '+nd.n); walk(nd.c,st+1,pre+i); }); };
+    walk(F,0,''); ok(n>=15,'무기마다 제련 15종 이상 '+wp+' '+n); all+=n; }
+  const R=NK.newRun({},'sword',3); R.floor=3; R.phase='rest'; R.hp=10; ok(NK.rest(R,'heal')&&R.phase==='forge','3층을 지나면 모루'); ok(!NK.forge(R,9)&&NK.forge(R,1)&&R.fg==='1'&&R.phase==='path','제련하면 길로'); ok(NK.wpName(R)===NK.FG.sword[1].n,'제련한 무기 이름');
+  R.floor=13; NK.next(R); ok(R.phase==='forge'&&NK.forge(R,0)&&R.phase==='forge'&&NK.forge(R,1)&&R.fg==='101'&&R.phase==='path','놓친 모루는 이어서 나온다'); NK.next(R); ok(R.phase==='path','제련을 다 하면 모루가 더 나오지 않는다');
+  const O=JSON.parse(JSON.stringify(NK.newRun({},'bow',4))); delete O.fg; O.wlv=4; O.phase='shop'; O.shop=[{k:'forge'},{k:'potion'}]; ok(NK.okRun(O)&&O.fg===''&&O.wlv==null&&O.shop.length===1,'옛 제련 단계가 든 판을 읽는다'); O.fg='9'; ok(!NK.okRun(O),'없는 제련 길은 버린다'); }
 /* 자동 조작으로 여러 판 */
 { const Rc=NK.newRun({},'sword',3); Rc.bag[0]={t:'a',id:'k1',p:1}; Rc.bag[7]={t:'t',id:'t1',r:1}; Rc.bag[41]={t:'a',id:'b23'}; const c=NK.bagCode(Rc),B=NK.bagFrom(c);
   ok(B&&JSON.stringify(B)===JSON.stringify(Rc.bag),'가방 코드는 다시 읽으면 같아야 한다'); ok(NK.bagFrom('NK1:')&&!NK.bagFrom('NK1:azz9')&&!NK.bagFrom('NK1:ak1~1')&&!NK.bagFrom('NK1:ak1+9')&&!NK.bagFrom('x')&&!NK.bagFrom('NK1:'+'.'.repeat(60)),'어긋난 가방 코드는 버린다'); }
-const runs=+process.argv[2]||12; const reach=[]; let steps=0,nan=0,evs=0,lvs=0,alts=0;
+const runs=+process.argv[2]||12; const reach=[]; let steps=0,nan=0,evs=0,lvs=0,alts=0,fgs=0;
 /* 석판 회전: 네 번 돌리면 제자리 · 돌리면 건드리는 칸이 달라진다 */
 { const R=NK.newRun({},'sword',3); R.bag[0]={t:'a',id:Object.keys(NK.A)[0]}; R.bag[1]={t:'t',id:'t6'}; const a=NK.stats(R).lv[0]; ok(NK.rotate(R,['b',1]),'석판 돌리기'); ok(NK.stats(R).lv[0]!==a,'돌리면 레벨이 달라진다'); for(let i=0;i<3;i++) NK.rotate(R,['b',1]); ok(NK.stats(R).lv[0]===a,'네 번이면 제자리'); ok(!NK.canRot('t3')&&!NK.canRot('t26'),'대칭 석판은 돌리지 않는다');
   for(const k in NK.EV){ const E=NK.EV[k]; ok(E[0]&&E[1]&&E[2].every(o=>o[0]&&o[1]&&typeof o[2]==='object'),'사건 꼴 '+k); } }
@@ -56,7 +65,8 @@ for(let s=1;s<=runs;s++){ const wp=Object.keys(NK.WP)[s%Object.keys(NK.WP).lengt
     if(R.phase==='reward'){ if(NK.take(R,0)) NK.skip(R); }
     else if(R.phase==='path'){ ok(NK.go(R,0),'길 고르기'); }
     else if(R.phase==='shop'){ for(let i=R.shop.length-1;i>=0;i--) if(R.tray.length<3) NK.buy(R,i); while(R.tray.length){ const O=[...NK.openSet(R.open)].filter(i=>!R.bag[i]); if(!O.length){ NK.sell(R,['t',0]); continue; } NK.move(R,['t',0],['b',O[0]]); } NK.leave(R); }
-    else if(R.phase==='rest'){ NK.rest(R,R.hp<NK.stats(R).max*.6?'heal':s%2?'forge':'cell')||NK.rest(R,'heal'); }
+    else if(R.phase==='rest'){ NK.rest(R,R.hp<NK.stats(R).max*.6?'heal':'cell')||NK.rest(R,'heal'); }
+    else if(R.phase==='forge'){ const O=NK.fgOpts(R),n0=String(R.fg).length; ok(O.length>=2&&R.floor>=NK.N.forge.at[n0],'모루는 정해진 층을 지난 뒤에 나온다'); ok(NK.forge(R,(s+n0)%O.length)&&String(R.fg).length===n0+1,'제련 고르기'); fgs++; }
     else if(R.phase==='event'){ const E=NK.EV[R.ev]; ok(E&&E[2].length>=2,'사건 자료'); let i=(s+R.floor)%E[2].length; if(NK.evNo(R,i)) i=E[2].findIndex((o,j)=>!NK.evNo(R,j)); ok(i>=0&&NK.choose(R,i)!=='','사건 고르기('+R.ev+')'); evs++; }
     else if(R.phase==='lvup'){ if(s%5===0&&R.dice>0) ok(NK.lvReroll(R),'레벨 업 다시 뽑기'); if((s+R.floor)%7===0) ok(NK.lvSkip(R),'레벨 업 건너뛰기'); else ok(NK.lvPick(R,(s+R.floor)%R.lopts.length)==='','레벨 업 고르기'); lvs++; }
     else if(R.phase==='altar'){ alts++; let g2=0; while(R.phase==='altar'&&g2++<6){ const L=R.bag.map((it,i)=>[it,i]).filter(x=>x[0]&&x[0].t==='a'&&NK.baseLv(x[0])<NK.A[x[0].id].mx); if(!L.length||NK.enchant(R,['b',L[(s+g2)%L.length][1]])!=='') { NK.altarLeave(R); } } }
@@ -66,5 +76,5 @@ for(let s=1;s<=runs;s++){ const wp=Object.keys(NK.WP)[s%Object.keys(NK.WP).lengt
     ok(NK.okRun(JSON.parse(JSON.stringify(R))),'저장한 판을 다시 읽을 수 있어야 한다('+R.phase+')'); }
   ok(R.phase==='end','판이 끝나야 한다'); reach.push(wp+' '+R.floor+(R.done?'✓':'')); }
 ok(!nan,'셈에 숫자가 아닌 값'); 
-console.log('나락 점검: 유물 '+A.length+' · 석판 '+T.length+' · 자동 '+runs+'판 도달 층 ['+reach.join(' ')+'] · 사건 '+evs+' · 레벨 업 '+lvs+' · 제단 '+alts+' · 걸음 '+steps+(bad?' · 실패 '+bad:' · 통과'));
+console.log('나락 점검: 유물 '+A.length+' · 석판 '+T.length+' · 자동 '+runs+'판 도달 층 ['+reach.join(' ')+'] · 사건 '+evs+' · 레벨 업 '+lvs+' · 제단 '+alts+' · 제련 '+fgs+' · 걸음 '+steps+(bad?' · 실패 '+bad:' · 통과'));
 process.exit(bad?1:0);
