@@ -2,12 +2,12 @@
    --lint  자료 꼴만 본다(글을 고친 뒤 빠르게) · --stat  기원마다 · 가중마다의 밸런스 표를 보여 준다 */
 const fs=require('fs'),path=require('path');
 const MD=require('../game/mudeom.js'); require('../game/mudeom-data.js');
-const EXTRA=['mudeom-ev2.js','mudeom-ev3.js','mudeom-ev4.js','mudeom-ev5.js'],MISS=[]; for(const f of EXTRA){ if(fs.existsSync(path.join(__dirname,'../game',f))) require('../game/'+f); else MISS.push(f); }
+const EXTRA=['mudeom-ev2.js','mudeom-ev3.js','mudeom-ev4.js','mudeom-ev5.js','mudeom-ev6.js','mudeom-ev7.js'],MISS=[]; for(const f of EXTRA){ if(fs.existsSync(path.join(__dirname,'../game',f))) require('../game/'+f); else MISS.push(f); }
 let bad=0; const ok=(c,m)=>{ if(!c){ bad++; console.log('✗ '+m); } };
 const N=MD.N,STAT=process.argv.includes('--stat'),LINT=process.argv.includes('--lint');
 /* ── 자료 ── */
 const FXK=['hpp','max','en','w','ab','pot','up','gear','gup','rgear','slot','sk','rsk','skup','refill','trait','wound','cure','co','coLose','step','name','fight','flag','bonus','adv','reward','shop'];
-const NEEDO=['w','ab','pot','en','tag','tr','co','noco','fl','nofl','org','pt','wound','names'],NEEDE=['fl','nofl','co','noco','tr','pt','org','wound','names'];
+const NEEDO=['w','ab','pot','en','tag','tr','co','noco','fl','nofl','org','pt','wound','names'],NEEDE=['fl','nofl','co','noco','tr','pt','org','wound','names','ab','abx'];
 const PK=Object.keys(MD.passive({acc:[],boon:[],trs:[],wp:{id:Object.keys(MD.GEAR)[0],up:0},ab:{str:10,con:10,agi:10,int:10,wil:10,cha:10},pt:'',co:null})),PX=['coDmg','alone'];
 const SKK=['x','hits','pierce','block','counter','guard','ward','stun','heal','en','dot','weak','vuln','emp','self','sure','leech','exec','w'],KINDS=['chk','deal','npc','trap','grave'],TAGS=['의지','기예','파멸','저주','번제'];
 const TRC=['turns','lost','nodef','nosk','nobig','nopot','long','crit'],BANNED=/훼광|레온|아틀라인|그란티아|맥스|장현|별자리|주인공/;
@@ -42,7 +42,7 @@ const brs=o=>o.chk?[].concat(o.ok||[],o.no||[]):[o];
 const flags=new Set(); for(const id in MD.EV) for(const o of MD.EV[id].o||[]) for(const b of brs(o)) if(b&&b.e&&b.e.flag) flags.add(b.e.flag);
 const plain=t=>String(t).replace(/「[^」]*」/g,'').replace(/'[^']*'/g,'').replace(/"[^"]*"/g,'');
 const txtOk=(t,w,max)=>{ ok(typeof t==='string'&&t.length>0&&t.length<=max,'글 길이(1~'+max+') '+w+' '+(t||'').length); if(typeof t!=='string') return; ok(!/\{(?!(o|w|co|p|z)(\|[^}]+)?\})/.test(t),'모르는 {변수} '+w); ok(!BANNED.test(t),'쓰지 않는 낱말 '+w); ok(!/(습니다|세요|어요|아요|해요)[.!?]/.test(plain(t)),'평서체가 아니다(성좌의 알림 · 따옴표 안은 괜찮다) '+w); ok(!/\(이\)가|\(을\)를|\(으\)로|\(은\)는/.test(t),'조사는 {w|을/를} 꼴로 '+w); };
-const needOk=(n,K,w)=>{ for(const k in n||{}) ok(K.includes(k),'모르는 조건 '+w+' '+k); if(!n) return; if(n.ab) ok(MD.AB[n.ab[0]]&&n.ab[1]>=10&&n.ab[1]<=22,'조건 어빌리티 '+w); if(n.tag) ok(TAGS.includes(n.tag),'조건 꼬리표 '+w); if(n.tr) ok(MD.TRAIT[n.tr],'조건 특성 '+w); if(n.co&&n.co!==1&&n.co!==true) ok(MD.CO[n.co],'조건 동행 '+w); if(n.org) ok(MD.ORIGIN[n.org],'조건 기원 '+w); if(n.pt) ok(MD.PATRON[n.pt],'조건 성좌 '+w); if(n.fl) ok(flags.has(n.fl),'세우는 곳이 없는 깃발 '+w+' '+n.fl); };
+const needOk=(n,K,w)=>{ for(const k in n||{}) ok(K.includes(k),'모르는 조건 '+w+' '+k); if(!n) return; if(n.ab) ok(MD.AB[n.ab[0]]&&n.ab[1]>=10&&n.ab[1]<=22,'조건 어빌리티 '+w); if(n.abx) ok(MD.AB[n.abx[0]]&&n.abx[1]>=8&&n.abx[1]<=14,'조건 어빌리티(낮을 때) '+w); if(n.tag) ok(TAGS.includes(n.tag),'조건 꼬리표 '+w); if(n.tr) ok(MD.TRAIT[n.tr],'조건 특성 '+w); if(n.co&&n.co!==1&&n.co!==true) ok(MD.CO[n.co],'조건 동행 '+w); if(n.org) ok(MD.ORIGIN[n.org],'조건 기원 '+w); if(n.pt) ok(MD.PATRON[n.pt],'조건 성좌 '+w); if(n.fl) ok(flags.has(n.fl),'세우는 곳이 없는 깃발 '+w+' '+n.fl); };
 for(const id in MD.EV){ const e=MD.EV[id],z=e.z==null?1:e.z; ok(/^[a-z0-9_]+$/.test(id),'사건 id '+id); ok(KINDS.includes(e.k),'사건 종류 '+id); ok([0,1,2,3].includes(z),'사건 구역 '+id); txtOk(e.n,id+' 이름',16); txtOk(e.t,id+' 글',280);
   ok(Array.isArray(e.o)&&e.o.length>=2&&e.o.length<=5,'선택지 2~5개 '+id); ok(!e.org||MD.ORIGIN[e.org],'사건 기원 '+id); ok(!e.f||(e.f[0]>=1&&e.f[0]<=e.f[1]),'사건 층 범위 '+id); needOk(e.need,NEEDE,id);
   ok((e.o||[]).some(o=>!o.need),'늘 고를 수 있는 선택지 '+id); ok((e.o||[]).filter(o=>o.need&&(o.need.ab||o.need.tag||o.need.tr||o.need.org||o.need.pt)).length<=2,'조건으로 열리는 선택지는 둘까지 '+id);
@@ -118,7 +118,7 @@ const play=(origin,seed,pol,M,wt)=>{ let R=MD.newRun(M||{},origin,seed,wt|0),n=0
   const R3=MD.newRun({seen:['m:corpse']},'adv',9); ok(R3.kn.includes('corpse'),'도감의 적은 아는 적이 된다');
   for(const id in MD.END){ const R4=MD.newRun({},'adv',3); MD.patronPick(R4,0); R4.co={id:Object.keys(MD.CO)[0]}; R4.end=id; for(const t of MD.END[id].t) ok(!/\{/.test(MD.fmt(R4,t)),'결말 글의 변수 '+id); }
   ok(MD.originOk({},'adv')&&!MD.originOk({},'rout')&&MD.originOk({best:8},'rout'),'기원 여는 조건'); }
-const NRUN=STAT?300:60,seenEv=new Set(),T0=Date.now(),ends={},O=Object.keys(MD.ORIGIN); let allN=0;
+const NRUN=STAT?300:120,seenEv=new Set(),T0=Date.now(),ends={},O=Object.keys(MD.ORIGIN); let allN=0;
 const batch=(o,pol,wt,n)=>{ const r={n,win:0,z2:0,z3:0,fl:0,steps:0,turns:0,tr:0,trOk:0,by:{},byF:{},coin:0,co:0}; for(let s=1;s<=n;s++){ const R=play(o,s*7919+o.length*131+wt*17,pol,{},wt); allN++; for(const id of R.used) seenEv.add(id); if(R.end) ends[R.end]=(ends[R.end]|0)+1;
     if(R.done) r.win++; else if(!R.out){ r.by[R.cause]=(r.by[R.cause]|0)+1; r.byF[R.floor]=(r.byF[R.floor]|0)+1; } if(R.floor>N.zf||R.done) r.z2++; if(R.floor>N.zf*2||R.done) r.z3++; r.fl+=R.done?N.floors:R.floor; r.steps+=R._n; r.turns+=R._turns; r.trOk+=R.trOk; r.coin+=MD.payout(R).coin; if(R.co) r.co++; } return r; };
 const line=(nm,pol,r)=>nm.padEnd(10)+pol.padEnd(7)+' 완주 '+(100*r.win/r.n).toFixed(0).padStart(3)+'% · 2구역 '+(100*r.z2/r.n).toFixed(0).padStart(3)+'% · 3구역 '+(100*r.z3/r.n).toFixed(0).padStart(3)+'% · 평균 '+(r.fl/r.n).toFixed(1).padStart(4)+'층 · 손 '+(r.steps/r.n).toFixed(0)+' · 시련 '+(r.trOk/r.n).toFixed(1)+' · 코인 '+(r.coin/r.n).toFixed(0)+' · 사인 '+Object.entries(r.by).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>MD.MOB[x[0]].n+' '+x[1]).join(', ');
@@ -130,6 +130,8 @@ for(const o of O){ const r=batch(o,'smart',0,NRUN); if(STAT) console.log(line(MD
 { let prev=101; for(const wt of [1,3,5]){ const r={n:0,win:0,z2:0,z3:0,fl:0,steps:0,turns:0,trOk:0,by:{},coin:0}; for(const o of O.slice(0,4)){ const b=batch(o,'smart',wt,Math.round(NRUN/3)); for(const k of ['n','win','z2','z3','fl','steps','trOk','coin']) r[k]+=b[k]; }
     const wr=100*r.win/r.n; if(STAT) console.log(line('가중 '+wt,'smart',r)); ok(wr<=prev+6,'가중이 오르면 완주율이 내려간다: 가중 '+wt+' '+wr.toFixed(0)+'%'); prev=wr; } }
 /* 앞 사건의 선택에 달린 줄기 사건(need.fl)은 자동 플레이가 못 만날 수 있어 빼고 본다(꼴은 위의 자료 점검이 본다) */
-for(const id in MD.EV) if(!(MD.EV[id].need&&MD.EV[id].need.fl)) ok(seenEv.has(id),'한 번도 나오지 않은 사건 '+id);
+/* 사건이 많아 판 수가 모자라면 안 나온 것이 남는다: 조건 · 기원이 걸린 사건은 빼고, 남은 것은 판을 더 돌려 본다(셋째 구역 사건은 깊이 가야 나온다) */
+{ const miss=()=>Object.keys(MD.EV).filter(id=>{ const e=MD.EV[id]; return !e.need&&!e.org&&!seenEv.has(id); }); for(let k=0;k<6&&miss().length;k++) for(const o of O.slice(0,4)) batch(o,'smart',0,NRUN);
+  for(const id of miss()) ok(false,'한 번도 나오지 않은 사건 '+id); }
 if(STAT) console.log('결말: '+Object.entries(ends).map(x=>MD.END[x[0]].n+' '+x[1]).join(' · '));
 console.log(bad?'전사의 무덤 점검 실패 '+bad+'건':'전사의 무덤 점검 통과 · 사건 '+Object.keys(MD.EV).length+' · 적 '+Object.keys(MD.MOB).length+' · 무구 '+Object.keys(MD.GEAR).length+' · 스킬 '+Object.keys(MD.SK).length+' · 자동 '+allN+'판 · '+((Date.now()-T0)/1000).toFixed(1)+'초'); process.exit(bad?1:0);

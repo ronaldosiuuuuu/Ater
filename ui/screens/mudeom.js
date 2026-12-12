@@ -1,7 +1,7 @@
 /* 전사의 무덤 화면(UI.tomb · v.0.0.2): 모험 탭 → 첫 화면(#tomb: 이어 하기 · 기원과 난이도 선택 · 묘비 기록 · 업적 · 도감) · 한 판 화면(창 #mdv: 왼쪽 글과 선택지 · 오른쪽 전사 상태).
    셈은 game/mudeom.js(MD)가 하고 여기서는 그리고 누름을 넘기기만 한다. 저장 칸 aetherTomb(기록 · 묘비 · 업적 · 하던 판 · 본 도움말). 혼자서만 한다.
    장면 하나 = 한 장. 맨 위에 「지금 할 일」 한 줄, 선택지에는 얻는 것 · 잃는 것 칩과 성공 확률. 지난 글은 「지난 글」(L)로 본다. 누름은 모두 data-md.
-   키보드: 숫자 = 선택 · Enter/Space = 큰 버튼 · L = 지난 글 · G = 기력 쓰기 · F = 결정타
+   키보드: 숫자 = 선택 · Enter/Space = 큰 버튼 · L = 지난 글 · G = 기력 쓰기 · F = 결정타 · H = 설명
    도트 그림은 ui/data/mudeom-spr.js(UI.tombSpr)의 표를 읽는다 */
 (()=>{ 'use strict';
   if(typeof UI==='undefined'||typeof MD==='undefined'||!MD.EV||UI.tomb) return;
@@ -14,7 +14,7 @@
   const sg=v=>(v>=0?'+':'')+v;
 
   /* ── 저장 ── */
-  const blank=()=>({v:2,runs:0,clears:0,outs:0,best:0,bestScore:0,pick:OK[0],weight:0,wmax:0,graves:[],seen:[],recent:[],ends:[],feats:[],byO:{},tips:[],run:null});
+  const blank=()=>({v:2,runs:0,clears:0,outs:0,best:0,bestScore:0,pick:OK[0],weight:0,wmax:0,graves:[],seen:[],recent:[],ends:[],feats:[],byO:{},tips:[],al:{},run:null});
   const load=()=>{ let o=null; try{ o=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){} const M=blank(); if(!o||typeof o!=='object'||Array.isArray(o)) return M;
     const n=(v,mx)=>Number.isFinite(v)&&v>=0?Math.min(mx,Math.floor(v)):0;
     M.runs=n(o.runs,1e9); M.clears=n(o.clears,1e9); M.outs=n(o.outs,1e9); M.best=n(o.best,N.floors); M.bestScore=n(o.bestScore,1e9); M.wmax=n(o.wmax,WMAX); M.weight=Math.min(M.wmax,n(o.weight,WMAX)); if(MD.ORIGIN[o.pick]) M.pick=o.pick;
@@ -24,6 +24,7 @@
     if(Array.isArray(o.ends)) for(const id of o.ends) if(MD.END[id]&&!M.ends.includes(id)) M.ends.push(id);
     if(Array.isArray(o.feats)) for(const id of o.feats) if(MD.FEAT[id]&&!M.feats.includes(id)) M.feats.push(id);
     if(o.byO&&typeof o.byO==='object') for(const k of OK) if(n(o.byO[k],1e9)) M.byO[k]=n(o.byO[k],1e9); if(Array.isArray(o.tips)) for(const id of o.tips.slice(0,40)) if(typeof id==='string'&&id.length<16&&!M.tips.includes(id)) M.tips.push(id);
+    if(o.al&&typeof o.al==='object') for(const k of OK) if(MD.allocOk(k,o.al[k])){ M.al[k]={}; for(const a of MD.ABK) M.al[k][a]=o.al[k][a]; }
     if(o.run&&MD.okRun(o.run)) M.run=o.run; return M; };
   let M=load();
   const save=()=>{ if(typeof PFLOCK!=='undefined'&&PFLOCK) return; try{ localStorage.setItem(KEY,JSON.stringify(M)); }catch(e){} };
@@ -49,6 +50,14 @@
     if(e.see) E.push('적의 다음 행동 수치가 보인다'); if(e.flee) E.push('도주 판정 '+sg(e.flee)); if(e.forge) E.push('무구 강화 비용 -'+e.forge+'%'); if(e.scout) E.push('경로 선택에서 방 안이 보인다'); if(e.coUse) E.push('동료 지원 +'+e.coUse+'회');
     if(e.chk){ const K=Object.keys(e.chk); E.push(K.length>=6?'모든 판정 '+sg(e.chk[K[0]]):K.map(a=>MD.AB[a][0]+' 판정 '+sg(e.chk[a])).join(' · ')); } if(e.adv) E.push(e.adv.map(a=>MD.AB[a][0]).join(' · ')+' 판정이 유리하다'); if(e.dis) E.push(e.dis.map(a=>MD.AB[a][0]).join(' · ')+' 판정이 불리하다'); return E.join(' · '); };
 
+  /* 시작 어빌리티 분배: 기원마다 따로 기억한다 */
+  const ABD={str:'근력 무구의 공격 피해 · 들고 밀고 부수는 판정',con:'최대 체력 · 맞을 때마다 받는 피해 감소 · 버티는 판정',agi:'민첩 무구의 공격 피해 · 도주 · 피하고 낚아채는 판정',int:'지능 무구의 공격 피해 · 글과 장치를 읽는 판정',wil:'기력 최대치 · 공포와 유혹을 견디는 판정',cha:'매력 무구의 공격 피해 · 설득 · 거래 판정'};
+  const alOf=k=>{ if(!MD.allocOk(k,M.al[k])) M.al[k]=MD.allocDef(k); return M.al[k]; };
+  const allocH=k=>{ const A=alOf(k),B=MD.allocBase(k),left=MD.allocLeft(k,A),C=N.alloc;
+    return h`<div class="md-al"><p class="md-alh"><b>어빌리티 분배</b><span class="${left?'left':''}">${'남은 포인트 '+left+' / '+C.free}</span><button type="button" class="ghost md-sm" data-md="alr">추천 분배</button></p>
+      ${MD.ABK.map(a=>{ const v=B[a]+A[a],m=MD.mod(v),nx=v<12?12:v<16?16:v<20?20:0; return h`<div class="md-alr" data-a="${a}"><b>${MD.AB[a][0]}</b><button type="button" class="md-alb" data-md="al" data-k="${a}" data-i="-1" aria-label="${MD.AB[a][0]+' 내리기'}"${A[a]<=0?raw(' disabled'):''}>−</button><strong>${v}</strong><button type="button" class="md-alb" data-md="al" data-k="${a}" data-i="1" aria-label="${MD.AB[a][0]+' 올리기'}"${left<=0||A[a]>=C.max||v>=C.cap?raw(' disabled'):''}>+</button><em>${'보정치 '+sg(m)}</em><small>${ABD[a]+(m>=2?' · 특성 「'+MD.AB[a][1]+'」: '+MD.AB[a][2]:nx&&nx<=C.cap?' · '+nx+'이 되면 보정치 '+sg(m+1)+(nx===16?'과 특성 「'+MD.AB[a][1]+'」':''):'')}</small></div>`; })}
+      <p class="md-note">보정치는 판정 주사위에 더해진다. 어빌리티 12 · 16 · 20에서 1씩 오른다. 16 이상이면 그 어빌리티의 특성이 생긴다.</p></div>`; };
+
   /* ── 첫 화면(#tomb) ── */
   let dropArm=false,tab='';
   const home=()=>{ const el=$('tomb'); if(!el) return; const R0=M.run,inRoom=safe(()=>UI.vm.roomRole()!=='solo',false); if(locked(M.pick)) M.pick=OK[0]; M.weight=Math.min(M.weight,M.wmax);
@@ -62,7 +71,7 @@
       ${inRoom?h`<p class="note">방에 들어가 있는 동안에는 무덤에 들어설 수 없다.</p>`:''}
       ${R0?h`<div class="md-go"><button type="button" class="go" data-md="resume"${inRoom?raw(' disabled'):''}>${'이어 하기 · '+(R0.floor?R0.floor+'층 · ':'')+MD.ORIGIN[R0.o].n.replace('시작 : ','')+(R0.wt?' · 난이도 '+R0.wt:'')}</button><button type="button" class="ghost" data-md="drop">${dropArm?'한 번 더 누르면 이 전사를 포기한다':'포기하기'}</button></div>`
         :h`<h3 class="md-h3">기원 선택 <small>어빌리티와 시작 무구 · 스킬이 정해진다</small></h3><div class="md-orgs">${cards}</div>
-          <div class="md-pre"><div class="md-abs">${MD.ABK.map(a=>abChip(a,O.ab[a]))}</div>
+          ${allocH(M.pick)}<div class="md-pre">
             <p><b>${"무구 '"+MD.GEAR[O.wp].n+"'"}</b><small>${'공격 피해 +'+MD.GEAR[O.wp].atk+' · '+MD.AB[MD.GEAR[O.wp].ab][0]+((MD.GEAR[O.wp].t||[]).length?' · '+MD.GEAR[O.wp].t.map(t=>'#'+t).join(' '):'')+' · '+MD.GEAR[O.wp].d}</small></p>
             ${O.sk.map(s=>h`<p><b>${"스킬 '"+MD.SK[s].n+"'"}</b><small>${MD.SK[s].u+'회 · '+MD.SK[s].d}</small></p>`)}
             ${O.tr?h`<p><b>${"특성 '"+MD.TRAIT[O.tr].n+"'"}</b><small>${MD.TRAIT[O.tr].d}</small></p>`:''}${O.slot?h`<p><b>${'스킬 슬롯 +'+O.slot}</b><small>스킬을 하나 더 배울 수 있다.</small></p>`:''}</div>
@@ -114,7 +123,7 @@
     return h`<header class="md-top" data-z="${z}"><div class="md-zn"><b>${R.floor?z+'구역 · '+Z.n:'전사의 무덤'}</b><small>${R.floor?fi+' / '+N.zf+'층(전체 '+R.floor+' / '+N.floors+')'+(R.wt?' · 난이도 '+R.wt:''):'입구'+(R.wt?' · 난이도 '+R.wt:'')}</small></div>
       <div class="md-pips" role="img" aria-label="${z+'구역 · '+fi+' / '+N.zf+'층 · '+nextInfo(fi)}">${N.plan.map((p,i)=>h`<i class="${(R.floor&&i+1<fi?'done':R.floor&&i+1===fi?'now':'')+' p-'+p}" title="${planN[p]}">${ic(planIc[p])}<small>${planN[p]}</small></i>`)}</div>
       <span class="md-zd" aria-hidden="true">${[1,2,3].map(i=>h`<i class="${i<z?'done':i===z?'now':''}"></i>`)}</span>
-      <span class="md-tb"><button type="button" class="ghost md-sm" data-md="log" aria-pressed="${String(view==='log')}">${view==='log'?'돌아가기':'지난 글'}<kbd>L</kbd></button><button type="button" class="ghost md-sm" data-md="close">나가기</button></span>
+      <span class="md-tb"><button type="button" class="ghost md-sm" data-md="log" aria-pressed="${String(view==='log')}">${view==='log'?'돌아가기':'지난 글'}<kbd>L</kbd></button><button type="button" class="ghost md-sm" data-md="help" aria-pressed="${String(view==='help')}">${view==='help'?'돌아가기':'설명'}<kbd>H</kbd></button><button type="button" class="ghost md-sm" data-md="close">나가기</button></span>
       ${R.floor?h`<p class="md-next">${ic('flag')}<span>${nextInfo(fi)}</span></p>`:''}</header>
     <div class="md-strip"><span class="md-hpb"><i data-w="${Math.max(0,Math.min(100,100*R.hp/MD.maxHp(R)))}"></i><b>${'체력 '+Math.ceil(R.hp)+' / '+MD.maxHp(R)}</b>${fight&&dl?dlt(dl.me):''}</span>
       <span class="md-en" role="img" aria-label="${'기력 '+R.en+' / '+MD.maxEn(R)}"><small>기력</small>${Array.from({length:MD.maxEn(R)},(x,i)=>h`<i class="${i<R.en?'on':''}"></i>`)}</span><span class="md-w"><small>가중치</small><b>${R.w}</b></span><span class="md-w"><small>물약</small><b>${R.pot}</b></span>${R.names?h`<span class="md-w"><small>이름 조각</small><b>${R.names}</b></span>`:''}</div>`; };
@@ -184,7 +193,7 @@
         ${T?h`<p class="md-trial"><b>${MD.PATRON[R.pt].by+"의 시련 '"+T.n+"'"}</b><small>${T.d+' · '+trialNow(F)}</small></p>`:''}
         <ol class="md-flog">${F.log.length?F.log.slice(-7).map((l,i,A)=>h`<li class="${'l-'+l[0]+(i>=A.length-ln?' new':'')}">${l[1]}</li>`):h`<li class="l-m new">${m.d||''}</li>`}</ol>
         <div class="${'md-mo'+(full?' full':'')}" role="img" aria-label="${'기세 '+mo+' / '+MX}"><small>기세</small>${Array.from({length:MX},(x,i)=>h`<i class="${i<mo?'on':''}"></i>`)}<span>${full?'가득 찼다 · 결정타를 쓸 수 있다':'공격이 맞으면 +1 · 큰 공격을 받아내면 +1 · 가득 차면 결정타'}</span></div>
-        <div class="md-opts md-acts">${optB(0,ps?'혼신의 일격':'공격',"'"+MD.GEAR[R.wp.id].n+"'"+(ps?' · 기력 -1 · 막기를 뚫는다':''),{act:'act',k:'atk',cls:ps?'gold':'',right:h`<b>${MD.atkDmg(R,ps?'push':'')}</b><i>예상 피해</i>`,rc:'md-odds dm'})}${optB(1,'방어',can?'받아낸다 · 기세 +1 · 다음 공격 +'+N.mo.ctr+'%':'받는 피해 절반 · 기력 +1',{act:'act',k:'def',cls:can?'rec':'',right:can?'추천':'',rc:'rcm'})}
+        <div class="md-opts md-acts">${optB(0,ps?'혼신의 일격':'공격','치명타 '+MD.critP(R)+'%(주사위 합 '+MD.critAt(R)+' 이상 · 피해 ×'+N.crit+')'+(ps?' · 기력 -1 · 막기를 뚫는다':''),{act:'act',k:'atk',cls:ps?'gold':'',right:h`<b>${MD.atkDmg(R,ps?'push':'')}</b><i>예상 피해</i>`,rc:'md-odds dm'})}${optB(1,'방어',can?'받아낸다 · 기세 +1 · 다음 공격 +'+N.mo.ctr+'%':'받는 피해 절반 · 기력 +1',{act:'act',k:'def',cls:can?'rec':'',right:can?'추천':'',rc:'rcm'})}
           ${optB(0,'결정타',full?'막기를 뚫는다 · 기세를 모두 쓴다':'기세가 가득 차면 쓸 수 있다',{act:'act',k:'fin',off:!full,cls:full?'gold fin':'',right:full?h`<b>${MD.atkDmg(R,'fin')}</b><i>예상 피해</i>`:mo+' / '+MX,rc:full?'md-odds dm':''})}
           ${R.sk.map((s,i)=>{ const S=MD.SK[s.id],no=MD.skillNo(R,i),d=MD.skDmg(R,i),rc=big&&S.e.block&&!no; return optB(i,S.n+(s.up?' +':''),(d?'예상 피해 '+d+' · ':'')+skLine(s)+(MD.reso(R,S)>1?' · 공명 +'+N.reso+'%':''),{act:'act',k:'sk',off:!!no,right:F.bind>0?'봉인':(rc?'추천 · ':'')+s.n+' / '+MD.skU(s),rc:rc?'rcm':'',cls:rc?'rec':''}); })}
           ${optB(0,'물약','체력 +'+(N.pot.heal+MD.passive(R).potUp)+'%',{act:'act',k:'pot',off:R.pot<=0,right:'남은 '+R.pot})}
@@ -236,10 +245,21 @@
       ${gain&&gain.open.length?h`<p class="md-note ok">${gain.open.join(' · ')}</p>`:''}
       ${alive?'':h`<p class="md-note">${"마지막 무구 '"+MD.GEAR[R.wp.id].n+"'"+(R.wp.up?' +'+R.wp.up:'')+MD.josa(MD.GEAR[R.wp.id].n,'은/는')+' 묘비 밑에 남는다. 다음 전사가 '+R.floor+'층에서 만난다.'}</p>`}
       <div class="md-go"><button type="button" class="go" data-md="again">새 전사로 다시<kbd>Enter</kbd></button><button type="button" class="ghost" data-md="close">돌아가기</button></div></section>`; };
+  /* 설명: 판정 · 치명타 · 기세 · 적의 행동 · 상태 · 어빌리티를 지금 수치와 함께 */
+  const helpHtml=()=>{ const P=MD.passive(R),ca=MD.critAt(R),cp=MD.critP(R),li=(a,b)=>h`<li><b>${a}</b><span>${b}</span></li>`;
+    const IKN={hit:'보통 공격이다.',heavy:'큰 공격 · 방어로 받아낼 수 있다.',multi:'여러 번 나눠 때린다. 방어하면 타마다 절반이 된다.',guard:'이번 턴 적이 받는 피해가 절반이다. 혼신의 일격 · 결정타 · 관통 스킬은 뚫는다.',drain:'준 피해의 80%만큼 적이 회복한다.',curse:'맞으면 기력 -1.',wait:'이번 턴은 때리지 않는다. 다음 턴에 큰 공격이 온다.',burst:'가장 큰 공격 · 방어로 받아낼 수 있다.',shatter:'큰 공격 · 방어로 줄이지 못한다. 완전히 막는 스킬만 통한다.',bind:'맞으면 두 턴 동안 스킬을 못 쓴다.',heal:'적이 최대 체력의 12%를 회복한다.',rage:'때린 뒤 분노가 쌓여 적의 피해가 점점 커진다.',steal:'가중치를 빼앗는다. 이기면 되찾는다.',tread:'큰 공격 · 방어하지 않으면 동료가 쓰러진다.'};
+    return h`<section class="md-sc md-helpv"><h2>설명<em class="ae-tag">지금 수치 기준</em></h2>
+      <h3>판정</h3><ul class="md-gl">${li('성공 조건','주사위 둘의 합 + 어빌리티 보정치가 목표값 이상이면 성공한다. 선택지 오른쪽의 %가 그 확률이다.')}${li('보정치','어빌리티 11 이하 +0 · 12~15 +1 · 16~19 +2 · 20~23 +3 · 24 +4. 지금: '+MD.ABK.map(a=>MD.AB[a][0]+' '+sg(MD.mod(R.ab[a]))).join(' · '))}${li('대성공 · 대실패','6 · 6은 무조건 성공하고 가중치를 더 받는다. 1 · 1은 무조건 실패한다.')}${li('유리 · 불리','유리하면 주사위 셋 가운데 높은 둘, 불리하면 낮은 둘을 쓴다. 무구의 꼬리표(#)가 선택지와 맞으면 유리해진다.')}${li('기력 사용 (G)','굴리기 전에 기력 1을 쓰면 판정 +'+N.push+'. 기력이 0이면 모든 판정 -1.')}${li('리롤','실패한 뒤 기력 1을 쓰고 다시 굴린다.')}${li('강행','1 모자라면 최대 체력의 '+N.force[1]+'%, 2 모자라면 '+N.force[2]+'%를 내고 성공으로 바꾼다.')}${li('실패 보정','판정에 실패하면 다음 판정 +1(최대 +'+N.failUp+').')}</ul>
+      <h3>전투 · 내 행동</h3><ul class="md-gl">${li('공격','주사위 둘을 굴린다. 무구의 공격 피해와 그 무구의 어빌리티 보정치가 피해를 정한다.')}${li('치명타','공격 주사위의 합이 '+ca+' 이상이면 치명타 · 피해 ×'+N.crit+'. 지금 확률 '+cp+'%.'+(P.crit?' (무구 · 특성으로 기준이 '+P.crit+' 내려갔다)':' 민첩 16 이상의 특성과 일부 무구가 기준을 낮춘다.'))}${li('빗나감','공격 주사위의 합이 3 이하면 피해 ×'+N.graze+'(확률 8%). 기세도 오르지 않는다.')}${li('혼신의 일격 (G)','기력 1을 써서 공격 피해 ×'+N.heavy+'. 적의 막기를 뚫는다.')}${li('방어','이번 턴 받는 피해가 절반이 되고 기력 +1.')}${li('받아내기','적의 큰 공격(붉은 표시)을 방어나 막는 스킬로 받으면 기세 +1 · 다음 공격 +'+N.mo.ctr+'%.')}${li('기세','공격이 맞으면 +1, 치명타면 +2, 공격 스킬이 맞아도 +1. 큰 공격을 그대로 맞으면 0이 된다.')}${li('결정타 (F)','기세 '+N.mo.max+'을 모두 쓰고 공격 피해 ×'+N.mo.x+'. 막기를 뚫고 빗나가지 않는다.')}${li('스킬','사용 횟수가 있다. 휴식처 · 엘리트 · 시련 · 보스 뒤에 회복된다. 스킬 설명의 %는 내 공격 피해에 곱하는 값이다.')}${li('공명','스킬과 지금 무구의 꼬리표(#)가 같으면 그 스킬의 피해와 회복 +'+N.reso+'%.')}${li('물약','체력을 최대의 '+(N.pot.heal+P.potUp)+'% 회복한다. 턴을 쓴다.')}${li('설득 · 도주','말이 통하는 적은 매력 판정으로 전투 없이 끝낼 수 있다. 도주는 민첩 판정이고 보상이 없다.')}</ul>
+      <h3>전투 · 적의 행동</h3><ul class="md-gl">${Object.keys(MD.IK).map(k=>li(MD.IK[k],IKN[k]||''))}</ul>
+      <h3>상태</h3><ul class="md-gl">${li('기절','적이 한 턴 움직이지 못한다. 보스는 절반의 확률로 버틴다.')}${li('약화','적이 주는 피해 -30%.')}${li('약점','적이 받는 피해 +30%.')}${li('출혈','턴마다 적이 피해를 입는다.')}${li('보호','방어하지 않아도 받는 피해가 절반이다.')}${li('봉인','스킬을 쓸 수 없다.')}${li('분노','쌓일수록 적의 공격이 강해진다.')}${li('부상','판정이나 능력이 깎이는 나쁜 특성이다. '+N.woundMax+'개까지 쌓이고, 휴식처 · 상점에서 치료한다.')}</ul>
+      <h3>어빌리티</h3><ul class="md-gl">${MD.ABK.map(a=>li(MD.AB[a][0]+' '+R.ab[a],ABD[a]+' · 16 이상: 특성 「'+MD.AB[a][1]+'」('+MD.AB[a][2]+')'))}</ul>
+      <h3>지금 내 보정</h3><p class="md-note">${[P.dmg?'주는 피해 '+sg(P.dmg)+'%':'',P.dr?'받는 피해 '+sg(-P.dr)+'%':'',P.skd?'스킬 피해 '+sg(P.skd)+'%':'',P.first?'전투의 첫 공격 +'+P.first+'%':'',P.regen?'전투 뒤 체력 +'+P.regen+'%':'',P.wgain?'가중치 획득 '+sg(P.wgain)+'%':'',P.disc?'상점 가격 '+sg(-P.disc)+'%':'','치명타 기준 '+ca+' 이상('+cp+'%)'].filter(Boolean).join(' · ')}</p>
+      <div class="md-go"><button type="button" class="go" data-md="help">돌아가기</button></div></section>`; };
   const logHtml=()=>h`<section class="md-sc md-logv"><h2>지난 글</h2><ol class="md-log">${R.log.map(l=>h`<li class="${'k-'+l[0]}">${l[1]}</li>`)}</ol></section>`;
   const render=()=>{ const v=V(); if(!v||v.hidden||!R) return; const a=v.querySelector('.md-colA'),y=a?a.scrollTop:0,k0=R.phase+'|'+R.floor+'|'+view+'|'+(R.ev||'')+'|'+sub;
     v.dataset.z=String(MD.zOf(Math.max(1,R.floor)));
-    put($('md-body'),R.phase==='end'?h`<div class="md-run">${endHtml()}</div>`:h`<div class="md-run two">${top()}<div class="md-cols"><div class="md-colA">${view==='log'?logHtml():h`${guide()}${tip()}${scene()}`}</div><div class="md-colB">${sheet()}</div></div></div>`);
+    put($('md-body'),R.phase==='end'?h`<div class="md-run">${endHtml()}</div>`:h`<div class="md-run two">${top()}<div class="md-cols"><div class="md-colA">${view==='log'?logHtml():view==='help'?helpHtml():h`${guide()}${tip()}${scene()}`}</div><div class="md-colB">${sheet()}</div></div></div>`);
     const a2=v.querySelector('.md-colA'); if(a2) a2.scrollTop=view==='log'?a2.scrollHeight:k0===lastK?y:0; else if(R.phase==='end'&&k0!==lastK){ const b=$('md-body'); if(b) b.scrollTop=0; } lastK=k0; rollK=''; };
   const openV=()=>{ const v=V(); if(!v) return; view='run'; push=false; sub=''; v.hidden=false; render(); try{ if(typeof bgmPlay==='function'&&!(typeof BOOTQ!=='undefined'&&BOOTQ.auto)&&OPT.bgf!==0) bgmPlay('tomb'); }catch(e){} };
   const commit=()=>{ M.run=R&&R.phase!=='end'?R:null; if(R) for(const id of R.seen.concat(R.used.map(x=>'e:'+x))) if(!M.seen.includes(id)) M.seen.push(id); save(); };
@@ -261,16 +281,19 @@
       if(A==='org'){ if(!MD.ORIGIN[k]) return; if(locked(k)) return say(MD.ORIGIN[k].n.replace('시작 : ','')+' · '+MD.ORIGIN[k].lock.t); M.pick=k; save(); home(); return; }
       if(A==='wt'){ if(i>=0&&i<=M.wmax){ M.weight=i; save(); home(); } return; }
       if(A==='tab'){ tab=tab===k?'':k; home(); return; }
-      if(A==='start'||A==='again'){ if(M.run&&A==='start') return; if(locked(M.pick)) M.pick=OK[0]; gain=null; R=MD.newRun(M,M.pick,UI.rand?Math.floor(UI.rand()*4294967296):Date.now(),Math.min(M.weight,M.wmax)); commit(); openV(); return; }
+      if(A==='al'){ const a=alOf(M.pick),n=Object.assign({},a); if(!MD.AB[k]) return; n[k]=(n[k]|0)+(i>0?1:-1); if(MD.allocOk(M.pick,n)){ M.al[M.pick]=n; save(); home(); } return; }
+      if(A==='alr'){ M.al[M.pick]=MD.allocDef(M.pick); save(); home(); return; }
+      if(A==='start'||A==='again'){ if(M.run&&A==='start') return; if(locked(M.pick)) M.pick=OK[0]; gain=null; R=MD.newRun(M,M.pick,UI.rand?Math.floor(UI.rand()*4294967296):Date.now(),Math.min(M.weight,M.wmax),alOf(M.pick)); commit(); openV(); return; }
       if(A==='resume'){ if(!M.run) return home(); R=M.run; gain=null; openV(); return; }
       if(A==='drop'){ if(!M.run) return; if(!dropArm){ dropArm=true; home(); return; } dropArm=false; R=M.run; R.cause=''; R.phase='end'; finish(); R=null; home(); say('전사를 포기했다'); return; }
       if(A==='close'){ closeV(); return; }
       if(!R) return;
       if(A==='log'){ view=view==='log'?'run':'log'; render(); return; }
+      if(A==='help'){ view=view==='help'?'run':'help'; render(); return; }
       if(A==='push'){ push=!push; render(); return; }
       if(A==='sub'){ sub=k||''; render(); return; }
       if(A==='tipx'){ tipSeen(); save(); render(); return; }
-      if(view==='log'){ view='run'; }
+      if(view!=='run'){ view='run'; }
       let ok=false;
       if(A==='patron') ok=MD.patronPick(R,i);
       else if(A==='door') ok=MD.go(R,i); else if(A==='grave') ok=MD.graveAct(R,k);
@@ -287,6 +310,7 @@
     if(/^[1-9]$/.test(key)&&view==='run'){ const b=v.querySelectorAll('.md-colA .md-opts>button')[+key-1]; if(b){ e.preventDefault(); if(!b.disabled) b.click(); } }
     else if((key==='Enter'||key===' ')&&!(tg==='BUTTON'&&v.contains(a))){ const b=v.querySelector('.md-go .go:not([disabled])'); if(b){ e.preventDefault(); b.click(); } }
     else if((key==='l'||key==='L'||key==='ㅣ')&&R.phase!=='end'){ e.preventDefault(); view=view==='log'?'run':'log'; render(); }
+    else if((key==='h'||key==='H'||key==='ㅗ')&&R.phase!=='end'){ e.preventDefault(); view=view==='help'?'run':'help'; render(); }
     else if((key==='g'||key==='G'||key==='ㅎ')&&(R.phase==='event'||R.phase==='fight')){ const b=v.querySelector('.md-push[data-md="push"]:not([disabled])'); if(b){ e.preventDefault(); b.click(); } }
     else if((key==='f'||key==='F'||key==='ㄹ')&&R.phase==='fight'){ const b=v.querySelector('.md-acts [data-k="fin"]:not([disabled])'); if(b){ e.preventDefault(); b.click(); } } });
 
@@ -294,7 +318,7 @@
   { const d=document.createElement('div'); d.className='overlay md'; d.id='mdv'; d.hidden=true; d.setAttribute('role','dialog'); d.setAttribute('aria-label','전사의 무덤'); d.innerHTML=UI.h`<div id="md-body"></div>`; document.body.appendChild(d); }
 
   UI.tomb={ home, open:()=>{ if(M.run){ R=M.run; gain=null; openV(); } }, close:closeV, isOpen:()=>!V().hidden,
-    back:()=>{ if(view==='log'){ view='run'; render(); return; } if(sub){ sub=''; render(); return; } closeV(); },
+    back:()=>{ if(view!=='run'){ view='run'; render(); return; } if(sub){ sub=''; render(); return; } closeV(); },
     info:()=>({best:M.best,floor:M.run?M.run.floor:0,clears:M.clears}), reload:()=>{ M=load(); home(); } };
   UI.on('page',p=>{ if(p==='tomb'){ dropArm=false; home(); } });
   for(const ev of ['ready','room']) UI.on(ev,()=>{ try{ home(); }catch(e){ later(e); } });

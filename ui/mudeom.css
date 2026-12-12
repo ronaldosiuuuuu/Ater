@@ -322,3 +322,27 @@ body.rm .md-hpb i{transition:none}
 body.rm .md-opt.fin,body.rm .md-dl{animation:none}
 @media (max-width:420px){.md-pips i small{font-size:9px}.md-intent .md-idm{font-size:22px}.md-opt em.md-odds b{font-size:18px}}
 .md-tip .md-sm{flex:0 0 auto;width:auto;min-width:0;margin-left:auto;padding:2px 12px}
+
+/* ── v.0.0.3: 시작 어빌리티 분배 · 설명 보기 ── */
+.md-al{margin:10px 0;padding:10px 12px;border:1px solid var(--line-1);background:var(--bg-2)}
+.md-alh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.md-alh b{font:800 var(--t3) var(--font-display);color:var(--ink-1)}
+.md-alh span{flex:1 1 auto;font:700 var(--t2) var(--font-body);color:var(--ink-3)}
+.md-alh span.left{color:var(--gold)}
+.md-alh .md-sm{flex:none;width:auto}
+.md-alr{display:grid;grid-template-columns:3.2em var(--tap,40px) 2.4em var(--tap,40px) 5.4em minmax(0,1fr);align-items:center;gap:6px;padding:4px 0;border-top:1px solid var(--line-1)}
+.md-alr>b{font:800 var(--t2) var(--font-body);color:var(--ac,var(--ink-1))}
+.md-alr>strong{text-align:center;font:800 var(--t5) var(--font-display);color:var(--ink-1)}
+.md-alr>em{font:700 var(--t1) var(--font-body);font-style:normal;color:var(--ok)}
+.md-alr>small{font-size:var(--t1);line-height:1.5;color:var(--ink-3);word-break:keep-all}
+.md-alb{min-height:var(--tap,40px);border:1px solid var(--line-2);background:var(--bg-3);color:var(--ink-1);font:800 var(--t4) var(--font-display);cursor:pointer}
+.md-alb:hover:not([disabled]){border-color:var(--aether)}
+.md-alb[disabled]{opacity:.35;cursor:default}
+@media (max-width:600px){.md-alr{grid-template-columns:3.2em var(--tap,40px) 2.4em var(--tap,40px) minmax(0,1fr)}.md-alr>small{grid-column:1/-1}}
+.md-helpv h3{margin:16px 0 6px;font:800 var(--t3) var(--font-display);color:var(--gold)}
+.md-gl{list-style:none;margin:0;padding:0;max-width:44em;display:flex;flex-direction:column;gap:2px}
+.md-gl li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;padding:6px 10px;border:1px solid var(--line-1);background:var(--bg-2)}
+.md-gl li b{font:800 var(--t2) var(--font-body);color:var(--ink-1)}
+.md-gl li span{font-size:var(--t2);line-height:1.6;color:var(--ink-2);word-break:keep-all}
+@media (max-width:420px){.md-gl li{grid-template-columns:1fr;gap:2px}}
+.md-tb .md-sm{white-space:nowrap}

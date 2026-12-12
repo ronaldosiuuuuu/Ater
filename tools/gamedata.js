@@ -144,7 +144,7 @@ function narakGroup(){ const NK=G('NK'),N=NK.N,S=NK.sim||{},BOSS=S.BOSS||[],POOL
   return {sets:{numbers:J(N),zones,sets,relics,tablets,weapons,garb,pacts,events,keywords,stats,paths,rarity,conds:J(NK.ACOND),mobs,simNumbers:J(S.K||{})},
     src:{numbers:tsrc('nkN'),conds:tsrc('nkC'),simNumbers:tsrc('nkSK')}}; }
 
-/* ── 7-2. 전사의 무덤(game/mudeom.js · game/mudeom-data.js · game/mudeom-ev2~5.js) ── */
+/* ── 7-2. 전사의 무덤(game/mudeom.js · game/mudeom-data.js · game/mudeom-ev2~7.js) ── */
 function mudeomGroup(){ const MD=G('MD'),T=(tab,k,o)=>Object.keys(tab).map(id=>rec(id,tab[id].n||tab[id].by,tab[id],srcOf(k,id),Object.assign({skip:['n','c']},o||{})));
   const br=b=>Array.isArray(b)?b.map(x=>({text:x.t,eff:J(x.e)})):{text:(b||{}).t,eff:J((b||{}).e)};
   const events=Object.keys(MD.EV).map(id=>{ const E=MD.EV[id]; return {id,name:E.n,kind:E.k,zone:E.z==null?1:E.z,origin:E.org,floors:J(E.f),need:J(E.need),text:E.t,

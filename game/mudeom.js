@@ -12,11 +12,12 @@ const MD=(()=>{ 'use strict';
     force:[0,6,12], forceMax:2,         /* 대가를 치르는 성공: 1 모자라면 최대 체력의 6%, 2 모자라면 12% */
     fum:{hp:8,wound:35}, critW:15,      /* 대실패: 체력 -8% · 상처가 남을 확률(%) · 대성공: 가중치 +15 */
     sk:3, skMax:5, acc:2, accMax:4, woundMax:3,
+    alloc:{cut:2,free:14,max:6,cap:18},   /* 시작 어빌리티 분배: 기원 수치에서 어빌리티마다 cut을 뺀 것이 바탕 · 나눠 줄 점수 free · 한 어빌리티에 max까지 · 시작 상한 cap */
     upMax:5, upCost:[25,35,50,70,95], upAtk:2,
     pot:{heal:35,max:3,start:1}, skip:15, abUp:2, abMax:24,
     rest:{heal:35,tune:2,care:15,nook:20},
-    w:{fight:[18,26],elite:[32,42],trial:[36,46],boss:[55,70],start:20,zk:[1.15,1.18,1.1]},
-    scale:.045, zk:[1.15,1.18,1.1],             /* 구역 안에서 층마다 적이 이만큼 세진다 · 구역마다의 배율(밸런스 손잡이) */
+    w:{fight:[18,26],elite:[32,42],trial:[36,46],boss:[55,70],start:20,zk:[1.15,1.19,1.11]},
+    scale:.045, zk:[1.15,1.19,1.11],             /* 구역 안에서 층마다 적이 이만큼 세진다 · 구역마다의 배율(밸런스 손잡이) */
     flee:{fight:8,elite:10}, talkUp:{elite:2},
     heavy:1.6, crit:1.5, graze:.5, reso:20, mo:{max:3,x:2.2,ctr:50},   /* 기세: 공격이 맞으면 +1(치명타 +2) · 큰 공격을 받아내면 +1 · 다 차면 결정타(피해 ×x · 막기를 뚫는다) · 큰 공격을 그대로 맞으면 0 · ctr = 받아낸 뒤 다음 공격 +% */
        /* 혼신의 일격(기력 1) · 치명 · 빗맞음 · 공명(스킬과 무구의 꼬리표가 같으면 +%) */
@@ -126,8 +127,16 @@ const MD=(()=>{ 'use strict';
     clamp(R); return L; };
 
   /* ── 한 판 ── */
-  const newRun=(M,origin,seed,weight)=>{ M=M||{}; const o=ORIGIN[origin]?origin:Object.keys(ORIGIN)[0],O=ORIGIN[o],wt=Math.max(0,Math.min(N.wt.length,weight|0));
-    const R={v:2,seed:seed>>>0,rs:seed>>>0,o,wt,ab:Object.assign({},O.ab),hp:1,en:0,w:N.w.start,maxUp:0,wp:{id:O.wp,up:0},acc:[],boon:[],sk:O.sk.map(id=>({id,n:SK[id].u,up:0})),pot:wt>=3?0:N.pot.start,
+  /* 시작 어빌리티 분배: 바탕 · 추천 분배(고르게 +cut, 남는 것은 주 어빌리티) · 맞는 분배인지 */
+  const allocBase=o=>{ const B={}; for(const k of ABK) B[k]=ORIGIN[o].ab[k]-N.alloc.cut; return B; };
+  const allocDef=o=>{ const A={},O=ORIGIN[o]; for(const k of ABK) A[k]=N.alloc.cut; A[O.main]+=Math.max(0,Math.min(N.alloc.max-N.alloc.cut,N.alloc.free-N.alloc.cut*ABK.length,N.alloc.cap-O.ab[O.main])); return A; };
+  const allocOk=(o,A)=>{ if(!ORIGIN[o]||!A||typeof A!=='object') return false; const B=allocBase(o); let t=0; for(const k of ABK){ const v=A[k]; if(!Number.isInteger(v)||v<0||v>N.alloc.max||B[k]+v>N.alloc.cap) return false; t+=v; } return t<=N.alloc.free; };
+  const allocLeft=(o,A)=>N.alloc.free-ABK.reduce((t,k)=>t+(A[k]|0),0);
+  const critAt=R=>Math.max(7,10-passive(R).crit);
+  const critP=R=>{ const th=critAt(R); let n=0; for(let a=1;a<=6;a++) for(let b=1;b<=6;b++) if(a+b>=th) n++; return Math.round(100*n/36); };
+  const newRun=(M,origin,seed,weight,alloc)=>{ M=M||{}; const o=ORIGIN[origin]?origin:Object.keys(ORIGIN)[0],O=ORIGIN[o],wt=Math.max(0,Math.min(N.wt.length,weight|0));
+    const AL=allocOk(o,alloc)?alloc:allocDef(o),B0=allocBase(o),ab0={}; for(const k of ABK) ab0[k]=B0[k]+AL[k];
+    const R={v:2,seed:seed>>>0,rs:seed>>>0,o,wt,ab:ab0,hp:1,en:0,w:N.w.start,maxUp:0,wp:{id:O.wp,up:0},acc:[],boon:[],sk:O.sk.map(id=>({id,n:SK[id].u,up:0})),pot:wt>=3?0:N.pot.start,
       skMax:N.sk+(O.slot|0),accMax:N.acc,trs:O.tr?[O.tr]:[],pt:'',pts:[],co:null,fell:0,steps:0,names:0,
       floor:0,phase:'patron',fl:{},used:[],bonus:0,nadv:0,use:{},log:[],seen:[O.wp],kn:[],kills:0,elites:0,talks:0,chk:0,chkOk:0,crits:0,fums:0,forced:0,trOk:0,bossK:0,
       pend:[],after:null,doors:null,ev:null,res:null,F:null,opts:null,rr:0,shop:null,tr:null,gate:null,rest:null,gv:[],gi:-1,gtook:[],done:false,out:0,end:'',cause:''};
@@ -141,11 +150,11 @@ const MD=(()=>{ 'use strict';
     if(!R.pts.length){ next(R); } return R; };
   const patronPick=(R,i)=>{ if(R.phase!=='patron'||!PATRON[R.pts[i]]) return false; const id=R.pts[i],T=PATRON[id]; R.pt=id; see(R,'p:'+id);
     say(R,'sys',"' "+T.by+josa(T.by,'이/가')+" 이방인을 바라봅니다. '"); const L=applyFx(R,T.start); R.hp=maxHp(R); R.en=maxEn(R); say(R,'fx',"눈길 '"+T.n+"' · "+T.d+(L.length?' · '+L.join(' · '):'')); next(R); return true; };
-  const needOk=(R,n)=>{ if(!n) return true; if(n.fl&&!R.fl[n.fl]) return false; if(n.nofl&&R.fl[n.nofl]) return false; if(n.co&&!(R.co&&(n.co===1||n.co===true||R.co.id===n.co))) return false; if(n.noco&&R.co) return false;
+  const needOk=(R,n)=>{ if(!n) return true; if(n.fl&&!R.fl[n.fl]) return false; if(n.nofl&&R.fl[n.nofl]) return false; if(n.co&&!(R.co&&(n.co===1||n.co===true||R.co.id===n.co))) return false; if(n.noco&&R.co) return false; if(n.ab&&R.ab[n.ab[0]]<n.ab[1]) return false; if(n.abx&&R.ab[n.abx[0]]>n.abx[1]) return false;
     if(n.tr&&!R.trs.includes(n.tr)) return false; if(n.pt&&R.pt!==n.pt) return false; if(n.org&&R.o!==n.org) return false; if(n.wound&&!wounds(R).length) return false; if(n.names&&(R.names|0)<n.names) return false; return true; };
   const evOk=(R,id,z)=>{ const e=EV[id]; if(!e||R.used.includes(id)) return false; const ez=e.z==null?1:e.z; if(ez&&ez!==z) return false; if(e.org&&e.org!==R.o) return false; const fi=fiOf(R.floor); if(e.f&&(fi<e.f[0]||fi>e.f[1])) return false; return needOk(R,e.need); };
   const evPick=(R,n,not)=>{ const z=zOf(R.floor),L=Object.keys(EV).filter(id=>evOk(R,id,z)&&!(not||[]).includes(id)),out=[];
-    while(out.length<n&&L.length){ const id=wpick(R,L,x=>(EV[x].w||10)*(EV[x].org?5:1)*(EV[x].need?8:1)*(R.old.includes(x)?.5:1)); out.push(id); L.splice(L.indexOf(id),1); } return out; };
+    while(out.length<n&&L.length){ const id=wpick(R,L,x=>(EV[x].w||10)*(EV[x].org?5:1)*(EV[x].need?(EV[x].need.fl?8:2):1)*(R.old.includes(x)?.5:1)); out.push(id); L.splice(L.indexOf(id),1); } return out; };
   /* 알 수 없는 문 너머 */
   const mkQ=(R,not)=>{ const k=wpick(R,Object.keys(N.q),x=>N.q[x]); if(k==='ev'){ const L=evPick(R,1,not); if(L.length) return {k:'ev',id:L[0]}; return {k:'tre'}; } if(k==='amb') return {k:'amb',id:mobFor(R,zOf(R.floor)===1&&fiOf(R.floor)<3?'fight':'elite')}; return {k:'tre'}; };
   /* 그 층에 들어선다 */
@@ -237,8 +246,8 @@ const MD=(()=>{ 'use strict';
     R.pend.shift(); clamp(R); proceed(R); return true; };
   /* 보상: 무구 · 스킬(또는 스킬 강화) · 어빌리티(또는 특성) 가운데 하나. g = 전투의 급(0 보통 · 1 정예 · 시련 · 부장품) */
   const offer=(R,g)=>{ const z=zOf(R.floor),fi=fiOf(R.floor),L=[],gmax=Math.min(3,z-1+g+(fi>=5?1:0)),GP=gearPool(R,gmax,'',Math.max(0,gmax-2)),SP=skPool(R);
-    if(GP.length){ const hi=GP.filter(id=>GEAR[id].g===gmax); L.push({t:'gear',id:pick(R,hi.length&&rnd(R)<.6?hi:GP)}); }
-    const UP=R.sk.map((s,i)=>i).filter(i=>!R.sk[i].up); if(UP.length&&R.sk.length>=2&&rnd(R)<.35) L.push({t:'skup',i:pick(R,UP)}); else if(SP.length) L.push({t:'sk',id:pick(R,SP)});
+    if(GP.length){ const hi=GP.filter(id=>GEAR[id].g===gmax); L.push({t:'gear',id:wpick(R,hi.length&&rnd(R)<.6?hi:GP,x=>GEAR[x].s==='wp'?1+Math.max(0,mod(R.ab[GEAR[x].ab])):2)}); }
+    const UP=R.sk.map((s,i)=>i).filter(i=>!R.sk[i].up); if(UP.length&&R.sk.length>=2&&rnd(R)<.35) L.push({t:'skup',i:pick(R,UP)}); else if(SP.length) L.push({t:'sk',id:wpick(R,SP,x=>SK[x].ab?1+Math.max(0,mod(R.ab[SK[x].ab])):1.5)});
     const TP=Object.keys(TRAIT).filter(t=>TRAIT[t].k==='good'&&!R.trs.includes(t)),A=ABK.filter(k=>R.ab[k]<N.abMax);
     if(TP.length&&rnd(R)<(g?.3:.15)) L.push({t:'trait',id:pick(R,TP)}); else if(A.length) L.push({t:'ab',k:rnd(R)<.4&&R.ab[ORIGIN[R.o].main]<N.abMax?ORIGIN[R.o].main:pick(R,A)});
     if(L.length<3&&GP.length>1){ const P2=GP.filter(x=>!L.some(o=>o.id===x)); if(P2.length) L.push({t:'gear',id:pick(R,P2)}); } return L; };
@@ -428,6 +437,6 @@ const MD=(()=>{ 'use strict';
       maxHp(R); maxEn(R); return true; }catch(e){ return false; } };
   return {N,AB,ABK,GRADE,KIND,IK,ZONE,ORIGIN,EV,MOB,GEAR,SK,TRAIT,WOUND,PATRON,PSAY,CO,END,ENDC,FEAT,GATE,EPI,
     rnd,josa,mod,zOf,fiOf,abText,passive,maxHp,maxEn,fmt,wounds,skU,wtK,odds,chkMod,advOf,newRun,patronPick,doorInfo,go,graveAct,optNo,optList,forceCost,canForce,canReroll,choose,reroll,force,accept,cont,swap,
-    take,rerollReward,restList,rest,priceOf,buyNo,buy,leave,trialGo,intent,pdmg,atkDmg,skDmg,reso,skillNo,canTalk,canFlee,talkDc,act,gatePick,gateGo,mkGrave,epitaph,score,payout,featNew,originOk,okRun};
+    take,rerollReward,restList,rest,priceOf,buyNo,buy,leave,trialGo,intent,pdmg,atkDmg,skDmg,critAt,critP,allocBase,allocDef,allocOk,allocLeft,reso,skillNo,canTalk,canFlee,talkDc,act,gatePick,gateGo,mkGrave,epitaph,score,payout,featNew,originOk,okRun};
 })();
 if(typeof module!=='undefined') module.exports=MD;
