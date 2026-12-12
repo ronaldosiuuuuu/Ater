@@ -266,7 +266,7 @@ def ledger_check(R):
 LAYER_KO = {'title': '제목', 'nickv': '이름', 'patchv': '패치 내역', 'welcome': '조작법', 'renv': '이름 바꾸기', 'invv': '초대',
             'resetv': '기록 지우기', 'tower': '모험 창', 'info': '캐릭터 상세', 'achv': '업적', 'bagv': '가방 창', 'jwv': '주시 도감',
             'keysv': '조작키', 'chatv': '채팅', 'res': '결과', 'pause': '멈춤', 'fight': '싸움', 'revealv': '편성', 'coach': '첫 판 안내'}
-PAGE_KO = {'play': '대전', 'chars': '캐릭터', 'net': '함께', 'yuhui': '유희', 'abyss': '나락', 'bag': '가방', 'rec': '기록', 'opts': '설정'}
+PAGE_KO = {'play': '대전', 'chars': '캐릭터', 'net': '함께', 'yuhui': '유희', 'abyss': '나락', 'tomb': '무덤', 'bag': '가방', 'rec': '기록', 'opts': '설정'}
 
 
 def ko_layer(x):

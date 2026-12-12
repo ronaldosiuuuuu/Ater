@@ -30,7 +30,7 @@ function tw294Chip(box,L){ const d=document.createElement('div'); d.className='s
 { const cm=coMine; coMine=function(){ const r=cm.apply(this,arguments); try{ tw294Bar($('co-mine')); }catch(x){} return r; }; }
 
 /* ── 6) 재화 줄: 대전 · 가방 말고도 어느 탭에서나 코인 · 별무리가 보인다 ── */
-{ const mk=()=>{ for(const pg of ['chars','net','yuhui','abyss','rec','opts']){ const sec=document.querySelector('section[data-page="'+pg+'"]'); if(!sec||sec.querySelector(':scope > .cur294')) continue; const d=document.createElement('div'); d.className='cur294'; d.innerHTML='<span>코인 <b data-k="coin"></b></span><span>별무리 <b data-k="star"></b></span>'; if(window.UI&&UI.icon&&UI.icon.el) d.querySelectorAll('span').forEach((s,i)=>s.prepend(UI.icon.el(i?'spark':'coin'))); sec.insertBefore(d,sec.firstChild); } };
+{ const mk=()=>{ for(const pg of ['chars','net','yuhui','abyss','tomb','rec','opts']){ const sec=document.querySelector('section[data-page="'+pg+'"]'); if(!sec||sec.querySelector(':scope > .cur294')) continue; const d=document.createElement('div'); d.className='cur294'; d.innerHTML='<span>코인 <b data-k="coin"></b></span><span>별무리 <b data-k="star"></b></span>'; if(window.UI&&UI.icon&&UI.icon.el) d.querySelectorAll('span').forEach((s,i)=>s.prepend(UI.icon.el(i?'spark':'coin'))); sec.insertBefore(d,sec.firstChild); } };
   let sig=''; const up=()=>{ try{ if($('sel').hidden) return; mk(); const s=PF.coin+':'+PF.star; if(s===sig&&document.querySelector('.cur294 b').textContent) return; sig=s; document.querySelectorAll('.cur294 b').forEach(b=>{ b.textContent=Math.round(PF[b.dataset.k]||0).toLocaleString(); }); }catch(x){} };
   /* 4.0: 0.8초마다 엿보던 것을 사건으로. 코인 · 별무리가 저장될 때 · 탭 · 싸움 끝에 한 번 */
   let t=0; const soon=()=>{ if(t) return; t=setTimeout(()=>{ t=0; up(); },0); };
@@ -40,7 +40,7 @@ function tw294Chip(box,L){ const d=document.createElement('div'); d.className='s
 if(typeof SAVEKEYS!=='undefined'&&!SAVEKEYS.includes('aetherTab')) SAVEKEYS.push('aetherTab');
 { const gp=goPage; goPage=function(p){ const r=gp.apply(this,arguments); try{ if(page===p) localStorage.setItem('aetherTab',p); }catch(x){} return r; };
   /* 초대 링크로 들어올 때 · 자동 시험 · ?bc에서는 건너뛴다(boot.js의 BOOTQ: 이 파일이 읽힐 때는 주소의 room이 이미 지워져 있다) */
-  try{ const t=localStorage.getItem('aetherTab'); if(t&&t!=='play'&&t!=='abyss'&&/^[a-z]{2,8}$/.test(t)&&!BOOTQ.room&&!BOOTQ.bc&&!BOOTQ.auto&&document.querySelector('section[data-page="'+t+'"]')) setTimeout(()=>{ try{ if(page==='play'&&!running&&!(NET.host||NET.client)) gp(t), $('sel').dataset.pg=page; }catch(x){} },0); }catch(x){} }
+  try{ const t=localStorage.getItem('aetherTab'); if(t&&t!=='play'&&t!=='abyss'&&t!=='tomb'&&/^[a-z]{2,8}$/.test(t)&&!BOOTQ.room&&!BOOTQ.bc&&!BOOTQ.auto&&document.querySelector('section[data-page="'+t+'"]')) setTimeout(()=>{ try{ if(page==='play'&&!running&&!(NET.host||NET.client)) gp(t), $('sel').dataset.pg=page; }catch(x){} },0); }catch(x){} }
 
 /* ── 8) 탭 밀어 넘기기: 고르는 화면에서 좌우로 밀면 옆 탭으로. 옆으로 미는 칸 · 입력 칸 · 그림 위에서는 넘기지 않는다 ── */
 { const pg=$('pages'); let s=null;

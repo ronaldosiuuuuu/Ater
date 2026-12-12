@@ -235,7 +235,7 @@ body.ae-guest section[data-page="play"]>#freeh,body.ae-guest section[data-page="
 .ae-tile,.ae-entry,.ae-vs-slot,.ae-top button{transition:transform var(--d-fast) var(--ease),filter var(--d-fast) var(--ease)}
 body.rm .ae-tile,body.rm .ae-entry,body.rm .ae-vs-slot,body.rm .ae-top button{transition:none}
 /* 모험 탭에는 싸우기 바를 두지 않는다(들어가면 그 화면의 단추로 시작한다) */
-#sel[data-pg="adv"] .main>.dock,#sel[data-pg="abyss"] .main>.dock{display:none}   /* 나락 첫 화면에도 대전 「싸우기」 줄은 없다 */
+#sel[data-pg="adv"] .main>.dock,#sel[data-pg="abyss"] .main>.dock,#sel[data-pg="tomb"] .main>.dock{display:none}   /* 나락 첫 화면에도 대전 「싸우기」 줄은 없다 */
 /* ── 「무엇이 어디로 갔나」 한 장 ── */
 .ae-mv{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
 .ae-mv li{display:grid;grid-template-columns:24px minmax(0,1fr);grid-template-areas:"i a" "i b";column-gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--line-1);border-radius:var(--r2);background:var(--bg-3)}

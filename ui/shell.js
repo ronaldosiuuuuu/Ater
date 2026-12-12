@@ -17,9 +17,9 @@
   const S={};
 
   /* 쌓는 화면 → 그 화면이 속한 아래 탭 · 작은 머리 이름 */
-  const PARENT={yuhui:['adv','유희'],abyss:['adv','떨어지는 나락'],rec:['play','내 정보'],opts:['play','설정']};
+  const PARENT={yuhui:['adv','유희'],abyss:['adv','떨어지는 나락'],tomb:['adv','전사의 무덤'],rec:['play','내 정보'],opts:['play','설정']};
   const TABNAME={play:'홈',adv:'모험',chars:'캐릭터',bag:'뽑기',net:'함께'};
-  const NAVICON={play:'home',adv:'adv',chars:'person',bag:'gem',net:'people',yuhui:'cards',abyss:'skull',rec:'trophy',opts:'gear'};
+  const NAVICON={play:'home',adv:'adv',chars:'person',bag:'gem',net:'people',yuhui:'cards',abyss:'skull',tomb:'tomb',rec:'trophy',opts:'gear'};
   const cur=()=>{ try{ return typeof page==='string'?page:'play'; }catch(e){ return 'play'; } };
 
   /* ── 아래 탭 아이콘(홈 · 모험 · 뽑기는 새 그림) ── */

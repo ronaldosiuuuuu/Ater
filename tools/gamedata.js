@@ -4,7 +4,7 @@
    · index.html의 차례대로 game/ 줄 끝까지 vm 한 곳에서 읽는다(ui/는 ui/base.js만 읽는다. 화면 파일은 자료를 바꾸지 않는다).
      브라우저 전역(document · navigator · 그림판 …)은 무엇이든 받아 주는 빈 껍데기로, localStorage는 빈 저장으로 채운다. 난수 · 시각은 고정한다.
    · 게임 함수는 부르지 않는다. 화면에 띄우는 글을 만드는 순수한 셈(카드 읽기 parseCard · 나락 설명 · 주시 글 · 꼬리표 twTags · 시너지 synOf)만 부른다.
-   · 파일 하나 = 자료 묶음 하나(chars · kits · tower · narak · juwi · yuhui). index.json에 판 번호와 파일마다 칸 수 · 짧은 해시(sha256 앞 12자) · 크기를 적는다.
+   · 파일 하나 = 자료 묶음 하나(chars · kits · tower · narak · mudeom · juwi · yuhui). index.json에 판 번호와 파일마다 칸 수 · 짧은 해시(sha256 앞 12자) · 크기를 적는다.
    · 한 줄에 한 칸이고 차례는 늘 같다(시각 · 난수가 들지 않는다). 칸마다 id(코드의 열쇠) · name · src(그 칸을 처음 만든 파일)를 둔다.
      함수는 빼고, 숫자 Infinity는 글 "Infinity"로, 정규식은 글로 적는다. 이름이 _로 시작하는 칸(속 표시)은 뺀다. 묶음 표(숫자표 등)의 src는 파일 머리의 src에 적는다. */
 'use strict';
@@ -45,6 +45,7 @@ const TRACK={ ch:'Object.getOwnPropertyNames(CH)', card:'Object.keys(CARDTEXT)',
   sy:'Object.keys(SY)', twsyn:'Object.keys(TWSYN)', twset:'Object.keys(TWSET)', uniq:'Object.keys(UNIQ)', boon:'Object.keys(BOONS)', curse:'Object.keys(CURSES)', twb:'Object.keys(TWB)', tag:'TAGRULE.map(r=>r.t)',
   nkN:'Object.keys(NK.N)', nkZ:'NK.ZONE.map((z,i)=>i+1)', nkF:'Object.keys(NK.FAM)', nkA:'Object.keys(NK.A)', nkT:'Object.keys(NK.T)', nkW:'Object.keys(NK.WP)', nkG:'Object.keys(NK.GARB)', nkP:'Object.keys(NK.PACT)',
   nkE:'Object.keys(NK.EV)', nkK:'Object.keys(NK.KW)', nkS:'Object.keys(NK.ST)', nkPa:'Object.keys(NK.PATHN)', nkC:'Object.keys(NK.ACOND)', nkM:'Object.keys(NK.sim.MOB)', nkSK:'Object.keys(NK.sim.K)',
+  mdN:'Object.keys(MD.N)', mdO:'Object.keys(MD.ORIGIN)', mdG:'Object.keys(MD.GEAR)', mdS:'Object.keys(MD.SK)', mdM:'Object.keys(MD.MOB)', mdT:'Object.keys(MD.TRIAL)', mdE:'Object.keys(MD.EV)',
   jwF:'JW.F', jwB:'JW.B.map(b=>b.id)', jwG:'Object.keys(JW.GT)', jwI:'JW.IV.map(x=>x.id)', jwT:'Object.keys(JW.TR)', jwY:'Object.keys(JW.SYX)', jwN:'Object.keys(JW.N)', jwV:'Object.keys(JW.BV)', jwX:'Object.keys(JW.FXT)',
   yhC:'Object.keys(YH.C)', yhW:'Object.keys(YH.W)', yhP:'YH.PRE.map(p=>p.n)', yhR:'Object.keys(YH.STD)' };
 const tracker=vm.runInContext('(()=>{ const K=f=>{ try{ const v=f(); return Array.isArray(v)?v.map(String):null; }catch(e){ return null; } }; return ()=>({'+Object.entries(TRACK).map(([k,e])=>k+':K(()=>'+e+')').join(',')+'}); })()',ctx);
@@ -143,6 +144,14 @@ function narakGroup(){ const NK=G('NK'),N=NK.N,S=NK.sim||{},BOSS=S.BOSS||[],POOL
   return {sets:{numbers:J(N),zones,sets,relics,tablets,weapons,garb,pacts,events,keywords,stats,paths,rarity,conds:J(NK.ACOND),mobs,simNumbers:J(S.K||{})},
     src:{numbers:tsrc('nkN'),conds:tsrc('nkC'),simNumbers:tsrc('nkSK')}}; }
 
+/* ── 7-2. 전사의 무덤(game/mudeom.js · game/mudeom-data.js) ── */
+function mudeomGroup(){ const MD=G('MD'),T=(tab,k,o)=>Object.keys(tab).map(id=>rec(id,tab[id].n,tab[id],srcOf(k,id),Object.assign({skip:['n']},o||{})));
+  const events=Object.keys(MD.EV).map(id=>{ const E=MD.EV[id]; return {id,name:E.n,kind:E.k,origin:E.org,floors:J(E.f),text:E.t,
+    options:E.o.map(o=>o.chk?{label:o.l,check:J(o.chk),need:J(o.need),ok:{text:o.ok.t,eff:J(o.ok.e)},no:{text:o.no.t,eff:J(o.no.e)}}:{label:o.l,need:J(o.need),text:o.t,eff:J(o.e)}),src:srcOf('mdE',id)}; });
+  const abilities=MD.ABK.map(k=>({id:k,name:MD.AB[k][0],trait:MD.AB[k][1],text:MD.AB[k][2],src:tsrc('mdN')}));
+  return {sets:{numbers:J(MD.N),abilities,origins:T(MD.ORIGIN,'mdO'),gear:T(MD.GEAR,'mdG'),skills:T(MD.SK,'mdS'),mobs:T(MD.MOB,'mdM'),trials:T(MD.TRIAL,'mdT'),events,epitaphs:MD.EPI.map((t,i)=>({id:i,text:t,src:tsrc('mdO')}))},
+    src:{numbers:tsrc('mdN')}}; }
+
 /* ── 8. 주시(game/juwi.js) ── */
 function juwiGroup(){ const JW=G('JW'),ivt=(iv)=>JW.IVT[iv.k]?JW.ivText(iv,'{x}'):'';   /* 글 틀이 없는 종류(chaos = 그때마다 다른 개입으로 바뀐다)는 빈 글 */
   const ivRec=(iv,src)=>({id:iv.id,name:iv.n,faction:iv.f,kind:iv.k,v:iv.v,t:iv.t,bad:iv.bad,text:ivt(iv),src});
@@ -176,7 +185,7 @@ function body(v,ind){ if(Array.isArray(v)) return v.length?'[\n'+v.map((x,i)=>in
 function fileText(group,g){ const L=['{','  "schema": '+SCHEMA+',','  "group": '+q(group)+','];
   if(Object.keys(g.src).length) L.push('  "src": '+q(g.src)+','); L.push('  "sets": {'); const ns=Object.keys(g.sets);
   ns.forEach((n,i)=>L.push('    '+q(n)+': '+body(g.sets[n],'    ')+(i<ns.length-1?',':''))); L.push('  }','}'); return L.join('\n')+'\n'; }
-const GROUPS={chars:charsGroup,kits:kitsGroup,tower:towerGroup,narak:narakGroup,juwi:juwiGroup,yuhui:yuhuiGroup},out=new Map(),files={};
+const GROUPS={chars:charsGroup,kits:kitsGroup,tower:towerGroup,narak:narakGroup,mudeom:mudeomGroup,juwi:juwiGroup,yuhui:yuhuiGroup},out=new Map(),files={};
 for(const name of Object.keys(GROUPS)){ const g=GROUPS[name](),n={};
   for(const s of Object.keys(g.sets)){ const v=g.sets[s]; n[s]=Array.isArray(v)?v.length:Object.keys(v).length; if(!n[s]&&!(name==='chars'&&s==='balance')) fail(name+'.'+s+'가 비었다'); }
   const text=fileText(name,g); try{ JSON.parse(text); }catch(e){ fail(name+'.json이 JSON이 아니다: '+e.message); }

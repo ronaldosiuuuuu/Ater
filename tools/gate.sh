@@ -18,6 +18,7 @@ run "판 번호"              node tools/bump.js --check
 run "지문 기본"            python3 tools/smoke.py --expect 10afdd215413dd98
 run "유희 카드"            node tools/yuhui_check.js
 run "나락"                 node tools/narak_check.js
+run "전사의 무덤"          node tools/mudeom_check.js
 run "도트 표"              node tools/sprites.js "$LOG/sprites.png" --mobs
 run "겹 지도"              python3 tools/layers.py --check
 run "정적 점검"            python3 tools/ui_lint.py

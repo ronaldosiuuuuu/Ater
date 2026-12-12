@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;800&family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui/tokens.css">
-<link rel="stylesheet" href="ui/legacy.css"><link rel="stylesheet" href="ui/kit.css"><link rel="stylesheet" href="ui/screens.css"><link rel="stylesheet" href="ui/narak.css"><link rel="stylesheet" href="ui/pixel.css">
+<link rel="stylesheet" href="ui/legacy.css"><link rel="stylesheet" href="ui/kit.css"><link rel="stylesheet" href="ui/screens.css"><link rel="stylesheet" href="ui/narak.css"><link rel="stylesheet" href="ui/mudeom.css"><link rel="stylesheet" href="ui/pixel.css">
 </head>
 <body>
 <div id="app">
@@ -44,7 +44,7 @@
 
 <div class="overlay" id="sel"><div class="shell"><header id="topbar" class="ae-top" aria-label="내 정보 · 재화 · 알림 · 설정"></header>
  <nav id="nav" aria-label="메뉴 탭">
-  <button type="button" data-p="play" aria-selected="true"><i>⚔</i>홈</button><button type="button" data-p="adv"><i>▲</i>모험</button><button type="button" data-p="chars"><i>◈</i>캐릭터</button><button type="button" data-p="bag"><i>▣</i>뽑기</button><button type="button" data-p="net"><i>∞</i>함께</button><button type="button" data-p="yuhui" hidden><i>♠</i>유희</button><button type="button" data-p="abyss" hidden><i>▼</i>나락</button><button type="button" data-p="rec" hidden><i>★</i>기록</button><button type="button" data-p="opts" hidden><i>⚙</i>설정</button>
+  <button type="button" data-p="play" aria-selected="true"><i>⚔</i>홈</button><button type="button" data-p="adv"><i>▲</i>모험</button><button type="button" data-p="chars"><i>◈</i>캐릭터</button><button type="button" data-p="bag"><i>▣</i>뽑기</button><button type="button" data-p="net"><i>∞</i>함께</button><button type="button" data-p="yuhui" hidden><i>♠</i>유희</button><button type="button" data-p="abyss" hidden><i>▼</i>나락</button><button type="button" data-p="tomb" hidden><i>▮</i>무덤</button><button type="button" data-p="rec" hidden><i>★</i>기록</button><button type="button" data-p="opts" hidden><i>⚙</i>설정</button>
  </nav>
  <div class="main">
   <div class="vs">
@@ -110,6 +110,7 @@
  </section>
  <section data-page="adv" hidden><div id="adv" class="ae-adv"></div></section><section data-page="yuhui" hidden><div id="yuhui"></div></section>
  <section data-page="abyss" hidden><div id="abyss"></div></section>
+ <section data-page="tomb" hidden><div id="tomb"></div></section>
  <section data-page="bag" hidden><div id="bag"></div></section>
  <section data-page="rec" hidden><div id="rec"></div></section>
  <section data-page="opts" hidden>
@@ -292,8 +293,8 @@
 <script src="game/v2.9.6.js"></script>
 <script src="game/juwi.js"></script>
 <script src="game/v3.0.0.js"></script><script src="game/flow.js"></script>
-<script src="game/narak.js"></script><script src="game/narak-sim.js"></script><script src="game/r2.js"></script>
-<script src="ui/icons.js"></script><script src="ui/vm.js"></script><script src="ui/shell.js"></script><script src="ui/screens/home.js"></script><script src="ui/screens/adventure.js"></script><script src="ui/screens/sheets.js"></script><script src="ui/screens/roster.js"></script><script src="ui/screens/detail.js"></script><script src="ui/screens/collect.js"></script><script src="ui/data/achprog.js"></script><script src="ui/screens/result.js"></script><script src="ui/screens/box.js"></script><script src="ui/screens/me.js"></script><script src="ui/screens/settings.js"></script><script src="ui/screens/tower.js"></script><script src="ui/screens/together.js"></script><script src="ui/screens/yuhui.js"></script><script src="ui/screens/narak-fx.js"></script><script src="ui/screens/narak.js"></script><script src="ui/fight.js"></script><script src="ui/bridge.js"></script>
+<script src="game/narak.js"></script><script src="game/narak-sim.js"></script><script src="game/mudeom.js"></script><script src="game/mudeom-data.js"></script><script src="game/r2.js"></script>
+<script src="ui/icons.js"></script><script src="ui/vm.js"></script><script src="ui/shell.js"></script><script src="ui/screens/home.js"></script><script src="ui/screens/adventure.js"></script><script src="ui/screens/sheets.js"></script><script src="ui/screens/roster.js"></script><script src="ui/screens/detail.js"></script><script src="ui/screens/collect.js"></script><script src="ui/data/achprog.js"></script><script src="ui/screens/result.js"></script><script src="ui/screens/box.js"></script><script src="ui/screens/me.js"></script><script src="ui/screens/settings.js"></script><script src="ui/screens/tower.js"></script><script src="ui/screens/together.js"></script><script src="ui/screens/yuhui.js"></script><script src="ui/screens/narak-fx.js"></script><script src="ui/screens/narak.js"></script><script src="ui/screens/mudeom.js"></script><script src="ui/fight.js"></script><script src="ui/bridge.js"></script>
 <script src="story2.js"></script>
 <script src="start.js"></script>
 </body>

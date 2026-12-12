@@ -586,9 +586,9 @@ body.land #toast{bottom:auto}
 #pzb{--zb:28}
 #sel{--zb:30}
 #pause{--zb:35}
-#tower,#res,#build,#forge,#bench,#welcome,#nkv{--zb:40}
+#tower,#res,#build,#forge,#bench,#welcome,#nkv,#mdv{--zb:40}
 #info,#twinv,#sywin,#achv,#keysv,#jwv,#yh,#yh-sheet,#chatv,#ae-roomv,#ae-setv,#ae-pickv,#ae-dexv,#ae-boxv{--zb:50}
 #ae-momentv,#ae-movedv,#invv,#yh-ask,#renv,#resetv,#nickv,#patchv{--zb:60}
 #toast{--zb:70}
 #title,body:not(.ready)::before{--zb:80}
-#dcb,#sybar,#jw-tick,#jw-hud,#pzs,#chat,#revealv,#menu,#qcb,#tagbar,#coach,#qcp,#potb,#ping28,#pzb,#sel,#pause,#tower,#res,#nkv,#yh,#build,#forge,#bench,#welcome,#info,#twinv,#sywin,#achv,#keysv,#jwv,#yh-sheet,#chatv,#ae-roomv,#ae-setv,#ae-pickv,#ae-dexv,#ae-boxv,#ae-momentv,#ae-movedv,#invv,#yh-ask,#renv,#resetv,#nickv,#patchv,#toast,#title,body:not(.ready)::before{z-index:var(--zo,var(--zb))!important}
+#dcb,#sybar,#jw-tick,#jw-hud,#pzs,#chat,#revealv,#menu,#qcb,#tagbar,#coach,#qcp,#potb,#ping28,#pzb,#sel,#pause,#tower,#res,#nkv,#mdv,#yh,#build,#forge,#bench,#welcome,#info,#twinv,#sywin,#achv,#keysv,#jwv,#yh-sheet,#chatv,#ae-roomv,#ae-setv,#ae-pickv,#ae-dexv,#ae-boxv,#ae-momentv,#ae-movedv,#invv,#yh-ask,#renv,#resetv,#nickv,#patchv,#toast,#title,body:not(.ready)::before{z-index:var(--zo,var(--zb))!important}

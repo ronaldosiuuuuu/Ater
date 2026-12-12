@@ -19,6 +19,7 @@
         ${card('daily','flame','오늘의 도전',v.daily.done?(v.daily.win?'오늘 이겼다'+(v.daily.rank?' · '+v.daily.rank:''):'오늘 졌다'):'아직 도전하지 않았다',v.daily.streak?'연속 '+v.daily.streak+'일':'',{off:!R.daily,cls:v.daily.done?'':'ae-new'})}
         ${card('yuhui','cards','유희','카드 결투 · 덱 편집 · 친구 결투','',{})}
         ${(()=>{ const n=UI.narak?UI.narak.info():{best:0,floor:0}; return card('abyss','skull','떨어지는 나락',n.floor?'이어서 '+n.floor+'층':'가장 깊이 '+n.best+'층','유물과 석판으로 가방을 꾸려 일곱 구역 35층을 내려간다',{off:role!=='solo'}); })()}
+        ${(()=>{ const n=UI.tomb?UI.tomb.info():{best:0,floor:0}; return card('tomb','tomb','전사의 무덤',n.floor?'이어서 '+n.floor+'층':n.best?'최고 '+n.best+'층':'새 모험','글을 읽고 선택한다 · 어빌리티 판정과 턴제 전투로 무덤 10층을 내려간다',{off:role!=='solo',cls:n.best||n.floor?'':'ae-new'}); })()}
       </div>`;
     if(el.__h!==String(html)){ el.__h=String(html); el.innerHTML=html; } };
 
@@ -32,7 +33,7 @@
     else if(A==='cotower'){ const b=$('n-qtower'); if(b) b.click(); }
     else if(A==='story'){ if(typeof storyScreen==='function') storyScreen(); }
     else if(A==='daily'){ if(typeof dailyScreen==='function') dailyScreen(); }
-    else if(A==='yuhui'||A==='abyss'){ if(typeof goPage==='function') goPage(A); } });
+    else if(A==='yuhui'||A==='abyss'||A==='tomb'){ if(typeof goPage==='function') goPage(A); } });
 
   /* ━━━━ 이야기 · 오늘의 도전(공용 창 #tower의 #tw-body에 그린다) ━━━━
      옛 storyScreen · dailyScreen(game/core.js)이 이것을 부른다. 누르는 단추의 표시(data-st · data-sc · data-sgo · #st-back · #dy-go · #dy-me · #dy-foe · #tw-out)와

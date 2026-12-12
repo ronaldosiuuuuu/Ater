@@ -26,6 +26,8 @@ jobs:
         run: node tools/yuhui_check.js
       - name: 점검 4
         run: node tools/narak_check.js
+      - name: 점검 4b
+        run: node tools/mudeom_check.js
       - name: 점검 5
         run: node tools/sprites.js /tmp/sprites.png --mobs
       # 게임 자료(docs/gamedata/)가 지금 코드와 같은지 본다. 다르면 node tools/gamedata.js로 다시 뽑아 함께 올린다

@@ -45,6 +45,7 @@
     gift:'<rect x="4" y="9" width="16" height="11.5" rx="1.5"/><path d="M3 9h18M12 9v11.5"/><path d="M12 9c-1.4-3.4-5.6-4.6-6-2.2C5.6 9 9.2 9 12 9zM12 9c1.4-3.4 5.6-4.6 6-2.2.4 2.2-3.2 2.2-6 2.2z"/>',
     flag:'<path d="M6 21V3.8"/><path d="M6 4.5h11l-2.6 4 2.6 4H6"/>',
     swap:'<path d="M4 8h14.5M15 4.5 18.5 8 15 11.5"/><path d="M20 16H5.5M9 12.5 5.5 16 9 19.5"/>',
+    tomb:'<path d="M7 20V9a5 5 0 0 1 10 0v11"/><path d="M4.5 20h15"/><path d="M12 8.5v5M10 10.5h4"/>',
     skull:'<path d="M12 3.4c-4.4 0-7.5 3-7.5 7 0 2.4 1.1 4.2 3 5.2v3.3a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-3.3c1.9-1 3-2.8 3-5.2 0-4-3.1-7-7.5-7z"/><circle cx="9.3" cy="11" r="1.5"/><circle cx="14.7" cy="11" r="1.5"/><path d="M10.6 19.9v-2.4M13.4 19.9v-2.4"/>',
     rune:'<path d="M12 2.6 19.9 7.2v9.6L12 21.4 4.1 16.8V7.2z"/><path d="M12 7.6c.4 2.3 1.4 3.4 3.8 4-2.4.6-3.4 1.7-3.8 4-.4-2.3-1.4-3.4-3.8-4 2.4-.6 3.4-1.7 3.8-4z"/>',
     star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>',
@@ -79,7 +80,7 @@
     document.body.insertAdjacentHTML('beforeend',UI.h`<svg id="ic-sprite" class="ic-sprite" aria-hidden="true" focusable="false"><defs>${Object.keys(P).map(n=>UI.raw('<symbol id="ic-'+n+'" viewBox="0 0 24 24">'+P[n]+'</symbol>'))}</defs></svg>`); };
 
   /* 아래 탭 줄: 글자 그림 칸(<i>)을 아이콘으로. 단추 글(대전 · 캐릭터 …)은 그대로다 */
-  const NAV={play:'swords',chars:'person',net:'people',yuhui:'cards',abyss:'skull',bag:'bag',rec:'trophy',opts:'gear'};
+  const NAV={play:'swords',chars:'person',net:'people',yuhui:'cards',abyss:'skull',tomb:'tomb',bag:'bag',rec:'trophy',opts:'gear'};
   const nav=()=>{ document.querySelectorAll('#nav button[data-p]>i').forEach(i=>{ const n=NAV[i.parentNode.dataset.p]; if(!n||i.querySelector('.ic')) return; i.replaceChildren(UI.icon.el(n)); i.setAttribute('aria-hidden','true'); }); };
 
   /* 재화 줄(game/v2.9.4.js): 이 파일보다 먼저 만들어진 줄에도 코인 · 별무리 그림을 붙인다(뒤에 만드는 줄은 그 파일이 붙인다) */
