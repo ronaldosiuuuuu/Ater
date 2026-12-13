@@ -135,5 +135,179 @@ ok(!nan,'셈에 숫자가 아닌 값');
       for(let i=0;i<60*30&&!G.done;i++){ const inp=S.bot(G); S.step(G,1/60,inp); if(!Number.isFinite(G.p.hp)||G.mobs.some(m=>!Number.isFinite(m.hp)||!Number.isFinite(m.x))){ bad=1; break; } } ok(!bad,'변형 방에서 싸우기 '+mu); } ok(found,'변형 방이 나온다 '+mu); }
   for(let bi=0;bi<S.BOSS.length;bi++){ const R=NK.newRun({},'sword',5); R.floor=(bi+1)*5; R.hp=9999; R.room={k:'boss',seed:5+bi}; R.phase='fight'; const G=S.make(R,[14,10]); let bad=0; for(let i=0;i<60*60&&!G.done;i++){ const inp=S.bot(G); S.step(G,1/60,inp); G.p.hp=Math.max(G.p.hp,50); if(G.mobs.some(m=>!Number.isFinite(m.hp)||!Number.isFinite(m.x))||!Number.isFinite(G.p.x)){ bad=1; break; } } ok(!bad,'보스 '+(bi+1)+'와 한 분 싸우기'); }
   ok(NK.N.price.a[4]===280&&NK.N.price.a[1]===45,'상점 가격표'); }
+/* 보스를 잡아 가방 칸이 열리면 맨 아랫줄이 바뀌어 최대 체력이 줄 수 있다: 체력은 최대를 넘지 않는다(252 / 199처럼 보이던 것) */
+{ const R=NK.newRun({},'sword',9); R.tray=[]; R.bag.fill(null); R.open=NK.N.open0; R.bag[NK.N.W*NK.lastRow(R.open)]={t:'a',id:'l23'}; R.floor=5; R.phase='fight'; R.room={k:'boss',seed:5};
+  const m0=NK.stats(R).max; R.hp=m0; NK.fought(R,{win:1,hp:m0,xp:0}); const m1=NK.stats(R).max; ok(m1<m0&&R.hp<=m1,'보스 처치로 칸이 열려 최대 체력이 줄면 체력도 맞춘다: '+R.hp+' / '+m1); }
+/* 생장 세트로 전투 안에서만 는 최대 체력은 전투가 끝나면 남지 않는다 · 체력 값이 비어 와도 숫자로 남는다 */
+{ const R=NK.newRun({},'sword',9); R.floor=1; R.phase='fight'; R.room={k:'fight',seed:5}; const m=NK.stats(R).max; NK.fought(R,{win:1,hp:m+40,xp:0}); ok(R.hp===m,'전투가 끝난 체력은 최대 체력을 넘지 않는다: '+R.hp+' / '+m);
+  const R2=NK.newRun({},'sword',9); R2.floor=1; R2.phase='fight'; R2.room={k:'fight',seed:5}; NK.fought(R2,{win:1,xp:0}); ok(Number.isFinite(R2.hp)&&R2.hp>=1,'체력 값이 없을 때: '+R2.hp); }
+/* 최대 체력 % 감소 유물을 들고 돌 틈의 싹(최대 체력 +15)을 먹거나, 벌어진 틈(가방 칸 +1)으로 맨 아랫줄이 바뀌어도 체력이 최대를 넘지 않는다 */
+{ const R=NK.newRun({},'sword',9); R.tray=[]; R.bag.fill(null); R.bag[0]={t:'a',id:'a12'}; R.floor=3; R.phase='event'; R.ev='sprout'; R.hp=NK.stats(R).max; NK.choose(R,0); ok(R.hp<=NK.stats(R).max,'돌 틈의 싹: '+R.hp+' / '+NK.stats(R).max);
+  const R2=NK.newRun({},'sword',9); R2.tray=[]; R2.bag.fill(null); R2.open=NK.N.open0; R2.bag[NK.N.W*NK.lastRow(R2.open)]={t:'a',id:'l23'}; R2.floor=3; R2.phase='event'; R2.ev='crack'; const m0=NK.stats(R2).max; R2.hp=m0; NK.choose(R2,0); ok(NK.stats(R2).max<m0&&R2.hp<=NK.stats(R2).max,'벌어진 틈: '+R2.hp+' / '+NK.stats(R2).max); }
+/* 상점 가방 칸 · 상점 유물 강화(체력이 깎이는 유물) · 휴식처 가방 확장으로 최대 체력이 줄어도 체력이 넘지 않는다 */
+{ const mk=ph=>{ const R=NK.newRun({},'sword',9); R.tray=[]; R.bag.fill(null); R.open=NK.N.open0; R.floor=3; R.phase=ph; R.gold=9999; return R; };
+  let R=mk('shop'); R.bag[NK.N.W*NK.lastRow(R.open)]={t:'a',id:'l23'}; R.shop=[{k:'cell'}]; let m0=NK.stats(R).max; R.hp=m0; ok(NK.buy(R,0)===''&&NK.stats(R).max<m0&&R.hp<=NK.stats(R).max,'상점 가방 칸: '+R.hp+' / '+NK.stats(R).max);
+  R=mk('shop'); R.bag[0]={t:'a',id:'p17'}; R.shop=[{k:'ench'}]; m0=NK.stats(R).max; R.hp=m0; ok(NK.buy(R,0,['b',0])===''&&NK.stats(R).max<m0&&R.hp<=NK.stats(R).max,'상점 유물 강화: '+R.hp+' / '+NK.stats(R).max);
+  R=mk('rest'); R.bag[NK.N.W*NK.lastRow(R.open)]={t:'a',id:'l23'}; m0=NK.stats(R).max; R.hp=m0; ok(NK.rest(R,'cell')&&NK.stats(R).max<m0&&R.hp<=NK.stats(R).max,'휴식처 가방 확장: '+R.hp+' / '+NK.stats(R).max); }
+/* 이벤트 경험치로 레벨 5가 되어도 주사위를 받는다(전투로 오를 때와 같다) */
+{ for(const ev of ['glow','smith']){ const R=NK.newRun({},'sword',9); R.tray=[]; R.gold=999; R.lv=4; R.xp=NK.lvNeed(4)-1; R.floor=3; R.phase='event'; R.ev=ev; const d0=R.dice; NK.choose(R,0); ok(R.lv>=5&&R.dice===d0+Math.floor(R.lv/5),'이벤트 '+ev+'로 레벨 '+R.lv+' · 주사위 '+d0+' → '+R.dice); }
+  const R=NK.newRun({},'sword',9); R.lv=4; R.xp=NK.lvNeed(4)-1; R.floor=3; R.phase='fight'; R.room={k:'fight',seed:5}; const d0=R.dice; NK.fought(R,{win:1,hp:50,xp:5}); ok(R.lv===5&&R.dice===d0+1&&R.lastDice===1,'전투로 레벨 5: 주사위 '+d0+' → '+R.dice); }
+/* 엘리트 보상은 주사위로 다시 뽑아도 석판이 반드시 하나 있다 */
+{ let miss=0,n=0; for(let s=1;s<=20;s++){ const R=NK.newRun({},'sword',s); R.tray=[]; R.first=0; R.floor=8; R.phase='fight'; R.room={k:'elite',seed:s}; NK.fought(R,{win:1,hp:50,xp:0}); if(R.phase!=='reward'||!R.opts.some(x=>x.t==='t')){ miss++; continue; } R.dice=30; for(let k=0;k<30;k++){ NK.reroll(R); n++; if(!R.opts.some(x=>x.t==='t')) miss++; } } ok(!miss&&n===600,'엘리트 보상 다시 뽑기의 석판: 빠진 횟수 '+miss+' / '+n); }
+/* 메아리 석판 설명은 칸 거리를 바르게 센다(세 번째 칸이 「두 번째」로 나오던 것) · 휴식처 설명에는 없는 선택지(무기 제련)를 적지 않는다 */
+{ for(let r=0;r<4;r++){ const d=NK.descT('t40',r); ok(/세 번째/.test(d)&&d.split('두 번째').length===2,'메아리 석판 설명 '+r+': '+d); } ok(!/제련/.test(NK.PATHN.rest[1]),'휴식처 설명: '+NK.PATHN.rest[1]); }
+/* 활이 아닌 무기의 제련 형태 · 특성 설명에 화살이 나오지 않는다(화산 지팡이에 「화살비」가 적혀 있던 것) */
+{ const L=[]; const walk=(A,st,w)=>A.forEach(nd=>{ const d=NK.fgDesc(nd,st); if(w!=='bow'&&/화살/.test(d)) L.push(w+' '+nd.n); walk(nd.c||[],st+1,w); }); for(const w in NK.FG) walk(NK.FG[w],0,w); for(const w in NK.WT) for(const k in NK.WT[w]) for(const u of NK.WT[w][k]) if(w!=='bow'&&/화살/.test(u[0]+u[1])) L.push(w+' '+u[0]); ok(!L.length,'활이 아닌 무기 설명의 화살: '+L.join(' · ')); }
+/* 보관함이 가득 차면 휴식처 석판 제작은 아무것도 바꾸지 않는다(판의 난수도 그대로) */
+{ const R=NK.newRun({},'sword',9); R.floor=3; R.phase='rest'; R.tray=[{t:'a',id:'k1'},{t:'a',id:'k2'},{t:'a',id:'k3'},{t:'a',id:'k4'}]; const s0=JSON.stringify(R); ok(NK.rest(R,'tablet')===false&&JSON.stringify(R)===s0,'가득 찬 보관함과 석판 제작'); }
+/* 빈 자리를 넘겨도 멈추지 않는다(옮기기 · 돌리기 · 판매) */
+{ const R=NK.newRun({},'sword',9); let e=''; try{ ok(NK.move(R,null,['b',0])===false&&NK.move(R,['b',0],null)===false&&NK.rotate(R,null)===false&&NK.sell(R,null)===0,'빈 자리는 false · 0'); }catch(x){ e=x.message; } ok(!e,'빈 자리에서 오류: '+e); }
+/* 자리 조건이 안 맞거나 중복이라 꺼진 유물은 「초과」 단계를 세지 않는다 */
+{ const bag=new Array(NK.N.W*NK.N.H).fill(null); bag[1]={t:'a',id:'l23',p:2}; bag[7]={t:'t',id:'t24'}; let c=NK.calc(bag,NK.N.open0); ok(c.lv[1]===0&&c.ov[1]===0,'자리 조건으로 꺼진 유물의 초과 '+c.lv[1]+' '+c.ov[1]);
+  bag.fill(null); bag[18]={t:'a',id:'l23',p:2}; bag[19]={t:'a',id:'l23',p:2}; bag[12]={t:'t',id:'t24'}; bag[13]={t:'t',id:'t24'}; c=NK.calc(bag,NK.N.open0); ok(c.dup.size===1&&[18,19].every(i=>c.dup.has(i)?c.lv[i]===0&&c.ov[i]===0:c.lv[i]===NK.A.l23.mx&&c.ov[i]>0),'중복으로 꺼진 유물의 초과 '+c.lv[18]+'/'+c.ov[18]+' '+c.lv[19]+'/'+c.ov[19]); }
+/* 여러 판을 아무렇게나 해 보아도(전투 안에서 는 체력 포함) 체력이 최대를 넘지 않고, 저장했다 읽어도 버려지지 않는다 */
+{ const W=Object.keys(NK.WP); let over=0,lost=0,steps=0,err='';
+  for(let s=1;s<=48&&!err;s++){ const R=NK.newRun({},W[s%W.length],s); let q=s*7919+1; const rr=n=>{ q=(q*48271)%2147483647; return n>0?q%n:0; };
+    for(let g=0;g<1200&&R.phase!=='end';g++){ steps++; const p=R.phase; try{
+      if(p==='pact') NK.pactPick(R,-1);
+      else if(p==='path'){ while(R.tray.length>NK.N.tray) NK.sell(R,['t',0]); NK.go(R,rr(R.paths.length)); }
+      else if(p==='fight'){ const m=NK.stats(R).max; NK.fought(R,{win:rr(30)>0?1:0,hp:rr(3)?m+rr(41):1+rr(m),xp:rr(R.floor*25+60),gold:rr(60)}); }
+      else if(p==='reward'){ if(R.dice>0&&rr(3)===0) NK.reroll(R); else if(rr(5)===0||NK.take(R,rr(3))!=='') NK.skip(R); }
+      else if(p==='shop'){ R.gold+=rr(200); for(let i=0;i<4;i++) NK.buy(R,rr(R.shop.length),['b',NK.ORDER[rr(R.open)]]); NK.leave(R); }
+      else if(p==='rest'){ if(!NK.rest(R,['heal','cell','tablet'][rr(3)])) NK.rest(R,'heal'); }
+      else if(p==='wup') NK.wup(R,rr(NK.wupOpts(R).length));
+      else if(p==='lvup'){ if(NK.lvPick(R,rr(R.lopts.length))!=='') NK.lvSkip(R); }
+      else if(p==='altar'){ if(NK.enchant(R,['b',NK.ORDER[rr(R.open)]])!=='') NK.altarLeave(R); }
+      else if(p==='event'){ const E=NK.EV[R.ev][2]; let i=rr(E.length); if(NK.evNo(R,i)) i=E.findIndex((x,j)=>!NK.evNo(R,j)); NK.choose(R,i); }
+      else if(p==='forge') NK.forge(R,rr(NK.fgOpts(R).length));
+      if(R.tray.length&&rr(2)){ const F=NK.ORDER.slice(0,R.open).filter(i=>!R.bag[i]); if(F.length) NK.move(R,['t',0],['b',F[rr(F.length)]]); }
+    }catch(x){ err=p+' '+x.message; break; }
+      if(R.hp>NK.stats(R).max) over++; if(!NK.okRun(JSON.parse(JSON.stringify(R)))) lost++; } }
+  ok(!err,'자동 판 오류: '+err); ok(!over,'체력이 최대 체력을 넘은 걸음 '+over+' / '+steps); ok(!lost,'저장했다 읽으면 버려지는 걸음 '+lost); }
+/* 한 적은 한 번만 쓰러진다: 메아리 추가 타격이 막타를 쳐도 처치 · 골드 · 경험치가 두 번 세지지 않는다 */
+{ const S=NK.sim; let over=0,mis=0;
+  for(let sd=1;sd<=8;sd++){ const R=NK.newRun({},'sword',5); R.floor=8+sd; R.hp=9999; R.room={k:'fight',seed:sd*37}; R.phase='fight'; const G=S.make(R,[16,10]); G.S.echo=100; let kev=0,gev=0;
+    for(let i=0;i<60*240&&!G.done;i++){ S.step(G,1/60,S.bot(G)); for(const e of G.ev) if(e[0]==='kill'){ kev++; gev+=e[4]; } }
+    if(G.kills>G.id-1) over++; if(kev!==G.kills||gev!==G.gold-(G.mut&&G.win?6+G.f:0)) mis++; }
+  ok(!over&&!mis,'한 적은 한 번만 쓰러진다(처치 수 ≤ 나온 적 · 처치 알림 = 처치 수 · 골드 합) '+over+' '+mis); }
+/* 적은 서로 밀려도 방 밖으로 나가지 않는다(밖에 선 적은 칼도 탄도 닿지 않아 싸움이 길어졌다) */
+{ const S=NK.sim; let out=0,worst=0;
+  for(let sd=1;sd<=10;sd++) for(const dim of [[16,10],[11,10]]){ const R=NK.newRun({},'hammer',5); R.floor=6+sd*2; R.hp=9999; R.room={k:sd%3?'fight':'elite',seed:sd*101}; R.phase='fight'; const G=S.make(R,dim);
+    for(let i=0;i<60*120&&!G.done;i++){ S.step(G,1/60,S.bot(G)); G.p.hp=G.p.max; for(const m of G.mobs){ if(m.hp<=0) continue; const o=Math.max(m.r-m.x,m.x-(G.W-m.r),m.r-m.y,m.y-(G.H-m.r)); if(o>1e-6){ out++; worst=Math.max(worst,o); } } } }
+  ok(!out,'적은 방 밖으로 밀려나지 않는다 '+out+' · 가장 멀리 '+worst.toFixed(2)); }
+/* 매복 방: 내가 구석에 있어도 적이 내 바로 곁에 나오지 않는다(2.5칸 밖에 나오고, 한꺼번에 몰려 서로 밀려도 1.5칸 안으로는 들어오지 않는다) */
+{ const S=NK.sim; let near=0,n=0;
+  for(let sd=1;sd<=30;sd++){ const R=NK.newRun({},'sword',5); R.floor=12; R.hp=9999; R.room={k:'fight',seed:sd*13}; R.phase='fight'; const G=S.make(R,sd%2?[16,10]:[10,16]); G.mut='ambush'; G.waves=[[].concat(...G.waves)];
+    const cx=[.4,G.W-.4][sd%2],cy=[.4,G.H-.4][(sd>>1)%2]; G.p.x=cx; G.p.y=cy; const seen=new Set();
+    for(let i=0;i<60*2&&!G.done;i++){ S.step(G,1/60,{mx:0,my:0}); for(const m of G.mobs) if(!seen.has(m.id)){ seen.add(m.id); n++; if(Math.hypot(m.x-G.p.x,m.y-G.p.y)<1.5) near++; } } }
+  ok(n>100&&!near,'매복 적은 내 둘레 1.5칸 밖에 나온다 '+near+'/'+n); }
+/* 사수 · 도깨비불 · 저격수는 예고선이 마지막에 가리킨 쪽으로 쏜다 */
+{ const S=NK.sim; let n=0,mis=0,worst=0;
+  for(let sd=1;sd<=6;sd++){ const R=NK.newRun({},'sword',5); R.floor=14; R.hp=9999; R.room={k:'fight',seed:sd*7}; R.phase='fight'; const G=S.make(R,[16,10]); G.mut=null; G.waves=[[['archer',2],['wisp',2],['sniper',1]]];
+    for(let i=0;i<60*25&&!G.done;i++){ const pend=G.tele.filter(t=>t.k==='aim'&&t.follow&&!t.follow.boss),es0=new Set(G.eshots); S.step(G,1/60,{mx:Math.cos(i/23),my:Math.sin(i/31)}); G.p.inv=99; G.p.hp=G.p.max;
+      for(const t of pend) if(t.dead&&t.follow.hp>0){ n++; let best=9; for(const s of G.eshots) if(!es0.has(s)){ const a=Math.atan2(s.vy,s.vx)-t.ang; best=Math.min(best,Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))); } if(best>1e-6){ mis++; worst=Math.max(worst,best); } } } }
+  ok(n>40&&!mis,'적 탄은 마지막 예고선 쪽으로 나간다 '+mis+'/'+n+' · 가장 어긋남 '+worst.toFixed(2)); }
+/* 예고 중에 쓰러진 적의 공격은 나가지 않고, 마지막 적이 쓰러지면 싸움이 바로 끝난다(사수 · 감시탑 · 저격수) */
+{ const S=NK.sim; let tried=0,late=0,fired=0;
+  for(let sd=1;sd<=12;sd++){ const R=NK.newRun({},'sword',5); R.floor=30; R.hp=9999; R.room={k:'fight',seed:sd*11}; R.phase='fight'; const G=S.make(R,[16,10]); G.mut=null; G.waves=[[[['archer','turret','sniper'][sd%3],2]]];
+    for(let i=0;i<60*20&&!G.done;i++){ S.step(G,1/60,{mx:0,my:0}); G.p.hp=G.p.max; if(G.tele.some(t=>t.then&&!t.mine&&t.T-t.t>.25)){ tried++; for(const m of G.mobs) m.hp=0; const n0=G.eshots.length; let k=0; while(!G.done&&k++<3) S.step(G,1/60,{mx:0,my:0}); if(!G.done||!G.win) late++; if(G.eshots.length>n0) fired++; break; } } }
+  ok(tried>=10&&!late&&!fired,'쓰러진 적의 예고 공격은 사라지고 싸움이 곧 끝난다 '+tried+' · 늦음 '+late+' · 나간 탄 '+fired); }
+/* 예고를 낸 적이 쓰러지면 그 예고는 바로 사라진다(끝까지 차오른 뒤 아무 일 없이 사라져 괜히 피하게 하던 것) */
+{ const S=NK.sim; let n=0,stay=0;
+  for(let sd=1;sd<=12;sd++){ const R=NK.newRun({},'sword',5); R.floor=26; R.hp=9999; R.room={k:'fight',seed:sd*23}; R.phase='fight'; const G=S.make(R,[16,10]); G.mut=null; G.waves=[[[['archer','rusher','mortar','hexer'][sd%4],3]]];
+    for(let i=0;i<60*20&&!G.done;i++){ S.step(G,1/60,{mx:0,my:0}); G.p.hp=G.p.max; const t=G.tele.find(q=>q.src&&!q.mine&&q.T-q.t>.25); if(!t) continue; n++; const m=t.src,own=G.tele.filter(q=>q.src===m); m.hp=0; S.step(G,1/60,{mx:0,my:0}); if(own.some(q=>G.tele.includes(q))) stay++; break; } }
+  ok(n>=10&&!stay,'쓰러진 적의 예고는 바로 사라진다 '+stay+'/'+n); }
+/* 키보드 대각선(길이 √2 입력)으로 대시해도 곧은 대시와 같은 거리를 간다 */
+{ const S=NK.sim,D={};
+  for(const [mx,my] of [[1,0],[1,1],[0,-1],[-1,1]]){ const R=NK.newRun({},'sword',5); R.floor=3; R.hp=100; R.room={k:'fight',seed:3}; R.phase='fight'; const G=S.make(R,[16,10]); G.waves=[]; G.wi=0; G.mobs=[{id:99,t:'ghoul',x:1,y:1,r:.3,hp:1e9,max:1e9,st:'in',tt:1e9,cd:9,slow:0,burn:0,pois:0,poisT:0,flash:0}];
+    G.p.x=8; G.p.y=5; S.step(G,1/60,{mx,my,dash:true}); for(let i=0;i<14;i++) S.step(G,1/60,{mx:0,my:0}); D[mx+','+my]=Math.hypot(G.p.x-8,G.p.y-5); }
+  ok(Object.values(D).every(d=>Math.abs(d-D['1,0'])<1e-6)&&D['1,0']>2,'대각선 대시도 같은 거리 '+Object.entries(D).map(([k,v])=>k+':'+v.toFixed(2)).join(' ')); }
+/* 세 번째 공격의 확정 치명타(f_crit3)는 그 공격에만 붙는다: 바로 뒤에 쓴 스킬은 치명타가 아니다 */
+{ const S=NK.sim; let bad3=0,c3=0;
+  for(const wp of ['sword','bow']){ const R=NK.newRun({},wp,5); R.floor=6; R.hp=9999; R.room={k:'fight',seed:5}; R.phase='fight'; const G=S.make(R,[16,10]); G.flags={f_crit3:1}; G.X={}; G.S.crit=0; G.waves=[]; G.wi=0;
+    G.mobs=[0,1].map(i=>({id:90+i,t:'brute',x:8+(i?1:-1),y:5.6,r:.6,hp:1e9,max:1e9,sp:0,c:'#fff',st:'wind',tt:99,cd:99,slow:0,burn:0,pois:0,poisT:0,flash:0,kx:0,ky:0})); G.p.x=8; G.p.y=7;
+    for(let i=0;i<60*20;i++){ const a0=G.an|0; S.step(G,1/60,{mx:0,my:0,atk:true,skill:true}); G.p.inv=99; G.p.hp=G.p.max; for(const m of G.mobs){ m.st='wind'; m.tt=99; m.hp=1e9; }
+      const third=(G.an|0)>a0&&G.an%3===0; if(third&&wp==='sword') G.p.scd=0; for(const e of G.ev) if(e[0]==='hit'&&e[4]){ c3++; if(e[5]==='skill'||wp==='sword'&&!third) bad3++; } } }
+  ok(c3>5&&!bad3,'확정 치명타는 세 번째 공격에만 '+bad3+'/'+c3); }
+/* 보호막을 얻는 효과(네 번째 공격 · 처치 · 재생)는 이미 가진 보호막을 깎지 않는다 */
+{ const S=NK.sim,mk=()=>{ const R=NK.newRun({},'sword',5); R.floor=6; R.hp=9999; R.room={k:'fight',seed:9}; R.phase='fight'; const G=S.make(R,[16,10]); G.X={}; G.waves=[]; G.wi=0; G.p.x=8; G.p.y=7;
+    G.mobs=[{id:91,t:'brute',x:8,y:5.8,r:.6,hp:1e9,max:1e9,sp:0,c:'#fff',st:'wind',tt:99,cd:99,slow:0,burn:0,pois:0,poisT:0,flash:0,kx:0,ky:0}]; return G; },run=(G,sec)=>{ for(let i=0;i<60*sec&&!G.done;i++){ S.step(G,1/60,{mx:0,my:0,atk:true}); G.p.inv=99; for(const m of G.mobs) if(m.id===91){ m.st='wind'; m.tt=99; } } };
+  let G=mk(); G.flags={f_shield4:1}; G.p.sh=90; run(G,3); const a=G.p.sh;
+  G=mk(); G.flags={f_killshield:1}; G.p.sh=90; for(let i=0;i<3;i++) G.mobs.push({id:80+i,t:'bat',x:7.4+i*.6,y:6.3,r:.24,hp:1,max:1,sp:0,c:'#fff',st:'wind',tt:99,cd:99,slow:0,burn:0,pois:0,poisT:0,flash:0,kx:0,ky:0}); run(G,2); const b=G.p.sh;
+  G=mk(); G.flags={}; G.S.shregen=5; G.S.shield=0; G.p.sh=40; run(G,7); const c=G.p.sh;
+  ok(a>=90&&b>=90&&c>=40,'보호막을 얻어도 줄지 않는다 '+[a,b,c].map(x=>x.toFixed(1)).join(' ')); }
+/* 낙뢰 쿨타임 감소가 100%를 넘어도 낙뢰는 쉬어 가며 떨어진다(매 걸음 떨어지지 않는다) */
+{ const S=NK.sim,R=NK.newRun({},'sword',5); R.floor=6; R.hp=9999; R.room={k:'fight',seed:9}; R.phase='fight'; const G=S.make(R,[16,10]); G.X={}; G.flags={}; G.waves=[]; G.wi=0;
+  G.mobs=[{id:91,t:'brute',x:3,y:3,r:.6,hp:1e12,max:1e12,sp:0,c:'#fff',st:'wind',tt:99,cd:99,slow:0,burn:0,pois:0,poisT:0,flash:0,kx:0,ky:0}]; G.S.bolt=50; G.S.boltcd=150; let n=0;
+  for(let i=0;i<60*6;i++){ S.step(G,1/60,{mx:0,my:0}); G.mobs[0].st='wind'; G.mobs[0].tt=99; for(const e of G.ev) if(e[0]==='bolt') n++; }
+  ok(n>=3&&n<=8,'낙뢰 쿨타임 상한(6초에 '+n+'번)'); }
+/* 문지기의 연속 돌진이 끝나면 다음 패턴까지 쉬는 틈이 있다 */
+{ const S=NK.sim; let gaps=[];
+  for(const bi of [0,3,4]){ const R=NK.newRun({},'sword',5); R.floor=(bi+1)*5; R.hp=9999; R.room={k:'boss',seed:3+bi}; R.phase='fight'; const G=S.make(R,[16,10]); let tEnd=null,st0='';
+    for(let i=0;i<60*90&&!G.done;i++){ S.step(G,1/60,{mx:Math.sin(i/50),my:Math.cos(i/70)}); G.p.hp=G.p.max; const b=G.mobs.find(m=>m.boss); if(!b) continue; b.hp=b.max;
+      if(st0==='dash'&&b.st!=='dash'&&!b.again&&!(b.q>0)) tEnd=G.t; st0=b.st; for(const e of G.ev) if(e[0]==='bosspat'&&tEnd!=null){ gaps.push(G.t-tEnd); tEnd=null; } } }
+  ok(gaps.length>=4&&Math.min(...gaps)>=1,'연속 돌진 뒤 쉬는 틈 '+gaps.length+'번 · 가장 짧음 '+Math.min(...gaps).toFixed(2)+'초'); }
+/* 문지기의 벽 패턴: 틈이 예고 시간 안에 걸어서 닿는 자리에 난다(세로로 긴 방 · 분노 때의 세로 벽 포함) */
+{ const S=NK.sim,pr=S.K.r; let n=0,far=0,worst=0;
+  for(const bi of [4,5,6]) for(const dim of [[10,18],[10,16],[18,10],[11,10]]) for(let sd=1;sd<=3;sd++){ const R=NK.newRun({},'sword',5); R.floor=(bi+1)*5; R.hp=9999; R.room={k:'boss',seed:sd*31+bi}; R.phase='fight'; const G=S.make(R,dim); const seen=new Set();
+    for(let i=0;i<60*100&&!G.done;i++){ S.step(G,1/60,S.bot(G)); G.p.hp=G.p.max; const b=G.mobs.find(m=>m.boss); if(b&&b.hp<b.max*.3) b.hp=b.max*(i%2?.45:.9);
+      const W=G.tele.filter(t=>t.k==='line'&&!seen.has(t)&&(t.x===0&&t.x2===G.W||t.y===0&&t.y2===G.H)&&t.w>1); if(!W.length) continue; for(const t of W) seen.add(t);
+      for(const [ax,T0] of [['y',1.6],['x',2.9]]){ const L=W.filter(t=>t.T===T0); if(!L.length) continue; n++; const c=ax==='y'?G.p.y:G.p.x,lim=ax==='y'?G.H:G.W; let best=99;
+        for(let v=pr;v<=lim-pr;v+=.02) if(L.every(t=>Math.abs(v-(ax==='y'?t.y:t.x))>t.w/2+pr*.6)) best=Math.min(best,Math.abs(v-c));
+        const reach=S.K.speed*(T0===1.6?1.2:1.5); if(best>reach){ far++; worst=Math.max(worst,best); } } } }
+  ok(n>=20&&!far,'벽의 틈은 걸어서 닿는다 '+far+'/'+n+' · 가장 먼 틈 '+worst.toFixed(1)); }
+/* 휘두르는 근접 무기는 칼이 닿지 않는 적을 노려 허공을 베지 않는다(헛스윙에 쿨타임만 돌던 것) */
+{ const S=NK.sim; let atk=0,miss=0;
+  for(const wp of ['sword','dagger','fist','scythe','spear']) for(let sd=1;sd<=6;sd++){ const R=NK.newRun({},wp,5); R.floor=4+sd*2; R.hp=9999; R.room={k:'fight',seed:sd*19}; R.phase='fight'; const G=S.make(R,[16,10]);
+    for(let i=0;i<60*90&&!G.done;i++){ const inp=S.bot(G); inp.skill=false; S.step(G,1/60,inp); G.p.hp=G.p.max; if(G.ev.some(e=>e[0]==='atk')){ atk++; if(!G.ev.some(e=>e[0]==='hit')) miss++; } } }
+  ok(atk>2000&&miss<=atk*.005,'근접 헛스윙 '+miss+'/'+atk); }
+/* 줄 예고(돌진 · 바큇살 · 벽)는 그려진 띠 끝 너머에 선 나를 맞히지 않는다 · 띠 안이면 맞힌다 */
+{ const S=NK.sim,res=[];
+  for(const [px,py,want] of [[8.5,5,false],[7.5,5.4,true],[4.5,5,false],[8.1,5,true],[6,5.8,false],[4.9,5.3,true]]){ const R=NK.newRun({},'sword',5); R.floor=6; R.hp=100; R.room={k:'fight',seed:9}; R.phase='fight'; const G=S.make(R,[16,10]); G.X={}; G.flags={}; G.S.dodge=0; G.S.def=0; G.p.sh=0; G.waves=[]; G.wi=0;
+    G.mobs=[{id:91,t:'brute',x:14,y:9,r:.6,hp:1e9,max:1e9,sp:0,c:'#fff',st:'wind',tt:99,cd:99,slow:0,burn:0,pois:0,poisT:0,flash:0,kx:0,ky:0}]; G.tele.push({k:'line',x:5,y:5,x2:8,y2:5,w:1,T:.05,t:0,dmg:10});
+    G.p.x=px; G.p.y=py; const h0=G.p.hp; for(let i=0;i<6;i++) S.step(G,1/60,{mx:0,my:0}); res.push((G.p.hp<h0)===want); }
+  ok(res.every(x=>x),'줄 예고는 그려진 띠만 맞힌다 '+res.join(' ')); }
+/* 모든 적 탄은 예고가 끝나는 걸음에만 생긴다(도깨비불도 예고선이 먼저 뜬다) */
+{ const S=NK.sim; let n=0,raw=0;
+  for(let sd=1;sd<=14;sd++){ const R=NK.newRun({},'bow',5); const boss=sd>7; R.floor=boss?(sd-7)*5:[2,11,14,20,26,31,34][sd-1]; R.hp=9999; R.room={k:boss?'boss':'fight',seed:sd*17}; R.phase='fight'; const G=S.make(R,[16,10]); if(!boss&&sd<=3) G.waves=[[['wisp',3],['archer',1]],[['wisp',4]]];
+    for(let i=0;i<60*40&&!G.done;i++){ const t0=new Set(G.tele),e0=new Set(G.eshots); S.step(G,1/60,S.bot(G)); G.p.hp=G.p.max; const fresh=G.eshots.filter(s=>!e0.has(s)).length; if(!fresh) continue; n+=fresh; if(![...t0].some(t=>t.dead&&t.then)) raw+=fresh; } }
+  ok(n>200&&!raw,'예고 없이 나온 적 탄 '+raw+'/'+n); }
+/* 같은 자리에 겹친 두 적도 서로 떼어 놓는다 */
+{ const S=NK.sim,R=NK.newRun({},'sword',5); R.floor=3; R.hp=9999; R.room={k:'fight',seed:4}; R.phase='fight'; const G=S.make(R,[16,10]); G.mut=null; G.waves=[]; G.wi=0; G.p.x=8; G.p.y=9;
+  G.mobs=[0,1].map(i=>({id:70+i,t:'ghoul',x:4,y:2,r:.38,hp:1e9,max:1e9,sp:2.2,c:'#fff',st:'move',tt:0,cd:9,slow:0,burn:0,pois:0,poisT:0,flash:0,kx:0,ky:0}));
+  for(let i=0;i<30;i++) S.step(G,1/60,{mx:0,my:0}); const d=Math.hypot(G.mobs[0].x-G.mobs[1].x,G.mobs[0].y-G.mobs[1].y); ok(d>.5,'겹친 두 적이 떨어진다 '+d.toFixed(2)); }
+/* 방 변형 「엘리트 무리」의 설명은 하는 일(첫 웨이브에 엘리트 하나를 더한다)과 맞다 */
+{ const S=NK.sim; let found=0,okw=0;
+  for(let sd=1;sd<4000&&found<5;sd++){ const R=NK.newRun({},'sword',5); R.floor=10; R.hp=100; R.room={k:'fight',seed:sd}; R.phase='fight'; const G=S.make(R,[16,10]); if(G.mut!=='elites') continue; found++; if(G.waves[0].some(q=>q[0]==='elite')&&G.waves.slice(1,-1).every(L=>!L.some(q=>q[0]==='elite'))) okw++; }
+  ok(found===5&&okw===5&&!/웨이브마다/.test(S.MUT.elites[1]),'엘리트 무리 설명 · 동작 '+okw+'/'+found+' · '+S.MUT.elites[1]); }
+/* 항아리: 보관함이 가득 차면 나온 것은 가방 빈칸에 놓이고, 상점을 나갈 때 돌려받는 것도 잃지 않는다 */
+{ const R=NK.newRun({},'sword',9); R.floor=3; R.phase='shop'; R.gold=999; R.bag.fill(null); R.tray=[];
+  R.bag[0]={t:'a',id:'k1'}; R.bag[1]={t:'a',id:'k2'}; ok(NK.jarPut(R,['b',0])===''&&NK.jarPut(R,['b',1])==='','항아리 넣기');
+  while(R.tray.length<NK.N.tray) R.tray.push({t:'a',id:'k3'}); const n0=R.tray.length+R.bag.filter(Boolean).length+R.jar.length;
+  const e=NK.jarRoll(R); const n1=R.tray.length+R.bag.filter(Boolean).length+R.jar.length;
+  ok(e===''&&n1===n0-1&&R.tray.length===NK.N.tray&&R.bag.filter(Boolean).length===1,'항아리 결과는 보관함이 차면 가방에: '+e+' '+n0+'→'+n1+' 보관함 '+R.tray.length);
+  const R2=NK.newRun({},'sword',9); R2.floor=3; R2.phase='shop'; R2.bag.fill(null); R2.tray=[]; R2.bag[0]={t:'a',id:'k1'}; NK.jarPut(R2,['b',0]); while(R2.tray.length<NK.N.tray) R2.tray.push({t:'a',id:'k3'});
+  NK.jarOut(R2); ok(R2.jar.length===0&&R2.bag.filter(Boolean).length===1,'상점을 나가면 항아리의 것은 돌아온다(보관함이 차면 가방)'); }
+/* 이벤트 선택은 무엇이 바뀌었는지 알린다(빈 글이나 undefined가 없다) */
+{ let badm=0,seen=0; for(const id of Object.keys(NK.EV)){ for(let c=0;c<NK.EV[id][2].length;c++){ seen++; const R=NK.newRun({},'sword',7); R.floor=4; R.phase='event'; R.ev=id; R.gold=500; R.hp=NK.stats(R).max;
+      let m=''; try{ m=NK.choose(R,c); }catch(x){ m='ERR '+x.message; } if(typeof m!=='string'||!m||/undefined|NaN|ERR/.test(m)) badm++; } }
+  ok(seen>=30&&!badm,'이벤트 결과 글 '+badm+'/'+seen); }
+/* 일시정지에서 그만두면 쓰러진 것이 아니라 포기로 남는다 */
+{ const R=NK.newRun({},'sword',9); R.floor=6; R.phase='fight'; R.room={k:'fight',seed:3}; NK.fought(R,{win:0,hp:0,xp:0,quit:1}); ok(R.quit===1,'포기 표시'); }
+/* 저장이 어긋나도(가방 칸 수 · 길 목록) 읽을 때 바로잡는다 */
+{ const R=NK.newRun({},'sword',9); R.floor=3; R.phase='path'; R.open=999; R.paths=[{k:'nope'}]; ok(NK.okRun(R)&&R.open<=NK.N.W*NK.N.H&&R.paths.every(q=>NK.PATHN[q.k]),'저장 바로잡기 '+R.open);
+  const R2=NK.newRun({},'sword',9); R2.open=-5; ok(NK.okRun(R2)&&R2.open===NK.N.open0,'가방 칸 아래 한도 '+R2.open); }
+/* 보스 조준 · 부채 사격은 쏘기 직전에 방향이 고정된다(마지막 순간까지 따라오지 않는다) · 원형 예고는 피해가 없는 시전 고리다 */
+{ const S=NK.sim; let n=0,moved=0,cast=0,castDmg=0;
+  for(const bi of [0,1,3]){ const R=NK.newRun({},'sword',5); R.floor=bi*5+5; R.hp=9999; R.room={k:'boss',seed:11}; R.phase='fight'; const G=S.make(R,[16,10]);
+    for(let i=0;i<60*40&&!G.done;i++){ const ang=new Map(G.tele.filter(t=>t.k==='aim'&&t.track).map(t=>[t,t.ang])); S.step(G,1/60,{mx:Math.cos(i/17),my:Math.sin(i/29)}); G.p.hp=G.p.max; G.p.inv=9;
+      for(const [t,a] of ang){ if(t.T-t.t<(t.lock||0)-1/60&&t.t<t.T){ n++; if(Math.abs(t.ang-a)>1e-9) moved++; } }
+      for(const t of G.tele) if(t.cast){ cast++; if(t.dmg) castDmg++; } } }
+  ok(n>20&&!moved,'고정된 조준선은 움직이지 않는다 '+moved+'/'+n); ok(cast>0&&!castDmg,'시전 고리는 피해가 없다 '+castDmg+'/'+cast); }
+/* 화상 · 독 같은 지속 피해는 적을 번쩍이게 하지 않고 숫자를 0.5초마다 묶어 띄운다 */
+{ const S=NK.sim; const R=NK.newRun({},'sword',5); R.floor=8; R.hp=9999; R.room={k:'fight',seed:4}; R.phase='fight'; const G=S.make(R,[16,10]); G.waves=[]; G.wi=0;
+  G.mobs=[{id:99,t:'brute',x:12,y:5,r:.6,hp:99999,max:99999,st:'move',tt:0,cd:9,burn:99,slow:0,pois:0,flash:0}]; G.S.burn=400; let nums=0,flash=0;
+  for(let i=0;i<60*3;i++){ S.step(G,1/60,{mx:0,my:0}); G.p.hp=G.p.max; for(const e of G.ev) if(e[0]==='hit'&&e[6]) nums++; if(G.mobs[0].flash>0) flash++; }
+  ok(nums>=4&&nums<=8,'지속 피해 숫자는 묶어서 '+nums); ok(!flash,'지속 피해는 번쩍이지 않는다 '+flash); }
 console.log('나락 점검: 유물 '+A.length+' · 석판 '+T.length+' · 자동 '+runs+'판 도달 층 ['+reach.join(' ')+'] · 사건 '+evs+' · 레벨 업 '+lvs+' · 제단 '+alts+' · 제련 '+fgs+' · 걸음 '+steps+(bad?' · 실패 '+bad:' · 통과'));
 process.exit(bad?1:0);

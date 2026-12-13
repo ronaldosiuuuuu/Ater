@@ -680,17 +680,17 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
     for(let i=0;i<bag.length;i++){ const it=bag[i]; if(!it||it.t!=='t'||!O.has(i)) continue; const r=reach(bag,open,i); if(!r.on) continue;
       for(const [j,v] of r.L){ const b=bag[j]; if(b&&b.t==='a'&&(!r.fam||A[b.id].f===r.fam)){ lv[j]+=v; tbv[j]+=v; } else if(!b&&O.has(j)) tbe[j]+=v; } }
     const S={},fam={},sets=[],dup=new Set(),best={}; const addS=(k,v)=>{ S[k]=(S[k]||0)+v; };
-    for(let i=0;i<bag.length;i++){ const it=bag[i]; if(!it||it.t!=='a'||!O.has(i)) continue; const a=A[it.id]; ov[i]=Math.max(0,lv[i]-a.mx); lv[i]=Math.max(0,Math.min(a.mx,lv[i])); if(a.cond&&!condOk(a.cond,i,bag,open)) lv[i]=0;
+    for(let i=0;i<bag.length;i++){ const it=bag[i]; if(!it||it.t!=='a'||!O.has(i)) continue; const a=A[it.id]; ov[i]=Math.max(0,lv[i]-a.mx); lv[i]=Math.max(0,Math.min(a.mx,lv[i])); if(a.cond&&!condOk(a.cond,i,bag,open)){ lv[i]=0; ov[i]=0; }
       if(a.u&&lv[i]>0){ const b=best[it.id]; if(b==null) best[it.id]=i; else if(lv[i]>lv[b]){ dup.add(b); best[it.id]=i; } else dup.add(i); } }
-    for(let i=0;i<bag.length;i++){ const it=bag[i]; if(!it||it.t!=='a'||!O.has(i)) continue; const a=A[it.id]; if(dup.has(i)) lv[i]=0; if(lv[i]<=0) continue;
+    for(let i=0;i<bag.length;i++){ const it=bag[i]; if(!it||it.t!=='a'||!O.has(i)) continue; const a=A[it.id]; if(dup.has(i)){ lv[i]=0; ov[i]=0; } if(lv[i]<=0) continue;
       fam[a.f]=(fam[a.f]||0)+1; for(const k in a.e) addS(k,valOf(a,k,lv[i])); }
     for(const f in fam) for(const [n,e] of SET[f]) if(fam[f]>=n){ sets.push([f,n]); for(const k in e) addS(k,e[k]); }
-    return {lv,S,fam,sets,dup,tb:tbv,te:tbe,ov}; };   /* ov = 최대 레벨을 넘겨 버려지는 단계(v.0.0.15 · 화면이 「초과」로 보여 준다)   /* te = 빈칸에 닿아 있는 석판 단계(v.0.0.11 · 놓으면 받을 단계를 미리 보여 준다) */
+    return {lv,S,fam,sets,dup,tb:tbv,te:tbe,ov}; };   /* ov = 최대 레벨을 넘겨 버려지는 단계(v.0.0.15 · 화면이 「초과」로 보여 준다 · 자리 조건이 안 맞거나 중복이라 꺼진 유물은 0)   /* te = 빈칸에 닿아 있는 석판 단계(v.0.0.11 · 놓으면 받을 단계를 미리 보여 준다) */
   const valOf=(a,k,lv)=>{ const v=a.e[k][0]+a.e[k][1]*(Math.max(1,lv)-1); return v; };
   const fmt=(k,v)=>{ const s=ST[k],d=s[2]||0; let x=d?Math.round(v*10)/10:s[1]==='개'||s[1]==='회'||s[1]==='명'?Math.floor(v+1e-9):Math.round(v),nm=s[0]; if(x<0&&/ 감소$/.test(nm)){ nm=nm.replace(/ 감소$/,' 증가'); x=-x; } return nm+' '+(x>=0?'+':'')+x+s[1]; };
   const descA=(id,lv)=>{ const a=A[id]; return (a.cond?ACOND[a.cond]+'. ':'')+Object.keys(a.e).map(k=>fmt(k,valOf(a,k,lv))).join(' · '); };
   /* 석판이 건드리는 칸을 말로: 묶음(상하좌우 · 대각선 · 둘레)이면 그 이름, 아니면 방향을 늘어놓는다 */
-  const cellN=(dx,dy)=>{ const h=dx>0?'오른쪽':dx<0?'왼쪽':'',v=dy<0?'위':dy>0?'아래':''; if(h&&v) return h+' '+v; const far=Math.abs(dx)>1||Math.abs(dy)>1; return (h||v+'쪽')+(far?' 두 번째':''); };
+  const cellN=(dx,dy)=>{ const h=dx>0?'오른쪽':dx<0?'왼쪽':'',v=dy<0?'위':dy>0?'아래':''; if(h&&v) return h+' '+v; const n=Math.max(Math.abs(dx),Math.abs(dy)); return (h||v+'쪽')+(n>1?' '+(['두','세','네','다섯','여섯'][n-2]||n)+' 번째':''); };   /* 몇 칸 떨어졌는지 센다(메아리 석판의 세 번째 칸이 「두 번째」로 나오던 것) */
   const cellsN=L=>{ const K=L.map(x=>x[0]+','+x[1]).sort().join(' '),is=a=>a.map(x=>x[0]+','+x[1]).sort().join(' ')===K;
     if(is(O4.concat(D4))) return '둘레 여덟'; if(is(O4)) return '상하좌우 네'; if(is(D4)) return '대각선 네'; if(is(O4.map(x=>[x[0]*2,x[1]*2]))) return '상하좌우로 한 칸씩 건너뛴 네';
     if(L.length===8&&L.every(x=>Math.abs(x[0])+Math.abs(x[1])===3)) return '체스의 나이트가 가는 자리 여덟'; return L.map(x=>cellN(x[0],x[1])).join(' · '); };
@@ -725,7 +725,7 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
      마디 = g(이름, 한 줄, 능력치와 표시(f_), 무기 모양 배율(dmg · cd · range · arc · slam · splash), 다음 단계). 설명 글은 fgDesc가 수치에서 만든다(글과 효과가 어긋나지 않게) */
   const g=(n,d,e,w,c)=>({n,d:d||'',e:e||{},w:w||null,c:c||[]});
   const FGF={f_crit3:'세 번째 기본 공격은 반드시 치명타가 된다',f_chainkill:'적을 처치하면 번개가 가까운 적 둘에게 튄다(기본 공격 피해의 120%)',f_firetrail:'대시한 자리에 불길이 솟는다(기본 공격 피해의 100% · 화상)',f_heal5:'다섯 번째 기본 공격마다 체력을 2 회복한다',f_shield4:'네 번째 기본 공격마다 보호막을 4 얻는다(최대 60)',f_shatter:'둔화된 적에게 주는 피해가 25% 늘어난다',f_afterimg:'대시한 뒤 2초 동안 치명타 확률이 30% 오른다',
-    f_third:'세 번째 기본 공격마다 피해가 2배가 된다',f_twin:'기본 공격이 한 번 더 친다(기본 공격 피해의 40%)',f_spin4:'네 번째 기본 공격마다 주변을 한 바퀴 휩쓴다(기본 공격 피해의 120%)',f_quake3:'세 번째 기본 공격마다 땅이 울려 주변의 적을 0.8초 멈춰 세운다(기본 공격 피해의 80% · 보스는 멈추지 않는다)',f_bolt5:'다섯 번째 기본 공격마다 벼락이 떨어진다(기본 공격 피해의 250%)',f_rain5:'다섯 번째 기본 공격마다 그 자리에 화살비가 쏟아진다(기본 공격 피해의 200%)',f_knock:'기본 공격이 적을 밀어낸다(보스 제외)',f_berserk:'체력이 50% 이하일 때 공격 속도 +30%',f_ignite:'화상 상태의 적을 치면 불씨가 터져 주변에 피해를 준다(기본 공격 피해의 35%)',f_venom:'중독이 5중첩 이상인 적을 치면 독이 터진다(중첩을 모두 없애고 기본 공격 피해의 300%)',f_frost:'둔화된 적을 처치하면 얼음 파편이 터져 주변을 둔화시킨다(기본 공격 피해의 80%)',f_killhaste:'적을 처치하면 3초 동안 공격 속도 +30%',f_killshield:'적을 처치할 때마다 보호막 +6(최대 60)',f_soul:'적을 처치하면 영혼탄이 가까운 적에게 날아간다(기본 공격 피해의 120%)',f_killdash:'적을 다섯 처치할 때마다 대시 1회가 충전된다',f_guard:'6초마다 받는 피해를 한 번 막는다',f_counter:'피해를 받으면 주변에 반격한다(기본 공격 피해의 200% · 1.5초마다)',f_dashatk:'대시한 뒤의 첫 기본 공격 피해가 2.2배가 된다',f_dashwave:'대시할 때마다 나아가는 쪽으로 충격파가 날아간다(기본 공격 피해의 120%)',f_split:'투사체가 처음 맞으면 양옆으로 갈라진다(피해의 50%)',f_wave:'기본 공격마다 충격파가 날아간다(기본 공격 피해의 60%)',f_shuri:'기본 공격이 투사체가 되어 날아간다',f_meteor3:'유성이 세 개 떨어진다',f_far:'3칸 넘게 떨어진 적에게 주는 피해 +35%',f_near:'1.8칸 안에 붙은 적에게 주는 피해 +30%',
+    f_third:'세 번째 기본 공격마다 피해가 2배가 된다',f_twin:'기본 공격이 한 번 더 친다(기본 공격 피해의 40%)',f_spin4:'네 번째 기본 공격마다 주변을 한 바퀴 휩쓴다(기본 공격 피해의 120%)',f_quake3:'세 번째 기본 공격마다 땅이 울려 주변의 적을 0.8초 멈춰 세운다(기본 공격 피해의 80% · 보스는 멈추지 않는다)',f_bolt5:'다섯 번째 기본 공격마다 벼락이 떨어진다(기본 공격 피해의 250%)',f_rain5:'다섯 번째 기본 공격마다 그 자리에 공격이 비처럼 쏟아진다(기본 공격 피해의 200%)',f_knock:'기본 공격이 적을 밀어낸다(보스 제외)',f_berserk:'체력이 50% 이하일 때 공격 속도 +30%',f_ignite:'화상 상태의 적을 치면 불씨가 터져 주변에 피해를 준다(기본 공격 피해의 35%)',f_venom:'중독이 5중첩 이상인 적을 치면 독이 터진다(중첩을 모두 없애고 기본 공격 피해의 300%)',f_frost:'둔화된 적을 처치하면 얼음 파편이 터져 주변을 둔화시킨다(기본 공격 피해의 80%)',f_killhaste:'적을 처치하면 3초 동안 공격 속도 +30%',f_killshield:'적을 처치할 때마다 보호막 +6(최대 60)',f_soul:'적을 처치하면 영혼탄이 가까운 적에게 날아간다(기본 공격 피해의 120%)',f_killdash:'적을 다섯 처치할 때마다 대시 1회가 충전된다',f_guard:'6초마다 받는 피해를 한 번 막는다',f_counter:'피해를 받으면 주변에 반격한다(기본 공격 피해의 200% · 1.5초마다)',f_dashatk:'대시한 뒤의 첫 기본 공격 피해가 2.2배가 된다',f_dashwave:'대시할 때마다 나아가는 쪽으로 충격파가 날아간다(기본 공격 피해의 120%)',f_split:'투사체가 처음 맞으면 양옆으로 갈라진다(피해의 50%)',f_wave:'기본 공격마다 충격파가 날아간다(기본 공격 피해의 60%)',f_shuri:'기본 공격이 투사체가 되어 날아간다',f_meteor3:'유성이 세 개 떨어진다',f_far:'3칸 넘게 떨어진 적에게 주는 피해 +35%',f_near:'1.8칸 안에 붙은 적에게 주는 피해 +30%',
     f_first:'체력이 90% 이상인 적에게 주는 피해 +60%',f_low:'체력이 35% 이하인 적에게 주는 피해 +45%',f_killcd:'적을 처치할 때마다 스킬 쿨타임 -0.5초',f_stun:'치명타가 적을 0.6초 멈춰 세운다(보스 제외)'};
   const FGW={dmg:'기본 공격 피해',cd:'공격 간격',range:'공격 거리',arc:'휘두르는 폭',slam:'내려찍는 범위',splash:'폭발 범위'};
   const FG={
@@ -1064,7 +1064,7 @@ fist x|권의 극의:aspd=15,atk=20
     const P=[{k:'fight'}],pre=isBoss(f+1),W={elite:f>2?24:0,chest:14,shop:pre?40:18,rest:pre?40:14,fight:30,event:f>1?18:0,altar:f>=N.altar.from?N.altar.w:0},K=Object.keys(W); const n=rnd(R)<.45?3:2;
     while(P.length<n){ const k=K[wpick(R,K.map(x=>W[x]))]; if(k!=='fight'&&P.some(p=>p.k===k)) continue; P.push({k}); if(P.filter(p=>p.k==='fight').length>1){ P.pop(); W.fight=0; } }
     for(let i=P.length-1;i>0;i--){ const j=Math.floor(rnd(R)*(i+1)); const t=P[i]; P[i]=P[j]; P[j]=t; } return P; };
-  const PATHN={fight:['전투','적을 모두 처치하고 보상 셋(유물 또는 석판) 가운데 하나를 고른다'],elite:['엘리트','강한 적이 섞여 나온다 · 보상이 좋고 석판이 반드시 나온다'],chest:['보물 상자','싸우지 않고 보상 하나를 고른다'],shop:['상점','골드로 유물 · 석판 · 물약 · 가방 칸을 사고, 항아리로 유물을 바꾸거나 합친다'],rest:['휴식처','체력 회복 · 가방 확장 · 석판 제작 · 무기 제련 가운데 하나를 고른다'],boss:['보스','이 구역의 주인 · 처치하면 체력 '+Math.round(N.heal.boss*100)+'% 회복 · 가방 칸 '+N.bossCell+'개 · 무기 특성이나 유물 선택'],altar:['강화 제단','가방이나 보관함의 유물 레벨을 두 번 올린다(한 유물에 두 번도 된다) · 석판 없이도 남는다'],event:['이벤트','무엇이 기다리는지 알 수 없다 · 선택에 따라 얻기도 하고 잃기도 한다']};
+  const PATHN={fight:['전투','적을 모두 처치하고 보상 셋(유물 또는 석판) 가운데 하나를 선택한다'],elite:['엘리트','강한 적이 섞여 나온다 · 보상이 좋고 석판이 반드시 나온다'],chest:['보물 상자','싸우지 않고 보상 하나를 선택한다'],shop:['상점','골드로 유물 · 석판 · 물약 · 가방 칸을 사고, 항아리로 유물을 바꾸거나 합친다'],rest:['휴식처','체력 회복 · 가방 확장 · 석판 제작 가운데 하나를 선택한다'],boss:['보스','이 구역의 주인 · 처치하면 체력 '+Math.round(N.heal.boss*100)+'% 회복 · 가방 칸 '+N.bossCell+'개 · 무기 특성이나 유물 선택'],altar:['강화 제단','가방이나 보관함의 유물 레벨을 두 번 올린다(한 유물에 두 번도 된다) · 석판 없이도 남는다'],event:['이벤트','무엇이 기다리는지 알 수 없다 · 선택에 따라 얻기도 하고 잃기도 한다']};
   /* 사건: [이름, 글, 고를 것 [이름, 설명, 효과]]. 효과 = xp(경험치) · mhp(최대 체력) · gold(±) · hp(최대 체력의 ±%) · item [등급 덤, 석판만] · dice · pot · cell · forge · bet [거는 골드, 따는 골드] */
   const EV={altar:['버려진 제단','누군가 두고 간 제단. 돌에 아직 온기가 남아 있다.',[['피를 바친다','체력 -20% · 높은 등급 유물 또는 석판 하나',{hp:-20,item:[2,0]}],['골드를 바친다','골드 -60 · 석판 하나',{gold:-60,item:[1,1]}],['지나친다','아무 일도 일어나지 않는다',{}]]],
     peddler:['길 잃은 행상','위에서 떨어진 행상이 짐을 풀어 놓고 있다. 길을 알려 주면 하나를 주겠다고 한다.',[['물약을 받는다','물약 +1',{pot:1}],['주사위를 받는다','주사위 +1',{dice:1}],['골드를 받는다','골드 +40',{gold:40}]]],
@@ -1088,10 +1088,12 @@ fist x|권의 극의:aspd=15,atk=20
   const choose=(R,i)=>{ if(evNo(R,i)) return ''; const e=EV[R.ev][2][i][2],mx=stats(R).max; let msg='';
     if(e.gold) R.gold+=e.gold; if(e.bet){ R.gold-=e.bet[0]; if(rnd(R)<.5){ R.gold+=e.bet[1]; msg='땄다 · 골드 +'+e.bet[1]; } else msg='잃었다 · 골드 -'+e.bet[0]; }
     if(e.hp) R.hp=Math.max(1,Math.min(mx,Math.round(R.hp+mx*e.hp/100))); if(e.item){ const it=rollItem(R,e.item[0],e.item[1]); give(R,it); msg=item(it).n+' 획득'; }
-    if(e.dice) R.dice+=e.dice; if(e.pot) R.pot=(R.pot|0)+e.pot; if(e.cell){ R.open++; } if(e.mhp){ R.bhp=(R.bhp|0)+e.mhp; R.hp+=e.mhp; } if(e.xp) gainXp(R,e.xp); next(R); lvGate(R); return msg||'지나갔다'; };
+    if(e.dice) R.dice+=e.dice; if(e.pot) R.pot=(R.pot|0)+e.pot; if(e.cell){ R.open++; } if(e.mhp){ R.bhp=(R.bhp|0)+e.mhp; R.hp+=e.mhp; } clampHp(R); if(e.xp) xpDice(R,e.xp);
+    const sg=v=>(v>0?'+':'')+v,L=msg?[msg]:[]; if(e.gold) L.push('골드 '+sg(e.gold)); if(e.hp) L.push('체력 '+sg(e.hp)+'%'); if(e.mhp) L.push('최대 체력 '+sg(e.mhp)); if(e.pot) L.push('물약 '+sg(e.pot)); if(e.dice) L.push('주사위 '+sg(e.dice)); if(e.cell) L.push('가방 칸 +1'); if(e.xp) L.push('경험치 '+sg(e.xp));
+    next(R); lvGate(R); return L.join(' · ')||'지나갔다'; };   /* 칸이 열리면 자리 조건이 바뀌고, 최대 체력 % 감소가 있으면 최대 체력이 덜 는다: 체력이 최대를 넘지 않게 자른다 */
   /* 물약: 싸움 밖에서 마신다(싸움 안에서는 sim이 센다) */
   const drink=R=>{ if(!R||R.phase==='fight'||R.phase==='end'||(R.pot|0)<=0) return false; if(R.hp>=stats(R).max) return false; R.pot--; heal(R,N.heal.potion); return true; };
-  const rotate=(R,p)=>{ const it=p[0]==='b'?R.bag[p[1]]:R.tray[p[1]]; if(!it||it.t!=='t'||!canRot(it.id)) return false; it.r=((it.r|0)+1)&3; clampHp(R); return true; };
+  const rotate=(R,p)=>{ const it=p&&(p[0]==='b'?R.bag[p[1]]:R.tray[p[1]]); if(!it||it.t!=='t'||!canRot(it.id)) return false; it.r=((it.r|0)+1)&3; clampHp(R); return true; };
   /* 길을 고른다 → 그 층으로 내려간다 */
   const go=(R,i)=>{ const p=R.paths&&R.paths[i]; if(!p||R.phase!=='path') return false; if(R.tray.length>N.tray) return false; R.floor++; R.first=0; R.room={k:p.k,seed:Math.floor(rnd(R)*4294967296)};
     if(p.k==='fight'||p.k==='elite'||p.k==='boss') R.phase='fight';
@@ -1114,19 +1116,21 @@ fist x|권의 극의:aspd=15,atk=20
     else if(it.k==='ench'){ const b=pos&&(pos[0]==='b'?R.bag[pos[1]]:pos[0]==='t'?R.tray[pos[1]]:null); if(!b||b.t!=='a') return '강화할 유물을 가방에서 먼저 누른다'; if(baseLv(b)>=A[b.id].mx) return '이미 최대 레벨이다'; b.p=(b.p|0)+1; R.enchN=(R.enchN|0)+1; }
     else if(it.k==='heal'){ if(R.hp>=stats(R).max) return '체력이 이미 가득하다'; heal(R,N.heal.potion); it.sold=1; }
     else if(!give(R,it)) return '보관함이 가득 찼다 · 먼저 가방에 놓거나 판매한다';
-    R.gold-=p; if(!it.k) it.sold=1; else if(it.k==='cell'&&R.open>=ORDER.length) it.sold=1; return ''; };
-  const rest=(R,k)=>{ if(R.phase!=='rest') return false; if(k==='heal') heal(R,N.heal.rest); else if(k==='cell'){ if(R.open>=ORDER.length) return false; R.open+=1; } else if(k==='tablet'){ if(!give(R,rollItem(R,0,1))) return false; } else return false; return next(R); };
+    R.gold-=p; clampHp(R); if(!it.k) it.sold=1; else if(it.k==='cell'&&R.open>=ORDER.length) it.sold=1; return ''; };   /* 가방 칸 · 유물 강화로 최대 체력이 줄 수 있다(자리 조건 · 체력이 깎이는 유물) */
+  const rest=(R,k)=>{ if(R.phase!=='rest') return false; if(k==='heal') heal(R,N.heal.rest); else if(k==='cell'){ if(R.open>=ORDER.length) return false; R.open+=1; clampHp(R); } else if(k==='tablet'){ if(R.tray.length>=N.tray||!give(R,rollItem(R,0,1))) return false; } else return false; return next(R); };
   const next=R=>{ if(R.floor>=N.floors){ R.phase='end'; R.done=1; return true; } if(fgDue(R)){ R.phase='forge'; R.opts=null; R.shop=null; R.wopts=null; R.ev=null; R.alt=0; R.rk=''; return true; } R.paths=mkPaths(R); R.phase='path'; R.opts=null; R.shop=null; R.wopts=null; R.ev=null; R.alt=0; R.rk=''; return true; };
   /* 싸움이 끝났다: win이면 보상 단계로, 아니면 끝 */
-  const fought=(R,o)=>{ if(R.phase!=='fight') return; if(o.pot!=null) R.pot=Math.max(0,Math.min(N.pot.max,o.pot|0)); if(o.dm){ R.dm=R.dm||{}; for(const k in o.dm) if(Number.isFinite(o.dm[k])) R.dm[k]=(R.dm[k]||0)+o.dm[k]; } R.kills+=o.kills|0; R.gold+=o.gold|0; R.rev=(R.rev|0)+(o.rev|0); if(o.cmax>0) R.cmax=Math.max(R.cmax|0,Math.min(9999,o.cmax|0));
-    if(!o.win){ R.hp=0; R.phase='end'; return; } R.hp=Math.max(1,Math.round(o.hp)); const k=R.room.k,S=stats(R).S;
+  const fought=(R,o)=>{ if(R.phase!=='fight') return; if(o.quit) R.quit=1; if(o.pot!=null) R.pot=Math.max(0,Math.min(N.pot.max,o.pot|0)); if(o.dm){ R.dm=R.dm||{}; for(const k in o.dm) if(Number.isFinite(o.dm[k])) R.dm[k]=(R.dm[k]||0)+o.dm[k]; } R.kills+=o.kills|0; R.gold+=o.gold|0; R.rev=(R.rev|0)+(o.rev|0); if(o.cmax>0) R.cmax=Math.max(R.cmax|0,Math.min(9999,o.cmax|0));
+    if(!o.win){ R.hp=0; R.phase='end'; return; } const st=stats(R); R.hp=Math.max(1,Math.min(st.max,Math.round(o.hp)||1)); const k=R.room.k,S=st.S;   /* 싸움 안에서만 는 최대 체력(생장)은 싸움이 끝나면 남기지 않는다 */
     const g=Math.round((N.gold.room[0]+N.gold.room[1]*R.floor)*(k==='boss'?N.gold.boss:k==='elite'?N.gold.elite:1)*(1+(S.gold||0)/100)); R.gold+=g; R.lastGold=g+(o.gold|0);
-    R.lastDice=0; { const D=N.diceGain,l0=R.lv||1; gainXp(R,o.xp); let d=Math.floor((R.lv||1)/D.lv)-Math.floor(l0/D.lv); if(k==='boss') d+=D.boss; else if(k==='elite'&&rnd(R)<D.elite) d+=1; if(d>0){ R.dice+=d; R.lastDice=d; } } let trait=false;
-    if(k==='boss'){ R.bosses++; heal(R,N.heal.boss); R.open=Math.min(ORDER.length,R.open+N.bossCell); if(R.floor<N.floors){ R.rk='boss'; if(R.bosses%2===1||R.bosses>6||!WP[R.wp].up[wupTier(R)]) R.lvp=(R.lvp|0)+1; else { R.phase='wup'; R.wopts=null; trait=true; } } }
+    R.lastDice=0; { const D=N.diceGain; let d=xpDice(R,o.xp); const b=k==='boss'?D.boss:k==='elite'&&rnd(R)<D.elite?1:0; if(b>0){ R.dice+=b; d+=b; } if(d>0) R.lastDice=d; } let trait=false;
+    if(k==='boss'){ R.bosses++; heal(R,N.heal.boss); R.open=Math.min(ORDER.length,R.open+N.bossCell); clampHp(R); if(R.floor<N.floors){ R.rk='boss'; if(R.bosses%2===1||R.bosses>6||!WP[R.wp].up[wupTier(R)]) R.lvp=(R.lvp|0)+1; else { R.phase='wup'; R.wopts=null; trait=true; } } }
     if(!trait){ R.opts=offer(R,3,k==='boss'?2:k==='elite'?1:0); if(k==='elite'&&!R.opts.some(x=>x.t==='t')) R.opts[2]=rollItem(R,1,1); R.rk=k; R.phase='reward'; }
     lvGate(R); };
   /* 레벨: 경험치가 차면 레벨이 오르고, 오른 만큼 유물 · 석판 셋 가운데 하나를 고른다(싸움이 끝난 뒤 보상보다 먼저) */
   const gainXp=(R,x)=>{ x=Number.isFinite(x)?Math.max(0,Math.min(1e6,Math.floor(x))):0; R.lv=R.lv||1; R.xp=(R.xp|0)+x; let g=0; while(R.xp>=lvNeed(R.lv)&&g++<99){ R.xp-=lvNeed(R.lv); R.lv++; R.lvp=(R.lvp|0)+1; } };
+  /* 경험치를 받고, 레벨이 diceGain.lv의 배수를 넘을 때마다 주사위 하나(싸움 · 사건 모두) → 받은 주사위 수. 사건의 경험치로 오른 레벨은 주사위를 주지 않던 것 */
+  const xpDice=(R,x)=>{ const D=N.diceGain.lv,l0=R.lv||1; gainXp(R,x); const d=Math.floor((R.lv||1)/D)-Math.floor(l0/D); if(d>0) R.dice+=d; return Math.max(0,d); };
   const lvGate=R=>{ if(!(R.lvp>0)||R.phase==='end'||R.phase==='lvup') return; const L=offer(R,3,N.lv.up); if(!L.length){ R.lvp=0; return; } R.after=R.phase; R.phase='lvup'; R.lopts=L; };
   const lvDone=R=>{ R.lvp=Math.max(0,(R.lvp|0)-1); heal(R,N.lv.heal); const to=R.after||'reward'; R.lopts=null; R.after=null; R.phase=to; lvGate(R); };
   const lvPick=(R,i)=>{ if(R.phase!=='lvup'||!R.lopts||!R.lopts[i]) return '고를 수 없다'; if(!give(R,R.lopts[i])) return '보관함이 가득 찼다 · 먼저 가방에 놓거나 판매한다'; lvDone(R); return ''; };
@@ -1134,7 +1138,7 @@ fist x|권의 극의:aspd=15,atk=20
   const lvReroll=R=>{ if(R.phase!=='lvup'||R.dice<=0) return false; R.dice--; const L=offer(R,3,N.lv.up); if(L.length) R.lopts=L; return true; };
   /* 강화 제단: 가방이나 보관함의 유물 하나의 레벨을 +1(유물에 남는다). 최대 레벨이면 못 올린다 */
   const baseLv=it=>1+(it&&it.p|0);
-  const enchant=(R,p)=>{ if(R.phase!=='altar'||!(R.alt>0)) return '올릴 수 없다'; const it=p&&(p[0]==='b'?R.bag[p[1]]:R.tray[p[1]]); if(!it||it.t!=='a') return '유물을 먼저 고른다'; if(baseLv(it)>=A[it.id].mx) return '이미 최대 레벨이다'; it.p=(it.p|0)+1; R.alt--; clampHp(R); if(R.alt<=0) next(R); return ''; };
+  const enchant=(R,p)=>{ if(R.phase!=='altar'||!(R.alt>0)) return '올릴 수 없다'; const it=p&&(p[0]==='b'?R.bag[p[1]]:R.tray[p[1]]); if(!it||it.t!=='a') return '유물을 먼저 선택한다'; if(baseLv(it)>=A[it.id].mx) return '이미 최대 레벨이다'; it.p=(it.p|0)+1; R.alt--; clampHp(R); if(R.alt<=0) next(R); return ''; };
   const altarLeave=R=>{ if(R.phase!=='altar') return false; R.alt=0; return next(R); };
   /* 모루: 다음 단계 마디 하나를 고른다(값 없음 · 건너뛸 수 없다). 고르면 길로 */
   const forge=(R,i)=>{ if(R.phase!=='forge') return false; const O=fgOpts(R); if(!O[i]) return false; R.fg=String(R.fg||'')+i; clampHp(R); return next(R); };
@@ -1143,7 +1147,7 @@ fist x|권의 극의:aspd=15,atk=20
     R.wopts=null; clampHp(R); R.opts=offer(R,3,2); R.phase='reward'; return true; };
   const take=(R,i)=>{ if(R.phase!=='reward'||!R.opts||!R.opts[i]) return '고를 수 없다'; if(!give(R,R.opts[i])) return '보관함이 가득 찼다 · 먼저 가방에 놓거나 판매한다'; R.opts=null; if(R.first){ R.paths=[{k:'fight'}]; R.phase='path'; return ''; } next(R); return ''; };
   const skip=R=>{ if(R.phase!=='reward') return false; R.gold+=N.gold.skip; R.opts=null; if(R.first){ R.paths=[{k:'fight'}]; R.phase='path'; return true; } return next(R); };
-  const reroll=R=>{ if(R.phase!=='reward'||R.dice<=0||!R.opts) return false; R.dice--; const k=R.rk; R.opts=offer(R,3,k==='boss'?2:k==='elite'||k==='chest'?1:0,R.first); return true; };
+  const reroll=R=>{ if(R.phase!=='reward'||R.dice<=0||!R.opts) return false; R.dice--; const k=R.rk; R.opts=offer(R,3,k==='boss'?2:k==='elite'||k==='chest'?1:0,R.first); if(k==='elite'&&!R.opts.some(x=>x.t==='t')) R.opts[2]=rollItem(R,1,1); return true; };   /* 다시 뽑아도 엘리트 보상의 석판은 반드시 나온다 */
   const shopReroll=R=>{ if(R.phase!=='shop'||!R.shop) return '지금은 할 수 없다'; const c=N.price.reroll+N.price.rerollUp*(R.srr|0); if(R.gold<c) return '골드가 부족하다'; R.gold-=c; R.srr=(R.srr|0)+1; const U=R.shop.filter(it=>it.k); R.shop=mkShop(R).filter(it=>!it.k).concat(U); return ''; };
   const rerollCost=R=>N.price.reroll+N.price.rerollUp*(R.srr|0);
   const leave=R=>{ if(R.phase!=='shop') return false; jarOut(R); return next(R); };
@@ -1152,17 +1156,19 @@ fist x|권의 극의:aspd=15,atk=20
   const jarPut=(R,p)=>{ if(R.phase!=='shop') return '상점에서만 쓸 수 있다'; if(!Array.isArray(R.jar)) R.jar=[]; if(R.jar.length>=2) return '항아리가 가득 찼다'; const it=p&&(p[0]==='b'?R.bag[p[1]]:R.tray[p[1]]); if(!it||!item(it)) return '넣을 유물이나 석판을 먼저 누른다';
     const a=R.jar[0]; if(a&&(a.t!==it.t||item(a).r!==item(it).r)) return '같은 종류 · 같은 등급만 함께 넣을 수 있다'; if(a&&item(it).r>=4) return '전설 등급은 합칠 수 없다';
     if(p[0]==='b') R.bag[p[1]]=null; else R.tray.splice(p[1],1); R.jar.push(it); clampHp(R); return ''; };
-  const jarOut=R=>{ if(!Array.isArray(R.jar)||!R.jar.length){ R.jar=[]; return false; } for(const it of R.jar) R.tray.push(it); R.jar=[]; return true; };
+  /* 항아리에서 나온 것은 보관함에 넣고, 보관함이 차면 가방의 빈칸에 놓는다(둘 다 차면 보관함이 넘치고 화면이 알린다 · 물건을 잃지 않는다) */
+  const stash=(R,it)=>{ if(R.tray.length<N.tray){ R.tray.push(it); return 't'; } const O=[...openSet(R.open)].find(i=>!R.bag[i]); if(O!=null){ R.bag[O]=it; clampHp(R); return 'b'; } R.tray.push(it); return 'o'; };
+  const jarOut=R=>{ if(!Array.isArray(R.jar)||!R.jar.length){ R.jar=[]; return false; } for(const it of R.jar) stash(R,it); R.jar=[]; return true; };
   const jarRoll=R=>{ if(R.phase!=='shop'||!Array.isArray(R.jar)||!R.jar.length) return '항아리에 먼저 넣는다'; const c=jarCost(R); if(R.gold<c) return '골드가 부족하다';
     const J=R.jar,t=J[0].t,r=item(J[0]).r+(J.length>1?1:0),own=owned(R); let P=Object.values(t==='a'?A:T).filter(x=>x.r===r&&!J.some(j=>j.id===x.id)&&!(t==='a'&&own.has(x.id))); if(!P.length) return '바꿀 것이 없다';
     const fam=calc(R.bag,R.open).fam,d=P[wpick(R,P.map(x=>t==='a'?famW(fam,x.f):1))],out={t,id:d.id}; if(t==='a'){ const p=Math.min(d.mx-1,Math.max.apply(null,J.map(j=>j.p|0))); if(p>0) out.p=p; if(!R.seen.includes(d.id)) R.seen.push(d.id); }
-    R.gold-=c; R.jarN=(R.jarN|0)+1; R.jar=[]; R.tray.push(out); R.jarLast=out; return ''; };
+    R.gold-=c; R.jarN=(R.jarN|0)+1; R.jar=[]; stash(R,out); R.jarLast=out; return ''; };
   /* 가방 옮기기: from · to = ['b',칸] 또는 ['t',보관 번호]. 서로 바꾼다 */
   const move=(R,from,to)=>{ const O=openSet(R.open); const get=p=>p[0]==='b'?R.bag[p[1]]:R.tray[p[1]]||null; const ok=p=>p[0]==='b'?O.has(p[1]):p[1]>=0&&p[1]<N.tray;
-    if(!ok(from)||!ok(to)) return false; const a=get(from),b=get(to); if(!a) return false; if(from[0]===to[0]&&from[1]===to[1]) return false;
+    if(!from||!to||!ok(from)||!ok(to)) return false; const a=get(from),b=get(to); if(!a) return false; if(from[0]===to[0]&&from[1]===to[1]) return false;
     const set=(p,v)=>{ if(p[0]==='b') R.bag[p[1]]=v||null; else { if(v) R.tray[p[1]]=v; else R.tray[p[1]]=null; } };
     set(to,a); set(from,b); R.tray=R.tray.filter(Boolean); clampHp(R); return true; };
-  const sell=(R,p)=>{ const it=p[0]==='b'?R.bag[p[1]]:R.tray[p[1]]; if(!it) return 0; const g=N.sell[item(it).r]; if(p[0]==='b') R.bag[p[1]]=null; else R.tray.splice(p[1],1); R.gold+=g; clampHp(R); return g; };
+  const sell=(R,p)=>{ const it=p&&(p[0]==='b'?R.bag[p[1]]:R.tray[p[1]]); if(!it) return 0; const g=N.sell[item(it).r]; if(p[0]==='b') R.bag[p[1]]=null; else R.tray.splice(p[1],1); R.gold+=g; clampHp(R); return g; };
   /* 가방 코드(4.8.0): 가방에 놓인 것을 글 한 줄로. 「NK1:」 + 칸마다 「종류+번호(~돌린 횟수)(+제단 레벨)」을 점으로 잇는다. 읽을 때는 하나라도 어긋나면 버린다 */
   const bagCode=R=>'NK1:'+R.bag.map(it=>it?it.t+it.id+((it.r|0)?'~'+(it.r&3):'')+((it.p|0)?'+'+(it.p|0):''):'').join('.').replace(/\.+$/,'');
   const bagFrom=code=>{ if(typeof code!=='string') return null; code=code.trim(); if(code.length>1200||code.slice(0,4)!=='NK1:') return null; const P=code.slice(4).split('.'); if(P.length>N.W*N.H) return null;
@@ -1173,6 +1179,7 @@ fist x|권의 극의:aspd=15,atk=20
   const okRun=R=>{ try{ if(R&&typeof R==='object'){ if(!(N.famN>0)) delete R.fams; if(Array.isArray(R.jar)) R.jar=R.jar.filter(it=>it&&(it.t==='a'?!!A[it.id]:!!T[it.id])).slice(0,2); const okI=it=>!it||it.k||(it.t==='a'?!!A[it.id]:it.t==='t'?!!T[it.id]:true); for(const k of ['bag','tray']) if(Array.isArray(R[k])) R[k]=R[k].map(it=>okI(it)?it:null); for(const k of ['opts','shop','lopts']) if(Array.isArray(R[k])) R[k]=R[k].filter(okI); }
     if(R&&typeof R==='object'&&R.v===2&&Array.isArray(R.wup)){ R.wup=R.wup.filter(u=>Array.isArray(u)&&u[0]==='s'); R.wopts=null; if(R.phase==='lvup'){ R.phase=['reward','wup'].includes(R.after)?R.after:'reward'; R.lopts=null; R.after=null; } if(R.phase==='wup'&&!WP[R.wp].up[wupTier(R)]){ R.phase='reward'; } if(R.phase==='reward'&&!R.opts) R.opts=offer(R,3,0); R.v=3; }
       if(R&&typeof R==='object'&&R.v===3&&Array.isArray(R.bag)&&R.bag.length===30){ while(R.bag.length<N.W*N.H) R.bag.push(null); R.open=Math.max(N.open0,R.open|0); }   /* 4.5.0까지의 판(가로 6 × 세로 5): 칸 번호는 그대로이고 위 네 줄을 모두 연다 */
+      if(R&&typeof R==='object'&&Array.isArray(R.bag)){ R.open=Math.max(N.open0,Math.min(N.W*N.H,R.open|0)); if(R.phase==='path'&&!(Array.isArray(R.paths)&&R.paths.length&&R.paths.every(q=>q&&PATHN[q.k]))) R.paths=mkPaths(R); }
       if(R&&R.phase==='pact'&&!(Array.isArray(R.popts)&&R.popts.length&&R.popts.every(k=>PACT[k]))) return false; if(R&&R.pact!=null&&!PACT[R.pact]) return false; if(R&&R.garb!=null&&!GARB[R.garb]) return false;
       if(R&&R.phase==='event'&&!EV[R.ev]) return false; if(!R||typeof R!=='object'||R.v!==3||!WP[R.wp]||!Array.isArray(R.bag)||R.bag.length!==N.W*N.H||!Array.isArray(R.tray)) return false;
       for(const it of R.bag.concat(R.tray)) if(it&&it.t==='a'&&A[it.id]&&it.p>A[it.id].mx-1) it.p=A[it.id].mx-1;   /* v.0.0.4까지의 판: 줄어든 최대 레벨에 맞춘다 */

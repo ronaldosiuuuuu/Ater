@@ -65,10 +65,10 @@
 .nk-c .nk-gl{font:800 clamp(16px,5.2vw,26px)/1 var(--font-body);font-style:normal;color:var(--fc,var(--ink-2))}
 .nk-c.tb .nk-gl{color:var(--gold)}
 .nk-c.tb{background:linear-gradient(160deg,var(--gold-a),var(--bg-3))}
-.nk-lv{position:absolute;right:2px;bottom:1px;padding:0 3px;border-radius:4px;background:var(--shade);font:800 10px/1.4 var(--font-body);font-style:normal;color:var(--ink-2)}
+.nk-lv{position:absolute;right:2px;bottom:1px;padding:0 3px;border-radius:4px;background:var(--shade);font:800 12px/1.2 var(--font-body);font-style:normal;color:var(--ink-2)}
 .nk-lv.up{color:var(--gold-hi)}.nk-lv.off{color:var(--danger)}
 .nk-c.on{outline:2px solid var(--aether);outline-offset:1px;box-shadow:0 0 12px var(--aether-a)}
-.nk-c u{position:absolute;left:2px;top:1px;padding:0 4px;border-radius:5px;font:800 11px/1.5 var(--font-body);text-decoration:none}
+.nk-c u{position:absolute;left:2px;top:1px;padding:0 4px;border-radius:5px;font:800 12px/1.4 var(--font-body);text-decoration:none}
 .nk-c u.p{background:var(--f-venom);color:var(--bg-0)}.nk-c u.m{background:var(--danger);color:var(--bg-0)}
 .nk-tray{display:flex;align-items:center;gap:5px;margin:8px 0 0}
 .nk-tray small{flex:1 1 auto;font-size:var(--t1);color:var(--ink-3)}
@@ -186,7 +186,7 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 
 /* 4.4.0: 유물 최대 레벨 · 강화 제단 · 레벨 업 고르기 */
 .nk-lv.max{color:var(--bg-0);background:var(--gold)}
-.nk-pl{position:absolute;left:2px;top:1px;padding:0 3px;border-radius:4px;background:var(--shade);font:800 10px/1.4 var(--font-body);text-decoration:none;color:var(--aether)}
+.nk-pl{position:absolute;left:2px;top:1px;padding:0 3px;border-radius:4px;background:var(--shade);font:800 12px/1.2 var(--font-body);text-decoration:none;color:var(--aether)}
 .nk-plt{color:var(--aether)}
 .nk-nx.nk-mxl{color:var(--gold)}
 .nk-path.k-altar{border-top-color:var(--gold)}
@@ -259,11 +259,8 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 @media (orientation:landscape) and (max-height:520px){.nk-colB .nk-grid,.nk-colB .nk-tray{max-width:min(100%,calc((100vh - 60px)*1.3))}}
 /* 마우스와 키보드가 있는 기기: 키 안내 · 번호 · 올렸을 때 */
 @media (hover:hover) and (pointer:fine){
-  .nk-b kbd{display:block;position:absolute;left:0;right:0;bottom:7px;font:700 10px var(--font-body);color:var(--ink-3);text-align:center}
+  .nk-b kbd{display:block;position:absolute;left:0;right:0;bottom:7px;font:700 11px var(--font-body);color:var(--ink-2);text-align:center}
   .nk-keys{display:block;margin:0;font-size:var(--t1);color:var(--ink-3)}
-  .nk-colA .nk-opts,.nk-colA .nk-paths{counter-reset:nkk}
-  .nk-colA .nk-opts>button,.nk-colA .nk-paths>button{position:relative;counter-increment:nkk}
-  .nk-colA .nk-opts>button:nth-child(-n+9)::after,.nk-colA .nk-paths>button:nth-child(-n+9)::after{content:counter(nkk);position:absolute;left:5px;top:4px;min-width:16px;padding:0 3px;border:1px solid var(--line-2);border-radius:4px;font:700 10px/14px var(--font-body);color:var(--ink-3);text-align:center}
   .nk-c:hover,.nk-opt:hover,.nk-path:hover,.nk-wp:hover,.nk-up:not(:disabled):hover{border-color:var(--aether)}
   .nk-b{width:64px;height:64px}.nk-b.big{width:80px;height:80px}
   .nk-fb{opacity:.72}.nk-fb:hover{opacity:1}
@@ -282,7 +279,7 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 .nk-fgl .nk-fgl{margin:6px 0 0 6px;padding-left:10px;border-left:2px solid var(--bg-3)}
 .nk-fgl>li{margin-top:8px;padding:6px 8px;background:var(--bg-1);border-left:3px solid var(--bg-3)}
 .nk-fgl>li>b{display:block;font-size:var(--t2);color:var(--ink-1)}
-.nk-fgl>li>b u{margin-left:6px;padding:1px 5px;font-size:var(--t0,11px);text-decoration:none;color:var(--bg-0);background:var(--gold)}
+.nk-fgl>li>b u{margin-left:6px;padding:1px 5px;font-size:12px;text-decoration:none;color:var(--bg-0);background:var(--gold)}
 .nk-fgl>li>small{display:block;margin-top:2px;font-size:var(--t1);line-height:1.5;color:var(--ink-2)}
 .nk-fgl>li.on{border-left-color:var(--gold)}
 .nk-fgl>li.on>b{color:var(--gold)}
@@ -318,9 +315,8 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 .nk-st li .nk-fxs{margin-top:0}
 .nk-fgl small .nk-fxs,.nk-dex small .nk-fxs{margin-top:2px}
 .nk-fgl small .nk-fx b,.nk-dex small .nk-fx b{font-size:var(--t2)}
-.nk-lv{font-size:11px}
+.nk-lv{font-size:12px}
 /* 넓은 화면: 고른 유물의 정보 칸이 가방 밑으로 밀려 안 보이던 것 → 가방 단의 아래에 붙여 둔다 */
-@media (min-width:900px){ .nk-colB .nk-info{position:sticky;bottom:0;z-index:2;box-shadow:0 -6px 0 var(--bg-1)} }
 .nk-opt span.nk-fxs{flex-direction:row;flex:0 0 auto}
 .nk-opt span.nk-fx{gap:5px;flex-direction:row;flex:0 1 auto;min-width:0}
 .nk-opt span.nk-cond{display:block}
@@ -337,7 +333,7 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 
 /* 등급 표시(v.0.0.7): 딱지 · 가방 칸의 ◆ · 카드 테 */
 .nk-gr{display:inline-flex;align-items:center;gap:3px;flex:none;padding:1px 6px;font:800 var(--t1) var(--font-body);font-style:normal;line-height:1.3;color:var(--bg-0);background:var(--rc);border:1px solid var(--rc)}
-.nk-gr i{font-style:normal;font-size:.72em;letter-spacing:-1px}
+.nk-gr i{font-style:normal;font-size:.85em;letter-spacing:-1px}
 .nk-gr.r1{background:transparent;color:var(--rc)}
 .nk-opt small .nk-gr{margin-right:2px}
 .nk-pw{color:var(--ink-2)}
@@ -365,7 +361,7 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 @media (min-width:1100px){.nk-sts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* 석판이 올려 준 단계(v.0.0.8) */
-.nk-tbp{position:absolute;right:2px;top:1px;padding:0 3px;background:var(--shade);font:800 9px/1.4 var(--font-body);text-decoration:none;color:var(--gold-hi)}
+.nk-tbp{position:absolute;right:2px;top:1px;padding:0 3px;background:var(--shade);font:800 12px/1.2 var(--font-body);text-decoration:none;color:var(--gold-hi)}
 .nk-tbp.neg{color:var(--danger)}
 .nk-lvb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:6px 0;padding:6px 8px;border:1px solid var(--line-1);background:var(--bg-2);font-size:var(--t1)}
 .nk-lvb em{font:800 var(--t1) var(--font-body);font-style:normal;color:var(--ink-3)}
@@ -427,15 +423,8 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
   #nkv .nk-top .nk-fl{flex:1 1 0}
   #nkv .nk-res{gap:6px}
   #nkv .nk-auto{flex-wrap:wrap}
-  #nkv .nk-auto>button{flex:1 1 100%}
-  #nkv .nk-auto>small{flex:1 1 100%;text-align:center}
-  #nkv div.nk-info{position:sticky;bottom:0;z-index:2;max-height:46vh;overflow-y:auto;overscroll-behavior:contain;border-color:var(--gold-line);box-shadow:0 -8px 0 var(--bg-1);padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
-  #nkv div.nk-info .nk-act{position:sticky;bottom:-8px;margin:6px -10px -8px;padding:6px 10px;background:var(--bg-2);border-top:1px solid var(--line-1)}
-  #nkv div.nk-info .nk-act button{min-height:44px;flex:1 1 0}
-  #nkv .nk-tbp,#nkv .nk-pl{font-size:10px}
   #nkv .nk-lv{font-size:12px}
 }
-@media (max-width:700px){ #nkv div.nk-info{max-height:36vh} }
 @media (max-width:400px){ #nkv .nk-top .nk-fl small{display:none} }
 .nk-lv{white-space:nowrap}.nk-lv .nk-ov{display:inline}
 
@@ -447,3 +436,246 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 .nk-buyb{display:flex;gap:6px;margin:-2px 0 4px;padding:6px;border:1px solid var(--aether);border-top:0;background:var(--aether-a)}
 .nk-buyb .go{flex:2 1 0;min-height:var(--tap,44px)}.nk-buyb .ghost{flex:1 1 0;min-height:var(--tap,44px)}
 .nk-shact{margin-bottom:10px}
+
+/* ━━ v.0.0.21 읽기 쉬운 화면: 글자 크기(휴대폰 최소 12px) · 줄바꿈은 낱말 단위 · 카드 한 꼴 · 배지 · 큰 버튼 줄 ━━ */
+#abyss,#nkv{--t1:12px;--t2:13px;word-break:keep-all;overflow-wrap:anywhere}
+#abyss .go,#nkv .go{background-color:var(--gold)}
+#nkv .ghost,#abyss .nk-go .ghost{margin:0}
+.nk-sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);white-space:nowrap}
+.nk-h3{color:var(--ink-1);border-left:3px solid var(--gold);padding-left:8px}
+.nk-sub{margin:12px 0 6px;font:800 var(--t2) var(--font-body);color:var(--ink-2)}
+.nk-hint,.nk-guide{color:var(--ink-2)}
+.nk-lore,span.nk-lore{display:block;font-style:normal;color:var(--ink-2)}
+.nk-no{display:block;color:var(--danger);font:700 var(--t1) var(--font-body)}
+.nk-fx b.neg,.nk-lvtab td.neg,.nk-sgl .neg,.nk-lvb .neg{color:var(--danger)}
+.nk-fx i u{color:var(--ink-3)}
+.nk-cost{color:var(--gold)}
+/* 접기 */
+.nk-more{margin:6px 0}
+.nk-more>summary,.nk-hsec>summary,.nk-fgd>summary{min-height:40px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink-1);font:700 var(--t2) var(--font-body)}
+.nk-hsec{margin:6px 0;border:1px solid var(--line-1);background:var(--bg-2);padding:0 10px}
+.nk-hsec>summary small{margin-left:auto;color:var(--ink-3);font-weight:400}
+.nk-hsec[open]>summary{border-bottom:1px solid var(--line-1)}
+/* 큰 버튼 줄: 안내 한 줄 + 큰 버튼. 휴대폰에서는 화면 아래에 붙는다 */
+.nk-act{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.nk-act>button{min-height:44px;width:100%}
+.nk-mainr{grid-template-columns:1fr;position:sticky;bottom:0;z-index:3;margin:10px -2px 0;padding:8px 2px calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg-1);border-top:1px solid var(--line-1)}
+.nk-ah{margin:0;font:700 var(--t2) var(--font-body);color:var(--ink-2)}
+#nkv button:disabled,#abyss button:disabled{cursor:not-allowed}
+#nkv .go:disabled{background:var(--bg-3);color:var(--ink-2);border-color:var(--line-2)}
+/* 키보드 번호 딱지(마우스 기기에서만) */
+.nk-kn,.nk-kk{display:none}
+@media (hover:hover) and (pointer:fine){
+  .nk-kn{display:block;position:absolute;right:6px;top:6px;min-width:18px;padding:0 4px;border:1px solid var(--line-2);font:700 11px/16px var(--font-body);color:var(--ink-2);background:var(--bg-1);text-align:center}
+  .nk-kk{display:inline-block;margin-left:6px;padding:0 4px;border:1px solid var(--line-2);font:700 11px/16px var(--font-body);color:var(--ink-2)}
+  .nk-fb.dim{opacity:.18}
+}
+/* 카드 한 꼴: 아이콘 | 이름 · 등급 · 값 / 딱지 / 효과 / 세트 진행 */
+.nk-opt{position:relative;align-items:flex-start;text-align:left}
+.nk-ob{display:flex;flex-direction:column;gap:5px;flex:1 1 auto;min-width:0}
+.nk-ot{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding-right:22px}
+.nk-ot b{font:800 var(--t3) var(--font-body);color:var(--ink-1)}
+.nk-price{margin-left:auto;display:inline-flex;align-items:center;gap:3px;font:800 var(--t2) var(--font-body);font-style:normal;color:var(--gold)}
+.nk-price.poor{color:var(--danger)}
+.nk-om{display:flex;flex-wrap:wrap;gap:4px;margin:0}
+.nk-od{color:var(--ink-2);font-size:var(--t2)}
+.nk-oset{display:block;font:700 var(--t1) var(--font-body);color:var(--ink-2)}
+.nk-oset.up{color:var(--ok)}
+.nk-oset.bad{color:var(--danger)}
+.nk-opt.on{border-color:var(--aether);box-shadow:inset 0 0 0 2px var(--aether)}
+.nk-opt.on::before{content:'✓';position:absolute;left:6px;top:4px;font:800 var(--t2) var(--font-body);color:var(--aether)}
+.nk-opt.sold{opacity:1;color:var(--ink-3)}
+.nk-opt.sold .nk-fxs,.nk-opt.sold .nk-om,.nk-opt.sold .nk-oset{display:none}
+.nk-opt.off{border-style:dashed}
+.nk-tbx{display:flex;gap:8px;align-items:center}
+.nk-buyb{display:grid;grid-template-columns:2fr 1fr}
+/* 석판 모양 */
+.nk-smap{display:inline-grid;flex:none;gap:1px;padding:2px;background:var(--line-1)}
+.nk-smap.n3{grid-template-columns:repeat(3,18px)}.nk-smap.n5{grid-template-columns:repeat(5,9px)}.nk-smap.n7{grid-template-columns:repeat(7,7px)}.nk-smap.n9,.nk-smap.n11,.nk-smap.n13{grid-template-columns:repeat(9,5px)}
+.nk-smap i{display:block;aspect-ratio:1;background:var(--bg-1);font:800 12px/18px var(--font-body);font-style:normal;text-align:center;color:var(--bg-0)}
+.nk-smap i.o{background:var(--gold)}.nk-smap i.p{background:var(--ok)}.nk-smap i.m{background:var(--danger)}
+/* 가방 칸 배지 */
+.nk-cap{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:4px 0 6px}
+.nk-cap b{color:var(--ink-1);font-size:var(--t2)}.nk-cap small{color:var(--ink-3);font-size:var(--t1)}
+.nk-c{overflow:hidden}
+.nk-c .nk-lv{right:1px;bottom:1px;padding:0 2px;font-size:12px;line-height:1.1;color:var(--ink-1)}
+.nk-c .nk-lv.max{color:var(--gold-hi)}
+.nk-c .nk-tbp{right:1px;top:1px;padding:0 2px;font-size:12px;line-height:1.1}
+.nk-c .nk-tbp.neg{color:var(--danger)}
+.nk-c .nk-tbp.ovf,.nk-c .nk-pl.ovf{background:var(--danger);color:var(--bg-0)}
+.nk-c .nk-pl{left:1px;top:1px;padding:0 2px;font-size:12px;line-height:1.1}
+.nk-off{position:absolute;left:0;right:0;bottom:0;padding:1px 0;background:var(--danger);color:var(--bg-0);font:800 12px/1.1 var(--font-body);font-style:normal;text-align:center}
+.nk-c.dead .nk-gl{opacity:.45}
+.nk-c.has::after{display:none}
+.nk-c.src{box-shadow:inset 0 0 0 2px var(--gold)}
+.nk-c.alt{box-shadow:inset 0 0 0 2px var(--gold)}
+.nk-c.altx .nk-gl{opacity:.6}
+.nk-c.rv{box-shadow:inset 0 0 0 2px var(--ok)}.nk-c.rvm{box-shadow:inset 0 0 0 2px var(--danger)}
+.nk-grid.pv .nk-c:not(.rv):not(.on){opacity:.6}
+.nk-c.on{transform:none;outline:3px solid var(--aether);outline-offset:-3px}
+.nk-c.tr.ovr{border-color:var(--danger);border-style:dashed}
+.nk-tray.wide{flex-wrap:wrap}
+.nk-trw{display:block;margin-top:2px;color:var(--warn);font-weight:700}.nk-trw.bad{color:var(--danger)}
+.nk-legs{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px}
+.nk-legs>span{display:inline-flex;align-items:center;gap:4px;color:var(--ink-2);font-size:var(--t1)}
+.nk-legs i{position:static;display:inline-block;font-style:normal}
+.nk-legs .nk-off{position:static;padding:0 3px}
+.nk-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.nk-auto>button{width:100%;margin:0;min-height:44px}
+/* 계열 칩 */
+.nk-famc{display:flex;flex-wrap:wrap;gap:6px}
+.nk-fam{min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--ink-2)}
+.nk-fam b{font:700 var(--t2) var(--font-body);color:var(--ink-1)}.nk-fam b i{font-style:normal;margin-right:3px}
+.nk-fam em{font:800 var(--t2) var(--font-body);font-style:normal;color:var(--ink-1)}.nk-fam em small{color:var(--ink-3);font-weight:400}
+.nk-fam.lit{border-color:var(--fc,var(--gold));box-shadow:inset 0 0 0 1px var(--fc,var(--gold))}
+.nk-fam.near em{color:var(--ok)}
+.nk-fam.on{background:var(--bg-3)}
+.nk-seth{display:flex;align-items:center;gap:8px;margin-bottom:6px}.nk-seth b{color:var(--ink-1)}.nk-seth .nk-ix{margin-left:auto}
+.nk-setv{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.nk-setv>li{display:flex;gap:8px;align-items:flex-start;color:var(--ink-3)}
+.nk-setv>li>em{flex:none;min-width:26px;padding:1px 4px;border:1px solid var(--line-2);font:800 var(--t2) var(--font-body);font-style:normal;text-align:center;color:var(--ink-3)}
+.nk-setv>li.on>em{background:var(--fc,var(--gold));border-color:var(--fc,var(--gold));color:var(--bg-0)}
+.nk-setv>li.on{color:var(--ink-1)}
+.nk-setv>li.nx>em{border-color:var(--ok);color:var(--ok)}
+.nk-setv>li small{display:block;color:var(--ok);font-weight:700}
+.nk-setv>li:not(.on):not(.nx) .nk-fx b{color:var(--ink-2)}
+.nk-setx{margin:4px 0 0;padding:4px 6px;border:1px solid var(--line-2);color:var(--ink-2);font-size:var(--t2)}
+.nk-setx b{margin-right:6px;color:var(--gold)}
+.nk-setl p:not(.on) .nk-fx{opacity:1}
+/* 고른 물건의 정보 */
+.nk-info{position:relative;margin:10px 0;padding:8px 10px;border:2px solid var(--aether-line);background:var(--bg-2)}
+.nk-info.dead{border-color:var(--danger)}
+.nk-in{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding-right:44px}
+.nk-in>b{font:800 var(--t3) var(--font-body)}
+.nk-in .nk-ix{position:absolute;right:4px;top:4px}
+.nk-why{margin:6px 0;padding:4px 6px;background:var(--bg-1);border-left:3px solid var(--danger);color:var(--ink-1);font-size:var(--t2)}
+.nk-why b{margin-right:6px;color:var(--danger)}
+.nk-ifx{margin:6px 0}
+.nk-ia{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px;margin-top:8px}
+.nk-ia>button{min-height:44px;margin:0}
+.nk-sell.arm,.ghost.arm,.nk-wp.arm{border-color:var(--danger);color:var(--danger);box-shadow:inset 0 0 0 2px var(--danger)}
+.nk-mxn{display:block;margin-top:4px;color:var(--gold);font-size:var(--t1)}
+.nk-lvtab{width:100%;border-collapse:collapse;font-size:var(--t2)}
+.nk-lvtab th,.nk-lvtab td{padding:3px 4px;border-bottom:1px solid var(--line-1);text-align:right;color:var(--ink-1)}
+.nk-lvtab th[scope=row]{text-align:left;font-weight:400;color:var(--ink-2)}
+.nk-lvtab thead th{color:var(--ink-3);font-weight:700}
+.nk-lvtab td.nx{color:var(--ok)}.nk-lvtab td.mx{color:var(--gold)}
+.nk-lvb{display:flex;flex-wrap:wrap;gap:4px 8px;margin:6px 0;font-size:var(--t2);color:var(--ink-2)}
+.nk-lvb .pl{color:var(--aether)}.nk-lvb .tb{color:var(--gold)}
+@media (max-width:899px){
+  #nkv .nk-colB .nk-info{position:sticky;bottom:0;z-index:4;max-height:60vh;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 -6px 0 var(--bg-1)}
+  #nkv .nk-info.cmp .nk-ia{position:static}
+}
+@media (min-width:900px),(orientation:landscape) and (min-width:640px){
+  #nkv .nk-colA>.nk-info{position:sticky;top:0;z-index:4;box-shadow:0 6px 0 var(--bg-1)}
+  #nkv .nk-mainr{position:sticky}
+}
+/* 경로 카드 */
+.nk-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.nk-path{position:relative}
+.nk-path.pi{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;min-height:64px}
+.nk-path.pi .nk-pi{grid-row:1/3;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line-2);color:var(--ink-1)}
+.nk-path.pi>b{font:800 var(--t3) var(--font-body)}.nk-path.pi>small{color:var(--ink-2)}
+.nk-path.off{opacity:.55;border-style:dashed}
+.nk-path:disabled{opacity:.55}
+.nk-path .nk-no{grid-column:2}
+.nk-warn.bad{border-color:var(--danger);color:var(--ink-1)}
+@media (max-width:400px){ .nk-wups,.nk-evs,.nk-rests,.nk-paths{grid-template-columns:1fr} }
+/* 상단 */
+.nk-hud2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nk-hud2 .nk-map{flex:1 1 160px}.nk-hud2 .nk-xpr{flex:1 1 140px}
+.nk-hb{display:inline-flex;align-items:center;gap:4px}
+.nk-top .nk-hp.low{box-shadow:inset 0 0 0 2px var(--danger)}
+/* 상점 */
+.nk-utils{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.nk-jaro{margin:6px 0 0;color:var(--gold);font-weight:700}
+.nk-jarc.empty{color:var(--ink-3)}
+/* 스테이터스 · 도감 · 도움말 */
+.nk-shh2{position:sticky;top:0;z-index:3;background:var(--bg-1)}
+.nk-sgh{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.nk-sgh>span{display:flex;flex-direction:column;padding:8px;border:1px solid var(--line-2);background:var(--bg-2)}
+.nk-sgh small{color:var(--ink-2)}.nk-sgh b{font:800 var(--t6) var(--font-display);color:var(--ink-1)}.nk-sgh em{font-style:normal;color:var(--ink-3);font-size:var(--t1)}
+.nk-sgl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));column-gap:16px}
+.nk-sgl>div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line-1)}
+.nk-sgl dt{color:var(--ink-2)}.nk-sgl dt small{display:block;color:var(--ink-3)}
+.nk-sgl dd{margin:0;font-weight:800;color:var(--ink-1);text-align:right}
+.nk-fgline{color:var(--ink-1)}
+.nk-wul{margin:0;padding-left:18px;color:var(--ink-2)}
+.nk-help{margin:6px 0}.nk-help dt{margin-top:8px;font-weight:800;color:var(--ink-1)}.nk-help dd{margin:2px 0 0;color:var(--ink-2);line-height:1.55}
+.nk-dex li.un{opacity:1;color:var(--ink-3)}
+.nk-fgl>li.off{opacity:1;color:var(--ink-3)}
+/* 끝 화면 */
+.nk-rec{margin:8px 0;padding:6px 10px;border:2px solid var(--gold);color:var(--gold);font-weight:800;text-align:center}
+.nk-pay{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nk-pay>span{display:flex;align-items:center;gap:6px;padding:8px;border:1px solid var(--line-2);background:var(--bg-2)}
+.nk-pay b{font:800 var(--t5) var(--font-display);color:var(--ink-1)}.nk-pay small{color:var(--ink-2)}
+.nk-goal{margin:6px 0;color:var(--ink-2)}
+.nk-endsets{display:flex;flex-wrap:wrap;gap:4px}
+/* 첫 화면 */
+.nk-wp.on::after{content:'✓';position:absolute;right:6px;top:4px;color:var(--aether);font-weight:800}
+.nk-wp{position:relative}
+#abyss .nk-wp:not(.on):not(.lock)>small:nth-of-type(2){display:none}
+.nk-sth{display:flex;align-items:center;gap:8px}.nk-sth em{font-style:normal;color:var(--ink-2)}
+.nk-stpm{margin-left:auto;display:flex;gap:6px}
+.nk-stpm button{min-width:44px;min-height:44px;margin:0;width:auto}
+.nk-stv{margin:4px 0;color:var(--ink-2);font-size:var(--t2)}.nk-stv b{color:var(--ink-1)}
+.nk-stn{margin:4px 0;color:var(--ink-2);font-size:var(--t2)}.nk-stn em{margin-right:6px;padding:0 4px;border:1px solid var(--gold);font-style:normal;color:var(--gold)}
+.nk-stp.has{border-color:var(--gold)}
+.nk-stph{flex:1 1 100%;margin:0;color:var(--gold);font-weight:700}
+.nk-recap{display:grid;grid-template-columns:1fr;gap:6px}.nk-recap>span{color:var(--ink-2);text-align:center}
+@media (max-width:380px){ #abyss .nk-sum{grid-template-columns:repeat(4,minmax(0,1fr))} }
+@media (max-width:300px){ .nk-wps,.nk-garbs{grid-template-columns:1fr} }
+/* 도트 그림은 정수 배율로만 */
+.nk-spr,.nk-rel,.nk-hero{image-rendering:pixelated}
+.nk-spr.sm{width:16px;height:16px}.nk-spr.wp{width:32px;height:32px}
+.nk-gl .nk-rel{width:32px;height:32px}
+.nk-in .nk-rel,.nk-opt .nk-rel{width:32px;height:32px}
+.nk-dex .nk-rel,.nk-jarc .nk-rel,.nk-labi .nk-rel{width:32px;height:32px}
+.nk-hero{width:224px;max-width:none}
+@media (min-width:480px){ .nk-hero{width:448px} }
+@media (min-width:900px){ .nk-hero{width:672px} }
+/* 알림은 한 판 화면의 위 띠 아래에 */
+body.nk-open #toast{top:calc(64px + env(safe-area-inset-top,0px))}
+body.nk-open.nk-fight #toast{top:calc(80px + env(safe-area-inset-top,0px))}
+body.nk-open.nk-fight.nk-bossf #toast{top:calc(118px + env(safe-area-inset-top,0px))}
+/* ── 전투 HUD ── */
+.nk-fh .nk-hp{height:22px}
+.nk-fh .nk-hp b{font-size:var(--t2)}
+.nk-hp s{position:absolute;left:0;top:0;bottom:0;background:var(--ink-1);opacity:.55;transition:width var(--d-slow) var(--d-mid)}
+.nk-hp.low{box-shadow:inset 0 0 0 2px var(--danger);animation:nkLow .8s steps(2) infinite}
+@keyframes nkLow{50%{box-shadow:inset 0 0 0 2px var(--ink-1)}}
+#nk-wv{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}
+.nk-mut{flex:none;font:700 var(--t1) var(--font-body);color:var(--f-life);border:1px solid currentColor;padding:0 6px;white-space:nowrap}
+.nk-mut[hidden]{display:none}
+.nk-fh .tb-ic{width:44px;height:44px}
+.nk-bossb span{position:relative;height:12px}
+.nk-bossb span::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--bg-0)}
+.nk-bossb.rage i{background:linear-gradient(90deg,var(--danger),var(--gold))}
+.nk-bossb small{display:block;height:14px;font:700 var(--t1) var(--font-body);color:var(--ink-1);text-shadow:0 1px 0 var(--shade)}
+.nk-dg i{height:10px}
+.nk-fb{transition:opacity var(--d-mid)}
+@media (orientation:landscape) and (max-height:430px){
+  .nk-bossb{top:calc(6px + env(safe-area-inset-top,0px));left:auto;right:12px;transform:none;width:min(36%,300px)}
+  body.nk-bossf #nkv .nk-fh{padding-right:calc(min(36%,300px) + 20px)}
+}
+body.rm .nk-hp s,body.rm .nk-fb{transition:none}
+body.rm .nk-hp.low{animation:none}
+/* 휴대폰 최소 글자 · 누르는 곳 40px 이상 · 꺼진 버튼의 글자 대비 */
+#nkv small,#abyss small{font-size:max(12px,.9em)}
+#nkv .nk-gr i{font-size:12px}
+#nkv button.nk-fam{min-height:40px}
+#nkv .nk-ix{min-width:40px;min-height:40px}
+#nkv .nk-top .tb-ic.nk-hb,#nkv .nk-hud2 .nk-hb{min-height:44px;min-width:44px}
+#nkv .nk-lv.max{color:var(--gold-hi);background:var(--shade)}
+#nkv .go:disabled,#nkv .ghost:disabled{opacity:1;color:var(--ink-2)}
+#nkv .go:disabled{background:var(--bg-3)}
+.nk-setx{color:var(--ink-1)}
+.nk-setl p.nk-setx{color:var(--ink-1)}
+#abyss .ghost:disabled{opacity:1;color:var(--ink-2)}
+.nk-opt span.nk-ot,.nk-opt span.nk-om{flex-direction:row;flex-wrap:wrap;flex:0 0 auto}
+.nk-opt span.nk-ob{gap:5px}
+.nk-opt span.nk-fxs{flex-wrap:wrap}
+.nk-opt span.nk-tbx{flex-direction:row;align-items:center}
+.nk-opt span.nk-oset,.nk-opt span.nk-od,.nk-opt span.nk-no{display:block;flex:0 0 auto}
+.nk-opt span.nk-price{flex:none;flex-direction:row}
+.nk-opt span.nk-smap{display:inline-grid;flex:none}
