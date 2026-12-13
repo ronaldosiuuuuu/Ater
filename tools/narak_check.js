@@ -123,5 +123,8 @@ ok(!nan,'셈에 숫자가 아닌 값');
     const G=NK.sim.make(R,[14,10]); ok(G.X[f]===1,'여섯 개면 고유 효과가 켜진다 '+f); let bad=0;
     for(let i=0;i<60*25&&!G.done;i++){ const inp=NK.sim.bot(G); inp.dash=i%70===0; inp.skill=true; NK.sim.step(G,1/60,inp); if(!Number.isFinite(G.p.hp)||!Number.isFinite(G.p.max)||G.mobs.some(m=>!Number.isFinite(m.hp)||!Number.isFinite(m.x))){ bad=1; break; } } ok(!bad&&G.dealt>0,'고유 효과를 켜고 싸우기 '+f); }
   const R=NK.newRun({},'sword',5); R.floor=9; R.hp=100; R.room={k:'fight',seed:3}; R.phase='fight'; ok(Object.keys(NK.sim.make(R,[14,10]).X).length===0,'세트가 없으면 고유 효과도 없다'); }
+/* 전용 이펙트(v.0.0.19): 셈이 보내는 이름마다 그림 쪽에 칸이 있다 */
+{ const fs=require('fs'),sim=fs.readFileSync(__dirname+'/../game/narak-sim.js','utf8'),fx=fs.readFileSync(__dirname+'/../ui/screens/narak-fx.js','utf8'),names=new Set(); let m; const re=/\['sfx','([a-z0-9]+)'/g; while((m=re.exec(sim))) names.add(m[1]); for(const q of sim.match(/,'([a-z0-9]+)'\);/g)||[]){ const n=q.slice(2,-3); if(fx.includes("case '"+n+"':")) names.add(n); }
+  ok(names.size>=35,'전용 이펙트 이름 '+names.size); for(const n of names) ok(fx.includes("case '"+n+"':"),'이펙트 그림 '+n); }
 console.log('나락 점검: 유물 '+A.length+' · 석판 '+T.length+' · 자동 '+runs+'판 도달 층 ['+reach.join(' ')+'] · 사건 '+evs+' · 레벨 업 '+lvs+' · 제단 '+alts+' · 제련 '+fgs+' · 걸음 '+steps+(bad?' · 실패 '+bad:' · 통과'));
 process.exit(bad?1:0);
