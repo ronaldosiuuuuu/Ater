@@ -55,6 +55,9 @@ for(const f in NK.SET) for(const [n] of NK.SET[f]) ok(NK.descSet(f,n).length>0,'
   const R=NK.newRun({},'sword',3); R.floor=3; R.phase='rest'; R.hp=10; ok(NK.rest(R,'heal')&&R.phase==='forge','3층을 지나면 모루'); ok(!NK.forge(R,9)&&NK.forge(R,1)&&R.fg==='1'&&R.phase==='path','제련하면 길로'); ok(NK.wpName(R)===NK.FG.sword[1].n,'제련한 무기 이름');
   R.floor=13; NK.next(R); ok(R.phase==='forge'&&NK.forge(R,0)&&R.phase==='forge'&&NK.forge(R,1)&&R.fg==='101'&&R.phase==='path','놓친 모루는 이어서 나온다'); NK.next(R); ok(R.phase==='path','제련을 다 하면 모루가 더 나오지 않는다');
   const O=JSON.parse(JSON.stringify(NK.newRun({},'bow',4))); delete O.fg; O.wlv=4; O.phase='shop'; O.shop=[{k:'forge'},{k:'potion'}]; ok(NK.okRun(O)&&O.fg===''&&O.wlv==null&&O.shop.length===1,'옛 제련 단계가 든 판을 읽는다'); O.fg='9'; ok(!NK.okRun(O),'없는 제련 길은 버린다'); }
+/* 초과 레벨(v.0.0.15): 최대 레벨을 넘긴 단계는 ov에 남고 적용 레벨은 최대에서 멈춘다 */
+{ const R=NK.newRun({},'sword',3); const a=A.find(x=>x.mx>=3&&!x.cond&&!x.u); R.bag.fill(null); R.bag[0]={t:'a',id:a.id,p:a.mx-1}; R.bag[1]={t:'t',id:'t6'}; const st=NK.stats(R),c=NK.calc(R.bag,R.open);
+  ok(c.tb[0]>0&&c.ov[0]===c.tb[0]&&c.lv[0]===a.mx&&st.ov[0]===c.ov[0],'초과 단계 셈 '+c.tb[0]+' '+c.ov[0]); R.bag[0].p=0; ok(NK.calc(R.bag,R.open).ov[0]===Math.max(0,1+c.tb[0]-a.mx),'넘지 않으면 초과 없음'); }
 /* 자동 조작으로 여러 판 */
 { const Rc=NK.newRun({},'sword',3); Rc.bag[0]={t:'a',id:'k1',p:1}; Rc.bag[7]={t:'t',id:'t1',r:1}; Rc.bag[41]={t:'a',id:'b23'}; const c=NK.bagCode(Rc),B=NK.bagFrom(c);
   ok(B&&JSON.stringify(B)===JSON.stringify(Rc.bag),'가방 코드는 다시 읽으면 같아야 한다'); ok(NK.bagFrom('NK1:')&&!NK.bagFrom('NK1:azz9')&&!NK.bagFrom('NK1:ak1~1')&&!NK.bagFrom('NK1:ak1+9')&&!NK.bagFrom('x')&&!NK.bagFrom('NK1:'+'.'.repeat(60)),'어긋난 가방 코드는 버린다'); }

@@ -675,17 +675,17 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
   const condOk=(c,i,bag,open)=>{ if(!c) return true; const x=i%N.W,y=Math.floor(i/N.W),yb=lastRow(open);
     if(c==='top') return y===0; if(c==='bottom') return y===yb; if(c==='edge') return x===0||x===N.W-1; if(c==='inner') return x>0&&x<N.W-1&&y>0&&y<yb; if(c==='corner') return (x===0||x===N.W-1)&&(y===0||y===yb);
     if(c==='lone') return !O4.some(p=>{ const xx=x+p[0],yy=y+p[1]; if(xx<0||yy<0||xx>=N.W||yy>=N.H) return false; const b=bag[yy*N.W+xx]; return b&&b.t==='a'; }); return true; };
-  const calc=(bag,open)=>{ const lv=new Array(N.W*N.H).fill(0),tbv=new Array(N.W*N.H).fill(0),tbe=new Array(N.W*N.H).fill(0),O=openSet(open);
+  const calc=(bag,open)=>{ const lv=new Array(N.W*N.H).fill(0),tbv=new Array(N.W*N.H).fill(0),tbe=new Array(N.W*N.H).fill(0),ov=new Array(N.W*N.H).fill(0),O=openSet(open);
     for(let i=0;i<bag.length;i++){ const it=bag[i]; if(it&&it.t==='a'&&O.has(i)) lv[i]=1+(it.p|0); }
     for(let i=0;i<bag.length;i++){ const it=bag[i]; if(!it||it.t!=='t'||!O.has(i)) continue; const r=reach(bag,open,i); if(!r.on) continue;
       for(const [j,v] of r.L){ const b=bag[j]; if(b&&b.t==='a'&&(!r.fam||A[b.id].f===r.fam)){ lv[j]+=v; tbv[j]+=v; } else if(!b&&O.has(j)) tbe[j]+=v; } }
     const S={},fam={},sets=[],dup=new Set(),best={}; const addS=(k,v)=>{ S[k]=(S[k]||0)+v; };
-    for(let i=0;i<bag.length;i++){ const it=bag[i]; if(!it||it.t!=='a'||!O.has(i)) continue; const a=A[it.id]; lv[i]=Math.max(0,Math.min(a.mx,lv[i])); if(a.cond&&!condOk(a.cond,i,bag,open)) lv[i]=0;
+    for(let i=0;i<bag.length;i++){ const it=bag[i]; if(!it||it.t!=='a'||!O.has(i)) continue; const a=A[it.id]; ov[i]=Math.max(0,lv[i]-a.mx); lv[i]=Math.max(0,Math.min(a.mx,lv[i])); if(a.cond&&!condOk(a.cond,i,bag,open)) lv[i]=0;
       if(a.u&&lv[i]>0){ const b=best[it.id]; if(b==null) best[it.id]=i; else if(lv[i]>lv[b]){ dup.add(b); best[it.id]=i; } else dup.add(i); } }
     for(let i=0;i<bag.length;i++){ const it=bag[i]; if(!it||it.t!=='a'||!O.has(i)) continue; const a=A[it.id]; if(dup.has(i)) lv[i]=0; if(lv[i]<=0) continue;
       fam[a.f]=(fam[a.f]||0)+1; for(const k in a.e) addS(k,valOf(a,k,lv[i])); }
     for(const f in fam) for(const [n,e] of SET[f]) if(fam[f]>=n){ sets.push([f,n]); for(const k in e) addS(k,e[k]); }
-    return {lv,S,fam,sets,dup,tb:tbv,te:tbe}; };   /* te = 빈칸에 닿아 있는 석판 단계(v.0.0.11 · 놓으면 받을 단계를 미리 보여 준다) */
+    return {lv,S,fam,sets,dup,tb:tbv,te:tbe,ov}; };   /* ov = 최대 레벨을 넘겨 버려지는 단계(v.0.0.15 · 화면이 「초과」로 보여 준다)   /* te = 빈칸에 닿아 있는 석판 단계(v.0.0.11 · 놓으면 받을 단계를 미리 보여 준다) */
   const valOf=(a,k,lv)=>{ const v=a.e[k][0]+a.e[k][1]*(Math.max(1,lv)-1); return v; };
   const fmt=(k,v)=>{ const s=ST[k],d=s[2]||0; let x=d?Math.round(v*10)/10:s[1]==='개'||s[1]==='회'||s[1]==='명'?Math.floor(v+1e-9):Math.round(v),nm=s[0]; if(x<0&&/ 감소$/.test(nm)){ nm=nm.replace(/ 감소$/,' 증가'); x=-x; } return nm+' '+(x>=0?'+':'')+x+s[1]; };
   const descA=(id,lv)=>{ const a=A[id]; return (a.cond?ACOND[a.cond]+'. ':'')+Object.keys(a.e).map(k=>fmt(k,valOf(a,k,lv))).join(' · '); };
@@ -802,7 +802,7 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
     for(const nd of fgPath(R.wp,R.fg)) for(const k in nd.e) if(!k.startsWith('f_')) add(k,nd.e[k]);
     const max=Math.max(20,Math.round((N.hp+(m.hp||0)+(R.bhp|0)+(S.hp||0))*(1+(S.hpp||0)/100)));
     S.def=Math.max(-50,Math.min(75,S.def||0)); S.dodge=Math.min(50,S.dodge||0); S.crit=Math.min(100,S.crit||0); S.price=Math.min(60,S.price||0);
-    return {S,max,lv:c.lv,fam:c.fam,sets:c.sets,dup:c.dup,tb:c.tb,te:c.te}; };
+    return {S,max,lv:c.lv,fam:c.fam,sets:c.sets,dup:c.dup,tb:c.tb,te:c.te,ov:c.ov}; };
   /* 고른 특성 하나 → [이름, 설명, 효과]. u = ['s',특성 단계,번호] */
   /* 무기 특성(v.0.0.13 리워크): 제련한 형태마다 다른 특성이 나온다. 첫 특성은 1단계 형태(셋 가운데 하나) · 둘째는 2단계 형태 · 셋째는 3단계 형태(둘 + 무기마다의 극의 하나)에 따라 정해진다.
      줄의 꼴: 무기 제련길|이름:능력치=값,…|… (제련길 x = 극의). 설명 글은 수치에서 만든다(wtDesc). 고른 것은 판의 R.wup에 ['w',제련길,번호]로 남는다(옛 판의 ['s',단계,번호]는 WP.up에서 그대로 읽는다) */

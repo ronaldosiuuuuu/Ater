@@ -77,10 +77,10 @@
   const gl=it=>it&&it.t==='a'&&NR.K[it.id]&&NR.T[NR.K[it.id][0]]?raw('<canvas class="nk-rel" width="16" height="16" data-rel="'+it.id+'" aria-hidden="true"></canvas>'):UI.nkfx?raw(UI.nkfx.icon(it)):it.t==='a'?NK.FAM[NK.item(it).f][2]:'▦';
   const cellHtml=(i,st,O,RE,RA)=>{ const it=R.bag[i],open=O.has(i),d=NK.item(it),on=sel&&sel[0]==='b'&&sel[1]===i,re=RE?RE.get(i):null;
     let inner=''; if(!open) inner=h`<i class="nk-lk">${ic('lock')}</i>`;
-    else if(it&&it.t==='a'){ const lv=st.lv[i],mx=d.mx; inner=h`<i class="nk-gl">${gl(it)}</i>${it.p?h`<s class="nk-pl">${'+'+it.p}</s>`:''}${st.tb&&st.tb[i]?h`<s class="${'nk-tbp'+(st.tb[i]<0?' neg':'')}">${'석판 '+(st.tb[i]>0?'+':'')+st.tb[i]}</s>`:''}<em class="${'nk-lv'+(lv<=0?' off':lv>=mx?' max':lv>1?' up':'')}">${lv<=0?(st.dup&&st.dup.has(i)?'중복':d.cond&&!NK.condOk(d.cond,i,R.bag,R.open)?'자리':'비활성'):'Lv.'+lv+(lv>=mx&&mx>1?'★':'')}</em>`; }
+    else if(it&&it.t==='a'){ const lv=st.lv[i],mx=d.mx; inner=h`<i class="nk-gl">${gl(it)}</i>${it.p?h`<s class="nk-pl">${'+'+it.p}</s>`:''}${st.tb&&st.tb[i]?h`<s class="${'nk-tbp'+(st.tb[i]<0?' neg':'')}">${'석판 '+(st.tb[i]>0?'+':'')+st.tb[i]}</s>`:''}<em class="${'nk-lv'+(lv<=0?' off':lv>=mx?' max':lv>1?' up':'')}">${lv<=0?(st.dup&&st.dup.has(i)?'중복':d.cond&&!NK.condOk(d.cond,i,R.bag,R.open)?'자리':'비활성'):(st.ov&&st.ov[i]?'':'Lv.')+lv+(lv>=mx&&mx>1?'★':'')}${lv>0&&st.ov&&st.ov[i]?h`<span class="nk-ov">${'+'+st.ov[i]}</span>`:''}</em>`; }
     else if(!it&&st.te&&st.te[i]&&re==null) inner=h`<s class="${'nk-tbe'+(st.te[i]<0?' neg':'')}">${(st.te[i]>0?'+':'')+st.te[i]}</s>`;
     else if(it){ const r=NK.reach(R.bag,R.open,i); inner=h`<i class="nk-gl">${gl(it)}</i><em class="${'nk-lv'+(r.on?'':' off')}">${r.on?'석판':'비활성'}</em>`; }
-    const lab=!open?'잠긴 칸':it?d.n+(it.t==='a'?' · 레벨 '+st.lv[i]+' / 최대 '+d.mx:''):'빈칸'+(st.te&&st.te[i]?' · 석판 '+(st.te[i]>0?'+':'')+st.te[i]:'');
+    const lab=!open?'잠긴 칸':it?d.n+(it.t==='a'?' · 레벨 '+st.lv[i]+' / 최대 '+d.mx+(st.ov&&st.ov[i]?' · 초과 '+st.ov[i]:''):''):'빈칸'+(st.te&&st.te[i]?' · 석판 '+(st.te[i]>0?'+':'')+st.te[i]:'');
     return h`<button type="button" class="${'nk-c'+(open?'':' lock')+(it?' has r'+d.r:'')+(it&&it.t==='t'?' tb':'')+(on?' on':'')+(RA&&RA.has(i)?(RA.get(i)>0?' rz':' rzm'):'')}" data-nk="cell" data-i="${i}"${it&&it.t==='a'?raw(' data-f="'+d.f+'"'):''}${open?'':raw(' disabled')} aria-label="${lab}">${inner}${re!=null?h`<u class="${re>0?'p':'m'}">${(re>0?'+':'')+re}</u>`:''}</button>`; };
   const board=()=>{ const st=NK.stats(R),O=NK.openSet(R.open); let RE=null;
     const s=sel&&(sel[0]==='b'?R.bag[sel[1]]:R.tray[sel[1]]);
@@ -190,7 +190,7 @@
       <li><b>의상</b> 첫 화면에서 의상을 고르면 작은 능력이 하나 붙는다. 더 깊이 내려가거나 완주하면 새 의상이 열린다.</li>
       <li><b>계약</b> 내려가기 전에 계약 셋 가운데 하나를 맺을 수 있다. 효과는 그 판 내내 이어지고, 얻는 것과 잃는 것이 함께 있는 계약도 있다. 맺지 않아도 된다.</li>
       <li><b>등급</b> 유물과 석판은 일반(◆) · 희귀(◆◆) · 영웅(◆◆◆) · 전설(◆◆◆◆) 네 등급이다. 등급이 높을수록 「위력」이 높고, 등급끼리는 위력 구간이 겹치지 않는다(유물: 일반 60~120 · 희귀 130~200 · 영웅 220~310 · 전설 390 이상). 깊은 구역일수록 높은 등급이 자주 나온다.</li>
-      <li><b>석판</b> 석판은 가방 칸을 하나 차지하고 그 자체로는 효과가 없다. 석판마다 정해진 방향의 칸에 놓인 유물의 레벨을 올려 준다. 여러 석판이 같은 유물을 가리키면 더해지고, 유물마다 정해진 최대 레벨까지만 오른다(가방 칸에 ★로 뜬다). 강한 석판은 일부 칸의 레벨을 내리기도 한다. 레벨이 0이 된 유물은 「비활성」이 되어 효과가 없고 세트 개수에도 들지 않는다. 조건이 붙은 석판은 조건이 맞지 않으면 「비활성」으로 뜬다. 가방에 놓인 석판을 누르면 건드리는 칸에 +숫자 · -숫자가 보인다.</li>
+      <li><b>석판</b> 석판은 가방 칸을 하나 차지하고 그 자체로는 효과가 없다. 석판마다 정해진 방향의 칸에 놓인 유물의 레벨을 올려 준다. 여러 석판이 같은 유물을 가리키면 더해지고, 유물마다 정해진 최대 레벨까지만 오른다(가방 칸에 ★로 뜬다). 최대 레벨을 넘겨 버려지는 단계는 레벨 옆에 빨간 +숫자로 뜬다. 강한 석판은 일부 칸의 레벨을 내리기도 한다. 레벨이 0이 된 유물은 「비활성」이 되어 효과가 없고 세트 개수에도 들지 않는다. 조건이 붙은 석판은 조건이 맞지 않으면 「비활성」으로 뜬다. 가방에 놓인 석판을 누르면 건드리는 칸에 +숫자 · -숫자가 보인다.</li>
       <li><b>세트 효과</b> 같은 계열 유물을 가방에 2 · 4 · 6 · 8 · 10 · 12개 놓으면 세트 효과가 발동한다. 단계는 겹쳐서 모두 적용된다. 비활성 유물과 보관함의 유물은 세지 않는다.</li>
       <li><b>무기 강화</b> 2 · 4 · 6번째 보스를 처치하면 무기 특성 셋 가운데 하나를 고른다. 구역 1 · 2 · 3에서는 모루를 한 번씩 만나 무기를 새 형태로 제련한다. 1단계에서 고른 형태에 따라 2단계가, 2단계에 따라 3단계가 정해지고, 제련할 때마다 기본 공격 피해가 오르며 형태마다 다른 능력이 붙는다. 무기마다 21종이 있다.</li>
       <li><b>전투</b> 공격은 가장 가까운 적에게 자동으로 나간다. 적이 공격하기 전에 붉은 경고 범위가 먼저 표시된다. 대시 중에는 피해를 받지 않는다. 적의 몸에 닿는 것만으로는 다치지 않는다. 스킬은 적이 닿는 거리에 있을 때만 나가고, 헛나가도 쿨타임은 돌지 않는다.</li>
