@@ -390,3 +390,11 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 .nk-stpm{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:auto}
 .nk-stpm b{min-width:44px;text-align:center;font:800 var(--t4) var(--font-body);color:var(--ink-1)}
 .nk-stpm .ghost{min-height:var(--tap,44px);font:800 var(--t4) var(--font-body);padding:0}
+
+/* v.0.0.10: 상점 항아리 */
+.nk-jar{display:grid;gap:8px;margin-top:10px;padding:10px;border:2px solid var(--aether);background:var(--bg-3)}
+.nk-jarh{display:flex;gap:10px;align-items:flex-start}.nk-jarh b{font:800 var(--t3) var(--font-body);color:var(--ink-1)}.nk-jarh p{margin:2px 0 0;font-size:var(--t2);color:var(--ink-2);line-height:1.5}
+.nk-jars{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;align-items:stretch}
+.nk-jarc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;padding:6px 8px;border:1px solid var(--line-2);background:var(--bg-1);font-size:var(--t2);color:var(--ink-1)}
+.nk-jarc.empty{border-style:dashed;color:var(--ink-3)}.nk-jarc b{font-weight:800}
+.nk-jaro{display:flex;align-items:center;padding:6px 8px;font:800 var(--t2) var(--font-body);font-style:normal;color:var(--gold)}

@@ -115,6 +115,10 @@
   /* 상점의 물건 아닌 것: [그림, 이름, 설명] */
   const UTIL={potion:()=>['♥','회복 물약','물약 하나를 챙긴다(최대 '+N.pot.max+'개 · 지금 '+(R.pot|0)+'개). 마시면 체력을 30% 회복한다'],dice:()=>['⚂','주사위','보상을 한 번 다시 뽑을 수 있다'],cell:()=>['＋','가방 확장','가방 칸을 하나 연다'],
     ench:()=>{ const it=sel&&(sel[0]==='b'?R.bag[sel[1]]:R.tray[sel[1]]),ok=it&&it.t==='a'; return ['✦','유물 강화',ok?NK.item(it).n+'의 레벨을 1 올린다. 살 때마다 값이 오른다':'가방이나 보관함의 유물을 먼저 누른 다음 산다. 그 유물의 레벨이 1 오른다']; },heal:()=>['✚','치료','그 자리에서 체력을 30% 회복한다(상점마다 한 번)']};
+  const jarH=()=>{ const J=Array.isArray(R.jar)?R.jar:[],it=sel&&(sel[0]==='b'?R.bag[sel[1]]:R.tray[sel[1]]),c=NK.jarCost(R),r=J[0]?NK.item(J[0]).r:0,up=J.length>1;
+    return h`<div class="nk-jar"><div class="nk-jarh"><i class="nk-gl">⚱</i><span><b>항아리</b><p>${'유물이나 석판 하나를 넣고 돌리면 같은 등급의 다른 것으로 바뀐다. 같은 등급 둘을 넣고 돌리면 한 등급 위의 것 하나가 나온다. 쓸 때마다 값이 오른다.'}</p></span></div>
+      <div class="nk-jars">${[0,1].map(i=>J[i]?h`<span class="${'nk-jarc r'+NK.item(J[i]).r}">${gl(J[i])}<b>${NK.item(J[i]).n}</b>${grH(NK.item(J[i]).r)}</span>`:h`<span class="nk-jarc empty">${i?'둘째 칸 · 비워 두면 같은 등급으로':'비어 있다'}</span>`)}<em class="nk-jaro">${J.length?'→ '+NK.RAR[Math.min(4,r+(up?1:0))]+' 등급 '+(J[0].t==='a'?'유물':'석판')+' 하나':'가방이나 보관함의 물건을 누른 다음 넣는다'}</em></div>
+      <div class="nk-act"><button type="button" class="ghost" data-nk="jarput"${it&&J.length<2?'':raw(' disabled')}>${it?NK.item(it).n+' 넣기':'넣을 물건을 먼저 선택한다'}</button><button type="button" class="ghost" data-nk="jarout"${J.length?'':raw(' disabled')}>꺼내기</button><button type="button" class="go" data-nk="jarroll"${J.length&&R.gold>=c?'':raw(' disabled')}>${'돌리기 · 골드 '+c}</button></div></div>`; };
   const utilCard=(it,i)=>{ const u=UTIL[it.k](); return h`<button type="button" class="${'nk-opt util'+(it.sold?' sold':'')}" data-nk="buy" data-i="${i}"${it.sold?raw(' disabled'):''}><i class="nk-gl">${u[0]}</i><span><b>${u[1]}</b><p>${u[2]}</p></span><em>${it.sold?(it.k==='heal'?'받음':'최대'):'골드 '+NK.priceOf(R,it)}</em></button>`; };
   /* 구역 진행 줄: 이 구역의 다섯 층(끝은 보스) */
   const zoneMap=ch=>{ const f0=(ch-1)*N.chap,L=[]; for(let i=1;i<=N.chap;i++){ const f=f0+i; L.push(h`<i class="${(f<R.floor||(f===R.floor&&R.phase!=='fight')?'done':f===R.floor?'now':'')+(i===N.chap?' boss':'')}"></i>`); }
@@ -130,11 +134,11 @@
     if(p==='pact') return h`<section class="nk-ph"><h3>나락의 계약<small>하나를 고른다</small></h3><p class="nk-hint">내려가기 전에 계약을 하나 맺을 수 있다. 계약의 효과는 이번 판 내내 이어진다. 맺지 않고 내려가도 된다.</p>${famsH()}<div class="nk-opts">${R.popts.map((k,i)=>{ const P=NK.PACT[k],on=pickI===i; return h`<button type="button" class="${'nk-opt util'+(on?' on':'')}" data-nk="opt" data-i="${i}"><i class="nk-gl">☾</i><span><b>${P[0]}</b><p>${NK.descPact(k)}</p><p class="nk-lore">${P[1]}</p>${on?kwHtml(NK.kwOf(Object.keys(P[2]))):''}</span></button>`; })}</div>
         <div class="nk-act"><button type="button" class="go" data-nk="pkgo"${pickI<0?raw(' disabled'):''}>${pickI<0?'계약을 먼저 선택한다':'이 계약을 맺는다'}</button><button type="button" class="ghost" data-nk="pkno">계약 없이 내려간다</button></div></section>`;
     if(p==='reward'){ const ttl=R.first?'나락의 입구 · 첫 유물을 고른다':R.rk==='chest'?'보물 상자 · 하나를 고른다':R.rk==='boss'?'보스 처치 · 보상을 고른다':'전투 승리 · 보상을 고른다';
-      return h`<section class="nk-ph"><h3>${ttl}${R.lastGold&&!R.first&&R.rk!=='chest'?h`<small>${'골드 +'+R.lastGold}</small>`:''}</h3><div class="nk-opts">${R.opts.map((it,i)=>optCard(it,i))}</div>
+      return h`<section class="nk-ph"><h3>${ttl}${R.lastGold&&!R.first&&R.rk!=='chest'?h`<small>${'골드 +'+R.lastGold+(R.lastDice?' · 주사위 +'+R.lastDice:'')}</small>`:''}</h3><div class="nk-opts">${R.opts.map((it,i)=>optCard(it,i))}</div>
         <div class="nk-act"><button type="button" class="go" data-nk="take"${pickI<0?raw(' disabled'):''}>${pickI<0?'보상을 먼저 선택한다':'선택한 보상 받기'}</button><button type="button" class="ghost" data-nk="reroll"${R.dice>0?'':raw(' disabled')}>${'다시 뽑기 · 주사위 '+R.dice}</button><button type="button" class="ghost" data-nk="skip">${'건너뛰기 · 골드 +'+N.gold.skip}</button></div></section>`; }
     if(p==='path'){ const over=R.tray.length>N.tray;
       return h`<section class="nk-ph"><h3>${'다음 경로'}<small>${(R.floor+1)+'층'}</small></h3>${R.floor%N.chap===0?h`<p class="nk-zone"><b>${'제'+NK.chapOf(R.floor+1)+'구역 · '+NK.ZONE[NK.chapOf(R.floor+1)-1][0]}</b>${NK.ZONE[NK.chapOf(R.floor+1)-1][1]}</p>`:''}<div class="nk-paths">${R.paths.map((x,i)=>h`<button type="button" class="${'nk-path k-'+x.k}" data-nk="go" data-i="${i}"${over?raw(' disabled'):''}><b>${NK.PATHN[x.k][0]}</b><small>${NK.PATHN[x.k][1]}</small></button>`)}</div></section>`; }
-    if(p==='shop') return h`<section class="nk-ph"><h3>상점<small>${'골드 '+R.gold}</small></h3><div class="nk-opts">${R.shop.map((it,i)=>it.k?utilCard(it,i):optCard(it,i,NK.priceOf(R,it),it.sold))}</div>
+    if(p==='shop') return h`<section class="nk-ph"><h3>상점<small>${'골드 '+R.gold}</small></h3><div class="nk-opts">${R.shop.map((it,i)=>it.k?utilCard(it,i):optCard(it,i,NK.priceOf(R,it),it.sold))}</div>${jarH()}
         <div class="nk-act"><button type="button" class="go" data-nk="buysel"${pickI<0?raw(' disabled'):''}>${pickI<0?'물건을 먼저 선택한다':'선택한 물건 구매'}</button><button type="button" class="ghost" data-nk="sreroll"${R.gold<NK.rerollCost(R)?raw(' disabled'):''}>${'진열 새로 고침 · 골드 '+NK.rerollCost(R)}</button><button type="button" class="ghost" data-nk="leave">상점 나가기</button></div></section>`;
     if(p==='rest') return h`<section class="nk-ph"><h3>휴식처<small>하나를 고른다</small></h3><div class="nk-paths"><button type="button" class="nk-path k-rest" data-nk="rest" data-k="heal"><b>휴식</b><small>체력을 40% 회복한다</small></button><button type="button" class="nk-path k-chest" data-nk="rest" data-k="cell"${R.open>=NK.ORDER.length?raw(' disabled'):''}><b>가방 확장</b><small>가방 칸을 하나 연다</small></button><button type="button" class="nk-path k-shop" data-nk="rest" data-k="tablet"${R.tray.length>=N.tray?raw(' disabled'):''}><b>석판 제작</b><small>무작위 석판 하나를 얻는다</small></button></div></section>`;
     if(p==='lvup'){ return h`<section class="nk-ph nk-lvp"><h3>${'레벨 업 · Lv.'+(R.lv||1)}<small>${'유물이나 석판을 하나 고른다'+(R.lvp>1?' · 남은 선택 '+R.lvp:'')}</small></h3><div class="nk-opts">${R.lopts.map((it,i)=>optCard(it,i))}</div>
@@ -155,7 +159,7 @@
       <div class="nk-sum"><span><b>${R.floor}</b><small>도달 층</small></span><span><b>${R.kills}</b><small>처치한 적</small></span><span><b>${R.bosses}</b><small>처치한 보스</small></span><span><b>${R.cmax|0}</b><small>최고 콤보</small></span></div>${R.newDep?h`<p class="nk-newdep">${'심도 '+R.newDep+'이 열렸다 · 첫 화면에서 고를 수 있다'}</p>`:''}
       <div class="nk-pay"><span>${'나락석 +'+P.stone+(R.dep?' (심도 '+R.dep+')':'')}</span><span>${'코인 +'+P.coin.toLocaleString()}</span></div>
       ${dmHtml()}
-      ${famsH()}${st.sets.length?h`<p class="nk-hint">${'발동한 세트 효과: '+st.sets.map(s=>NK.FAM[s[0]][0]+' '+s[1]).join(' · ')}</p>`:''}
+      ${famsH()}${Object.keys(st.fam).some(f=>st.fam[f]>0)?h`<p class="nk-hint">${'등장 확률 증가: '+Object.keys(st.fam).filter(f=>st.fam[f]>0).sort((a,b)=>st.fam[b]-st.fam[a]).map(f=>NK.FAM[f][0]+' +'+Math.round((NK.famW(st.fam,f)-1)*100)+'%').join(' · ')}</p>`:''}${st.sets.length?h`<p class="nk-hint">${'발동한 세트 효과: '+st.sets.map(s=>NK.FAM[s[0]][0]+' '+s[1]).join(' · ')}</p>`:''}
       <div class="nk-act"><button type="button" class="go" data-nk="endok">돌아가기</button></div></div>`; };
   const statsHtml=()=>{ const st=NK.stats(R),S=st.S,ks=Object.keys(S).filter(k=>S[k]&&NK.ST[k]&&k!=='hp'&&k!=='hpp');
     return h`<div class="nk-sheet"><div class="ae-sh"><b>능력치</b><span class="nk-wpn">${sprTag(wsKey(R.wp,R.fg),'sm')}${NK.wpName(R)}</span><button type="button" class="tb-ic" data-nk="back" aria-label="닫기">${ic('x')}</button></div>
@@ -174,6 +178,9 @@
       <li><b>가방</b> 받은 유물과 석판은 먼저 보관함(4칸)에 들어온다. 보관함의 물건을 누른 다음 가방의 열린 칸을 누르면 놓인다. 가방에 놓아야 효과가 적용되고 보관함에 둔 것은 효과가 없다. 보관함이 가득 차면 새 보상을 받을 수 없으니 가방에 놓거나 판매한다. 가방은 처음에 가로 6칸 네 줄(24칸)이 열려 있고, 보스를 잡으면 두 칸, 상점 · 휴식처 · 이벤트에서는 한 칸씩 더 열어 42칸까지 넓힐 수 있다.</li>
       <li><b>고유 유물</b> 「고유」가 붙은 유물은 같은 것을 여러 개 놓아도 레벨이 가장 높은 하나만 적용된다. 나머지는 칸에 「중복」으로 표시되고 세트 개수에도 들지 않는다. 고유가 아닌 유물은 겹쳐 놓는 만큼 모두 적용된다.</li>
       <li><b>상점</b> 유물 여섯(하나는 내가 가장 많이 놓은 계열)과 석판 둘이 진열되고 그중 하나는 할인된다. 골드를 내고 진열을 새로 고칠 수 있다. 「유물 강화」는 가방의 유물을 먼저 누른 다음 사면 그 유물의 레벨이 오르고, 「치료」는 그 자리에서 체력을 회복한다.</li>
+      <li><b>항아리</b> 상점에 있다. 유물이나 석판 하나를 넣고 돌리면 같은 등급의 다른 것으로 바뀌고, 같은 종류 · 같은 등급 둘을 넣고 돌리면 한 등급 위의 것 하나가 나온다. 강화한 레벨은 이어지고, 쓸 때마다 값이 오른다. 돌리지 않고 나가면 넣은 것은 보관함으로 돌아온다.</li>
+      <li><b>주사위</b> 보상을 다시 뽑는 데 쓴다. 보스를 처치하면 ${N.diceGain.boss}개, 엘리트를 처치하면 ${Math.round(N.diceGain.elite*100)}% 확률로 1개, 레벨이 ${N.diceGain.lv}의 배수가 될 때 1개를 얻는다. 상점에서도 살 수 있다.</li>
+      <li><b>등장 확률</b> 가방에 놓은 계열의 유물은 더 자주 나온다. 그 계열 유물 하나마다 등장 무게가 ${Math.round(N.adapt.per*100)}%씩 늘고 최대 +${Math.round(N.adapt.max*100)}%까지 오른다.</li>
       <li><b>의상</b> 첫 화면에서 의상을 고르면 작은 능력이 하나 붙는다. 더 깊이 내려가거나 완주하면 새 의상이 열린다.</li>
       <li><b>계약</b> 내려가기 전에 계약 셋 가운데 하나를 맺을 수 있다. 효과는 그 판 내내 이어지고, 얻는 것과 잃는 것이 함께 있는 계약도 있다. 맺지 않아도 된다.</li>
       <li><b>등급</b> 유물과 석판은 일반(◆) · 희귀(◆◆) · 영웅(◆◆◆) · 전설(◆◆◆◆) 네 등급이다. 등급이 높을수록 「위력」이 높고, 등급끼리는 위력 구간이 겹치지 않는다(유물: 일반 60~120 · 희귀 130~200 · 영웅 220~310 · 전설 390 이상). 깊은 구역일수록 높은 등급이 자주 나온다.</li>
@@ -296,6 +303,9 @@
       if(A==='sreroll'){ const r=NK.shopReroll(R); if(r) say(r,2000); else { snd('ui'); pickI=-1; } commit(); render(); return; }
       if(A==='buy'){ const r=NK.buy(R,i,sel); if(r) say(r,2000); else snd('ui'); commit(); render(); return; }
       if(A==='buysel'){ if(pickI<0) return; const r=NK.buy(R,pickI); if(r) say(r,2000); else { snd('ui'); pickI=-1; } commit(); render(); return; }
+      if(A==='jarput'){ const r=NK.jarPut(R,sel); if(r) say(r,2000); else { snd('ui'); sel=null; } commit(); render(); return; }
+      if(A==='jarout'){ if(NK.jarOut(R)) snd('ui'); commit(); render(); return; }
+      if(A==='jarroll'){ const r=NK.jarRoll(R); if(r) say(r,2000); else { snd('ui'); const o=R.jarLast; say('항아리에서 '+NK.item(o).n+josa(NK.item(o).n,'이/가')+' 나왔다 · 보관함에 들어갔다',2400); } commit(); render(); return; }
       if(A==='leave'){ NK.leave(R); afterAct(); return; }
       if(A==='rest'){ if(NK.rest(R,k)) afterAct(); return; }
       if(A==='fggo'){ if(pickI<0) return; const nd=NK.fgOpts(R)[pickI]; if(nd&&NK.forge(R,pickI)){ snd('ui'); say(nd.n+josa(nd.n,'으로/로')+' 제련했다',1800); afterAct(); } return; }

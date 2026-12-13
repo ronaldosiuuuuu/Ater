@@ -13,9 +13,11 @@ const NK=(()=>{ 'use strict';
     dash:{n:2,re:1.4},   /* 대시: 기본 2회 · 한 칸이 다시 차는 데 1.4초(대시 쿨타임 감소가 줄인다) */
     combo:{per:.4,max:20,t:2.5},   /* 콤보: 한 대마다 피해 +0.4%(최대 +20%) · 2.5초 동안 못 치거나 맞으면 끊긴다 */
     affix:{from:8,swift:35,tough:40,regen:2,volatile:[2.2,.9,26]},   /* 엘리트 특성: 8층부터(심도 1부터는 처음부터) · 신속 속도% · 강인 체력% · 재생 초당% · 폭발 [반경, 예고, 피해] */
-    price:{a:[0,30,55,90,140],t:[0,36,66,108,168],potion:40,dice:35,cell:60,cellUp:20,ench:70,enchUp:35,heal:45,reroll:20,rerollUp:15,sale:30},sell:[0,8,14,22,35],
+    price:{a:[0,30,55,90,140],t:[0,36,66,108,168],potion:40,dice:35,cell:60,cellUp:20,ench:70,enchUp:35,heal:45,reroll:20,rerollUp:15,sale:30,jar:15,jarUp:10},sell:[0,8,14,22,35],
     gold:{room:[14,3],elite:2,boss:4,skip:20},
     rar:[[70,25,5,0],[55,32,11,2],[42,36,17,5],[30,38,23,9],[20,36,30,14],[12,32,34,22],[8,28,36,28]],   /* 구역마다 등급 확률(일반 · 희귀 · 영웅 · 전설) */
+    adapt:{per:.5,max:5},   /* 적응형 확률(v.0.0.10): 가방에 놓은 계열 유물 하나마다 그 계열 유물이 나올 무게 +per · 최대 +max(무게 1에서 시작) */
+    diceGain:{boss:1,elite:.5,lv:5},   /* 판 중에 얻는 주사위(v.0.0.10): 보스 처치 +boss · 엘리트 처치는 elite 확률로 +1 · 레벨이 lv의 배수가 될 때 +1 */
     famN:0,   /* 한 판에 나오는 계열 수: 0 = 모든 계열이 나온다(v.0.0.9 · 주인이 정함). 수를 적으면 그만큼만 판의 씨앗으로 골라 R.fams에 둔다 */
     stat:{max:20,pts:40,cost:[3,.5],at:[5,10,15,20]},   /* 스탯(v.0.0.9): 나락석으로 포인트를 산다(모두 pts = 40 · 저장의 M.pt) · 산 포인트는 여섯 스탯에 자유롭게 나눠 찍고 언제든 다시 나눈다(M.st) · 스탯마다 최대 20 · 다음 포인트의 값 = cost[0] + 내림(가진 포인트 × cost[1]) · 5 · 10 · 15 · 20에서 보너스. 표는 아래 STAT */
     wpCost:{sword:0,dagger:15,spear:25,staff:35,bow:45,hammer:55,scythe:70,fist:85},
@@ -811,13 +813,14 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
     if(N.famN>0){ const F=Object.keys(FAM),L=[]; while(L.length<Math.min(N.famN,F.length)){ const k=pick(R,F); if(!L.includes(k)) L.push(k); } R.fams=F.filter(k=>L.includes(k)); }
     R.hp=stats(R).max; R.paths=[{k:'fight'}]; R.opts=offer(R,3,0,1); R.first=1; const P=Object.keys(PACT),L=[]; while(L.length<3+(m.popt||0)){ const k=pick(R,P); if(!L.includes(k)) L.push(k); } R.popts=L; R.phase='pact'; return R; };
   const owned=R=>{ const s=new Set(); for(const it of R.bag.concat(R.tray)) if(it&&it.t==='a') s.add(it.id); return s; };
+  const famW=(fam,f)=>1+Math.min(N.adapt.max,((fam&&fam[f])||0)*N.adapt.per);
   const rollItem=(R,up,forceT)=>{ const W=N.rar[Math.max(0,chapOf(Math.max(1,R.floor))-1)].slice(),L=(stats(R).S.luck||0); W[2]+=L*2+up*10; W[3]+=L+up*5; W[0]=Math.max(5,W[0]-L*3-up*15);
     const r=wpick(R,W)+1, isT=forceT||rnd(R)<.3;
     const inF=f=>!R.fams||R.fams.includes(f);
     if(isT){ const TT=Object.values(T).filter(t=>!t.fam||inF(t.fam)),L2=TT.filter(t=>t.r===r); const P=L2.length?L2:TT.filter(t=>t.r<=r); return {t:'t',id:pick(R,P).id}; }
     const own=owned(R),AA=Object.values(A).filter(a=>inF(a.f)); let P=AA.filter(a=>a.r===r&&!own.has(a.id)); if(!P.length) P=AA.filter(a=>!own.has(a.id)); if(!P.length) return {t:'t',id:pick(R,Object.values(T)).id};
     /* 가진 계열이 조금 더 잘 나온다(계열 덤을 노릴 수 있게) */
-    const fam=calc(R.bag,R.open).fam; const W2=P.map(a=>1+(fam[a.f]?1.2:0)); return {t:'a',id:P[wpick(R,W2)].id}; };
+    const fam=calc(R.bag,R.open).fam; const W2=P.map(a=>famW(fam,a.f)); return {t:'a',id:P[wpick(R,W2)].id}; };
   const offer=(R,n,up,noT)=>{ const L=[]; let g=0; while(L.length<n&&g++<60){ const it=rollItem(R,up||0,0); if(noT&&it.t==='t') continue; if(L.some(x=>x.t===it.t&&x.id===it.id)) continue; if(it.t==='a'&&A[it.id].u&&g<40&&R.bag.concat(R.tray).some(b=>b&&b.t==='a'&&b.id===it.id)) continue; L.push(it); } return L; };
   const give=(R,it)=>{ if(R.tray.length>=N.tray) return false; R.tray.push({t:it.t,id:it.id}); if(it.t==='a'&&!R.seen.includes(it.id)) R.seen.push(it.id); return true; };
   const heal=(R,p)=>{ const mx=stats(R).max; R.hp=Math.min(mx,Math.round(R.hp+mx*p)); };
@@ -826,7 +829,7 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
     const P=[{k:'fight'}],pre=isBoss(f+1),W={elite:f>2?24:0,chest:14,shop:pre?40:18,rest:pre?40:14,fight:30,event:f>1?18:0,altar:f>=N.altar.from?N.altar.w:0},K=Object.keys(W); const n=rnd(R)<.45?3:2;
     while(P.length<n){ const k=K[wpick(R,K.map(x=>W[x]))]; if(k!=='fight'&&P.some(p=>p.k===k)) continue; P.push({k}); if(P.filter(p=>p.k==='fight').length>1){ P.pop(); W.fight=0; } }
     for(let i=P.length-1;i>0;i--){ const j=Math.floor(rnd(R)*(i+1)); const t=P[i]; P[i]=P[j]; P[j]=t; } return P; };
-  const PATHN={fight:['전투','적을 모두 처치하고 보상 셋(유물 또는 석판) 가운데 하나를 고른다'],elite:['엘리트','강한 적이 섞여 나온다 · 보상이 좋고 석판이 반드시 나온다'],chest:['보물 상자','싸우지 않고 보상 하나를 고른다'],shop:['상점','골드로 유물 · 석판 · 물약 · 가방 칸을 사고 무기를 제련한다'],rest:['휴식처','체력 회복 · 가방 확장 · 석판 제작 · 무기 제련 가운데 하나를 고른다'],boss:['보스','이 구역의 주인 · 처치하면 체력 '+Math.round(N.heal.boss*100)+'% 회복 · 가방 칸 '+N.bossCell+'개 · 무기 특성이나 유물 선택'],altar:['강화 제단','가방이나 보관함의 유물 레벨을 두 번 올린다(한 유물에 두 번도 된다) · 석판 없이도 남는다'],event:['이벤트','무엇이 기다리는지 알 수 없다 · 선택에 따라 얻기도 하고 잃기도 한다']};
+  const PATHN={fight:['전투','적을 모두 처치하고 보상 셋(유물 또는 석판) 가운데 하나를 고른다'],elite:['엘리트','강한 적이 섞여 나온다 · 보상이 좋고 석판이 반드시 나온다'],chest:['보물 상자','싸우지 않고 보상 하나를 고른다'],shop:['상점','골드로 유물 · 석판 · 물약 · 가방 칸을 사고, 항아리로 유물을 바꾸거나 합친다'],rest:['휴식처','체력 회복 · 가방 확장 · 석판 제작 · 무기 제련 가운데 하나를 고른다'],boss:['보스','이 구역의 주인 · 처치하면 체력 '+Math.round(N.heal.boss*100)+'% 회복 · 가방 칸 '+N.bossCell+'개 · 무기 특성이나 유물 선택'],altar:['강화 제단','가방이나 보관함의 유물 레벨을 두 번 올린다(한 유물에 두 번도 된다) · 석판 없이도 남는다'],event:['이벤트','무엇이 기다리는지 알 수 없다 · 선택에 따라 얻기도 하고 잃기도 한다']};
   /* 사건: [이름, 글, 고를 것 [이름, 설명, 효과]]. 효과 = xp(경험치) · mhp(최대 체력) · gold(±) · hp(최대 체력의 ±%) · item [등급 덤, 석판만] · dice · pot · cell · forge · bet [거는 골드, 따는 골드] */
   const EV={altar:['버려진 제단','누군가 두고 간 제단. 돌에 아직 온기가 남아 있다.',[['피를 바친다','체력 -20% · 높은 등급 유물 또는 석판 하나',{hp:-20,item:[2,0]}],['골드를 바친다','골드 -60 · 석판 하나',{gold:-60,item:[1,1]}],['지나친다','아무 일도 일어나지 않는다',{}]]],
     peddler:['길 잃은 행상','위에서 떨어진 행상이 짐을 풀어 놓고 있다. 길을 알려 주면 하나를 주겠다고 한다.',[['물약을 받는다','물약 +1',{pot:1}],['주사위를 받는다','주사위 +1',{dice:1}],['골드를 받는다','골드 +40',{gold:40}]]],
@@ -883,7 +886,7 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
   const fought=(R,o)=>{ if(R.phase!=='fight') return; if(o.pot!=null) R.pot=Math.max(0,Math.min(N.pot.max,o.pot|0)); if(o.dm){ R.dm=R.dm||{}; for(const k in o.dm) if(Number.isFinite(o.dm[k])) R.dm[k]=(R.dm[k]||0)+o.dm[k]; } R.kills+=o.kills|0; R.gold+=o.gold|0; R.rev=(R.rev|0)+(o.rev|0); if(o.cmax>0) R.cmax=Math.max(R.cmax|0,Math.min(9999,o.cmax|0));
     if(!o.win){ R.hp=0; R.phase='end'; return; } R.hp=Math.max(1,Math.round(o.hp)); const k=R.room.k,S=stats(R).S;
     const g=Math.round((N.gold.room[0]+N.gold.room[1]*R.floor)*(k==='boss'?N.gold.boss:k==='elite'?N.gold.elite:1)*(1+(S.gold||0)/100)); R.gold+=g; R.lastGold=g+(o.gold|0);
-    gainXp(R,o.xp); let trait=false;
+    R.lastDice=0; { const D=N.diceGain,l0=R.lv||1; gainXp(R,o.xp); let d=Math.floor((R.lv||1)/D.lv)-Math.floor(l0/D.lv); if(k==='boss') d+=D.boss; else if(k==='elite'&&rnd(R)<D.elite) d+=1; if(d>0){ R.dice+=d; R.lastDice=d; } } let trait=false;
     if(k==='boss'){ R.bosses++; heal(R,N.heal.boss); R.open=Math.min(ORDER.length,R.open+N.bossCell); if(R.floor<N.floors){ R.rk='boss'; if(R.bosses%2===1||R.bosses>6||!WP[R.wp].up[wupTier(R)]) R.lvp=(R.lvp|0)+1; else { R.phase='wup'; R.wopts=null; trait=true; } } }
     if(!trait){ R.opts=offer(R,3,k==='boss'?2:k==='elite'?1:0); if(k==='elite'&&!R.opts.some(x=>x.t==='t')) R.opts[2]=rollItem(R,1,1); R.rk=k; R.phase='reward'; }
     lvGate(R); };
@@ -908,7 +911,17 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
   const reroll=R=>{ if(R.phase!=='reward'||R.dice<=0||!R.opts) return false; R.dice--; const k=R.rk; R.opts=offer(R,3,k==='boss'?2:k==='elite'||k==='chest'?1:0,R.first); return true; };
   const shopReroll=R=>{ if(R.phase!=='shop'||!R.shop) return '지금은 할 수 없다'; const c=N.price.reroll+N.price.rerollUp*(R.srr|0); if(R.gold<c) return '골드가 부족하다'; R.gold-=c; R.srr=(R.srr|0)+1; const U=R.shop.filter(it=>it.k); R.shop=mkShop(R).filter(it=>!it.k).concat(U); return ''; };
   const rerollCost=R=>N.price.reroll+N.price.rerollUp*(R.srr|0);
-  const leave=R=>{ if(R.phase!=='shop') return false; return next(R); };
+  const leave=R=>{ if(R.phase!=='shop') return false; jarOut(R); return next(R); };
+  /* 항아리(v.0.0.10 · 상점): 유물이나 석판 하나를 넣고 돌리면 같은 등급의 다른 것으로, 같은 종류 · 같은 등급 둘을 넣고 돌리면 한 등급 위의 것 하나로 바뀐다. 넣은 것은 R.jar에 있고 상점을 나가면 보관함으로 돌아온다. 강화 레벨(p)은 높은 쪽을 잇는다 */
+  const jarCost=R=>N.price.jar+N.price.jarUp*(R.jarN|0);
+  const jarPut=(R,p)=>{ if(R.phase!=='shop') return '상점에서만 쓸 수 있다'; if(!Array.isArray(R.jar)) R.jar=[]; if(R.jar.length>=2) return '항아리가 가득 찼다'; const it=p&&(p[0]==='b'?R.bag[p[1]]:R.tray[p[1]]); if(!it||!item(it)) return '넣을 유물이나 석판을 먼저 누른다';
+    const a=R.jar[0]; if(a&&(a.t!==it.t||item(a).r!==item(it).r)) return '같은 종류 · 같은 등급만 함께 넣을 수 있다'; if(a&&item(it).r>=4) return '전설 등급은 합칠 수 없다';
+    if(p[0]==='b') R.bag[p[1]]=null; else R.tray.splice(p[1],1); R.jar.push(it); clampHp(R); return ''; };
+  const jarOut=R=>{ if(!Array.isArray(R.jar)||!R.jar.length){ R.jar=[]; return false; } for(const it of R.jar) R.tray.push(it); R.jar=[]; return true; };
+  const jarRoll=R=>{ if(R.phase!=='shop'||!Array.isArray(R.jar)||!R.jar.length) return '항아리에 먼저 넣는다'; const c=jarCost(R); if(R.gold<c) return '골드가 부족하다';
+    const J=R.jar,t=J[0].t,r=item(J[0]).r+(J.length>1?1:0),own=owned(R); let P=Object.values(t==='a'?A:T).filter(x=>x.r===r&&!J.some(j=>j.id===x.id)&&!(t==='a'&&own.has(x.id))); if(!P.length) return '바꿀 것이 없다';
+    const fam=calc(R.bag,R.open).fam,d=P[wpick(R,P.map(x=>t==='a'?famW(fam,x.f):1))],out={t,id:d.id}; if(t==='a'){ const p=Math.min(d.mx-1,Math.max.apply(null,J.map(j=>j.p|0))); if(p>0) out.p=p; if(!R.seen.includes(d.id)) R.seen.push(d.id); }
+    R.gold-=c; R.jarN=(R.jarN|0)+1; R.jar=[]; R.tray.push(out); R.jarLast=out; return ''; };
   /* 가방 옮기기: from · to = ['b',칸] 또는 ['t',보관 번호]. 서로 바꾼다 */
   const move=(R,from,to)=>{ const O=openSet(R.open); const get=p=>p[0]==='b'?R.bag[p[1]]:R.tray[p[1]]||null; const ok=p=>p[0]==='b'?O.has(p[1]):p[1]>=0&&p[1]<N.tray;
     if(!ok(from)||!ok(to)) return false; const a=get(from),b=get(to); if(!a) return false; if(from[0]===to[0]&&from[1]===to[1]) return false;
@@ -922,7 +935,7 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
       if(m[3]){ if(it.t!=='t') return null; it.r=+m[3]; } if(m[4]){ if(it.t!=='a'||+m[4]<1||1+(+m[4])>A[it.id].mx) return null; it.p=+m[4]; } bag[i]=it; } return bag; };
   const payout=R=>{ const f=R.done?N.floors:Math.max(0,R.floor-1); return {floor:R.floor,stone:Math.round((f*N.pay.stone[0]+R.bosses*N.pay.stone[1]+(R.done?N.pay.stone[2]:0))*(1+N.depth.stone[R.dep|0]/100)),coin:f*N.pay.coin[0]+R.bosses*N.pay.coin[1]}; };
   /* 저장에서 읽은 판이 온전한가(깨졌으면 버린다) */
-  const okRun=R=>{ try{ if(R&&typeof R==='object'){ if(!(N.famN>0)) delete R.fams; const okI=it=>!it||it.k||(it.t==='a'?!!A[it.id]:it.t==='t'?!!T[it.id]:true); for(const k of ['bag','tray']) if(Array.isArray(R[k])) R[k]=R[k].map(it=>okI(it)?it:null); for(const k of ['opts','shop','lopts']) if(Array.isArray(R[k])) R[k]=R[k].filter(okI); }
+  const okRun=R=>{ try{ if(R&&typeof R==='object'){ if(!(N.famN>0)) delete R.fams; if(Array.isArray(R.jar)) R.jar=R.jar.filter(it=>it&&(it.t==='a'?!!A[it.id]:!!T[it.id])).slice(0,2); const okI=it=>!it||it.k||(it.t==='a'?!!A[it.id]:it.t==='t'?!!T[it.id]:true); for(const k of ['bag','tray']) if(Array.isArray(R[k])) R[k]=R[k].map(it=>okI(it)?it:null); for(const k of ['opts','shop','lopts']) if(Array.isArray(R[k])) R[k]=R[k].filter(okI); }
     if(R&&typeof R==='object'&&R.v===2&&Array.isArray(R.wup)){ R.wup=R.wup.filter(u=>Array.isArray(u)&&u[0]==='s'); R.wopts=null; if(R.phase==='lvup'){ R.phase=['reward','wup'].includes(R.after)?R.after:'reward'; R.lopts=null; R.after=null; } if(R.phase==='wup'&&!WP[R.wp].up[wupTier(R)]){ R.phase='reward'; } if(R.phase==='reward'&&!R.opts) R.opts=offer(R,3,0); R.v=3; }
       if(R&&typeof R==='object'&&R.v===3&&Array.isArray(R.bag)&&R.bag.length===30){ while(R.bag.length<N.W*N.H) R.bag.push(null); R.open=Math.max(N.open0,R.open|0); }   /* 4.5.0까지의 판(가로 6 × 세로 5): 칸 번호는 그대로이고 위 네 줄을 모두 연다 */
       if(R&&R.phase==='pact'&&!(Array.isArray(R.popts)&&R.popts.length&&R.popts.every(k=>PACT[k]))) return false; if(R&&R.pact!=null&&!PACT[R.pact]) return false; if(R&&R.garb!=null&&!GARB[R.garb]) return false;
@@ -933,6 +946,6 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
       if(R.fg==null){ R.fg=''; delete R.wlv; if(Array.isArray(R.shop)) R.shop=R.shop.filter(it=>!it||it.k!=='forge'); }   /* v.0.0.3까지의 판: 옛 제련 단계는 버리고 모루를 다시 만난다 */ if(!fgOk(R.wp,R.fg)) return false; if(R.phase==='forge'&&!fgOpts(R).length) return false; if(R.dep!=null&&!(R.dep>=0&&R.dep<=N.depth.max)) return false; if(R.phase==='wup'&&!WP[R.wp].up[wupTier(R)]) return false;
       if(R.opts&&(!Array.isArray(R.opts)||R.opts.some(it=>!item(it)))) return false; if(R.shop&&(!Array.isArray(R.shop)||R.shop.some(it=>!it||(it.k?!['potion','dice','cell','ench','heal'].includes(it.k):!item(it))))) return false;
       stats(R); return true; }catch(e){ return false; } };
-  return {N,ZONE,GARB,garbOk,garbNeed,descGarb,shopReroll,rerollCost,bagCode,bagFrom,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,awake,PW,power,powerT,STAT,STATX,statLv,statPt,statUsed,statCost,statSpent,statFx,FG,FGF,fgPath,fgOpts,fgDesc,fgDue,fgDmg,wpName,forge,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
+  return {N,ZONE,GARB,garbOk,garbNeed,descGarb,shopReroll,rerollCost,bagCode,bagFrom,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,awake,PW,power,powerT,STAT,STATX,famW,jarCost,jarPut,jarOut,jarRoll,statLv,statPt,statUsed,statCost,statSpent,statFx,FG,FGF,fgPath,fgOpts,fgDesc,fgDue,fgDmg,wpName,forge,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
 })();
 if(typeof module!=='undefined') module.exports=NK;
