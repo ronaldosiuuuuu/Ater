@@ -16,8 +16,8 @@ const NK=(()=>{ 'use strict';
     price:{a:[0,30,55,90,140],t:[0,36,66,108,168],potion:40,dice:35,cell:60,cellUp:20,ench:70,enchUp:35,heal:45,reroll:20,rerollUp:15,sale:30},sell:[0,8,14,22,35],
     gold:{room:[14,3],elite:2,boss:4,skip:20},
     rar:[[70,25,5,0],[55,32,11,2],[42,36,17,5],[30,38,23,9],[20,36,30,14],[12,32,34,22],[8,28,36,28]],   /* 구역마다 등급 확률(일반 · 희귀 · 영웅 · 전설) */
-    famN:12,   /* 한 판에 나오는 계열 수(v.0.0.8): 스물둘 가운데 열둘을 판의 씨앗으로 고른다 → 판의 R.fams */
-    stat:{max:20,cost:[3,1],at:[5,10,15,20]},   /* 스탯(v.0.0.8): 나락석으로 한 점씩 올린다 · 최대 20 · 다음 한 점의 값 = cost[0] + 지금 단계 × cost[1] · 5 · 10 · 15 · 20에서 보너스. 표는 아래 STAT */
+    famN:0,   /* 한 판에 나오는 계열 수: 0 = 모든 계열이 나온다(v.0.0.9 · 주인이 정함). 수를 적으면 그만큼만 판의 씨앗으로 골라 R.fams에 둔다 */
+    stat:{max:20,pts:40,cost:[3,.5],at:[5,10,15,20]},   /* 스탯(v.0.0.9): 나락석으로 포인트를 산다(모두 pts = 40 · 저장의 M.pt) · 산 포인트는 여섯 스탯에 자유롭게 나눠 찍고 언제든 다시 나눈다(M.st) · 스탯마다 최대 20 · 다음 포인트의 값 = cost[0] + 내림(가진 포인트 × cost[1]) · 5 · 10 · 15 · 20에서 보너스. 표는 아래 STAT */
     wpCost:{sword:0,dagger:15,spear:25,staff:35,bow:45,hammer:55,scythe:70,fist:85},
     forge:{at:[3,8,13],dmg:[10,15,20]},   /* 제련(v.0.0.4): 3 · 8 · 13층을 지나면 모루가 나온다(구역 1 · 2 · 3에 한 번씩 · 값 없음) · 단계마다 기본 공격 피해 +10 · 15 · 20% */
     pay:{stone:[1,5,30],coin:[30,200]} };   /* 나락석: 층 × 1 + 보스 × 5 + 끝까지 30 · 코인: 층 × 30 + 보스 × 200 */
@@ -793,7 +793,7 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
     mys:['신비','스킬이 더 세지고 더 자주 돌아온다.',{skilld:2},[{skillcd:5},{crit:3},{skillcd:5},{skilld:20}]],
     grd:['탐욕','나락에 떨어진 것은 전부 주운 사람 것이다.',{gold:2},[{dice:1},{slot:2},{popt:1},{luck:1,dice:1}]]};
   const STATX={dice:'시작 주사위',slot:'시작 가방 칸',pot:'시작 물약',popt:'계약 선택지'};
-  const statLv=(M,k)=>Math.max(0,Math.min(N.stat.max,(M&&M.st&&M.st[k])|0)), statCost=lv=>N.stat.cost[0]+lv*N.stat.cost[1], statSpent=M=>{ let t=0; for(const k in STAT) for(let i=0;i<statLv(M,k);i++) t+=statCost(i); return t; };
+  const statLv=(M,k)=>Math.max(0,Math.min(N.stat.max,(M&&M.st&&M.st[k])|0)), statPt=M=>Math.max(0,Math.min(N.stat.pts,(M&&M.pt)|0)), statUsed=M=>{ let t=0; for(const k in STAT) t+=statLv(M,k); return t; }, statCost=n=>N.stat.cost[0]+Math.floor(n*N.stat.cost[1]), statSpent=M=>{ let t=0; for(let i=0;i<statPt(M);i++) t+=statCost(i); return t; };
   const statFx=e=>Object.keys(e).map(k=>STATX[k]?STATX[k]+' +'+e[k]:ST[k][0]+' +'+e[k]+ST[k][1]).join(' · ');
   const metaOf=M=>{ const o={hp:0,atk:0,gold:0,dice:0,slot:0,pot:0,popt:0,e:{},sum:0}; for(const k in STAT){ const lv=statLv(M,k),D=STAT[k]; o.sum+=lv; const add=(e,n)=>{ for(const x in e){ if(STATX[x]) o[x]+=e[x]*n; else o.e[x]=(o.e[x]||0)+e[x]*n; } }; add(D[2],lv); N.stat.at.forEach((a,i)=>{ if(lv>=a) add(D[3][i],1); }); } return o; };
   const stats=R=>{ const c=calc(R.bag,R.open),S=Object.assign({},c.S),m=R.m||{}; const add=(k,v)=>{ S[k]=(S[k]||0)+v; };
@@ -808,7 +808,7 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
   const newRun=(M,wp,seed)=>{ const m=metaOf(M); if(!WP[wp]) wp='sword';
     const R={v:3,bhp:0,rs:(seed>>>0)||1,floor:0,wp,wup:[],fg:'',wopts:null,pot:Math.min(N.pot.max,N.pot.start+(m.pot||0)),ev:null,dm:{},garb:M&&garbOk(M,M.garb)?M.garb:'wander',bag:new Array(N.W*N.H).fill(null),open:N.open0+m.slot,tray:[],gold:0,dice:1+m.dice,m,hp:0,lv:1,xp:0,lvp:0,lopts:null,after:null,dep:Math.max(0,Math.min(N.depth.max,M&&M.dep|0,M&&M.dsel|0)),cmax:0,
       phase:'path',opts:null,paths:null,room:null,kills:0,bosses:0,cells:0,seen:[],rev:0,done:0};
-    { const F=Object.keys(FAM),L=[]; while(L.length<Math.min(N.famN,F.length)){ const k=pick(R,F); if(!L.includes(k)) L.push(k); } R.fams=F.filter(k=>L.includes(k)); }
+    if(N.famN>0){ const F=Object.keys(FAM),L=[]; while(L.length<Math.min(N.famN,F.length)){ const k=pick(R,F); if(!L.includes(k)) L.push(k); } R.fams=F.filter(k=>L.includes(k)); }
     R.hp=stats(R).max; R.paths=[{k:'fight'}]; R.opts=offer(R,3,0,1); R.first=1; const P=Object.keys(PACT),L=[]; while(L.length<3+(m.popt||0)){ const k=pick(R,P); if(!L.includes(k)) L.push(k); } R.popts=L; R.phase='pact'; return R; };
   const owned=R=>{ const s=new Set(); for(const it of R.bag.concat(R.tray)) if(it&&it.t==='a') s.add(it.id); return s; };
   const rollItem=(R,up,forceT)=>{ const W=N.rar[Math.max(0,chapOf(Math.max(1,R.floor))-1)].slice(),L=(stats(R).S.luck||0); W[2]+=L*2+up*10; W[3]+=L+up*5; W[0]=Math.max(5,W[0]-L*3-up*15);
@@ -922,7 +922,7 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
       if(m[3]){ if(it.t!=='t') return null; it.r=+m[3]; } if(m[4]){ if(it.t!=='a'||+m[4]<1||1+(+m[4])>A[it.id].mx) return null; it.p=+m[4]; } bag[i]=it; } return bag; };
   const payout=R=>{ const f=R.done?N.floors:Math.max(0,R.floor-1); return {floor:R.floor,stone:Math.round((f*N.pay.stone[0]+R.bosses*N.pay.stone[1]+(R.done?N.pay.stone[2]:0))*(1+N.depth.stone[R.dep|0]/100)),coin:f*N.pay.coin[0]+R.bosses*N.pay.coin[1]}; };
   /* 저장에서 읽은 판이 온전한가(깨졌으면 버린다) */
-  const okRun=R=>{ try{ if(R&&typeof R==='object'){ const okI=it=>!it||it.k||(it.t==='a'?!!A[it.id]:it.t==='t'?!!T[it.id]:true); for(const k of ['bag','tray']) if(Array.isArray(R[k])) R[k]=R[k].map(it=>okI(it)?it:null); for(const k of ['opts','shop','lopts']) if(Array.isArray(R[k])) R[k]=R[k].filter(okI); }
+  const okRun=R=>{ try{ if(R&&typeof R==='object'){ if(!(N.famN>0)) delete R.fams; const okI=it=>!it||it.k||(it.t==='a'?!!A[it.id]:it.t==='t'?!!T[it.id]:true); for(const k of ['bag','tray']) if(Array.isArray(R[k])) R[k]=R[k].map(it=>okI(it)?it:null); for(const k of ['opts','shop','lopts']) if(Array.isArray(R[k])) R[k]=R[k].filter(okI); }
     if(R&&typeof R==='object'&&R.v===2&&Array.isArray(R.wup)){ R.wup=R.wup.filter(u=>Array.isArray(u)&&u[0]==='s'); R.wopts=null; if(R.phase==='lvup'){ R.phase=['reward','wup'].includes(R.after)?R.after:'reward'; R.lopts=null; R.after=null; } if(R.phase==='wup'&&!WP[R.wp].up[wupTier(R)]){ R.phase='reward'; } if(R.phase==='reward'&&!R.opts) R.opts=offer(R,3,0); R.v=3; }
       if(R&&typeof R==='object'&&R.v===3&&Array.isArray(R.bag)&&R.bag.length===30){ while(R.bag.length<N.W*N.H) R.bag.push(null); R.open=Math.max(N.open0,R.open|0); }   /* 4.5.0까지의 판(가로 6 × 세로 5): 칸 번호는 그대로이고 위 네 줄을 모두 연다 */
       if(R&&R.phase==='pact'&&!(Array.isArray(R.popts)&&R.popts.length&&R.popts.every(k=>PACT[k]))) return false; if(R&&R.pact!=null&&!PACT[R.pact]) return false; if(R&&R.garb!=null&&!GARB[R.garb]) return false;
@@ -933,6 +933,6 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
       if(R.fg==null){ R.fg=''; delete R.wlv; if(Array.isArray(R.shop)) R.shop=R.shop.filter(it=>!it||it.k!=='forge'); }   /* v.0.0.3까지의 판: 옛 제련 단계는 버리고 모루를 다시 만난다 */ if(!fgOk(R.wp,R.fg)) return false; if(R.phase==='forge'&&!fgOpts(R).length) return false; if(R.dep!=null&&!(R.dep>=0&&R.dep<=N.depth.max)) return false; if(R.phase==='wup'&&!WP[R.wp].up[wupTier(R)]) return false;
       if(R.opts&&(!Array.isArray(R.opts)||R.opts.some(it=>!item(it)))) return false; if(R.shop&&(!Array.isArray(R.shop)||R.shop.some(it=>!it||(it.k?!['potion','dice','cell','ench','heal'].includes(it.k):!item(it))))) return false;
       stats(R); return true; }catch(e){ return false; } };
-  return {N,ZONE,GARB,garbOk,garbNeed,descGarb,shopReroll,rerollCost,bagCode,bagFrom,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,awake,PW,power,powerT,STAT,STATX,statLv,statCost,statSpent,statFx,FG,FGF,fgPath,fgOpts,fgDesc,fgDue,fgDmg,wpName,forge,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
+  return {N,ZONE,GARB,garbOk,garbNeed,descGarb,shopReroll,rerollCost,bagCode,bagFrom,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,awake,PW,power,powerT,STAT,STATX,statLv,statPt,statUsed,statCost,statSpent,statFx,FG,FGF,fgPath,fgOpts,fgDesc,fgDue,fgDmg,wpName,forge,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
 })();
 if(typeof module!=='undefined') module.exports=NK;
