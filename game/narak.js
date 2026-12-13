@@ -697,11 +697,35 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
   const descT=(id,r)=>{ const t0=T[id],q=(r|0)&3,t=q?Object.assign({},t0,{c:rotC(t0.c,q),row:q%2?t0.col:t0.row,col:q%2?t0.row:t0.col}):t0,c=t.cond==='top'?'맨 윗줄에 놓아야 발동한다. ':t.cond==='bottom'?'열린 칸의 맨 아랫줄에 놓아야 발동한다. ':t.cond==='left'?'맨 왼쪽 세로줄에 놓아야 발동한다. ':t.cond==='corner'?'열린 가방의 네 귀퉁이(맨 윗줄 · 열린 맨 아랫줄의 양 끝) 중 한 곳에 놓아야 발동한다. ':t.cond==='alone'?'둘레 여덟 칸(대각선 포함)에 다른 석판이 없어야 발동한다. ':'';
     const w=t.top?'맨 윗줄의 모든 유물 레벨 +'+t.top:t.row?'같은 가로줄의 유물 레벨 +'+t.row:t.col?'같은 세로줄의 유물 레벨 +'+t.col:t.fam?'상하좌우의 '+FAM[t.fam][0]+' 유물 레벨 +2(다른 계열은 오르지 않는다)':(()=>{ const G={}; for(const x of t.c) (G[x[2]]=G[x[2]]||[]).push(x); return Object.keys(G).map(Number).sort((a,b)=>b-a).map(d=>(t.cond==='corner'?'맞닿은':cellsN(G[d]))+' 칸의 유물 레벨 '+(d>0?'+':'')+d).join(' · '); })();
     return c+w; };
-  const descSet=(f,n)=>{ const e=SET[f].find(x=>x[0]===n)[1]; return Object.keys(e).map(k=>k==='spread'?'중독된 적을 처치하면 독이 주변으로 퍼진다':fmt(k,e[k])).join(' · ')+(f==='venom'&&n===6?' · 중독이 10겹까지 쌓인다':''); };
+  /* 세트 고유 효과(v.0.0.18): 계열마다 하나 · [필요한 개수, 이름, 글]. 수치만 오르는 것이 아니라 전투에서 따로 도는 동작이다(동작은 narak-sim.js의 G.X) */
+  const SETX={fire:[6,'잿더미','화상에 걸린 적이 쓰러지면 폭발해 주변에 기본 공격 피해의 80%를 주고 화상을 옮긴다'],
+    frost:[6,'빙결','둔화된 적을 네 번 치면 1초 동안 얼어붙는다(보스 제외)'],
+    bolt:[6,'뇌운','여섯 번째 기본 공격마다 가까운 적 셋에게 벼락이 떨어진다(기본 공격 피해의 250%)'],
+    venom:[6,'맹독','중독 한 겹마다 그 적이 받는 피해가 4% 늘어난다'],
+    blade:[6,'검풍','치명타가 나면 칼날이 날아가 적을 꿰뚫는다(피해의 50%)'],
+    guard:[6,'방벽','보호막이 피해를 막으면 주변에 충격파를 낸다(기본 공격 피해의 150%, 1초에 한 번)'],
+    life:[6,'생장','적을 처치할 때마다 이번 전투의 최대 체력이 2 늘어난다(최대 +40)'],
+    swift:[6,'잔상','대시를 시작한 자리에 잔상이 남아 터진다(기본 공격 피해의 200%)'],
+    greed:[6,'황금 파편','쓰러진 적이 금화를 터뜨려 주변을 친다(기본 공격 피해의 50% + 가진 골드 100마다 15%, 최대 200%)'],
+    abyss:[6,'심연의 입','체력이 30% 이하로 떨어지면 전투마다 한 번, 2초 동안 무적이 되고 주변을 삼킨다(기본 공격 피해의 500%)'],
+    star:[6,'유성','스킬을 쓰면 가까운 적 셋에게 별이 떨어진다(각 기본 공격 피해의 200%)'],
+    dragon:[6,'용의 숨결','여덟 번째 기본 공격마다 앞쪽을 불길로 휩쓴다(기본 공격 피해의 300%, 화상)'],
+    hunt:[6,'추적','같은 적을 연달아 칠수록 피해가 8%씩 늘어난다(최대 +40%)'],
+    fury:[6,'격노','피해를 받으면 4초 동안 공격 속도가 40% 빨라진다'],
+    blood:[6,'혈류','출혈 중인 적이 쓰러지면 체력을 3 회복하고 주변 적에게 출혈이 옮는다'],
+    earth:[6,'바위 갑옷','5초마다 다음에 받는 피해 한 번을 70% 줄인다'],
+    wind:[6,'칼바람','기본 공격마다 바람 칼날이 날아간다(기본 공격 피해의 30%, 관통)'],
+    arcane:[6,'순환','기본 공격 열 번마다 스킬 쿨타임이 2초 줄어든다'],
+    shadow:[6,'그림자 반격','공격을 회피하면 가장 가까운 적을 그림자가 벤다(기본 공격 피해의 400%)'],
+    holy:[6,'빛기둥','5초마다 빛이 내려 체력을 3% 회복하고 주변 적을 친다(기본 공격 피해의 150%)'],
+    curse:[6,'전염','약화된 적이 쓰러지면 주변 적에게 기본 공격 피해의 100%를 주고 약화를 옮긴다'],
+    soul:[6,'영혼 폭풍','적 열을 처치할 때마다 영혼탄 셋을 쏜다(각 기본 공격 피해의 150%)']};
+  const descSet=(f,n)=>{ const e=SET[f].find(x=>x[0]===n)[1],sx=SETX[f]; return Object.keys(e).map(k=>k==='spread'?'중독된 적을 처치하면 독이 주변으로 퍼진다':fmt(k,e[k])).join(' · ')+(f==='venom'&&n===6?' · 중독이 10겹까지 쌓인다':'')+(sx&&sx[0]===n?' · 고유 「'+sx[1]+'」: '+sx[2]:''); };
   /* 무기 제련 트리(v.0.0.4): 무기마다 1단계 셋 → 저마다 2단계 둘 → 저마다 3단계 둘 = 21종. 고른 길은 판의 R.fg(글자 하나가 한 단계: '0' · '01' · '010').
      마디 = g(이름, 한 줄, 능력치와 표시(f_), 무기 모양 배율(dmg · cd · range · arc · slam · splash), 다음 단계). 설명 글은 fgDesc가 수치에서 만든다(글과 효과가 어긋나지 않게) */
   const g=(n,d,e,w,c)=>({n,d:d||'',e:e||{},w:w||null,c:c||[]});
-  const FGF={f_third:'세 번째 기본 공격마다 피해가 2배가 된다',f_twin:'기본 공격이 한 번 더 친다(기본 공격 피해의 40%)',f_spin4:'네 번째 기본 공격마다 주변을 한 바퀴 휩쓴다(기본 공격 피해의 120%)',f_quake3:'세 번째 기본 공격마다 땅이 울려 주변의 적을 0.8초 멈춰 세운다(기본 공격 피해의 80% · 보스는 멈추지 않는다)',f_bolt5:'다섯 번째 기본 공격마다 벼락이 떨어진다(기본 공격 피해의 250%)',f_rain5:'다섯 번째 기본 공격마다 그 자리에 화살비가 쏟아진다(기본 공격 피해의 200%)',f_knock:'기본 공격이 적을 밀어낸다(보스 제외)',f_berserk:'체력이 50% 이하일 때 공격 속도 +30%',f_ignite:'화상 상태의 적을 치면 불씨가 터져 주변에 피해를 준다(기본 공격 피해의 35%)',f_venom:'중독이 5중첩 이상인 적을 치면 독이 터진다(중첩을 모두 없애고 기본 공격 피해의 300%)',f_frost:'둔화된 적을 처치하면 얼음 파편이 터져 주변을 둔화시킨다(기본 공격 피해의 80%)',f_killhaste:'적을 처치하면 3초 동안 공격 속도 +30%',f_killshield:'적을 처치할 때마다 보호막 +6(최대 60)',f_soul:'적을 처치하면 영혼탄이 가까운 적에게 날아간다(기본 공격 피해의 120%)',f_killdash:'적을 다섯 처치할 때마다 대시 1회가 충전된다',f_guard:'6초마다 받는 피해를 한 번 막는다',f_counter:'피해를 받으면 주변에 반격한다(기본 공격 피해의 200% · 1.5초마다)',f_dashatk:'대시한 뒤의 첫 기본 공격 피해가 2.2배가 된다',f_dashwave:'대시할 때마다 나아가는 쪽으로 충격파가 날아간다(기본 공격 피해의 120%)',f_split:'투사체가 처음 맞으면 양옆으로 갈라진다(피해의 50%)',f_wave:'기본 공격마다 충격파가 날아간다(기본 공격 피해의 60%)',f_shuri:'기본 공격이 투사체가 되어 날아간다',f_meteor3:'유성이 세 개 떨어진다',f_far:'3칸 넘게 떨어진 적에게 주는 피해 +35%',f_near:'1.8칸 안에 붙은 적에게 주는 피해 +30%',
+  const FGF={f_crit3:'세 번째 기본 공격은 반드시 치명타가 된다',f_chainkill:'적을 처치하면 번개가 가까운 적 둘에게 튄다(기본 공격 피해의 120%)',f_firetrail:'대시한 자리에 불길이 솟는다(기본 공격 피해의 100% · 화상)',f_heal5:'다섯 번째 기본 공격마다 체력을 2 회복한다',f_shield4:'네 번째 기본 공격마다 보호막을 4 얻는다(최대 60)',f_shatter:'둔화된 적에게 주는 피해가 25% 늘어난다',f_afterimg:'대시한 뒤 2초 동안 치명타 확률이 30% 오른다',
+    f_third:'세 번째 기본 공격마다 피해가 2배가 된다',f_twin:'기본 공격이 한 번 더 친다(기본 공격 피해의 40%)',f_spin4:'네 번째 기본 공격마다 주변을 한 바퀴 휩쓴다(기본 공격 피해의 120%)',f_quake3:'세 번째 기본 공격마다 땅이 울려 주변의 적을 0.8초 멈춰 세운다(기본 공격 피해의 80% · 보스는 멈추지 않는다)',f_bolt5:'다섯 번째 기본 공격마다 벼락이 떨어진다(기본 공격 피해의 250%)',f_rain5:'다섯 번째 기본 공격마다 그 자리에 화살비가 쏟아진다(기본 공격 피해의 200%)',f_knock:'기본 공격이 적을 밀어낸다(보스 제외)',f_berserk:'체력이 50% 이하일 때 공격 속도 +30%',f_ignite:'화상 상태의 적을 치면 불씨가 터져 주변에 피해를 준다(기본 공격 피해의 35%)',f_venom:'중독이 5중첩 이상인 적을 치면 독이 터진다(중첩을 모두 없애고 기본 공격 피해의 300%)',f_frost:'둔화된 적을 처치하면 얼음 파편이 터져 주변을 둔화시킨다(기본 공격 피해의 80%)',f_killhaste:'적을 처치하면 3초 동안 공격 속도 +30%',f_killshield:'적을 처치할 때마다 보호막 +6(최대 60)',f_soul:'적을 처치하면 영혼탄이 가까운 적에게 날아간다(기본 공격 피해의 120%)',f_killdash:'적을 다섯 처치할 때마다 대시 1회가 충전된다',f_guard:'6초마다 받는 피해를 한 번 막는다',f_counter:'피해를 받으면 주변에 반격한다(기본 공격 피해의 200% · 1.5초마다)',f_dashatk:'대시한 뒤의 첫 기본 공격 피해가 2.2배가 된다',f_dashwave:'대시할 때마다 나아가는 쪽으로 충격파가 날아간다(기본 공격 피해의 120%)',f_split:'투사체가 처음 맞으면 양옆으로 갈라진다(피해의 50%)',f_wave:'기본 공격마다 충격파가 날아간다(기본 공격 피해의 60%)',f_shuri:'기본 공격이 투사체가 되어 날아간다',f_meteor3:'유성이 세 개 떨어진다',f_far:'3칸 넘게 떨어진 적에게 주는 피해 +35%',f_near:'1.8칸 안에 붙은 적에게 주는 피해 +30%',
     f_first:'체력이 90% 이상인 적에게 주는 피해 +60%',f_low:'체력이 35% 이하인 적에게 주는 피해 +45%',f_killcd:'적을 처치할 때마다 스킬 쿨타임 -0.5초',f_stun:'치명타가 적을 0.6초 멈춰 세운다(보스 제외)'};
   const FGW={dmg:'기본 공격 피해',cd:'공격 간격',range:'공격 거리',arc:'휘두르는 폭',slam:'내려찍는 범위',splash:'폭발 범위'};
   const FG={
@@ -996,6 +1020,17 @@ fist x|권의 극의:aspd=15,atk=20
   { const used={}; const walk=A=>{ for(const nd of A){ const f=FGX[nd.n]; if(f){ if(!FGF[f]) throw new Error('모르는 고유 동작 '+f); nd.e[f]=1; used[nd.n]=1; } if(nd.c) walk(nd.c); } }; for(const w in FG) walk(FG[w]); for(const n in FGX) if(!used[n]) throw new Error('없는 형태 '+n); }
   const WTX={sword:'f_dashatk',dagger:'f_killdash',spear:'f_killhaste',staff:'f_soul',bow:'f_twin',hammer:'f_dashwave',scythe:'f_twin',fist:'f_killhaste'};
   for(const w in WTX) WT[w].x[0][2][WTX[w]]=1;
+  /* 3단계 형태의 특성에도 고유 동작을 붙인다(v.0.0.18): 특성 이름의 낱말로 고른다 · 형태가 이미 가진 동작과 짝 특성이 받은 동작은 건너뛴다 */
+  const WTK=[[/처형|집행|단죄|마무리|사형|참수|단두대|선고|사냥의 끝|필살/,'f_low'],[/선공|암살|그림자 일격/,'f_first'],[/일섬|심장|급소|혈도|날카로운 눈|머리 깨기|저격/,'f_crit3'],
+    [/연환|난사|몰아|연속|세례|끝없는|멈추지 않는|연쇄 영창|속사/,'f_twin'],[/춤|휘몰이|회오리|폭풍의 눈|휩쓸기|풍작|풍년/,'f_spin4'],[/연쇄 폭발|작렬|분화|파열/,'f_ignite'],
+    [/업화|불타|화염|불의|폭염|들불|불화살|용암|타오르는|열기/,'f_firetrail'],[/감전|전류 폭주/,'f_bolt5'],[/천둥|뇌운|낙뢰|뇌전|번개|전류|천벌|벼락/,'f_chainkill'],[/여진|대지|붕괴|지각|파성|성벽/,'f_quake3'],
+    [/거머리|생명|흡혈|갈증|수확|거두기|명상|고요/,'f_heal5'],[/철벽|불굴|보루|갑주|갑옷|방패|철갑|금강|버티|칠전팔기|불사|죽음을 속/,'f_shield4'],[/반격|반사|흘려|가시/,'f_counter'],
+    [/빙결|얼어붙|얼음 촉|서리 수확/,'f_shatter'],[/서리|한파|혹한|얼음|눈사태|눈보라/,'f_frost'],[/돌격|질풍|질주|돌진|돌파|쇄도|순풍|바람$/,'f_dashatk'],[/광란|광기|사투|광전사|분노|혼신|투혼/,'f_berserk'],
+    [/독|역병|부식|녹이는|부패|전염/,'f_venom'],[/잔영|잔상|그림자/,'f_afterimg'],[/꿰뚫|관통|추적|쫓기|집중/,'f_far'],[/칼바람|폭풍|검기/,'f_wave'],[/용|거인|거수/,'f_first'],[/영혼|혼의|망자|별|유성/,'f_soul']];
+  const WTF=['f_crit3','f_heal5','f_shield4','f_afterimg','f_killhaste','f_third','f_killshield','f_knock','f_chainkill'];
+  for(const w in WT) for(const k in WT[w]) if(k.length===3){ const P=fgPath(w,k),nd=P[P.length-1],got={}; for(const x in (nd&&nd.e)||{}) got[x]=1;
+    for(const u of WT[w][k]) for(const [re,f] of WTK){ if(!re.test(u[0])||got[f]||(f==='f_wave'&&WP[w].proj)) continue; if(!FGF[f]) throw new Error('모르는 고유 동작 '+f); u[2][f]=1; got[f]=1; break; }
+    WT[w][k].forEach((u,i)=>{ if(Object.keys(u[2]).some(x=>x.startsWith('f_'))) return; const n=(+k[0]*4+ +k[1]*2+ +k[2])*2+i; for(let j=0;j<WTF.length;j++){ const f=WTF[(n+j)%WTF.length]; if(!got[f]){ u[2][f]=1; got[f]=1; break; } } }); }
   const wtDesc=e=>Object.keys(e).map(k=>k.startsWith('f_')?FGF[k]:fmt(k,e[k])).join(' · ');
   for(const w in WT) for(const k in WT[w]) for(const u of WT[w][k]) u[1]=wtDesc(u[2]);
   const wupOf=(R,u)=>{ if(u&&u[0]==='w'){ const W=WT[R.wp]||{},L=W[u[1]]; return (L&&L[u[2]])||(String(u[1]).length===3&&u[2]===2&&W.x?W.x[0]:null); } return (u&&WP[R.wp].up[u[1]]&&WP[R.wp].up[u[1]][u[2]])||null; };
@@ -1146,6 +1181,6 @@ fist x|권의 극의:aspd=15,atk=20
       if(R.fg==null){ R.fg=''; delete R.wlv; if(Array.isArray(R.shop)) R.shop=R.shop.filter(it=>!it||it.k!=='forge'); }   /* v.0.0.3까지의 판: 옛 제련 단계는 버리고 모루를 다시 만난다 */ if(!fgOk(R.wp,R.fg)) return false; if(R.phase==='forge'&&!fgOpts(R).length) return false; if(R.dep!=null&&!(R.dep>=0&&R.dep<=N.depth.max)) return false; if(R.phase==='wup'&&!WP[R.wp].up[wupTier(R)]) return false;
       if(R.opts&&(!Array.isArray(R.opts)||R.opts.some(it=>!item(it)))) return false; if(R.shop&&(!Array.isArray(R.shop)||R.shop.some(it=>!it||(it.k?!['potion','dice','cell','ench','heal'].includes(it.k):!item(it))))) return false;
       stats(R); return true; }catch(e){ return false; } };
-  return {N,ZONE,GARB,garbOk,garbNeed,descGarb,shopReroll,rerollCost,bagCode,bagFrom,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,PW,power,powerT,STAT,STATX,WT,wupOpts,sheet,famW,jarCost,jarPut,jarOut,jarRoll,statLv,statPt,statUsed,statCost,statSpent,statFx,FG,FGF,fgPath,fgOpts,fgDesc,fgDue,fgDmg,wpName,forge,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
+  return {SETX,N,ZONE,GARB,garbOk,garbNeed,descGarb,shopReroll,rerollCost,bagCode,bagFrom,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,PW,power,powerT,STAT,STATX,WT,wupOpts,sheet,famW,jarCost,jarPut,jarOut,jarRoll,statLv,statPt,statUsed,statCost,statSpent,statFx,FG,FGF,fgPath,fgOpts,fgDesc,fgDue,fgDmg,wpName,forge,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
 })();
 if(typeof module!=='undefined') module.exports=NK;

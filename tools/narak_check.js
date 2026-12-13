@@ -114,5 +114,14 @@ for(let s=1;s<=runs;s++){ const wp=Object.keys(NK.WP)[s%Object.keys(NK.WP).lengt
     ok(NK.okRun(JSON.parse(JSON.stringify(R))),'저장한 판을 다시 읽을 수 있어야 한다('+R.phase+')'); }
   ok(R.phase==='end','판이 끝나야 한다'); reach.push(wp+' '+R.floor+(R.done?'✓':'')); }
 ok(!nan,'셈에 숫자가 아닌 값'); 
+{ let n3=0,f3=0; for(const w in NK.WT) for(const k in NK.WT[w]) if(k.length===3) for(const u of NK.WT[w][k]){ n3++; if(Object.keys(u[2]).some(x=>x.startsWith('f_'))){ f3++; ok(u[1].length>0&&!/undefined/.test(u[1]),'특성 설명 '+u[0]); } } ok(n3===192&&f3===192,'3단계 특성의 고유 동작 '+f3+'/'+n3); if(process.argv.includes('--wt')) console.log('3단계 특성 고유 동작 '+f3+'/'+n3); }
+/* 세트 고유 효과(v.0.0.18): 계열마다 하나 · 설명에 나오고 · 켜고 싸워도 수가 어긋나지 않는다 */
+{ const src=require('fs').readFileSync(__dirname+'/../game/narak-sim.js','utf8');
+  ok(Object.keys(NK.SETX).length===Object.keys(NK.FAM).length,'세트 고유 효과가 계열마다 하나');
+  for(const f in NK.SETX){ const x=NK.SETX[f]; ok(NK.FAM[f]&&NK.SET[f].some(t=>t[0]===x[0]),'고유 효과의 단계 '+f); ok(NK.descSet(f,x[0]).includes(x[1]),'고유 효과 설명 '+f); ok(src.includes('X.'+f),'싸움 셈이 읽는 고유 효과 '+f);
+    const R=NK.newRun({},'sword',5); R.floor=9; R.hp=100; R.room={k:'elite',seed:17}; R.phase='fight'; const ids=Object.values(NK.A).filter(a=>a.f===f).slice(0,6).map(a=>a.id); ids.forEach((id,i)=>{ R.bag[i]={t:'a',id}; });
+    const G=NK.sim.make(R,[14,10]); ok(G.X[f]===1,'여섯 개면 고유 효과가 켜진다 '+f); let bad=0;
+    for(let i=0;i<60*25&&!G.done;i++){ const inp=NK.sim.bot(G); inp.dash=i%70===0; inp.skill=true; NK.sim.step(G,1/60,inp); if(!Number.isFinite(G.p.hp)||!Number.isFinite(G.p.max)||G.mobs.some(m=>!Number.isFinite(m.hp)||!Number.isFinite(m.x))){ bad=1; break; } } ok(!bad&&G.dealt>0,'고유 효과를 켜고 싸우기 '+f); }
+  const R=NK.newRun({},'sword',5); R.floor=9; R.hp=100; R.room={k:'fight',seed:3}; R.phase='fight'; ok(Object.keys(NK.sim.make(R,[14,10]).X).length===0,'세트가 없으면 고유 효과도 없다'); }
 console.log('나락 점검: 유물 '+A.length+' · 석판 '+T.length+' · 자동 '+runs+'판 도달 층 ['+reach.join(' ')+'] · 사건 '+evs+' · 레벨 업 '+lvs+' · 제단 '+alts+' · 제련 '+fgs+' · 걸음 '+steps+(bad?' · 실패 '+bad:' · 통과'));
 process.exit(bad?1:0);
