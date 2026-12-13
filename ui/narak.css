@@ -380,3 +380,4 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 .nk-dex b .nk-gl{display:inline-block;margin-right:6px;vertical-align:middle;color:var(--fc,var(--ink-2));font-style:normal}.nk-dex b .nk-rel{display:inline-block;width:24px;height:24px}
 .nk-fx u{text-decoration:none}
 .nk-fams{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0}.nk-fams em{flex:1 1 100%;font:800 var(--t1) var(--font-body);font-style:normal;color:var(--ink-3)}
+#nkv .nk-gr:not(.r1),#abyss .nk-gr:not(.r1){color:var(--bg-0)}
