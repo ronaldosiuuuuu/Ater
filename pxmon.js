@@ -120,13 +120,12 @@ const PXB={
   '.....caaabb.baab.','....caabb...bab..','....bbb.....bb...'
  ]},
  hydra:{m:1,sp:21,f:[
-  '..........cccc......','.........caaaab.....','.........ardarb.....','.........aaaaab.....','.........bwrrwb.....','..........bbbbb.....',
-  '....cccc...aabb.....','...caaaab..aaab.....','...ardarb..aaab.....','...aaaaab..aaabcccc.','...bwrrwb..aaacaaaab','....bbbbb..aaaardarb',
-  '.....aaab..aaaaaaaab','.....aaabb.aaabwrrwb','.....baabb.aaabbbbbb','.cccc.aaab.baabbaabb','caaaabaaab..aabbaabb','ardarbbaabb.aaabaabb',
-  'aaaaab.aaab.aaabaabb','bwrrwb.aaabbaaabaabb','.bbbbb.baaabaaabaabb','..aaabb.aaabaaabaabb','..baaab.aaabbaabaabb','...aaaabdaaabbbbbbbb',
-  '...baaaabbaabaaaaaaa','....baaaabbbbaaaaaaa','ccc..baaabbaaaaaaaaa','baac.aabbbbaaaaaaaaa','.baacaaacccdddccacca','..bbaaaaaaaaaddddddd',
-  '....baaaaaaaaaaaaaaa','.....bbbaaaabbbaaabb','........bbbbbaaaaaaa','.............bbbbbbb'
- ]},
+  '................o...','................oc..','........occc...dccaa','.......ccaaab..caaaa','......carkaab.cddaaa','......aaaaabb.aryaaa',
+  '......wkwkrbd.caaaak','......baaabbb..awkwk','.......bbbbbb..bkrrr','.........ccbb..bwkwk','..occc...cabb...bbbb','.ccaaab..cabb...cbcc',
+  'carkaab.bcabb...call','aaaaabb..cabb...cbcc','wkwkrbd..cabb...call','baaabb...cabb...cbcc','bbbbbb...cabb...call','..ccbb...baabb..cbcc',
+  '..cabb...baabb..call','..cabb....baabb.cbcc','.bcabb....baddddcall','..cabb.....dcccdcbcc','..baabb....ccaadcall','..baabb...ccaaadcbcc',
+  '...baaacdccaaaaallll','...bbaaadcaaaaabcccc','....bbbadbaaaaaallll','.....bbbdbbaaaabcccc','.......ddddbaaaallll','......ccccbdbbbbcccc',
+  '.....ccaaaabdbbbblll','.....caaaaabddddbccc','.....baaaabb........','....obbobbo.........']},
  b_swamp:{sp:17,x:{q:'#cfe6b4',v:'#24543a',z:'#9cc88a'},f:[
   '..........y.yy.y..........','..........yyryyy..........','.........vvqqqqvv.........','........vvqqqqqqvv........','........vvqrqqrqvv........','.......vvvqqqqqqvvv.......',
   '.......vvvvqkkqvvvv.......','......vvv.vqqqqv.vvv......','......vv...zqqz...vv......','.....vv.qqqqqqqqqq.vv.....','.....v.qqqaaqqaaqqq.v.....','......qqz.aaqqaa.zqq......',
@@ -177,11 +176,10 @@ const PXB={
   '.bb..bb.bbb..bbb','.bb.bb..bb......'
  ]},
  d_antqueen:{sp:12,x:{q:'#e0a888'},f:[
-  '..............................','..............................','..............................','...........................ddd','......cccdcc..........y.y.yd..','....dcaaqdaacc........yyyyy...',
-  '..ccdaaaqdaaaqdc........ccd...','..aqdaaaqdaaaqda.......caaac..','.caqdaaaqdaaaqdac.....caaawkc.','.aaqdaaaqdaaaqdaa.ccccaaaakka.','caaqdaaaqdaaaqdaacaaaaaaaaaab.','baaqdaaaqdaaaqdaaaaaaaaaaaao..',
-  '.aaqdaaaqdaaaqdaaaaaaaabbbb.o.','.baqdaaaqdaaaqdaaaaaaaa.....oo','..aqdaaaqdaaaqdadbbbbbb....oo.','..bqdaaaqdaaaqdbbbbbbbbb......','....dbaaqdaabqdbbbdbb.bbb.....','......bbqdbb.dbbb.dbb.dbbb....',
-  '............ddbb..dbb..dbb....','............d.bb..d.b..d.b....','............d.bb..d.bb.d.bb...','............d.bb..d.bb.d.bb...'
- ]},
+  '..............................','...........s..................','.........wwwwws...............','........ssshssswws.........d..','..........sshssssss...y.y.y.db','.......s...sshhsssss..ytyty.db',
+  '.....wwwwwws.sshssss..yyryy.db','....ssccdlcbdlsshssss...ccbd.b','....dlcadlaadlbdshhsss.ccaabb.','...cdlaadlaadlbbdssdd..caawkb.','..ccdqaadqaadqabbddcccdbaabbb.','..cadqaadqaadqabbdccaadbbbbbo.',
+  '.bcadqaadqaadqabbdbaaabdbbbboo','dbbadqaadqaadqbbbdbbbbbbd...o.','.dbbdqaadqaadqbbbbdbbbbbd.....','..dbdqaadqabdqbbdbb.db..bd....','...ddqbbdqbbdqbbb..d.b..b.dd..','....dqbbdqbbdqdb..d..b...b..d.',
+  '......dddqdddq.b.d...b...b..d.','..............b..d....b..b..d.','..............b..d....b..b..d.','.............bb..d....bb.bb.d.']},
  d_ursaon:{sp:17,f:[
   '..............................','.........ccc......ccc.........','........caaaccccccaaac........','.o.o.o..babbaaaaaabbab..o.o.o.','.o.o.o...baaaaaaaarab...o.o.o.','.ooooo....aaaaaaaaar....ooooo.',
   '..cccc....akraaaarkar...cccc..','.caaaac..caaaaaaaaaac..caaaac.','.aaaaaa...aackkkkcaa...aaaaaa.','.aaaaaa...aaccccccaa...aaaaaa.','.aaas..s..bawrrrrwab...aaaaaa.','.aaass.ss.sacwwwwcas.ccaaaaaa.',
