@@ -1,5 +1,6 @@
 /* 떨어지는 나락(ui/screens/narak.js)의 모양: 첫 화면(#abyss) · 한 판 화면(#nkv) · 싸움(#nk-fight). 색은 토큰, 계열 색만 여기서 정한다 */
-#abyss,#nkv{--f-fire:#ff8a5c;--f-frost:#8fd8ff;--f-bolt:#ffe46b;--f-venom:#9be36a;--f-blade:#e8ecff;--f-guard:#9fb4ff;--f-life:#ff8fa3;--f-swift:#7ff0d0;--f-greed:#e3c377;--f-abyss:#c79bff;--f-star:#fff3a8;--f-dragon:#ff6f6f}
+#abyss,#nkv{--f-fire:#ff8a5c;--f-frost:#8fd8ff;--f-bolt:#ffe46b;--f-venom:#9be36a;--f-blade:#e8ecff;--f-guard:#9fb4ff;--f-life:#ff8fa3;--f-swift:#7ff0d0;--f-greed:#e3c377;--f-abyss:#c79bff;--f-star:#fff3a8;--f-dragon:#ff6f6f;--f-hunt:#c9a36b;--f-fury:#ff5a4d;--f-blood:#d83a56;--f-earth:#b08a5a;--f-wind:#b8f0e0;--f-arcane:#7aa2ff;--f-shadow:#8a7fb8;--f-holy:#fff8d0;--f-curse:#a06ad8;--f-soul:#9fe8ff}
+[data-f="hunt"]{--fc:var(--f-hunt)}[data-f="fury"]{--fc:var(--f-fury)}[data-f="blood"]{--fc:var(--f-blood)}[data-f="earth"]{--fc:var(--f-earth)}[data-f="wind"]{--fc:var(--f-wind)}[data-f="arcane"]{--fc:var(--f-arcane)}[data-f="shadow"]{--fc:var(--f-shadow)}[data-f="holy"]{--fc:var(--f-holy)}[data-f="curse"]{--fc:var(--f-curse)}[data-f="soul"]{--fc:var(--f-soul)}
 [data-f="fire"]{--fc:var(--f-fire)}[data-f="frost"]{--fc:var(--f-frost)}[data-f="bolt"]{--fc:var(--f-bolt)}[data-f="venom"]{--fc:var(--f-venom)}[data-f="blade"]{--fc:var(--f-blade)}
 [data-f="guard"]{--fc:var(--f-guard)}[data-f="life"]{--fc:var(--f-life)}[data-f="swift"]{--fc:var(--f-swift)}[data-f="greed"]{--fc:var(--f-greed)}[data-f="abyss"]{--fc:var(--f-abyss)}[data-f="star"]{--fc:var(--f-star)}[data-f="dragon"]{--fc:var(--f-dragon)}
 .nk-home,.nk-run,.nk-sheet{max-width:640px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
@@ -336,7 +337,7 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 @media (max-width:520px){ .nk-ready{flex-wrap:wrap} .nk-ready .go{flex:1 1 100%} }
 
 /* 등급 표시(v.0.0.7): 딱지 · 가방 칸의 ◆ · 카드 테 */
-.nk-gr{display:inline-flex;align-items:center;gap:3px;flex:none;padding:1px 6px;font:800 var(--t1) var(--font-body);font-style:normal;line-height:1.3;color:var(--bg-1);background:var(--rc);border:1px solid var(--rc)}
+.nk-gr{display:inline-flex;align-items:center;gap:3px;flex:none;padding:1px 6px;font:800 var(--t1) var(--font-body);font-style:normal;line-height:1.3;color:var(--bg-0);background:var(--rc);border:1px solid var(--rc)}
 .nk-gr i{font-style:normal;font-size:.72em;letter-spacing:-1px}
 .nk-gr.r1{background:transparent;color:var(--rc)}
 .nk-opt small .nk-gr{margin-right:2px}
@@ -350,3 +351,32 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 .nk-opt.r2{border-left-width:4px;background-image:linear-gradient(90deg,var(--g-seol-a),transparent 40%)}
 .nk-opt.r3{border-left-width:5px;background-image:linear-gradient(90deg,var(--g-seo-a),transparent 55%)}
 .nk-opt.r4{border-left-width:6px;background-image:linear-gradient(90deg,var(--g-jeon-a),transparent 70%)}
+
+/* 스탯(v.0.0.8) */
+.nk-sts{display:grid;gap:8px}
+.nk-st{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line-2);background:var(--bg-3)}
+.nk-st.full{border-color:var(--gold)}
+.nk-sth{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}.nk-sth b{font:800 var(--t3) var(--font-body);color:var(--ink-1)}.nk-sth em{font:800 var(--t2) var(--font-body);font-style:normal;color:var(--gold)}.nk-sth small{flex:1 1 100%;font-size:var(--t1);color:var(--ink-3)}
+.nk-stb{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px;height:10px}
+.nk-stb i{background:var(--bg-1);border:1px solid var(--line-1)}.nk-stb i.ms{border-color:var(--gold)}.nk-stb i.on{background:var(--aether);border-color:var(--aether)}.nk-stb i.on.ms{background:var(--gold);border-color:var(--gold)}
+.nk-stm{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.nk-stm li{display:flex;gap:6px;align-items:baseline;font-size:var(--t1);color:var(--ink-3)}.nk-stm li b{flex:none;min-width:22px;font:800 var(--t1) var(--font-body);color:var(--ink-3);text-align:right}
+.nk-stm li.on{color:var(--ink-1)}.nk-stm li.on b{color:var(--gold)}
+@media (min-width:720px){.nk-sts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1100px){.nk-sts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* 석판이 올려 준 단계(v.0.0.8) */
+.nk-tbp{position:absolute;right:2px;top:1px;padding:0 3px;background:var(--shade);font:800 9px/1.4 var(--font-body);text-decoration:none;color:var(--gold-hi)}
+.nk-tbp.neg{color:var(--danger)}
+.nk-lvb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:6px 0;padding:6px 8px;border:1px solid var(--line-1);background:var(--bg-2);font-size:var(--t1)}
+.nk-lvb em{font:800 var(--t1) var(--font-body);font-style:normal;color:var(--ink-3)}
+.nk-lvb span{padding:1px 6px;border:1px solid var(--line-2);color:var(--ink-2)}.nk-lvb span.pl{color:var(--aether);border-color:var(--aether)}.nk-lvb span.tb{color:var(--gold-hi);border-color:var(--gold)}.nk-lvb span.neg{color:var(--danger);border-color:var(--danger)}.nk-lvb span.no{color:var(--ink-3);border-style:dashed}
+.nk-lvb b{font:800 var(--t2) var(--font-body);color:var(--ink-1)}.nk-lvb small{flex:1 1 100%;color:var(--ink-3)}
+
+/* 유물 도트(v.0.0.8) */
+.nk-rel{display:block;width:1.6em;height:1.6em;image-rendering:pixelated;image-rendering:crisp-edges}
+.nk-opt .nk-gl .nk-rel{width:32px;height:32px}
+.nk-c .nk-gl .nk-rel{width:clamp(24px,7.4vw,40px);height:clamp(24px,7.4vw,40px)}
+.nk-dex b .nk-gl{display:inline-block;margin-right:6px;vertical-align:middle;color:var(--fc,var(--ink-2));font-style:normal}.nk-dex b .nk-rel{display:inline-block;width:24px;height:24px}
+.nk-fx u{text-decoration:none}
+.nk-fams{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0}.nk-fams em{flex:1 1 100%;font:800 var(--t1) var(--font-body);font-style:normal;color:var(--ink-3)}

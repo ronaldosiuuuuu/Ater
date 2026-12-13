@@ -11,7 +11,7 @@
 
 별도 설치 없이 모바일 · 데스크톱 브라우저에서 실행되며 PWA 설치 시 독립 실행형 앱으로 동작합니다.
 
-![버전](https://img.shields.io/badge/버전-v.0.0.7-e3c377?style=flat-square) [![CI](https://github.com/ronaldosiuuuuu/Ater/actions/workflows/smoke.yml/badge.svg)](https://github.com/ronaldosiuuuuu/Ater/actions/workflows/smoke.yml) ![캐릭터](https://img.shields.io/badge/캐릭터-134종-7fe9ff?style=flat-square) ![레이드 보스](https://img.shields.io/badge/레이드_보스-31종-ff7d8c?style=flat-square) ![맵](https://img.shields.io/badge/맵-13개-8fd0a0?style=flat-square)
+![버전](https://img.shields.io/badge/버전-v.0.0.8-e3c377?style=flat-square) [![CI](https://github.com/ronaldosiuuuuu/Ater/actions/workflows/smoke.yml/badge.svg)](https://github.com/ronaldosiuuuuu/Ater/actions/workflows/smoke.yml) ![캐릭터](https://img.shields.io/badge/캐릭터-134종-7fe9ff?style=flat-square) ![레이드 보스](https://img.shields.io/badge/레이드_보스-31종-ff7d8c?style=flat-square) ![맵](https://img.shields.io/badge/맵-13개-8fd0a0?style=flat-square)
 
 </div>
 
@@ -37,7 +37,7 @@
   - 레이드: 보스 31종, 난이도 5단계, 팀 공유 데스카운트
 - **로그라이크 모드**
   - **등반**: 층 단위 진행, 권능 · 장비 빌드, 시너지 38종. 「주시」 시스템에서는 7개 진영 224종의 관전자 NPC가 전투를 평가해 버프(가호)를 부여합니다.
-  - **떨어지는 나락**: 7개 구역 35층의 싱글 플레이 모드. 분기형 경로 선택, 유물 300종 · 석판 41종을 그리드 인벤토리(42칸)에 배치하는 세트 빌드, 무기 8종 · 시작 계약 24종 · 의상 9종, 메타 프로그레션(영구 강화)과 샌드박스(연습 모드)를 지원합니다.
+  - **떨어지는 나락**: 7개 구역 35층의 싱글 플레이 모드. 분기형 경로 선택, 유물 440종 · 석판 51종(계열 22종 가운데 판마다 12종 등장)을 그리드 인벤토리(42칸)에 배치하는 세트 빌드, 무기 8종 · 시작 계약 24종 · 의상 9종, 메타 프로그레션(스탯 6종 · 각 20단계)과 샌드박스(연습 모드)를 지원합니다.
 - **유희(카드 배틀)**: 카드 8장 + 무기 2개로 덱을 구성하는 동시 턴제 카드 게임. 카드 72종 · 무기 9종, AI 대전 및 P2P 대전 지원.
 - **메타 게임**: 가챠(중복 보정 포함), 캐릭터 강화(재림 · 완성 · 숙련도), 계정 레벨, 일일/주간 임무, 업적
 - **픽셀 아트 · 사운드**: 전투 화면은 저해상도 레이어 렌더링 기반의 픽셀 아트로 표현됩니다. 캐릭터 134종은 프로시저럴 스프라이트로, 레이드 보스는 전용 스프라이트 30종으로 그려집니다. BGM 6트랙(메뉴 2 · 전투 · 레이드 · 등반 · 나락)은 Web Audio API로 실시간 합성하며 설정에서 선택할 수 있습니다.

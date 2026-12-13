@@ -6,7 +6,7 @@ ok(A.length>=260,'유물이 260개 이상이어야 한다: '+A.length); ok(T.len
 ok(NK.ZONE.length===NK.N.zones&&NK.N.floors===NK.N.zones*NK.N.chap&&NK.sim.BOSS.length===NK.N.zones&&NK.sim.POOL.length===NK.N.zones&&NK.N.rar.length===NK.N.zones,'구역 수가 서로 맞아야 한다');
 for(const k in NK.WP){ const w=NK.WP[k]; ok(NK.N.wpCost[k]!=null,'무기 값 '+k); ok(w.up.length===3&&w.up.every(t=>t.length===3),'특성 3단계 × 3: '+k); ok(w.sk.length===5,'스킬 꼴 '+k); for(const t of w.up) for(const u of t) for(const e in u[2]) ok(e.startsWith('f_')||NK.ST[e],'모르는 능력치 '+k+' '+e); }
 ok(new Set(A.map(a=>a.n)).size===A.length,'유물 이름이 겹친다'); ok(new Set(T.map(a=>a.n)).size===T.length,'석판 이름이 겹친다');
-for(const f in NK.FAM) ok(A.filter(a=>a.f===f).length===25,'계열마다 25개: '+f);
+for(const f in NK.FAM) ok(A.filter(a=>a.f===f).length===20,'계열마다 20개: '+f);
 for(const a of A){ ok(a.r>=1&&a.r<=4,'등급 '+a.id); ok(Number.isInteger(a.mx)&&a.mx>=1&&a.mx<=NK.N.lvMax,'최대 레벨 '+a.id); ok(NK.descA(a.id,a.mx).length>0,'최대 레벨 설명 '+a.id); ok(NK.descA(a.id,1).length>0,'설명 '+a.id); }
 for(const t of T) ok(NK.descT(t.id).length>0,'석판 설명 '+t.id);
 for(const f in NK.SET) for(const [n] of NK.SET[f]) ok(NK.descSet(f,n).length>0,'덤 설명 '+f+n);
@@ -58,6 +58,14 @@ for(const f in NK.SET) for(const [n] of NK.SET[f]) ok(NK.descSet(f,n).length>0,'
 /* 자동 조작으로 여러 판 */
 { const Rc=NK.newRun({},'sword',3); Rc.bag[0]={t:'a',id:'k1',p:1}; Rc.bag[7]={t:'t',id:'t1',r:1}; Rc.bag[41]={t:'a',id:'b23'}; const c=NK.bagCode(Rc),B=NK.bagFrom(c);
   ok(B&&JSON.stringify(B)===JSON.stringify(Rc.bag),'가방 코드는 다시 읽으면 같아야 한다'); ok(NK.bagFrom('NK1:')&&!NK.bagFrom('NK1:azz9')&&!NK.bagFrom('NK1:ak1~1')&&!NK.bagFrom('NK1:ak1+9')&&!NK.bagFrom('x')&&!NK.bagFrom('NK1:'+'.'.repeat(60)),'어긋난 가방 코드는 버린다'); }
+/* v.0.0.8: 스탯 · 한 판의 계열 · 석판 단계 · 지운 유물 */
+{ ok(Object.keys(NK.FAM).length===22&&Object.keys(NK.FAM).every(f=>NK.SET[f]&&NK.SET[f].length===6),'계열 22 · 세트 단계 6');
+  for(const k in NK.STAT){ const D=NK.STAT[k]; ok(D[3].length===NK.N.stat.at.length,'스탯 보너스 넷: '+k); for(const e of [D[2]].concat(D[3])) for(const x in e) ok(NK.ST[x]||NK.STATX[x],'스탯이 아는 능력치: '+k+' '+x); }
+  const M={st:{str:20,grd:20,vit:99}},m=NK.metaOf(M); ok(m.e.atk===50&&m.dice===2&&m.slot===2&&m.popt===1&&m.pot===1&&m.e.hp===130,'스탯 20의 값 '+JSON.stringify(m)); ok(NK.statLv(M,'vit')===20,'스탯은 최대 20'); ok(NK.statSpent({st:{str:2}})===NK.statCost(0)+NK.statCost(1),'쓴 나락석 셈'); ok(NK.metaOf({}).sum===0&&NK.metaOf(null).dice===0,'스탯 없는 저장');
+  const R=NK.newRun(M,'sword',77); ok(R.fams.length===NK.N.famN&&R.fams.every(f=>NK.FAM[f]),'한 판의 계열 열둘'); ok(R.open===NK.N.open0+2&&R.dice===3,'탐욕 보너스가 시작 조건에 든다'); ok(NK.stats(R).S.atk>=50,'힘이 공격력에 든다');
+  for(let i=0;i<300;i++){ const it=NK.offer(R,3,0)[0]; if(it.t==='a'&&!R.fams.includes(NK.A[it.id].f)){ ok(false,'판의 계열 밖 유물이 나왔다 '+it.id); break; } if(it.t==='t'&&NK.T[it.id].fam&&!R.fams.includes(NK.T[it.id].fam)){ ok(false,'판의 계열 밖 석판이 나왔다 '+it.id); break; } }
+  const b=new Array(42).fill(null); b[0]={t:'a',id:'f1'}; b[1]={t:'t',id:'t6'}; const c=NK.calc(b,24); ok(c.tb[0]===2&&c.lv[0]===3,'석판이 올린 단계를 따로 센다');
+  const R2=NK.newRun({},'sword',3); R2.bag[0]={t:'a',id:'zz_gone'}; R2.tray=[{t:'a',id:'f1'},{t:'a',id:'nope'}]; NK.okRun(R2); ok(R2.bag[0]===null&&R2.tray[1]===null&&R2.tray[0],'없어진 유물은 저장에서 빠진다'); }
 const runs=+process.argv[2]||12; const reach=[]; let steps=0,nan=0,evs=0,lvs=0,alts=0,fgs=0;
 /* 석판 회전: 네 번 돌리면 제자리 · 돌리면 건드리는 칸이 달라진다 */
 { const R=NK.newRun({},'sword',3); R.bag[0]={t:'a',id:Object.keys(NK.A)[0]}; R.bag[1]={t:'t',id:'t6'}; const a=NK.stats(R).lv[0]; ok(NK.rotate(R,['b',1]),'석판 돌리기'); ok(NK.stats(R).lv[0]!==a,'돌리면 레벨이 달라진다'); for(let i=0;i<3;i++) NK.rotate(R,['b',1]); ok(NK.stats(R).lv[0]===a,'네 번이면 제자리'); ok(!NK.canRot('t3')&&!NK.canRot('t26'),'대칭 석판은 돌리지 않는다');
