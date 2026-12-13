@@ -72,7 +72,7 @@ for(const f in NK.SET) for(const [n] of NK.SET[f]) ok(NK.descSet(f,n).length>0,'
     const fam={fire:4}; ok(NK.famW(fam,'fire')===1+4*NK.N.adapt.per&&NK.famW(fam,'ice')===1&&NK.famW({fire:99},'fire')===1+NK.N.adapt.max,'적응형 무게');
     const D=NK.newRun({},'sword',9); D.floor=5; D.phase='fight'; D.room={k:'boss',seed:1}; const d0=D.dice; NK.fought(D,{win:1,hp:50,kills:1,gold:0,xp:0}); ok(D.dice===d0+NK.N.diceGain.boss&&D.lastDice===NK.N.diceGain.boss,'보스를 처치하면 주사위를 얻는다');
     const L=NK.newRun({},'sword',9); L.floor=2; L.phase='fight'; L.room={k:'fight',seed:1}; const l0=L.dice; NK.fought(L,{win:1,hp:50,kills:1,gold:0,xp:1e5}); ok(L.lv>=NK.N.diceGain.lv&&L.dice===l0+Math.floor(L.lv/NK.N.diceGain.lv),'레벨이 오르면 주사위를 얻는다 '+L.lv+' '+L.dice); }
-  const b=new Array(42).fill(null); b[0]={t:'a',id:'f1'}; b[1]={t:'t',id:'t6'}; const c=NK.calc(b,24); ok(c.tb[0]===2&&c.lv[0]===3,'석판이 올린 단계를 따로 센다');
+  const b=new Array(42).fill(null); b[0]={t:'a',id:'f1'}; b[1]={t:'t',id:'t6'}; const c=NK.calc(b,24); ok(c.tb[0]===2&&c.lv[0]===3,'석판이 올린 단계를 따로 센다'); { const e=new Array(42).fill(null); e[1]={t:'t',id:'t6'}; const ce=NK.calc(e,24); ok(ce.te[0]===2&&ce.tb[0]===0&&ce.lv[0]===0,'빈칸에 닿은 석판 단계 '+ce.te[0]); } { const Q=NK.newRun({},'sword',3); Q.bag[0]={t:'a',id:'f1'}; Q.bag[1]={t:'t',id:'t6'}; const sq=NK.stats(Q); ok(sq.tb&&sq.tb[0]===2&&Array.isArray(sq.te),'화면이 받는 셈에도 석판 단계가 든다'); }
   const R2=NK.newRun({},'sword',3); R2.bag[0]={t:'a',id:'zz_gone'}; R2.tray=[{t:'a',id:'f1'},{t:'a',id:'nope'}]; NK.okRun(R2); ok(R2.bag[0]===null&&R2.tray[1]===null&&R2.tray[0],'없어진 유물은 저장에서 빠진다'); }
 const runs=+process.argv[2]||12; const reach=[]; let steps=0,nan=0,evs=0,lvs=0,alts=0,fgs=0;
 /* 석판 회전: 네 번 돌리면 제자리 · 돌리면 건드리는 칸이 달라진다 */

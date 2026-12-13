@@ -398,3 +398,7 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 .nk-jarc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;padding:6px 8px;border:1px solid var(--line-2);background:var(--bg-1);font-size:var(--t2);color:var(--ink-1)}
 .nk-jarc.empty{border-style:dashed;color:var(--ink-3)}.nk-jarc b{font-weight:800}
 .nk-jaro{display:flex;align-items:center;padding:6px 8px;font:800 var(--t2) var(--font-body);font-style:normal;color:var(--gold)}
+
+/* v.0.0.11: 빈칸에 닿아 있는 석판 단계 */
+.nk-tbe{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:0 5px;border:1px dashed var(--gold);font:800 12px/1.5 var(--font-body);text-decoration:none;color:var(--gold-hi);opacity:.75}
+.nk-tbe.neg{border-color:var(--danger);color:var(--danger)}
