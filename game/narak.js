@@ -701,7 +701,7 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
   /* 무기 제련 트리(v.0.0.4): 무기마다 1단계 셋 → 저마다 2단계 둘 → 저마다 3단계 둘 = 21종. 고른 길은 판의 R.fg(글자 하나가 한 단계: '0' · '01' · '010').
      마디 = g(이름, 한 줄, 능력치와 표시(f_), 무기 모양 배율(dmg · cd · range · arc · slam · splash), 다음 단계). 설명 글은 fgDesc가 수치에서 만든다(글과 효과가 어긋나지 않게) */
   const g=(n,d,e,w,c)=>({n,d:d||'',e:e||{},w:w||null,c:c||[]});
-  const FGF={f_wave:'기본 공격마다 충격파가 날아간다(기본 공격 피해의 60%)',f_shuri:'기본 공격이 투사체가 되어 날아간다',f_meteor3:'유성이 세 개 떨어진다',f_far:'3칸 넘게 떨어진 적에게 주는 피해 +35%',f_near:'1.8칸 안에 붙은 적에게 주는 피해 +30%',
+  const FGF={f_third:'세 번째 기본 공격마다 피해가 2배가 된다',f_twin:'기본 공격이 한 번 더 친다(기본 공격 피해의 40%)',f_spin4:'네 번째 기본 공격마다 주변을 한 바퀴 휩쓴다(기본 공격 피해의 120%)',f_quake3:'세 번째 기본 공격마다 땅이 울려 주변의 적을 0.8초 멈춰 세운다(기본 공격 피해의 80% · 보스는 멈추지 않는다)',f_bolt5:'다섯 번째 기본 공격마다 벼락이 떨어진다(기본 공격 피해의 250%)',f_rain5:'다섯 번째 기본 공격마다 그 자리에 화살비가 쏟아진다(기본 공격 피해의 200%)',f_knock:'기본 공격이 적을 밀어낸다(보스 제외)',f_berserk:'체력이 50% 이하일 때 공격 속도 +30%',f_ignite:'화상 상태의 적을 치면 불씨가 터져 주변에 피해를 준다(기본 공격 피해의 35%)',f_venom:'중독이 5중첩 이상인 적을 치면 독이 터진다(중첩을 모두 없애고 기본 공격 피해의 300%)',f_frost:'둔화된 적을 처치하면 얼음 파편이 터져 주변을 둔화시킨다(기본 공격 피해의 80%)',f_killhaste:'적을 처치하면 3초 동안 공격 속도 +30%',f_killshield:'적을 처치할 때마다 보호막 +6(최대 60)',f_soul:'적을 처치하면 영혼탄이 가까운 적에게 날아간다(기본 공격 피해의 120%)',f_killdash:'적을 다섯 처치할 때마다 대시 1회가 충전된다',f_guard:'6초마다 받는 피해를 한 번 막는다',f_counter:'피해를 받으면 주변에 반격한다(기본 공격 피해의 200% · 1.5초마다)',f_dashatk:'대시한 뒤의 첫 기본 공격 피해가 2.2배가 된다',f_dashwave:'대시할 때마다 나아가는 쪽으로 충격파가 날아간다(기본 공격 피해의 120%)',f_split:'투사체가 처음 맞으면 양옆으로 갈라진다(피해의 50%)',f_wave:'기본 공격마다 충격파가 날아간다(기본 공격 피해의 60%)',f_shuri:'기본 공격이 투사체가 되어 날아간다',f_meteor3:'유성이 세 개 떨어진다',f_far:'3칸 넘게 떨어진 적에게 주는 피해 +35%',f_near:'1.8칸 안에 붙은 적에게 주는 피해 +30%',
     f_first:'체력이 90% 이상인 적에게 주는 피해 +60%',f_low:'체력이 35% 이하인 적에게 주는 피해 +45%',f_killcd:'적을 처치할 때마다 스킬 쿨타임 -0.5초',f_stun:'치명타가 적을 0.6초 멈춰 세운다(보스 제외)'};
   const FGW={dmg:'기본 공격 피해',cd:'공격 간격',range:'공격 거리',arc:'휘두르는 폭',slam:'내려찍는 범위',splash:'폭발 범위'};
   const FG={
@@ -984,6 +984,18 @@ fist 210|폭염:boom=60,burnd=25|연쇄 폭발:boom=50,echo=20
 fist 211|타오르는 기:aura=40,burnx=30|불의 갑주:aura=30,def=8
 fist x|권의 극의:aspd=15,atk=20
 `; for(const ln of src.trim().split('\n')){ const P=ln.split('|'),hd=P[0].split(' '); (WT[hd[0]]=WT[hd[0]]||{})[hd[1]]=P.slice(1).map(x=>{ const q=x.split(':'),e={}; for(const kv of q[1].split(',')){ const a=kv.split('='); e[a[0]]=+a[1]; } return [q[0],'',e]; }); } }
+  /* v.0.0.17: 형태 · 극의에 붙는 고유 동작(전투에서만 도는 표시 f_…). 이름 → 표시 */
+  const FGX={'용 사냥 대검':'f_third','지진검':'f_quake3','폭풍 대검':'f_spin4','쌍검':'f_twin','연환검':'f_killhaste','춤추는 칼날':'f_killdash','업화의 검':'f_ignite','폭염검':'f_third','낙뢰검':'f_bolt5','폭풍검':'f_twin',
+    '잔상 단검':'f_dashatk','역병 단검':'f_venom','부식 단검':'f_third','피의 송곳니':'f_berserk','거머리 단검':'f_killshield','칼날 폭풍':'f_split','뇌전 표창':'f_bolt5','서리 표창':'f_frost',
+    '돌격창':'f_dashwave','용기병의 창':'f_third','꿰뚫는 창':'f_knock','회오리 미늘창':'f_spin4','철벽창':'f_counter','불굴의 창':'f_guard','천둥창':'f_bolt5','번개 사슬창':'f_twin','서리 폭발창':'f_frost',
+    '화산 지팡이':'f_rain5','업화 지팡이':'f_ignite','눈보라 지팡이':'f_frost','얼음 창 지팡이':'f_third','얼음 갑옷 지팡이':'f_guard','고요의 지팡이':'f_killshield','탄막 지팡이':'f_split','속사 지팡이':'f_killhaste','천벌 지팡이':'f_bolt5',
+    '매의 눈':'f_third','용 사냥 활':'f_knock','폭발 화살':'f_soul','화살 폭풍':'f_split','화살비 활':'f_rain5','바람 활':'f_dashatk','역병궁':'f_venom','부식궁':'f_killhaste','들불 활':'f_ignite','서리 화살':'f_frost',
+    '파성추':'f_third','지각 변동':'f_quake3','여진 망치':'f_spin4','연타 망치':'f_twin','광전사의 망치':'f_berserk','불굴의 망치':'f_guard','가시 망치':'f_counter','눈사태 망치':'f_frost','얼음 분쇄':'f_knock','용암 망치':'f_ignite','화염 오라 망치':'f_killshield',
+    '사신의 대낫':'f_third','대수확':'f_spin4','칼바람 낫':'f_dashwave','영혼 폭발':'f_soul','광기의 낫':'f_berserk','불사의 낫':'f_killshield','전염의 낫':'f_venom','썩은 날':'f_killhaste','서리 낫':'f_frost',
+    '반격의 주먹':'f_counter','철벽 주먹':'f_guard','잔상권':'f_dashatk','투혼':'f_berserk','불굴의 주먹':'f_killshield','천둥 주먹':'f_bolt5','번개 연쇄권':'f_twin','폭염권':'f_ignite','불꽃 오라':'f_quake3'};
+  { const used={}; const walk=A=>{ for(const nd of A){ const f=FGX[nd.n]; if(f){ if(!FGF[f]) throw new Error('모르는 고유 동작 '+f); nd.e[f]=1; used[nd.n]=1; } if(nd.c) walk(nd.c); } }; for(const w in FG) walk(FG[w]); for(const n in FGX) if(!used[n]) throw new Error('없는 형태 '+n); }
+  const WTX={sword:'f_dashatk',dagger:'f_killdash',spear:'f_killhaste',staff:'f_soul',bow:'f_twin',hammer:'f_dashwave',scythe:'f_twin',fist:'f_killhaste'};
+  for(const w in WTX) WT[w].x[0][2][WTX[w]]=1;
   const wtDesc=e=>Object.keys(e).map(k=>k.startsWith('f_')?FGF[k]:fmt(k,e[k])).join(' · ');
   for(const w in WT) for(const k in WT[w]) for(const u of WT[w][k]) u[1]=wtDesc(u[2]);
   const wupOf=(R,u)=>{ if(u&&u[0]==='w'){ const W=WT[R.wp]||{},L=W[u[1]]; return (L&&L[u[2]])||(String(u[1]).length===3&&u[2]===2&&W.x?W.x[0]:null); } return (u&&WP[R.wp].up[u[1]]&&WP[R.wp].up[u[1]][u[2]])||null; };

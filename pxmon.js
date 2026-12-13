@@ -3,36 +3,36 @@
    PXMS = 작은 몬스터 틀(여러 몬스터가 나눠 쓴다) · PXMK = 몬스터 → 틀(글자) 또는 사람꼴 차림(객체) · PXB = 레이드 보스 전용 그림
    PXB 한 칸: {m:1(왼쪽 절반만 적고 거울로 편다) · sp:숨쉴 때 내려앉는 줄 수 · x:{글자:색} · f:[줄…]}. 오른쪽을 보는 모습으로 찍는다 */
 const PXMS={
- beast:[['............aa.a','...........aaaaa','a..........aakaa','ab.aaaaaaaaaaaaw','.aaaaaaaaaaaaaa.','.aaccaaaaaaaab..','.aaaaaaaaaaaa...','.aabbaaaabbaa...','.aa..aa.aa..aa..','.aa..aa.aa..aa..','.kk..kk.kk..kk..'],
-        ['............aa.a','...........aaaaa','.a.........aakaa','ab.aaaaaaaaaaaaw','.aaaaaaaaaaaaaa.','.aaccaaaaaaaab..','.aaaaaaaaaaaa...','.aabbaaaabbaa...','..aa.aa..aa.aa..','.aa...aa.aa..aa.','.kk...kk.kk..kk.']],
- lion:[['..........eeee.a','.........eeaaaaa','a........eeakaaa','ab.aaaaaaeeaaaaw','.aaaaaaaaeeaaaa.','.aaccaaaaaeeab..','.aaaaaaaaaaaa...','.aabbaaaabbaa...','.aa..aa.aa..aa..','.aa..aa.aa..aa..','.kk..kk.kk..kk..'],
-       ['..........eeee.a','.........eeaaaaa','.a.......eeakaaa','ab.aaaaaaeeaaaaw','.aaaaaaaaeeaaaa.','.aaccaaaaaeeab..','.aaaaaaaaaaaa...','.aabbaaaabbaa...','..aa.aa..aa.aa..','.aa...aa.aa..aa.','.kk...kk.kk..kk.']],
- toad:[['..aa......aa..','.awka....akwa.','.aaaaaaaaaaaa.','aaaaaaaaaaaaaa','aaccaaaaaaaaaa','aacaaakkkkaaaa','aaaaaaaaaaaaaa','abbaaaaaaaabba','bb.bb....bb.bb'],
-       ['..............','..aa......aa..','.awka....akwa.','.aaaaaaaaaaaa.','aaccaaaaaaaaaa','aacaaakkkkaaaa','aaaaaaaaaaaaaa','abbaaaaaaaabba','bbbbb....bbbbb']],
- bat:[['a............a','aa..........aa','aab...aa...baa','aaabaaaaaabaaa','.aaaawaawaaaa.','..baakaakaab..','....aaaaaa....','.....b..b.....'],
-      ['..............','......aa......','...baaaaaab...','.aaaawaawaaaa.','aaabakaakabaaa','aab..aaaa..baa','aa....bb....aa','a............a']],
- bug:[['a..a........a..a','.a..a......a..a.','..a.aaaaaaaa.a..','...aarraarraaa..','aaaaaaaaaaaaaaaa','...aaawwwwaaa...','aaaabaaaaaabaaaa','...aabaaaabaa...','.aa.aabbbbaa.aa.','a...aaaaaaaa...a','a....aaaaaa....a'],
-      ['.a..a......a..a.','.a..a......a..a.','..a.aaaaaaaa.a..','a..aarraarraaa.a','.aaaaaaaaaaaaaa.','...aaawwwwaaa...','.aaabaaaaaabaaa.','a..aabaaaabaa..a','..a.aabbbbaa.a..','.a..aaaaaaaa..a.','.a...aaaaaa...a.']],
- ghost:[['....aaaa....','..aaaaaaaa..','.aaccaaaaaa.','.aacaaaaaaa.','aaawwaawwaaa','aaawkaawkaaa','aaaaaaaaaaaa','aaaaakkaaaaa','baaaaaaaaaab','baaaaaaaaaab','.baaaaaaaab.','..bab.bab.b.','...b...b....'],
-        ['....aaaa....','..aaaaaaaa..','.aaccaaaaaa.','.aacaaaaaaa.','aaawwaawwaaa','aaawkaawkaaa','aaaaaaaaaaaa','aaaaakkaaaaa','baaaaaaaaaab','baaaaaaaaaab','.baaaaaaaab.','.b.bab.bab..','....b...b...']],
- giant:[['.....aaaaaa.....','....aaaaaaaa....','....akkaakka....','....aaaaaaaa....','....aawkkwaa....','..aaaaaaaaaaaa..','.aaccaaaaaaaaaa.','aaacaaaaaaaaaaaa','aaa.aaaaaaaa.aaa','aaa.abbbbbba.aaa','aaa.aaaaaaaa.aaa','aab.aaaaaaaa.baa','ooo.aaabbaaa.ooo','....aaa..aaa....','....aaa..aaa....','....kkk..kkk....']],
- king:[['....y.y..y.y....','....yyyyyyyy....','....yryyyyry....','....aaaaaaaa....','....akkaakka....','....aawkkwaa....','..aaaaaaaaaaaa..','.aaccaaaaaaaaaa.','aaacaaaaaaaaaaaa','aaa.abbbbbba.aaa','aaa.abyybyya.aaa','aab.aaaaaaaa.baa','ooo.aaabbaaa.ooo','....aaa..aaa....','....aaa..aaa....','....kkk..kkk....']],
- golem:[['....ssssssss....','....saaaaaas....','....aeeaaeea....','....aaaaaaaa....','.sssaaaaaaaasss.','saaaaaaeeaaaaaas','saaaaaeeeeaaaaas','saaabaaeeaabaaas','saa.baaaaaab.aas','saa.aaaaaaaa.aas','saa.abbbbbba.aas','bbb.aaaaaaaa.bbb','bbb.aaa..aaa.bbb','....aaa..aaa....','....aaa..aaa....','....bbb..bbb....']],
- snake:[['.....aaaa...','....aaaaaa..','....akaaka..','....aaaaaar.','.....aaaa.r.','.....aab....','..aaaaab....','.aaaaaaaaa..','aacc...aaaa.','aaa.....aaa.','.aaaaaaaaab.','..bbbbbbbb..'],
-        ['.....aaaa...','....aaaaaa..','....akaaka..','....aaaaaa..','.....aaaa.r.','.....aab..r.','..aaaaab....','.aaaaaaaaa..','aacc...aaaa.','aaa.....aaa.','.aaaaaaaaab.','..bbbbbbbb..']],
- dragon:[['.aa..........aa.','aaaa...aa...aaaa','aabaa.aaaa.aabaa','aa.baaakaka.b.aa','a...aaaaaaaa...a','....aaaawwaa....','...aaaaaaaaaa...','..aaaccaaaaaaa..','..aaacaaaaaaaa..','..aaaaaaaaaaab..','...aaabbbbaab...','...aa.aaaa.aa...','..kk..aaa...kk..','.......aab......'],
-         ['................','.......aa.......','.aa...aaaa...aa.','aaaaaaakaka.aaaa','aabaaaaaaaaaabaa','aa.b.aaawwaa.baa','a..aaaaaaaaaa..a','..aaaccaaaaaaa..','..aaacaaaaaaaa..','..aaaaaaaaaaab..','...aaabbbbaab...','...aa.aaaa.aa...','..kk..aaa...kk..','.......aab......']],
- eye:[['a....a....a....a','.a...a....a...a.','..a..aaaaaa..a..','...aannnnnnaa...','..annnnnnnnnna..','aannwwwwwwwwnnaa','..nwwweeeewwwn..','..nwweekkeewwn..','..nwwweeeewwwn..','aannwwwwwwwwnnaa','..annnnnnnnnna..','...aannnnnnaa...','..a..aaaaaa..a..','.a...a....a...a.','a....a....a....a'],
-      ['.a...a....a...a.','.a....a..a....a.','..a..aaaaaa..a..','...aannnnnnaa...','a.annnnnnnnnna.a','.annwwwwwwwwnna.','..nwwweeeewwwn..','..nwweekkeewwn..','..nwwweeeewwwn..','.annwwwwwwwwnna.','a.annnnnnnnnna.a','...aannnnnnaa...','..a..aaaaaa..a..','.a....a..a....a.','.a...a....a...a.']],
- hydra:[['.aa....aa....aa.','aaka..aaka..aaka','aaaa..aaaa..aaaa','.aa...aar...aa..','.aa....aa...aa..','..aa...aa..aa...','..aa...aa..aa...','...aaaaaaaaa....','..aaaccaaaaaa...','.aaaacaaaaaaaa..','.aaaaaaaaaaaaaa.','.aaabbbbbbbaaaaa','.aa.aaaaaaa.aa.a','.kk.kk...kk.kk..'],
-        ['..aa...aa...aa..','.aaka.aaka.aaka.','.aaaa.aaaa.aaar.','..aa..aa....aa..','..aa...aa...aa..','..aa...aa..aa...','..aa...aa..aa...','...aaaaaaaaa....','..aaaccaaaaaa...','.aaaacaaaaaaaa..','.aaaaaaaaaaaaaa.','.aaabbbbbbbaaaaa','.aa.aaaaaaa.aa.a','.kk.kk...kk.kk..']],
- idol:[['......yyyy......','.....yaaaay.....','....yaaaaaay....','...eyakaakaye...','...eyaaaaaaye...','...eeyawwayee...','...ee.aaaa.ee...','..aaaaaaaaaaaa..','.aaaccaaaaaaaaa.','.aaacaayyaaaaaa.','.aaaaaayyaaaaaa.','aaaabaaaaaabaaaa','aaaabaaaaaabaaaa','aaa.bbbbbbbb.aaa','ooo..........ooo']],
- worm:[['....aaaaaa....','...aaaaaaaa...','..aakkaakkaa..','..aaaaaaaaaa..','..awkwkwkwka..','..akkkkkkkka..','..awkwkwkwka..','...aaaaaaaa...','...baaaaaab...','...aaccaaaa...','...baaaaaab...','..aaaaaaaaaa..','..baaaaaaaab..','.aaaaaaaaaaaa.','bbbbbbbbbbbbbb'],
-       ['....aaaaaa....','...aaaaaaaa...','..aakkaakkaa..','..aaaaaaaaaa..','..akwkwkwkwa..','..akkkkkkkka..','..akwkwkwkwa..','...aaaaaaaa...','....baaaaaab..','....aaccaaaa..','...baaaaaab...','..aaaaaaaaaa..','..baaaaaaaab..','.aaaaaaaaaaaa.','bbbbbbbbbbbbbb']],
- cactus:[['.....aaaa.....','....aacaaa....','....akaaka....','aa..aaaaaa....','aa..aakkaa..aa','aa..aacaaa..aa','aaaaaaaaaa..aa','.aaaaacaaaaaaa','....aaaaaaaaa.','....aacaaa....','....aaaaba....','....aacaaa....','....aaaaba....','...baaaaaab...','..bbbbbbbbbb..']],
- centaur:[['..........aaa...','..........oko...','..........ooo..s','.........aaaa..s','.........aaaaoos','a........aaaa..s','ab.aaaaaaaaaa..s','.aaaaaaaaaaaa...','.aaccaaaaaaab...','.aaaaaaaaaaaa...','.aabbaaaabbaa...','.aa..aa.aa..aa..','.aa..aa.aa..aa..','.kk..kk.kk..kk..'],
-          ['..........aaa...','..........oko...','..........ooo..s','.........aaaa..s','.........aaaaoos','.a.......aaaa..s','ab.aaaaaaaaaa..s','.aaaaaaaaaaaa...','.aaccaaaaaaab...','.aaaaaaaaaaaa...','.aabbaaaabbaa...','..aa.aa..aa.aa..','.aa...aa.aa..aa.','.kk...kk.kk..kk.']],
- skull:[['oo..........oo','.oo........oo.','..oooooooooo..','.oooooooooooo.','.ooeeeooeeeoo.','.ooeeeooeeeoo.','.oooookkooooo.','..oooooooooo..','..okokokokoo..','...oooooooo...','..aaaaaaaaaa..','.aaaabaabaaaa.','.aaaabaabaaaa.','aaaaabaabaaaaa','b.bab.bb.bab.b']] };
+ beast:[['...........a.a..','c..........aaaa.','ac........acakaa','.a..acccccaaaaak','.aaaaaaaaaaabw..','.aaaaaaaaaaab...','.aaaaaaaaaaa....','.abbaaabbbaa....','.ab.ba...ab.ba..','.a..b....a..b...','.k..k....k..k...'],
+         ['...........a.a..','...........aaaa.','cc........acakaa','.a..acccccaaaaak','.aaaaaaaaaaabw..','.aaaaaaaaaaab...','.aaaaaaaaaaa....','.abbaaabbbaa....','..ab.ba.ab.ba...','...a..b.a..b....','...k..k.k..k....']],
+ lion:[['..........eee...','e........eeeaa..','ae......eeeakaa.','.a..acccceeaaaak','.aaaaaaaaeeeaww.','.aaaaaaaaeeeb...','.aaaaaaaaaee....','.abbaaabbbaa....','.ab.ba...ab.ba..','.a..b....a..b...','.k..k....k..k...'],
+        ['..........eee...','.........eeeaa..','ee......eeeakaa.','.a..acccceeaaaak','.aaaaaaaaeeeaww.','.aaaaaaaaeeeb...','.aaaaaaaaaee....','.abbaaabbbaa....','..ab.ba.ab.ba...','...a..b.a..b....','...k..k.k..k....']],
+ toad:[['..cc......cc..','.awka....awka.','.aaaacccccaaa.','aaaaaaaaaaaaaa','aackkkkkkkkaaa','aacaaaaaaaaaab','abaaccccccaabb','abbaaccccaabba','bb.bb....bb.bb'],
+        ['..............','..cc......cc..','.awka....awka.','.aaaacccccaaa.','aackkkkkkkkaaa','aacaaaaaaaaaab','abaaccccccaabb','abbaaccccaabba','bbbbb....bbbbb']],
+ bat:[['a............a','ab...a..a...ba','abb.aaaaaa.bba','abbbaraarabbba','.bab.aaaa.bab.','.b.b.awwa.b.b.','......aa......','.....b..b.....'],
+       ['..............','.....a..a.....','....aaaaaa....','.aabaraarabaa.','abbbbaaaabbbba','abbb.awwa.bbba','ab.b..aa..b.ba','a....b..b....a']],
+ bug:[['..a....cc....a..','.a.a.accaab.a.a.','.a..aacaaabb..a.','a..aaaaaaaabb..a','a.a.aaaaaabb.a.a','..a..abbbba..a..','.a.aaaraaraaa.a.','.a..aaaaaaaa..a.','a..a.awaawa.a..a','a..a........a..a','...a........a...'],
+       ['................','.aa....cc....aa.','a..a.accaab.a..a','a...aacaaabb...a','..aaaaaaaaabbb..','.a...abbbba...a.','a.aaaaraaraaaa.a','a...aaaaaaaa...a','..aa.awaawa.aa..','.a..........a...','.a..........a...']],
+ ghost:[['....aaaa....','...acccaa...','..acaaaaab..','..aannnnab..','..anennenb..','..aannnnab..','.aaaannaabb.','aacaaaaaaabb','aa.aaaaaab.b','o..aaaaabb.o','...aaaaabb..','...ab.aab.b.','...b...b....'],
+         ['....aaaa....','...acccaa...','..acaaaaab..','..aannnnab..','..anennenb..','..aannnnab..','.aaaannaabb.','aacaaaaaaabb','aa.aaaaaab.b','o..aaaaabb.o','...aaaaabb..','..ab.aab.b..','....b...b...']],
+ giant:[['.....cccaaa.....','....caaaaaab....','....akkaakkb....','....aaaaaaab....','....awkkkkwb....','..ccaaaaaaaaab..','.caaacaaaaaaabb.','caaaaaaaaaaaaabb','aab.aaaaaaab.abb','aab.aaccaaab.abb','aab.aaaaaabb.abb','aab.tttyyttt.abb','ooo.ttttttth.ooo','....aab..aab....','....aab..aab....','....kkk..kkk....']],
+ king:[['....y.y..y.y....','....yyyyyyyy....','....yryyuyry....','....caaaaaab....','....akkaakkb....','....awkkkkwb....','..ccaaaaaaaaab..','.caaacaaaaaaabb.','caaaaaaaaaaaaabb','aab.aaccaaab.abb','aab.aaaaaabb.abb','aab.tttyyttt.abb','ooo.ttttttth.ooo','....aab..aab....','....aab..aab....','....kkk..kkk....']],
+ golem:[['....cccccccb....','....caaaaaab....','....aeeaaeeb....','....abbbbbbb....','.cccaaaaaaaaccb.','caaaacaeeaabaaab','caaabaeeeeabaaab','aaabbaaeeaabaabb','aab.baaaaaab.abb','aab.aabaaaab.abb','aab.abbbbbbb.abb','aaa.caaaaaab.aab','bbb.aab..aab.bbb','....aab..aab....','....aab..aab....','....bbb..bbb....']],
+ snake:[['......aaaa..','.....acaaka.','.....aaaaaar','.....aabbb..','.....acb....','....aacb....','..aaaaab....','.acccaaaaa..','aaabbbbaaab.','aab..ccaaab.','.aaaaaaaabb.','..bbbbbbbb..'],
+         ['......aaaa..','.....acaaka.','.....aaaaaa.','.....aabbbr.','.....acb....','....aacb....','..aaaaab....','.acccaaaaa..','aaabbbbaaab.','aab..ccaaab.','.aaaaaaaabb.','..bbbbbbbb..']],
+ dragon:[['.c............c.','cab...o..o...bac','abbb..aaaa..bbba','abbbb.yaay.bbbba','ab.bbaaaaaabb.ba','a...baawwaab...a','....aaaaaaaa....','...caaooooaab...','..caaaooooaaab..','..aaaaooooaaab..','..aabaaooaabab..','...aa.aaaa.ab...','..kk..aab...kk..','.......aab......'],
+          ['................','......o..o......','......aaaa......','.cc...yaay...cc.','caabbaaaaaabbaac','abbbbaawwaabbbba','abb.aaaaaaaa.bba','ab.caaooooaab.ba','a.caaaooooaaab.a','..aaaaooooaaab..','..aabaaooaabab..','...aa.aaaa.ab...','..kk..aab...kk..','.......aab......']],
+ eye:[['................','.....aaaaaa.....','...aacccaaaab...','..acccaaaaaaab..','.accawwwwwwaaab.','.acawweeeewwaab.','aaawweeeeeewwabb','aaawwewkkeewwabb','aaawweekkeewwabb','.aaawweeeewwabb.','.aabawwwwwwabbb.','..abbaaaaaabbb..','...abbbbbbbbb...','..a..a.bb.a..b..','.a...a....a...b.'],
+       ['................','.....aaaaaa.....','...aacccaaaab...','..acccaaaaaaab..','.accawwwwwwaaab.','.acawweeeewwaab.','aaawweeeeeewwabb','aaawwewkkeewwabb','aaawweekkeewwabb','.aaawweeeewwabb.','.aabawwwwwwabbb.','..abbaaaaaabbb..','...abbbbbbbbb...','...a.a.bb.a.b...','...a..a..a..b...']],
+ hydra:[['.cc....cc....cc.','caka..caka..caka','aaaw..aaaw..aaaw','.ab...aab...ab..','.ab....ab...ab..','..ab...ab..ab...','..ab...ab..ab...','...aaaaaaaaa....','..acccaaaaaab...','.acaaaaaaaaaab..','.aaaaooooaaaabb.','.aabbooooabbaaba','.ab.abbbbab.ab.a','.kk.kk...kk.kk..'],
+         ['..cc...cc...cc..','.caka.caka.caka.','.aaaw.aaar.aaaw.','..ab...ab...ab..','..ab...ab...ab..','..ab...ab..ab...','..ab...ab..ab...','...aaaaaaaaa....','..acccaaaaaab...','.acaaaaaaaaaab..','.aaaaooooaaaabb.','.aabbooooabbaaba','.ab.abbbbab.ab.a','.kk.kk...kk.kk..']],
+ idol:[['......yyyy......','.....ycccay.....','....ycaaaaby....','...eyakaakbye...','...eyaaaaabye...','...eeyawwbyee...','...ee.aaab.ee...','..ccaaaaaaaabb..','.caacaaaaaaaabb.','.aaaaaayyaaaabb.','.aaaaaayyaaaabb.','caaabaaaaaabaabb','aaaabaaaaaabaabb','aaa.bbbbbbbb.abb','ooo..........ooo']],
+ worm:[['....cccaaa....','...caaaaaab...','..cawwwwwwab..','..awkrrrrkwb..','..awrrkkrrwb..','..awkrrrrkwb..','..aawwwwwwbb..','...aaaaaabb...','...bbbbbbbb...','...caaaaaab...','...bbbbbbbb...','..caaaaaaaab..','..bbbbbbbbbb..','.caaaaaaaaaab.','bbbbbbbbbbbbbb'],
+        ['....cccaaa....','...caaaaaab...','..cawwwwwwab..','..awrkrrkrwb..','..awrrkkrrwb..','..awrkrrkrwb..','..aawwwwwwbb..','...aaaaaabb...','....bbbbbbbb..','....caaaaaab..','...bbbbbbbb...','..caaaaaaaab..','..bbbbbbbbbb..','.caaaaaaaaaab.','bbbbbbbbbbbbbb']],
+ cactus:[['.....rfr......','....acaaab....','....akaakb....','ac..acaaab....','ab..akkkab..ac','ab..acaaab..ab','aaaaacaaab..ab','.bbbacaaaaaaab','....acaaabbbb.','....acaaab....','....acaaab....','....acaaab....','....acaaab....','...baaaaaab...','..bbbbbbbbbb..']],
+ centaur:[['..........sss...','..........ook..s','..........ooo..s','.........cssb..s','.........assooot','c........aab...t','ac.accccaaab...t','.aaaaaaaaaab....','.aaaaaaaaaab....','.aabaaaabbab....','.abbaaaabbaa....','.ab.ba..ab.ba...','.a..b...a..b....','.k..k...k..k....'],
+           ['..........sss...','..........ook..s','..........ooo..s','.........cssb..s','.........assooot','.c.......aab...t','.a.accccaaab...t','.aaaaaaaaaab....','.aaaaaaaaaab....','.aabaaaabbab....','.abbaaaabbaa....','..ab.ba.ab.ba...','...a..b.a..b....','...k..k.k..k....']],
+ skull:[['oo..........oo','.oo........oo.','..owwwwooooo..','.owwooooooooh.','.oonnnoonnnoo.','.oonenoonenoh.','.ooooonnooooh.','..oooooooooh..','..okokokokoh..','...oooooooh...','..caaayyaaab..','.caaabaabaaab.','.aaaabaabaabb.','aaaaabaabaaabb','b.bab.bb.bab.b']] };
 const PXMK={ m_dog:'beast',m_wolf:'beast',s_urkan:'beast',s_behemoth:'beast',s_lion:'lion',m_toad:'toad',m_bat:'bat',m_spider:'bug',s_scorpion:'bug',d_antqueen:'bug',
   m_wraith:'ghost',b_storm:'ghost',m_ogre:'giant',b_fgiant:'giant',b_gobking:'king',m_statue:'golem',m_igolem:'golem',golem:'golem',ggolem:'golem',b_guardian:'golem',s_pyrite:'golem',
   m_viper:'snake',b_swamp:'snake',m_wyvern:'dragon',b_fdragon:'dragon',m_lizard:'dragon',b_eye:'eye',s_dynamis:'eye',hydra:'hydra',s_sphinx:'idol',d_god:'idol',d_sandking:'worm',s_cactus:'cactus',s_centaur:'centaur',b_skull:'skull',
@@ -66,11 +66,11 @@ const PXB={
   '...........caaab....','...........caaab....','...........caaab....','..........ccaaaab...','..........caaaaab...','..........bbbbbbd...'
  ]},
  s_pyrite:{m:1,sp:14,f:[
-  '.ll......lllll','lllw.....lllll','caad.....caaaa','caadll...akkaa','caadlllw.awkaa','bbbdcaad.aaaaa',
-  '.lllcaad.bakka','lllwcaadddbbbb','caadbbbdllllll','caaad.dcwaaaaa','caaad.dcaaaaba','bbbbd.dcaaabaa',
-  '.caad.dcaabaaa','.caad.dbaaaaaa','.caad..bbbbbbb','llllw..dlllldl','caaad..caaadca','caaad..caaadca',
-  'caaad..bbbbdba','bbbbd...lllldb','........caaad.','........caaad.','.......llllad.','.......caaadd.',
-  '.......caaad..','.......bbbbd..'
+  '..........llll','.........lllll','.........caaaa','..l......caaaa','..lc.....ckkaa','.llc.....ceeaa',
+  '.lcc.l...baaaa','llllllld.bbbbb','caaaaabdllllll','caaaaabdcaaaaa','caaaaabdcaaaae','caaaaabdcaaaee',
+  'bbbbbbbdcaaaae','.caaab.dbaaaaa','.caaab.dbbaaaa','.caaab..dbbbbb','llllld..caaaaa','caaaab..caaaaa',
+  'caaaab..bbbbbb','caaaab..llll..','bbbbbb..caab..','........caab..','........caab..','.......lllld..',
+  '.......caaab..','.......bbbbd..'
  ]},
  b_skull:{m:1,sp:19,x:{q:'#3b2a55',v:'#271a3c',z:'#5a4480'},f:[
   '..c..............','.ca..............','.ca..........y..y','.caa.........yyyy','..aab.......ccaaa','..baab.....ccaaaa',
@@ -128,11 +128,11 @@ const PXB={
   '....baaaaaaaaaaaaaaa','.....bbbaaaabbbaaabb','........bbbbbaaaaaaa','.............bbbbbbb'
  ]},
  b_swamp:{sp:17,x:{q:'#cfe6b4',v:'#24543a',z:'#9cc88a'},f:[
-  '.........y.y..y.y.........','.........yyyrryyy.........','.........vvqqqqvv.........','........vvqqqqqqvv........','.......vvvvqqqqvvvv.......','......vvvvyqqqqyvvvv......',
-  '.....vvvv.qqqqqq.vvvv.....','....vvvvv.qqrrqq.vvvvv....','....vgvgv..qqqq..vgvgv....','....v.vvqqqqqqqqqqvv.v....','....vvqqq.qqqqqq.qqqvv....','.....qqq..bbbbbb..qqq.....',
-  '....qqqv..abbbba..vqqq....','....qqvv..qqqqqq..vvqq....','...qq.vgv.qqqqqq.vgv.qq...','...qq.vvv.qqqqqq.vvv.qq...','...q..vvv..zzzz..vvv..q...','.co.o..vv..dddd..vv..o.o..',
-  'aaa.o......zzzz......o.o..','aa......cccddddccc........','aa...dccaaazzzzaaaccd.....','aa..daaaaaaddddaaaaaad....','aa..daaaccczzzzcccaaad....','.aa.ddaaaaaaaaaaaaaadd....',
-  '.aa.adddaaaaaaaaaaddda....','..aaaaaddddddddddddaaacc..','.caaaaaaaaaaaaaaaaaaaaaac.','.baaacccccaaaaaacccccaaab.','..bbaaaaaaaaaaaaaaaaaabb..','....bbbbaaaaaaaaaabbbb....',
+  '..........y.yy.y..........','..........yyryyy..........','.........vvqqqqvv.........','........vvqqqqqqvv........','........vvqrqqrqvv........','.......vvvqqqqqqvvv.......',
+  '.......vvvvqkkqvvvv.......','......vvv.vqqqqv.vvv......','......vv...zqqz...vv......','.....vv.qqqqqqqqqq.vv.....','.....v.qqqaaqqaaqqq.v.....','......qqz.aaqqaa.zqq......',
+  '.....qqz..qqqqqq..zqq.....','....qqz...zqqqqz...zqq....','...qqz....zqqqqz....zqq...','...qq.....cqqqqa.....qq...','..wqw.....caaaab.....wqw..','..........caaaab..........',
+  '.cc.......caaaab..........','ca.......ccaaaabb.........','ca....cccaaazzaaabbb......','ca...caaaaazzzzaaaaab.....','cab.caaaaaazzzzaaaaaab....','.ab.caaabbbbbbbbbbaaab....',
+  '.aabbaabdddddddddbaaab....','..aaaaaacccccccccaaaaabb..','.caaaaaaaaaaaaaaaaaaaaaab.','.aaazzzaaazzzaaazzzaaaaab.','..bbaaaaaaaaaaaaaaaaaabb..','....bbbbaaaaaaaaaabbbb....',
   '........bbbbbbbbbb........'
  ]},
  b_fdragon:{m:1,sp:15,x:{i:'#c8f4ff'},f:[
@@ -163,11 +163,11 @@ const PXB={
   '.....aaaaa..bbbb...bbbb..aaaaaa...........','.....aaaaa..bbbb...bbbb..aaaaaa...........','.....aaaaa..bbbb...bbbb..aaaaaa...........','.....aaaaa..bbbb...bbbb..aaaaaa...........','.....bbbbb..bbbb...bbbb..bbbbbb...........','....aaaaoo..bbbbo..bbbboaaaaaoo...........'
  ]},
  s_centaur:{sp:16,x:{q:'#e0b890'},f:[
-  '.............rr...........','.............rrssss.....ww','..............rsssss...wss','...............sqqqq..wss.','................qkqq.tss..','...............qqqqqtt....',
-  '................qqqtqq....','.................ttqqq....','..............ssssqqq.....','..............tqqqqq......','.............ttqqqq.......','............tt.qqqq.......',
-  '..........ttt..ssss.......','...ccc..cttc..cssss.......','..caaaccttaaccassssc......','.caaaaaataaaaaaaaaaa......','.aaaaaaaaaaaaaaaaaaa......','daaaaaaaaaaaaaaaaaaa......',
-  'daaaaaaaaaaaaaaaaaaa......','daaaaaaaaaaaaaaaaaaa......','ddbaaaaaaaaaaaaaaaab......','dd.aabbaaaaabbbaabbbb.....','dd.aa..babbb...aa..bb.....','dd.aa..bb......aa..bbb....',
-  'dddaa..bb......aa...bb....','.d.aa..bb......aa..bb.....','...aa..bb......aa..bb.....','...aa..bb......aa...k.....','...bb..kk......bb.........','...kk..........kk.........'
+  '................r.....w...','...............rsss...w...','..............rssssh.wsw..','...............sqqq...t...','...............sqkq...t...','...............qqqq...t...',
+  '................qq....t...','..............ssssss..t...','.............sssssssqqq...','.............qsssshh..t...','.............qssssh...t...','.............q.yyyy...t...',
+  '............qq.ssss...t...','...cc.....ccccccaaac..t...','..caacccccaaaaaaaaaac.t...','.caaaaaaaaaaaaaaaaaaa.....','.daaaaaaaaaaaaaaaaaaa.....','ddaaaaaaaaaaaaaaaaaaab....',
+  'ddaaaaaaaaaaaaaaaaaab.....','ddabaaaaaaaaaaaaaaab......','ddabbbaaaaaabbbbaabb......','dd.aab.bbbbb...aab.bb.....','dd.aa..bb......aa..bb.....','dd.aa..bb......aa...bb....',
+  '.d.aa..bb......aa...bb....','...aa..bb......aa..bb.....','...aa..bb......aa..bb.....','...aa..bb......aa..bb.....','...ah..hh......ah..hh.....','...kk..kk......kk..kk.....'
  ]},
  s_scorpion:{m:1,sp:13,f:[
   '................','..............cc','.............caa','.............aaa','.............doo','.............kdo',

@@ -58,6 +58,12 @@ for(const f in NK.SET) for(const [n] of NK.SET[f]) ok(NK.descSet(f,n).length>0,'
 /* 초과 레벨(v.0.0.15): 최대 레벨을 넘긴 단계는 ov에 남고 적용 레벨은 최대에서 멈춘다 */
 { const R=NK.newRun({},'sword',3); const a=A.find(x=>x.mx>=3&&!x.cond&&!x.u); R.bag.fill(null); R.bag[0]={t:'a',id:a.id,p:a.mx-1}; R.bag[1]={t:'t',id:'t6'}; const st=NK.stats(R),c=NK.calc(R.bag,R.open);
   ok(c.tb[0]>0&&c.ov[0]===c.tb[0]&&c.lv[0]===a.mx&&st.ov[0]===c.ov[0],'초과 단계 셈 '+c.tb[0]+' '+c.ov[0]); R.bag[0].p=0; ok(NK.calc(R.bag,R.open).ov[0]===Math.max(0,1+c.tb[0]-a.mx),'넘지 않으면 초과 없음'); }
+/* 고유 동작(v.0.0.17): 표시마다 글이 있고 · 싸움 셈이 실제로 읽으며 · 하나씩 켜고 싸워도 수가 어긋나지 않는다 · 3단계 형태는 모두 고유 동작을 가진다 */
+{ const src=require('fs').readFileSync(require('path').join(__dirname,'..','game','narak-sim.js'),'utf8'); let n3=0,f3=0;
+  for(const f in NK.FGF){ ok(src.includes(f),'싸움 셈이 읽는 표시 '+f); const R=NK.newRun({},f==='f_split'||f==='f_rain5'?'bow':'sword',5); R.floor=9; R.hp=100; R.room={k:'elite',seed:31}; R.phase='fight'; R.bag[0]={t:'a',id:'f1'}; R.bag[1]={t:'a',id:'r1'}; const G=NK.sim.make(R,[14,10]); G.flags[f]=1; G.S.poison=20; let bad=0;
+    for(let i=0;i<60*25&&!G.done;i++){ const inp=NK.sim.bot(G); inp.dash=i%70===0; NK.sim.step(G,1/60,inp); if(!Number.isFinite(G.p.hp)||!Number.isFinite(G.p.x)||G.mobs.some(m=>!Number.isFinite(m.hp)||!Number.isFinite(m.x))) { bad=1; break; } } ok(!bad&&G.dealt>0,'고유 동작을 켜고 싸우기 '+f); }
+  for(const w in NK.FG){ const walk=(A,d)=>A.forEach(nd=>{ if(d===2){ n3++; if(Object.keys(nd.e).some(k=>k.startsWith('f_'))) f3++; } walk(nd.c||[],d+1); }); walk(NK.FG[w],0); ok(Object.keys(NK.WT[w].x[0][2]).some(k=>k.startsWith('f_')),'극의는 고유 동작을 가진다 '+w); }
+  ok(n3===96&&f3===n3,'3단계 형태는 모두 고유 동작을 가진다 '+f3+' / '+n3); ok(Object.keys(NK.FGF).length>=29,'고유 동작 가짓수 '+Object.keys(NK.FGF).length); }
 /* 자동 조작으로 여러 판 */
 { const Rc=NK.newRun({},'sword',3); Rc.bag[0]={t:'a',id:'k1',p:1}; Rc.bag[7]={t:'t',id:'t1',r:1}; Rc.bag[41]={t:'a',id:'b23'}; const c=NK.bagCode(Rc),B=NK.bagFrom(c);
   ok(B&&JSON.stringify(B)===JSON.stringify(Rc.bag),'가방 코드는 다시 읽으면 같아야 한다'); ok(NK.bagFrom('NK1:')&&!NK.bagFrom('NK1:azz9')&&!NK.bagFrom('NK1:ak1~1')&&!NK.bagFrom('NK1:ak1+9')&&!NK.bagFrom('x')&&!NK.bagFrom('NK1:'+'.'.repeat(60)),'어긋난 가방 코드는 버린다'); }
