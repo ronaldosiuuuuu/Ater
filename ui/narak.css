@@ -438,3 +438,12 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 @media (max-width:700px){ #nkv div.nk-info{max-height:36vh} }
 @media (max-width:400px){ #nkv .nk-top .nk-fl small{display:none} }
 .nk-lv{white-space:nowrap}.nk-lv .nk-ov{display:inline}
+
+/* v.0.0.16: 상점 · 선택한 물건 바로 밑의 구매 버튼 · 골드가 모자란 물건 표시 */
+.nk-shh{margin:0 0 6px;font-size:var(--t1);color:var(--ink-3)}
+.nk-opt>em{display:flex;flex-direction:column;align-items:flex-end;gap:1px;text-align:right}
+.nk-opt>em small{font:700 var(--t1) var(--font-body);color:var(--danger)}
+.nk-opt>em.poor{color:var(--danger)}
+.nk-buyb{display:flex;gap:6px;margin:-2px 0 4px;padding:6px;border:1px solid var(--aether);border-top:0;background:var(--aether-a)}
+.nk-buyb .go{flex:2 1 0;min-height:var(--tap,44px)}.nk-buyb .ghost{flex:1 1 0;min-height:var(--tap,44px)}
+.nk-shact{margin-bottom:10px}
