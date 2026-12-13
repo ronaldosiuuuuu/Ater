@@ -35,7 +35,7 @@
     const G={rs:R.room.seed>>>0||1,W:dim[0],H:dim[1],t:0,f,k,S,wp:R.wp,w,flags:{},done:0,win:0,ev:[],gold:0,kills:0,rev:0,pot:R.pot|0,dm:{},dep:R.dep|0,xp:0,lv:R.lv||1,xpb:R.xp|0,combo:0,comboT:0,cmax:0,
       p:{x:dim[0]/2,y:dim[1]*.7,r:K.r,hp:R.hp,max:st.max,sh:S.shield||0,fx:0,fy:-1,acd:0,scd:1.5,dcd:0,dn:NK_.N.dash.n+Math.floor(S.dashn||0),dmax:NK_.N.dash.n+Math.floor(S.dashn||0),dr:0,drT:NK_.N.dash.re*Math.max(.3,1-(S.dashcd||0)/100),dt:0,inv:0,dvx:0,dvy:0,haste:0,swing:0,sa:0,revs:(S.revive||0)-(R.rev|0)},
       mobs:[],shots:[],eshots:[],tele:[],waves:[],wi:0,wt:.6,orb:0,boltT:1.5,novaT:2.5,auraT:0,regenT:0,id:1};
-    for(const u of R.wup||[]){ const e=NK_.wupOf(R,u)[2]; for(const x in e) if(x.startsWith('f_')) G.flags[x]=1; }
+    for(const u of R.wup||[]){ const d=NK_.wupOf(R,u),e=d?d[2]:{}; for(const x in e) if(x.startsWith('f_')) G.flags[x]=1; }
     for(const nd of FP) for(const x in nd.e) if(x.startsWith('f_')) G.flags[x]=1;
     const P=POOL[ch-1];
     if(k==='boss') G.waves=[[['boss',ch-1]]];

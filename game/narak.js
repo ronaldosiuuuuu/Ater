@@ -799,13 +799,197 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
   const statFx=e=>Object.keys(e).map(k=>STATX[k]?STATX[k]+' +'+e[k]:ST[k][0]+' +'+e[k]+ST[k][1]).join(' · ');
   const metaOf=M=>{ const o={hp:0,atk:0,gold:0,dice:0,slot:0,pot:0,popt:0,e:{},sum:0}; for(const k in STAT){ const lv=statLv(M,k),D=STAT[k]; o.sum+=lv; const add=(e,n)=>{ for(const x in e){ if(STATX[x]) o[x]+=e[x]*n; else o.e[x]=(o.e[x]||0)+e[x]*n; } }; add(D[2],lv); N.stat.at.forEach((a,i)=>{ if(lv>=a) add(D[3][i],1); }); } return o; };
   const stats=R=>{ const c=calc(R.bag,R.open),S=Object.assign({},c.S),m=R.m||{}; const add=(k,v)=>{ S[k]=(S[k]||0)+v; };
-    add('atk',m.atk||0); add('gold',m.gold||0); if(m.e) for(const k in m.e) if(ST[k]) add(k,m.e[k]); if(R.pact&&PACT[R.pact]){ const e=PACT[R.pact][2]; for(const k in e) if(ST[k]) add(k,e[k]); } if(R.garb&&GARB[R.garb]){ const e=GARB[R.garb][2]; for(const k in e) add(k,e[k]); } for(const u of R.wup||[]){ const e=wupOf(R,u)[2]; for(const k in e) if(!k.startsWith('f_')) add(k,e[k]); }
+    add('atk',m.atk||0); add('gold',m.gold||0); if(m.e) for(const k in m.e) if(ST[k]) add(k,m.e[k]); if(R.pact&&PACT[R.pact]){ const e=PACT[R.pact][2]; for(const k in e) if(ST[k]) add(k,e[k]); } if(R.garb&&GARB[R.garb]){ const e=GARB[R.garb][2]; for(const k in e) add(k,e[k]); } for(const u of R.wup||[]){ const d=wupOf(R,u); if(!d) continue; const e=d[2]; for(const k in e) if(!k.startsWith('f_')) add(k,e[k]); }
     for(const nd of fgPath(R.wp,R.fg)) for(const k in nd.e) if(!k.startsWith('f_')) add(k,nd.e[k]);
     const max=Math.max(20,Math.round((N.hp+(m.hp||0)+(R.bhp|0)+(S.hp||0))*(1+(S.hpp||0)/100)));
     S.def=Math.max(-50,Math.min(75,S.def||0)); S.dodge=Math.min(50,S.dodge||0); S.crit=Math.min(100,S.crit||0); S.price=Math.min(60,S.price||0);
     return {S,max,lv:c.lv,fam:c.fam,sets:c.sets,dup:c.dup,tb:c.tb,te:c.te}; };
   /* 고른 특성 하나 → [이름, 설명, 효과]. u = ['s',특성 단계,번호] */
-  const wupOf=(R,u)=>WP[R.wp].up[u[1]][u[2]];
+  /* 무기 특성(v.0.0.13 리워크): 제련한 형태마다 다른 특성이 나온다. 첫 특성은 1단계 형태(셋 가운데 하나) · 둘째는 2단계 형태 · 셋째는 3단계 형태(둘 + 무기마다의 극의 하나)에 따라 정해진다.
+     줄의 꼴: 무기 제련길|이름:능력치=값,…|… (제련길 x = 극의). 설명 글은 수치에서 만든다(wtDesc). 고른 것은 판의 R.wup에 ['w',제련길,번호]로 남는다(옛 판의 ['s',단계,번호]는 WP.up에서 그대로 읽는다) */
+  const WT={}; { const src=`
+sword 0|무거운 날:atk=20|넓은 궤적:area=25|버티는 자세:def=6,hp=40
+sword 1|빠른 손놀림:aspd=15|급소 겨냥:crit=10|가벼운 발:mv=10,dodge=5
+sword 2|벼린 검기:skilld=40|마력 순환:skillcd=15,aspd=6|검기 증폭:atk=12,area=12
+sword 00|거수 사냥:elite=30|일도양단:ambush=40|갑옷 가르기:critd=45
+sword 01|파편:boom=50|강타:nth=70|넓은 충격:area=20,atk=10
+sword 10|치명 연계:crit=10,critd=30|출혈 찌르기:bleed=45|받아넘기기:dodge=8,dodgeatk=25
+sword 11|연격:echo=25|쌍날 춤:aspd=12,mv=8|흡혈 칼날:ls=3,killheal=2
+sword 20|번지는 불:burn=25,burnx=30|달군 날:burnd=30|불의 장막:aura=30
+sword 21|전류:chain=20,chaind=25|과부하:chainn=1,chaind=20|낙뢰:bolt=120
+sword 000|용의 숨통:elite=35,crit=12|거인 살해자:hpatk=6,elite=25
+sword 001|집행:exec=6,cull=30|단죄의 일격:f_first=1,critd=30
+sword 010|여진:boom=60,stun=12|대지 가르기:area=25,nth=80
+sword 011|폭풍의 눈:skilld=80,skillcd=20|휘몰이:afterskill=40,skillreset=20
+sword 100|처형인:critd=60,cull=25|빈틈 찌르기:crit=15,stun=10
+sword 101|선공:ambush=50,crit=10|일섬:nth=120,critd=30
+sword 110|끝없는 연환:echo=30,aspd=10|광란의 춤:rage=5,ragespd=3
+sword 111|칼춤:orbit=2,orbd=50|춤꾼의 발놀림:dodge=10,dodgeatk=35
+sword 200|업화:burn=30,burnx=50|불타는 갑주:aura=35,def=8
+sword 201|연쇄 폭발:boom=70,burnd=25|화염 검기:skilld=60,burn=25
+sword 210|천둥:bolt=140,boltcd=30|뇌운:chainn=1,chain=20
+sword 211|폭풍의 칼날:chain=20,aspd=15|감전:chaind=50,stun=8
+sword x|검의 극의:atk=25,crit=10
+dagger 0|급소 연구:crit=10|기습:ambush=35|그림자 걸음:mv=10,dodge=5
+dagger 1|짙은 독:poison=8|독 바른 날:toxd=25|재빠른 손:aspd=15
+dagger 2|던지는 요령:range=25|가벼운 칼날:aspd=15|예리한 날:atk=18
+dagger 00|치명상:critd=45|동맥 긋기:bleed=45|빈틈 포착:crit=10,ambush=20
+dagger 01|도약 연계:skilld=60|재도약:skillcd=20,skillreset=15|착지 강타:afterskill=35
+dagger 10|맹독 축적:poison=10,poisonx=25|신경독:toxd=25,stun=8|부패:poisonx=40
+dagger 11|피의 갈증:ls=3,killheal=2|상처 벌리기:bleed=35,ls=2|사투:lowatk=35
+dagger 20|다발:proj=1|관통:pierce=2|표식 던지기:mark=25
+dagger 21|전류:chain=20,chaind=25|연쇄 확장:chainn=1,chaind=20|감전:stun=10,chain=10
+dagger 000|그림자 일격:ambush=50,critd=30|암살:crit=15,cull=25
+dagger 001|마무리:exec=6,cull=30|사형 선고:mark=30,critd=30
+dagger 010|그림자 춤:skilld=80,skillcd=20|잔영:dodge=10,dodgeatk=35
+dagger 011|질주:dashn=1,dashhaste=40|스치는 칼날:dashd=150,dashcd=25
+dagger 100|역병 확산:poisonx=50,poison=8|독안개:aura=30,toxd=25
+dagger 101|부식:toxd=35,elite=25|녹이는 독:poison=10,cull=25
+dagger 110|피의 광기:lowatk=45,ls=2|광란:rage=5,ragespd=3
+dagger 111|끈질긴 생명:hp=50,regen=2|거머리:killheal=4,ls=2
+dagger 200|칼날 세례:proj=1,aspd=10|난사:echo=25,aspd=8
+dagger 201|저격 투척:far=35,pierce=1|꿰뚫는 표창:pierce=2,crit=12
+dagger 210|뇌전:chain=20,chainn=1|낙뢰 표창:bolt=130,boltcd=30
+dagger 211|빙결 표창:chill=25,slowd=35|얼음 폭발:nova=120,novacd=30
+dagger x|암살자의 극의:crit=12,aspd=15
+spear 0|긴 자루:area=20,atk=8|찌르기 단련:atk=20|거리 재기:far=25
+spear 1|넓은 날:area=25|무게 중심:critd=35|굳건한 자세:def=6,hp=40
+spear 2|전도:chain=15,chaind=20|마력 창날:skilld=40|빠른 찌르기:aspd=15
+spear 00|돌진:ambush=40|기마 자세:mv=10,dashcd=20|창끝 집중:crit=10,critd=20
+spear 01|꿰뚫는 충격:skilld=60|이중 관통:echo=25|갑옷 뚫기:elite=30
+spear 10|내려찍기:nth=70|파편:boom=50|휩쓸기:area=20,atk=10
+spear 11|방패 벽:shield=50,shregen=20|가시 갑옷:thorns=120,def=8|버팀:hpp=12,regen=1.5
+spear 20|뇌격:bolt=120|과부하:chainn=1,chaind=20|감전:stun=10,chain=10
+spear 21|서리 창날:chill=20,slowd=25|얼음 파편:nova=90|얼어붙은 급소:slowd=20,crit=10
+spear 000|돌격:dashd=150,dashn=1|질풍:dashhaste=50,dodgeatk=30
+spear 001|용 사냥:elite=35,crit=12|심장 찌르기:critd=60,ambush=25
+spear 010|꿰뚫는 일격:skilld=80,skillcd=20|연속 돌파:skillreset=25,afterskill=35
+spear 011|폭풍:aspd=15,echo=20|몰아치기:rage=5,ragespd=3
+spear 100|참수:exec=6,cull=30|처형대:critd=50,cull=25
+spear 101|회오리:orbit=2,orbd=50|칼바람:area=25,aspd=12
+spear 110|철벽:def=10,thorns=150|반격 태세:weaken=30,thorns=100
+spear 111|불굴:hp=60,shieldatk=25|최후의 보루:shield=60,shregen=30
+spear 200|천둥:bolt=140,boltcd=30|뇌운:chainn=1,chain=20
+spear 201|번개 사슬:chain=20,chaind=40|전류 폭주:chaind=30,aspd=12
+spear 210|서리 폭발:nova=120,novacd=30|한파:chill=25,slowd=30
+spear 211|빙결 찌르기:crit=15,slowd=30|빙결 일격:stun=12,critd=40
+spear x|창의 극의:atk=25,area=15
+staff 0|불씨:burn=25|달아오른 수정:atk=18|넓은 폭발:area=25
+staff 1|냉기:chill=20|차가운 집중:crit=10|얼음 장막:shield=40,def=5
+staff 2|전도:chain=15,chaind=20|빠른 영창:aspd=15|긴 사거리:range=25
+staff 00|번지는 불:burnx=40|불타는 표적:burnd=30|폭발 반경:area=20,boom=30
+staff 01|유성 강화:skilld=60|빠른 낙하:skillcd=20,skillreset=15|여파:afterskill=35
+staff 10|깊은 냉기:chill=20,slowd=25|얼음 파편:nova=90|동상:slowd=20,crit=10
+staff 11|마력 보호막:shield=50,shregen=20|단단한 수정:def=8,hp=40|보호막 공명:shieldatk=20
+staff 20|다발:proj=1|관통탄:pierce=2|연사:echo=25
+staff 21|과부하:chainn=1,chaind=20|낙뢰:bolt=120|감전:stun=10,chain=10
+staff 000|분화:boom=70,area=15|용암:burn=30,boom=40
+staff 001|업화:burnx=60,burn=20|불의 고리:aura=40,burnd=20
+staff 010|별의 비:skilld=80,skillcd=15|유성 잔해:afterskill=45,boom=40
+staff 011|별똥별:skillcd=25,skillreset=25|끝없는 영창:skilld=50,aspd=12
+staff 100|눈보라:nova=130,novacd=30|혹한:chill=25,slowd=35
+staff 101|얼음 창:pierce=2,crit=12|빙결 저격:far=35,critd=30
+staff 110|얼음 갑옷:shieldatk=30,shield=40|서리 반사:thorns=150,weaken=25
+staff 111|고요:regen=2,hpp=12|명상:skillcd=20,def=8
+staff 200|탄막:proj=1,aspd=10|마력 폭주:echo=20,aspd=10
+staff 201|속사:aspd=20,crit=8|연쇄 영창:nth=100,echo=15
+staff 210|천벌:bolt=150,boltcd=30|뇌운:chainn=1,chain=20
+staff 211|저격:range=30,far=30|마력 집중:crit=15,critd=40
+staff x|마도의 극의:skilld=50,atk=20
+bow 0|강한 시위:atk=20|긴 사거리:range=25,crit=6|묵직한 화살:critd=35
+bow 1|속사:aspd=15|가벼운 발:mv=10,dodge=5|연속 조준:echo=18
+bow 2|짙은 독:poison=8|독 묻은 촉:toxd=25|사냥감 표시:mark=20
+bow 00|원거리 사격:far=30|조준:crit=10,critd=20|첫 화살:ambush=40
+bow 01|꿰뚫기:pierce=2|갑옷 뚫기:elite=30|무거운 촉:atk=15,critd=20
+bow 10|쌍발:proj=1|연사:aspd=12,echo=15|화살 세례:skilld=60
+bow 11|사냥꾼의 직감:dodge=8,dodgeatk=25|추적:mark=25|치고 빠지기:dashcd=25,dashhaste=30
+bow 20|맹독:poison=10,poisonx=25|신경독:toxd=25,stun=8|부패:poisonx=40
+bow 21|번지는 불:burn=25,burnx=30|불타는 표적:burnd=30|폭발 촉:boom=50
+bow 000|날카로운 눈:crit=18,range=15|심장 겨냥:critd=60,far=20
+bow 001|일격:ambush=50,elite=20|사냥의 끝:cull=30,critd=30
+bow 010|용 사냥:elite=35,pierce=1|거수 추적:mark=30,elite=25
+bow 011|작렬:boom=70,area=15|연쇄 폭발:boom=50,echo=20
+bow 100|몰아 쏘기:proj=1,aspd=10|난사:echo=25,aspd=8
+bow 101|쏟아지는 화살:skilld=90,skillcd=15|끝없는 화살:skillreset=25,afterskill=35
+bow 110|바람:dashn=1,dashhaste=40|순풍:mv=12,dodgeatk=35
+bow 111|추적자:cull=30,mark=25|끝까지 쫓기:exec=6,mv=8
+bow 200|역병:poisonx=50,poison=8|독구름:aura=30,toxd=25
+bow 201|부식:toxd=35,elite=25|녹이는 독:poison=10,cull=25
+bow 210|들불:burnx=50,burnd=25|불화살 비:burn=30,skilld=50
+bow 211|얼음 촉:chill=25,slowd=35|얼음 폭발:nova=120,novacd=30
+bow x|명사수의 극의:crit=12,atk=20
+hammer 0|무거운 머리:atk=20|넓은 타격:area=25|묵직한 일격:critd=35
+hammer 1|빠른 손목:aspd=15|전투 태세:def=6,hp=40|몰아치기:echo=18
+hammer 2|냉기:chill=20|한기 서린 쇠:slowd=30|열기:burn=25
+hammer 00|급소 분쇄:crit=10,critd=30|갑옷 부수기:elite=30|강타:nth=70
+hammer 01|지진 강화:skilld=60|여파:afterskill=35|빠른 재사용:skillcd=20,skillreset=15
+hammer 10|연타:echo=25|가속:aspd=12,mv=8|광기:rage=4,ragespd=2
+hammer 11|두꺼운 갑주:hpp=12,def=5|반격:thorns=120,def=8|보호막:shield=50,shregen=20
+hammer 20|빙하:nova=90|동상:slowd=20,crit=10|깊은 냉기:chill=20,slowd=25
+hammer 21|달군 쇠:burn=25,burnx=30|열기 방출:aura=30|불타는 표적:burnd=30
+hammer 000|파성:elite=40,atk=10|성벽 부수기:hpatk=6,elite=25
+hammer 001|기절 강타:stun=15,crit=10|머리 깨기:critd=60,stun=8
+hammer 010|대지 붕괴:skilld=90,area=15|대지의 분노:skillreset=25,afterskill=35
+hammer 011|여진:boom=80|연쇄 붕괴:boom=50,nth=80
+hammer 100|광전사:lowatk=45,ls=2|피의 분노:rage=5,ragespd=3
+hammer 101|쇄도:aspd=15,mv=10|휩쓸기:echo=25,area=15
+hammer 110|불굴:hp=60,regen=2|버티는 자:def=10,hpatk=5
+hammer 111|가시:thorns=160,weaken=25|철갑:shield=60,shieldatk=25
+hammer 200|눈사태:nova=130,novacd=30|혹한:chill=25,slowd=35
+hammer 201|빙결 분쇄:critd=50,slowd=25|빙결 강타:stun=12,crit=12
+hammer 210|용암:burnx=60,boom=40|분화:boom=70,burn=20
+hammer 211|타오르는 열기:aura=40,def=6|불의 갑주:aura=30,thorns=120
+hammer x|파괴의 극의:atk=25,critd=40
+scythe 0|긴 날:area=25|무거운 날:atk=20|목 겨냥:critd=35
+scythe 1|피의 맛:ls=2,killheal=1.5|생명력:hp=50|굶주림:lowatk=25
+scythe 2|역병:poison=8|썩은 상처:toxd=25|한기:chill=20
+scythe 00|마무리:cull=35|단두:critd=45|죽음의 표식:mark=25
+scythe 01|수확 강화:skilld=60|휘몰이:area=20,aspd=8|빠른 수확:skillcd=20,skillreset=15
+scythe 10|영혼 흡수:soul=1,killheal=2|영혼의 무게:hpatk=6|넘치는 생명:hpp=12,regen=1.5
+scythe 11|사투:lowatk=35|피의 광기:rage=4,ragespd=2|상처 벌리기:bleed=40,ls=2
+scythe 20|부패:poison=10,poisonx=25|전염:poisonx=40|썩은 숨:aura=30
+scythe 21|저주:weaken=30,slowd=20|서리 날:chill=20,slowd=25|공포:stun=10,ambush=25
+scythe 000|단두대:cull=30,critd=40|일격 참수:exec=6,crit=12
+scythe 001|사신:exec=5,elite=30|죽음의 선고:mark=30,elite=25
+scythe 010|풍작:skilld=90,skillcd=20|풍년:afterskill=45,killheal=3
+scythe 011|칼바람:orbit=2,orbd=50|회오리:area=25,echo=20
+scythe 100|혼의 파열:boom=80|망자의 군세:soul=1.5,boom=40
+scythe 101|영혼 거두기:soul=1.5,skillcd=15|끝없는 수확:skillreset=25,killheal=3
+scythe 110|광기:lowatk=45,aspd=15|피의 분노:rage=5,ragespd=3
+scythe 111|불사:hp=60,ls=3|죽음을 속이다:dodge=10,regen=2
+scythe 200|전염병:poisonx=50,poison=8|역병의 밭:aura=30,toxd=25
+scythe 201|썩은 일격:toxd=35,area=15|부식:poison=10,cull=25
+scythe 210|서리 수확:nova=130,slowd=20|혹한의 수확:chill=25,slowd=35
+scythe 211|공포의 일격:ambush=50,slowd=25|얼어붙은 비명:stun=12,weaken=30
+scythe x|수확의 극의:atk=20,ls=3
+fist 0|단단한 주먹:atk=20|정권:crit=10|굳은살:def=6,hp=40
+fist 1|빠른 주먹:aspd=15|연속기:echo=18|가벼운 발:mv=10,dodge=5
+fist 2|기의 흐름:skilld=40|기공 증폭:atk=12,area=12|호흡:regen=1.5,skillcd=10
+fist 00|급소:crit=10,critd=30|뼈 부수기:nth=70|갑옷 부수기:elite=30
+fist 01|강철 피부:def=8,hp=40|기합:shield=50,shregen=20|받아치기:thorns=120,def=8
+fist 10|연타 강화:skilld=60|숨 고르기:skillcd=20,skillreset=15|몰아치기:afterskill=35
+fist 11|투지:lowatk=35|불타는 혼:rage=4,ragespd=2|맷집:hpp=12,regen=1.5
+fist 20|전류:chain=20,chaind=25|과부하:chainn=1,chaind=20|감전:stun=10,chain=10
+fist 21|달군 주먹:burn=25,burnx=30|불타는 표적:burnd=30|열기:aura=30
+fist 000|혈도 막기:stun=15,crit=10|혈도 찌르기:critd=50,weaken=25
+fist 001|필살의 일권:ambush=50,critd=40|필살:crit=15,cull=25
+fist 010|반격:thorns=160,def=8|흘려보내기:dodge=10,dodgeatk=35
+fist 011|철벽:shieldatk=30,hp=40|금강:def=10,hpatk=5
+fist 100|멈추지 않는 주먹:skilld=70,skillreset=25|끝없는 주먹:echo=25,aspd=10
+fist 101|잔상:dashn=1,dashd=150|질풍:dashcd=30,dashhaste=50
+fist 110|혼신:lowatk=45,ls=3|광전사:rage=5,ragespd=3
+fist 111|불굴:hp=60,regen=2|칠전팔기:killheal=4,def=8
+fist 200|벼락 주먹:bolt=130,boltcd=30|뇌운:chainn=1,chain=20
+fist 201|연쇄 전류:chaind=40,chain=15|전류 폭주:chaind=30,aspd=12
+fist 210|폭염:boom=60,burnd=25|연쇄 폭발:boom=50,echo=20
+fist 211|타오르는 기:aura=40,burnx=30|불의 갑주:aura=30,def=8
+fist x|권의 극의:aspd=15,atk=20
+`; for(const ln of src.trim().split('\n')){ const P=ln.split('|'),hd=P[0].split(' '); (WT[hd[0]]=WT[hd[0]]||{})[hd[1]]=P.slice(1).map(x=>{ const q=x.split(':'),e={}; for(const kv of q[1].split(',')){ const a=kv.split('='); e[a[0]]=+a[1]; } return [q[0],'',e]; }); } }
+  const wtDesc=e=>Object.keys(e).map(k=>k.startsWith('f_')?FGF[k]:fmt(k,e[k])).join(' · ');
+  for(const w in WT) for(const k in WT[w]) for(const u of WT[w][k]) u[1]=wtDesc(u[2]);
+  const wupOf=(R,u)=>{ if(u&&u[0]==='w'){ const W=WT[R.wp]||{},L=W[u[1]]; return (L&&L[u[2]])||(String(u[1]).length===3&&u[2]===2&&W.x?W.x[0]:null); } return (u&&WP[R.wp].up[u[1]]&&WP[R.wp].up[u[1]][u[2]])||null; };
+  /* 지금 고를 수 있는 특성: [{u:판에 남길 것, d:[이름, 설명, 효과]}] */
+  const wupOpts=R=>{ const t=R.wup.length,W=WT[R.wp],k=String(R.fg||'').slice(0,t+1); if(W&&k.length===t+1&&W[k]){ const L=W[k].map((d,i)=>({u:['w',k,i],d})); if(t===2&&W.x) L.push({u:['w',k,2],d:W.x[0]}); return L; } const U=WP[R.wp].up[t]; return U?U.map((d,i)=>({u:['s',t,i],d})):[]; };
   const chapOf=f=>Math.max(1,Math.min(N.zones,Math.ceil(f/N.chap))), isBoss=f=>f%N.chap===0;
   const newRun=(M,wp,seed)=>{ const m=metaOf(M); if(!WP[wp]) wp='sword';
     const R={v:3,bhp:0,rs:(seed>>>0)||1,floor:0,wp,wup:[],fg:'',wopts:null,pot:Math.min(N.pot.max,N.pot.start+(m.pot||0)),ev:null,dm:{},garb:M&&garbOk(M,M.garb)?M.garb:'wander',bag:new Array(N.W*N.H).fill(null),open:N.open0+m.slot,tray:[],gold:0,dice:1+m.dice,m,hp:0,lv:1,xp:0,lvp:0,lopts:null,after:null,dep:Math.max(0,Math.min(N.depth.max,M&&M.dep|0,M&&M.dsel|0)),cmax:0,
@@ -908,8 +1092,8 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
   const altarLeave=R=>{ if(R.phase!=='altar') return false; R.alt=0; return next(R); };
   /* 모루: 다음 단계 마디 하나를 고른다(값 없음 · 건너뛸 수 없다). 고르면 길로 */
   const forge=(R,i)=>{ if(R.phase!=='forge') return false; const O=fgOpts(R); if(!O[i]) return false; R.fg=String(R.fg||'')+i; clampHp(R); return next(R); };
-  const wupTier=R=>R.wup.filter(u=>u[0]==='s').length;
-  const wup=(R,i)=>{ if(R.phase!=='wup'||!(i>=0&&i<3)) return false; { const t=wupTier(R); if(!WP[R.wp].up[t]||!WP[R.wp].up[t][i]) return false; R.wup.push(['s',t,i]); }
+  const wupTier=R=>R.wup.length;
+  const wup=(R,i)=>{ if(R.phase!=='wup'||!(i>=0&&i<3)) return false; { const O=wupOpts(R); if(!O[i]) return false; R.wup.push(O[i].u); }
     R.wopts=null; clampHp(R); R.opts=offer(R,3,2); R.phase='reward'; return true; };
   const take=(R,i)=>{ if(R.phase!=='reward'||!R.opts||!R.opts[i]) return '고를 수 없다'; if(!give(R,R.opts[i])) return '보관함이 가득 찼다 · 먼저 가방에 놓거나 판매한다'; R.opts=null; if(R.first){ R.paths=[{k:'fight'}]; R.phase='path'; return ''; } next(R); return ''; };
   const skip=R=>{ if(R.phase!=='reward') return false; R.gold+=N.gold.skip; R.opts=null; if(R.first){ R.paths=[{k:'fight'}]; R.phase='path'; return true; } return next(R); };
@@ -947,10 +1131,10 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
       if(R&&R.phase==='event'&&!EV[R.ev]) return false; if(!R||typeof R!=='object'||R.v!==3||!WP[R.wp]||!Array.isArray(R.bag)||R.bag.length!==N.W*N.H||!Array.isArray(R.tray)) return false;
       for(const it of R.bag.concat(R.tray)) if(it&&it.t==='a'&&A[it.id]&&it.p>A[it.id].mx-1) it.p=A[it.id].mx-1;   /* v.0.0.4까지의 판: 줄어든 최대 레벨에 맞춘다 */
       for(const it of R.bag.concat(R.tray)) if(it&&(!item(it)||(it.p!=null&&!(it.t==='a'&&it.p>=0&&it.p<N.lvMax&&Number.isInteger(it.p))))) return false; if(!Number.isFinite(R.hp)||!Number.isFinite(R.gold)||!Number.isFinite(R.floor)||R.floor<0||R.floor>N.floors) return false;
-      if(!['path','fight','reward','shop','rest','wup','lvup','altar','event','end','pact','forge'].includes(R.phase)) return false; if(R.phase==='lvup'&&(!Array.isArray(R.lopts)||!R.lopts.length||R.lopts.some(it=>!item(it))||!['reward','wup','path','forge'].includes(R.after))) return false; if(R.phase==='altar'&&!(R.alt>0)) return false; if(R.bhp!=null&&!(R.bhp>=0&&R.bhp<=999)) return false; if(!Array.isArray(R.wup)||R.wup.some(u=>!Array.isArray(u)||u[0]!=='s'||!WP[R.wp].up[u[1]]||!WP[R.wp].up[u[1]][u[2]])) return false;
+      if(!['path','fight','reward','shop','rest','wup','lvup','altar','event','end','pact','forge'].includes(R.phase)) return false; if(R.phase==='lvup'&&(!Array.isArray(R.lopts)||!R.lopts.length||R.lopts.some(it=>!item(it))||!['reward','wup','path','forge'].includes(R.after))) return false; if(R.phase==='altar'&&!(R.alt>0)) return false; if(R.bhp!=null&&!(R.bhp>=0&&R.bhp<=999)) return false; if(!Array.isArray(R.wup)||R.wup.length>3||R.wup.some(u=>!Array.isArray(u)||(u[0]!=='s'&&u[0]!=='w')||!wupOf(R,u))) return false;
       if(R.fg==null){ R.fg=''; delete R.wlv; if(Array.isArray(R.shop)) R.shop=R.shop.filter(it=>!it||it.k!=='forge'); }   /* v.0.0.3까지의 판: 옛 제련 단계는 버리고 모루를 다시 만난다 */ if(!fgOk(R.wp,R.fg)) return false; if(R.phase==='forge'&&!fgOpts(R).length) return false; if(R.dep!=null&&!(R.dep>=0&&R.dep<=N.depth.max)) return false; if(R.phase==='wup'&&!WP[R.wp].up[wupTier(R)]) return false;
       if(R.opts&&(!Array.isArray(R.opts)||R.opts.some(it=>!item(it)))) return false; if(R.shop&&(!Array.isArray(R.shop)||R.shop.some(it=>!it||(it.k?!['potion','dice','cell','ench','heal'].includes(it.k):!item(it))))) return false;
       stats(R); return true; }catch(e){ return false; } };
-  return {N,ZONE,GARB,garbOk,garbNeed,descGarb,shopReroll,rerollCost,bagCode,bagFrom,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,awake,PW,power,powerT,STAT,STATX,sheet,famW,jarCost,jarPut,jarOut,jarRoll,statLv,statPt,statUsed,statCost,statSpent,statFx,FG,FGF,fgPath,fgOpts,fgDesc,fgDue,fgDmg,wpName,forge,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
+  return {N,ZONE,GARB,garbOk,garbNeed,descGarb,shopReroll,rerollCost,bagCode,bagFrom,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,awake,PW,power,powerT,STAT,STATX,WT,wupOpts,sheet,famW,jarCost,jarPut,jarOut,jarRoll,statLv,statPt,statUsed,statCost,statSpent,statFx,FG,FGF,fgPath,fgOpts,fgDesc,fgDue,fgDmg,wpName,forge,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
 })();
 if(typeof module!=='undefined') module.exports=NK;

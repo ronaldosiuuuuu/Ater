@@ -412,3 +412,7 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 .nk-sgr h4{margin:0 0 4px;font:800 var(--t2) var(--font-body);color:var(--aether)}.nk-sgr .nk-fxs{margin:0}
 .tb-ic[data-nk="stats"]{width:auto;padding:0 8px;gap:4px;display:inline-flex;align-items:center}.tb-ic[data-nk="stats"] small{font:800 var(--t1) var(--font-body)}
 @media (max-width:520px){.tb-ic[data-nk="stats"] small{display:none}}
+
+/* v.0.0.13: 형태별 무기 특성 */
+.nk-wtl{display:block;margin-top:2px;color:var(--ink-2)}.nk-wtl em{margin-right:6px;padding:0 4px;font-style:normal;font-weight:800;color:var(--bg-0);background:var(--aether)}
+.nk-path.nk-wtx{border-color:var(--gold)}.nk-path .ae-tag{margin-left:6px}
