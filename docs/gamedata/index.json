@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "ver": "v.0.0.11",
+  "ver": "v.0.0.12",
   "files": {
     "chars.json": {"n":{"chars":134,"classes":7,"monsters":56,"balance":5},"hash":"8597939c34d6","bytes":707477},
     "kits.json": {"n":{"kits":50,"perks":7},"hash":"bbe2cbd95941","bytes":119498},
     "tower.json": {"n":{"numbers":31,"powers":269,"gear":239,"synergies":38,"charSyn":134,"unique":11,"gearSets":4,"shop":12,"curses":3,"tagging":3},"hash":"b47de6c1a145","bytes":179202},
-    "narak.json": {"n":{"numbers":33,"zones":7,"sets":22,"relics":440,"tablets":51,"weapons":8,"garb":9,"pacts":24,"events":14,"keywords":39,"stats":71,"paths":8,"rarity":4,"conds":6,"mobs":11,"simNumbers":4},"hash":"8246a91f7923","bytes":259843},
+    "narak.json": {"n":{"numbers":33,"zones":7,"sets":22,"relics":440,"tablets":51,"weapons":8,"garb":9,"pacts":24,"events":14,"keywords":39,"stats":71,"paths":8,"rarity":4,"conds":6,"mobs":11,"simNumbers":4},"hash":"c359af40a8e8","bytes":259843},
     "mudeom.json": {"n":{"numbers":48,"abilities":6,"zones":3,"origins":8,"gear":94,"skills":56,"traits":24,"patrons":8,"companions":5,"mobs":30,"endings":8,"feats":20,"events":154,"epitaphs":10},"hash":"0db9c5c596bf","bytes":356354},
     "juwi.json": {"n":{"numbers":18,"factions":7,"beings":224,"gifts":34,"interventions":134,"trials":56,"bonds":38,"bondValues":50,"fxText":20,"ivText":55,"ivName":34,"sit":34,"full":34,"watchText":24,"lines":2,"rules":3},"hash":"499b196b65de","bytes":162523},
     "yuhui.json": {"n":{"rules":7,"cards":73,"weapons":9,"presets":9,"tags":6,"series":11,"status":19,"ailments":3,"summons":3},"hash":"9a46d32bc75f","bytes":33813}

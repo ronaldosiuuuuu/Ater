@@ -402,3 +402,13 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 /* v.0.0.11: 빈칸에 닿아 있는 석판 단계 */
 .nk-tbe{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:0 5px;border:1px dashed var(--gold);font:800 12px/1.5 var(--font-body);text-decoration:none;color:var(--gold-hi);opacity:.75}
 .nk-tbe.neg{border-color:var(--danger);color:var(--danger)}
+
+/* v.0.0.12: 스테이터스 창 */
+.nk-sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.nk-sg span{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line-2);background:var(--bg-3)}
+.nk-sg b{font:800 var(--t5) var(--font-body);color:var(--gold-hi);line-height:1.1}.nk-sg small{font-size:var(--t2);color:var(--ink-1);font-weight:800}.nk-sg em{font-size:var(--t1);font-style:normal;color:var(--ink-3)}
+@media (min-width:720px){.nk-sg{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.nk-sgr{margin:8px 0;padding:8px 10px;border-left:3px solid var(--aether);background:var(--bg-3)}
+.nk-sgr h4{margin:0 0 4px;font:800 var(--t2) var(--font-body);color:var(--aether)}.nk-sgr .nk-fxs{margin:0}
+.tb-ic[data-nk="stats"]{width:auto;padding:0 8px;gap:4px;display:inline-flex;align-items:center}.tb-ic[data-nk="stats"] small{font:800 var(--t1) var(--font-body)}
+@media (max-width:520px){.tb-ic[data-nk="stats"] small{display:none}}

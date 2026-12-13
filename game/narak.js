@@ -53,7 +53,7 @@ const NK=(()=>{ 'use strict';
     nova:['냉기 폭발 피해(5초마다 내 주변, 공격력 비례)','%'],aura:['화염 오라 피해(내 주변에 초당, 공격력 비례)','%'],thorns:['피격 시 반사 피해(공격력 비례, 탄환 제외)','%'],shield:['전투 시작 시 보호막',''],killheal:['처치 시 체력 회복','',1],
     dodge:['회피 확률','%'],exec:['처형 기준 체력(이하인 적 즉사, 보스 제외)','%'],boom:['처치 시 폭발 피해(기본 공격 피해 비례)','%'],echo:['추가 타격 확률(60% 피해로 한 번 더)','%'],gold:['골드 획득','%'],luck:['행운(높은 등급 확률)','',1],
     price:['상점 할인','%'],skillcd:['스킬 쿨타임 감소','%'],skilld:['스킬 피해','%'],dashd:['대시로 스친 적에게 주는 피해(기본 공격 피해 비례)','%'],lowatk:['잃은 체력 비례 공격력(최대)','%'],
-    fullatk:['체력이 가득할 때 공격력','%'],elite:['엘리트 · 보스에게 주는 피해','%'],goldatk:['가진 골드 100당 공격력(최대 60%)','%',1],revive:['부활(한 판에)','회'],
+    fullatk:['체력이 가득할 때 공격력','%'],elite:['엘리트와 보스에게 주는 피해','%'],goldatk:['가진 골드 100당 공격력(최대 60%)','%',1],revive:['부활(한 판에)','회'],
     burnx:['화상 피해 증가','%'],poisonx:['중독 피해 증가','%'],chainn:['연쇄 번개 대상','명'],spread:['중독된 적 처치 시 독 전이',''],dashhaste:['대시 후 2초간 공격 속도','%'],shieldatk:['보호막이 있는 동안 공격력','%'],novacd:['냉기 폭발 쿨타임 감소','%'],boltcd:['낙뢰 쿨타임 감소','%'],
     mark:['표식이 찍힌 적에게 주는 피해','%'],far:['멀리 있는 적에게 주는 피해','%'],rage:['광란 중첩당 공격력(최대 5중첩)','%',1],ragespd:['광란 중첩당 공격 속도','%',1],bleed:['초당 출혈 피해(치명타 시 3초, 공격력 비례)','%'],
     hpatk:['최대 체력 100당 공격력','%',1],stun:['적중 시 기절 확률(보스 제외)','%'],nth:['네 번째 적중마다 피해','%'],afterskill:['스킬 사용 후 4초간 공격력','%'],skillreset:['스킬 사용 시 쿨타임 절반 확률','%'],
@@ -813,6 +813,11 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
     if(N.famN>0){ const F=Object.keys(FAM),L=[]; while(L.length<Math.min(N.famN,F.length)){ const k=pick(R,F); if(!L.includes(k)) L.push(k); } R.fams=F.filter(k=>L.includes(k)); }
     R.hp=stats(R).max; R.paths=[{k:'fight'}]; R.opts=offer(R,3,0,1); R.first=1; const P=Object.keys(PACT),L=[]; while(L.length<3+(m.popt||0)){ const k=pick(R,P); if(!L.includes(k)) L.push(k); } R.popts=L; R.phase='pact'; return R; };
   const owned=R=>{ const s=new Set(); for(const it of R.bag.concat(R.tray)) if(it&&it.t==='a') s.add(it.id); return s; };
+  /* 스테이터스 창에 보일 종합 수치(v.0.0.12): 전투 셈(narak-sim.js)과 같은 식으로 지금 가방 · 스탯 · 제련을 모두 더해 낸다. 조건이 붙은 능력치(광란 · 영혼 …)는 넣지 않은 평소 값이다 */
+  const sheet=R=>{ const st=stats(R),S=st.S,w=Object.assign({},WP[R.wp]); w.dmg*=1+fgDmg(R)/100; for(const nd of fgPath(R.wp,R.fg)) if(nd.w) for(const x in nd.w) if(w[x]) w[x]*=nd.w[x];
+    const dmg=w.dmg*Math.max(.1,1+(S.atk||0)/100),cd=w.cd/(1+(S.aspd||0)/100),crit=Math.max(0,Math.min(100,S.crit||0)),critm=1.5+(S.critd||0)/100,def=S.def||0,r1=x=>Math.round(x*10)/10;
+    return {hp:Math.min(R.hp|0,st.max),max:st.max,dmg:r1(dmg),cd:Math.round(cd*100)/100,aps:Math.round(100/cd)/100,crit:r1(crit),critm:Math.round(critm*100),dps:Math.round(dmg/cd*(1+crit/100*(critm-1))),def:r1(def),shield:Math.round(S.shield||0),ehp:Math.round(st.max/Math.max(.05,1-def/100)+(S.shield||0)),
+      dodge:r1(S.dodge||0),sk:WP[R.wp].sk[0],scd:r1(WP[R.wp].sk[2]*Math.max(.3,1-(S.skillcd||0)/100)),skd:Math.round(S.skilld||0),dashn:N.dash.n+Math.floor(S.dashn||0),dashre:Math.round(N.dash.re*Math.max(.3,1-(S.dashcd||0)/100)*100)/100,mv:Math.round(100+(S.mv||0))}; };
   const famW=(fam,f)=>1+Math.min(N.adapt.max,((fam&&fam[f])||0)*N.adapt.per);
   const rollItem=(R,up,forceT)=>{ const W=N.rar[Math.max(0,chapOf(Math.max(1,R.floor))-1)].slice(),L=(stats(R).S.luck||0); W[2]+=L*2+up*10; W[3]+=L+up*5; W[0]=Math.max(5,W[0]-L*3-up*15);
     const r=wpick(R,W)+1, isT=forceT||rnd(R)<.3;
@@ -946,6 +951,6 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
       if(R.fg==null){ R.fg=''; delete R.wlv; if(Array.isArray(R.shop)) R.shop=R.shop.filter(it=>!it||it.k!=='forge'); }   /* v.0.0.3까지의 판: 옛 제련 단계는 버리고 모루를 다시 만난다 */ if(!fgOk(R.wp,R.fg)) return false; if(R.phase==='forge'&&!fgOpts(R).length) return false; if(R.dep!=null&&!(R.dep>=0&&R.dep<=N.depth.max)) return false; if(R.phase==='wup'&&!WP[R.wp].up[wupTier(R)]) return false;
       if(R.opts&&(!Array.isArray(R.opts)||R.opts.some(it=>!item(it)))) return false; if(R.shop&&(!Array.isArray(R.shop)||R.shop.some(it=>!it||(it.k?!['potion','dice','cell','ench','heal'].includes(it.k):!item(it))))) return false;
       stats(R); return true; }catch(e){ return false; } };
-  return {N,ZONE,GARB,garbOk,garbNeed,descGarb,shopReroll,rerollCost,bagCode,bagFrom,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,awake,PW,power,powerT,STAT,STATX,famW,jarCost,jarPut,jarOut,jarRoll,statLv,statPt,statUsed,statCost,statSpent,statFx,FG,FGF,fgPath,fgOpts,fgDesc,fgDue,fgDmg,wpName,forge,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
+  return {N,ZONE,GARB,garbOk,garbNeed,descGarb,shopReroll,rerollCost,bagCode,bagFrom,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,awake,PW,power,powerT,STAT,STATX,sheet,famW,jarCost,jarPut,jarOut,jarRoll,statLv,statPt,statUsed,statCost,statSpent,statFx,FG,FGF,fgPath,fgOpts,fgDesc,fgDue,fgDmg,wpName,forge,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
 })();
 if(typeof module!=='undefined') module.exports=NK;
