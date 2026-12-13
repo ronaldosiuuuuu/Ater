@@ -323,40 +323,40 @@
     else if(k==='clear'&&!rm) for(let i=0;i<24;i++) add(FX,{k:'sp',x:G.p.x,y:G.p.y,vx:(rnd()-.5)*9,vy:-rnd()*8,g:10,T:.9,c:i%2?'#e3c377':'#fff3a8',s:5}); };
   /* 세트 고유 효과 · 무기 고유 동작의 전용 이펙트(v.0.0.19). 셈이 ['sfx', 이름, x, y, a, b]를 보낸다 */
   const SX=(FX,k,x,y,a,b,rm)=>{ const R=(r,c,T,fill)=>add(FX,{k:'ring',x,y,r,T:T||.3,c,fill:fill?1:0}),B=(c,n,v)=>burst(FX,x,y,c,n,v,rm),T=(s,c,yy)=>add(FX,{k:'num',x,y:(yy==null?y:yy)-.6,T:.7,s,c}),
-      up=(c,n)=>{ if(!rm) for(let i=0;i<n;i++) add(FX,{k:'sp',x:x+(rnd()-.5)*1.2,y:y+(rnd()-.5)*.6,vx:0,vy:-(1.5+rnd()*2),T:.5+rnd()*.3,c,s:3+rnd()*3}); },
+      rise=(c,n)=>{ if(!rm) for(let i=0;i<n;i++) add(FX,{k:'sp',x:x+(rnd()-.5)*1.2,y:y+(rnd()-.5)*.6,vx:0,vy:-(1.5+rnd()*2),T:.5+rnd()*.3,c,s:3+rnd()*3}); },
       drop=(c,n,c2)=>{ if(!rm) for(let i=0;i<n;i++) add(FX,{k:'sp',x,y,vx:(rnd()-.5)*5,vy:-(2+rnd()*4),g:12,T:.55+rnd()*.25,c:c2&&i%2?c2:c,s:4}); },
       plus=(c,n)=>{ for(let i=0;i<n;i++) add(FX,{k:'plus',x,y,vx:(rnd()-.5)*1.2,T:.5+rnd()*.3,c}); },sl=(r,c,w,T0)=>add(FX,{k:'slash',x,y,a,r,c,w,T:T0||.2});
     switch(k){
-      case 'ash': R(a,'#ff8a5c',.4,1); R(a*.6,'#fff3a8',.25); B('#ff8a5c',10,a*3); up('#6a5a5a',6); break;
+      case 'ash': R(a,'#ff8a5c',.4,1); R(a*.6,'#fff3a8',.25); B('#ff8a5c',10,a*3); rise('#6a5a5a',6); break;
       case 'freeze': add(FX,{k:'dia',x,y,r:.7,T:.9,c:'#8fd8ff'}); B('#c8f6ff',6,2); T('빙결','#8fd8ff'); break;
-      case 'storm': R(1.2,'#ffe46b',.3); up('#ffe46b',5); break;
-      case 'venom': R(1.1,'#9be36a',.35,1); B('#9be36a',10,3); up('#5fae3c',5); T('독 폭발','#9be36a'); break;
+      case 'storm': R(1.2,'#ffe46b',.3); rise('#ffe46b',5); break;
+      case 'venom': R(1.1,'#9be36a',.35,1); B('#9be36a',10,3); rise('#5fae3c',5); T('독 폭발','#9be36a'); break;
       case 'blade': sl(1.7,'#cfd6ee',1.2); break;
       case 'guard': R(a,'#8fb4ff',.35,1); R(a*.7,'#ffffff',.2); B('#8fb4ff',8,5); T('방벽','#8fb4ff'); break;
       case 'life': plus('#9be36a',1); break;
       case 'after': R(1.8,'#7fe9ff',.3); add(FX,{k:'dia',x,y,r:.5,T:.3,c:'#7fe9ff'}); break;
-      case 'after2': R(.9,'#c8f6ff',.25); up('#c8f6ff',3); break;
+      case 'after2': R(.9,'#c8f6ff',.25); rise('#c8f6ff',3); break;
       case 'coin': R(a,'#e3c377',.25); drop('#e3c377',8,'#fff3a8'); break;
       case 'abyss': R(a,'#a06bff',.6,1); R(a*.6,'#2a1746',.5,1); B('#a06bff',16,7); add(FX,{k:'pillar',x,y,T:.7,c:'#a06bff'}); add(FX,{k:'num',x,y:y-.9,T:1,s:'심연의 입',c:'#c79bff',big:1}); break;
       case 'starfall': add(FX,{k:'fall',x,y,T:.35,c:'#fff3a8'}); break;
       case 'breath': add(FX,{k:'cone',x,y,a,r:4.2,T:.4,c:'#ff6a3c'}); if(!rm) for(let i=0;i<10;i++){ const an=a+(rnd()-.5)*1.4,v=4+rnd()*6; add(FX,{k:'sp',x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,T:.4+rnd()*.2,c:i%2?'#ff8a5c':'#fff3a8',s:4+rnd()*3}); } T('용의 숨결','#ff8a5c'); break;
       case 'hunt': R(.7,'#ffb36b',.45); add(FX,{k:'xs',x,y,T:.3,c:'#ffb36b'}); T('추적','#ffb36b'); break;
-      case 'fury': R(1.2,'#ff5a6e',.35); up('#ff5a6e',6); T('격노','#ff5a6e'); break;
+      case 'fury': R(1.2,'#ff5a6e',.35); rise('#ff5a6e',6); T('격노','#ff5a6e'); break;
       case 'blood': B('#d83a4a',8,3); drop('#d83a4a',6); break;
       case 'earth': R(1,'#b08a5c',.4,1); B('#b08a5c',8,3); T('바위 갑옷','#d8b98a'); break;
       case 'wind': sl(1.2,'#c8f6ff',1,.12); break;
-      case 'arcane': R(1,'#c79bff',.35); up('#c79bff',5); T('쿨타임 -2초','#c79bff'); break;
+      case 'arcane': R(1,'#c79bff',.35); rise('#c79bff',5); T('쿨타임 -2초','#c79bff'); break;
       case 'shadow': add(FX,{k:'arc',x,y,x2:a,y2:b,T:.2,j:jag(3),c:'#6a5a9a'}); add(FX,{k:'xs',x:a,y:b,T:.3,c:'#8a78c8'}); add(FX,{k:'num',x:a,y:b-.6,T:.7,s:'그림자 반격',c:'#b6a6ee'}); break;
       case 'holy': add(FX,{k:'pillar',x,y,T:.6,c:'#fff3a8'}); R(a,'#fff3a8',.45,1); plus('#fff3a8',3); break;
-      case 'curse': R(a,'#b46bd8',.4,1); up('#b46bd8',8); break;
-      case 'soul': R(1,'#7ff0d0',.3); up('#7ff0d0',6); break;
+      case 'curse': R(a,'#b46bd8',.4,1); rise('#b46bd8',8); break;
+      case 'soul': R(1,'#7ff0d0',.3); rise('#7ff0d0',6); break;
       case 'block': R(.9,'#8fb4ff',.3,1); T('막기','#8fb4ff'); break;
       case 'counter': R(a,'#ffffff',.25); R(a*.8,'#ff7d8c',.35,1); B('#ffd0d6',10,6); T('반격','#ff7d8c'); break;
       case 'ignite': R(a,'#ff8a5c',.3,1); B('#ffb36b',6,4); break;
-      case 'haste': up('#ffe46b',6); T('가속','#ffe46b'); break;
+      case 'haste': rise('#ffe46b',6); T('가속','#ffe46b'); break;
       case 'shield': plus('#8fb4ff',2); break;
       case 'recharge': R(.9,'#7fe9ff',.3); T('대시 충전','#7fe9ff'); break;
-      case 'soulshot': up('#7ff0d0',4); break;
+      case 'soulshot': rise('#7ff0d0',4); break;
       case 'third': add(FX,{k:'xs',x,y,T:.28,c:'#ffe46b'}); break;
       case 'dashatk': sl(2.6,'#7fe9ff',2.2,.25); T('돌진 일격','#7fe9ff'); break;
       case 'twin': add(FX,{k:'spk',x,y,a:rnd()*TAU,T:.16,c:'#ffffff'}); break;
@@ -364,7 +364,7 @@
       case 'spin': R(a,'#e8ecff',.25); add(FX,{k:'slash',x,y,a:0,r:a,c:WC||'#c8f6ff',w:6.28,T:.22}); break;
       case 'quake': R(a,'#b08a5c',.35,1); if(!rm) add(FX,{k:'crack',x,y,r:a,T:.5,c:'rgba(176,138,92,.7)',j:[0,1,2,3,4].map(i=>[Math.cos(i*1.26+rnd()),Math.sin(i*1.26+rnd())])}); B('#b08a5c',6,3); break;
       case 'heal5': plus('#9be36a',2); break;
-      case 'trail': R(a,'#ff8a5c',.4,1); up('#ff8a5c',8); break; } };
+      case 'trail': R(a,'#ff8a5c',.4,1); rise('#ff8a5c',8); break; } };
   const wcOf=R=>{ try{ const e={}; for(const nd of NK.fgPath(R.wp,R.fg)) for(const k in nd.e) e[k]=1; return e.burn||e.burnx||e.aura||e.f_ignite?'#ff8a5c':e.chill||e.slowd||e.f_frost?'#8fd8ff':e.chain||e.bolt||e.f_bolt5?'#ffe46b':e.poison||e.poisonx||e.f_venom?'#9be36a':e.ls||e.bleed?'#ff6a7c':e.soul||e.f_soul?'#7ff0d0':null; }catch(_){ return null; } };
   const start=(G,R,FX)=>{ ST=null; WC=wcOf(R); if(G.k==='boss'){ const z=NK.chapOf(R.floor)-1; add(FX,{k:'banner',T:2.2,s:NK.ZONE[z][2],s2:'제'+(z+1)+'구역 · '+NK.ZONE[z][0],c:ZV[z].ed}); } else if(G.k==='elite') add(FX,{k:'banner',T:1.4,s:'엘리트',c:'#e3c377'}); };
   /* ── 아이콘 ── 유물은 이름에서 고른 그림, 석판은 건드리는 칸의 모양 */
