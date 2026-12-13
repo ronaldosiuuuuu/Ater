@@ -126,5 +126,14 @@ ok(!nan,'셈에 숫자가 아닌 값');
 /* 전용 이펙트(v.0.0.19): 셈이 보내는 이름마다 그림 쪽에 칸이 있다 */
 { const fs=require('fs'),sim=fs.readFileSync(__dirname+'/../game/narak-sim.js','utf8'),fx=fs.readFileSync(__dirname+'/../ui/screens/narak-fx.js','utf8'),names=new Set(); let m; const re=/\['sfx','([a-z0-9]+)'/g; while((m=re.exec(sim))) names.add(m[1]); for(const q of sim.match(/,'([a-z0-9]+)'\);/g)||[]){ const n=q.slice(2,-3); if(fx.includes("case '"+n+"':")) names.add(n); }
   ok(names.size>=35,'전용 이펙트 이름 '+names.size); for(const n of names) ok(fx.includes("case '"+n+"':"),'이펙트 그림 '+n); }
+/* 적 · 방 변형 · 보스 패턴(v.0.0.20): 표에 적힌 것은 모두 셈이 다루고 · 변형마다 싸워도 수가 어긋나지 않는다 */
+{ const src=require('fs').readFileSync(__dirname+'/../game/narak-sim.js','utf8'),fx=require('fs').readFileSync(__dirname+'/../ui/screens/narak-fx.js','utf8'),S=NK.sim;
+  ok(Object.keys(S.MOB).length>=18,'적 종류 '+Object.keys(S.MOB).length); for(const k in S.MOB) ok(src.includes("a==='"+S.MOB[k].atk+"'"),'적 행동 '+k+' '+S.MOB[k].atk);
+  S.POOL.forEach((P,i)=>{ ok(P.length>=4,'구역 '+(i+1)+'의 적 수'); for(const t of P) ok(!!S.MOB[t],'구역의 적 '+t); }); { const seen={}; for(const P of S.POOL) for(const t of P) seen[t]=1; for(const k in S.MOB) ok(seen[k]||k==='mite','어느 구역에도 안 나오는 적 '+k); }
+  const pats={}; S.BOSS.forEach((b,i)=>{ ok(b.pat.length>=5,'보스 '+(i+1)+' 패턴 수'); for(const q of b.pat){ const n=q.split(':')[0]; pats[n]=1; ok(src.includes("pat==='"+n+"'")||n==='summon','보스 패턴 '+n); ok(fx.includes(n+":'"),'보스 패턴 이름 '+n); } }); ok(Object.keys(pats).length>=12,'보스 패턴 종류 '+Object.keys(pats).length);
+  for(const mu in S.MUT){ let found=0; for(let sd=1;sd<400&&!found;sd++){ const R=NK.newRun({},'sword',5); R.floor=12; R.hp=100; R.room={k:'fight',seed:sd}; R.phase='fight'; const G=S.make(R,[14,10]); if(G.mut!==mu) continue; found=1; let bad=0;
+      for(let i=0;i<60*30&&!G.done;i++){ const inp=S.bot(G); S.step(G,1/60,inp); if(!Number.isFinite(G.p.hp)||G.mobs.some(m=>!Number.isFinite(m.hp)||!Number.isFinite(m.x))){ bad=1; break; } } ok(!bad,'변형 방에서 싸우기 '+mu); } ok(found,'변형 방이 나온다 '+mu); }
+  for(let bi=0;bi<S.BOSS.length;bi++){ const R=NK.newRun({},'sword',5); R.floor=(bi+1)*5; R.hp=9999; R.room={k:'boss',seed:5+bi}; R.phase='fight'; const G=S.make(R,[14,10]); let bad=0; for(let i=0;i<60*60&&!G.done;i++){ const inp=S.bot(G); S.step(G,1/60,inp); G.p.hp=Math.max(G.p.hp,50); if(G.mobs.some(m=>!Number.isFinite(m.hp)||!Number.isFinite(m.x))||!Number.isFinite(G.p.x)){ bad=1; break; } } ok(!bad,'보스 '+(bi+1)+'와 한 분 싸우기'); }
+  ok(NK.N.price.a[4]===280&&NK.N.price.a[1]===45,'상점 가격표'); }
 console.log('나락 점검: 유물 '+A.length+' · 석판 '+T.length+' · 자동 '+runs+'판 도달 층 ['+reach.join(' ')+'] · 사건 '+evs+' · 레벨 업 '+lvs+' · 제단 '+alts+' · 제련 '+fgs+' · 걸음 '+steps+(bad?' · 실패 '+bad:' · 통과'));
 process.exit(bad?1:0);
