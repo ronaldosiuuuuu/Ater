@@ -307,7 +307,6 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 .nk-opt b{font-size:var(--t3)}
 .nk-opt p{font-size:var(--t2)}
 .nk-opt.sold .nk-fx b{color:var(--ink-3)}
-.nk-awk{color:var(--gold)!important;font-weight:800}
 .nk-info p.nk-nx em,.nk-setl p em{display:inline-block;margin-right:6px;padding:0 6px;font-style:normal;font-size:var(--t1);color:var(--ink-3);border:1px solid var(--line-2)}
 .nk-info p.nk-nx.nk-mxl em{color:var(--gold);border-color:var(--gold-lo)}
 .nk-info p.nk-nx .nk-fxs,.nk-setl p .nk-fxs{display:inline-flex;margin-top:0;vertical-align:middle}

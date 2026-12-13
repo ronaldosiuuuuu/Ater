@@ -44,7 +44,7 @@ for(const f in NK.SET) for(const [n] of NK.SET[f]) ok(NK.descSet(f,n).length>0,'
   const R6=NK.newRun({},'sword',9); R6.tray=[]; R6.floor=2; R6.phase='event'; R6.ev='glow'; ok(NK.choose(R6,0)!==''&&R6.phase==='lvup'&&R6.after==='path'&&NK.okRun(JSON.parse(JSON.stringify(R6))),'사건 경험치 → 레벨 업'); ok(NK.lvPick(R6,0)===''&&R6.phase==='path','고르면 길로'); }
 /* 유물 리워크(v.0.0.5): 최대 레벨은 5 이하 · 최대 레벨에 닿으면 각성(효과가 더 붙는다) · 개수 능력치는 각성으로 늘지 않는다 */
 { for(const a of A){ ok(a.mx<=5,'최대 레벨 절반 '+a.id); for(const k in a.e){ const v1=NK.valOf(a,k,Math.max(1,a.mx-1)),v2=NK.valOf(a,k,a.mx); ok(Number.isFinite(v2)&&(a.e[k][0]<0||v2>=v1),'레벨이 오르면 값이 줄지 않는다 '+a.id+' '+k); } }
-  const a=NK.A.f1; ok(NK.awake(a,a.mx)&&!NK.awake(a,a.mx-1)&&Math.abs(NK.valOf(a,'burn',a.mx)-(a.e.burn[0]+a.e.burn[1]*(a.mx-1))*(1+NK.N.awk/100))<1e-9,'각성 수치');
+  const a=NK.A.f1; ok(!NK.awake&&NK.N.awk===undefined&&Math.abs(NK.valOf(a,'burn',a.mx)-(a.e.burn[0]+a.e.burn[1]*(a.mx-1)))<1e-9,'각성은 없다(v.0.0.14)');
   const O=JSON.parse(JSON.stringify(NK.newRun({},'sword',4))); O.bag[0]={t:'a',id:'f1',p:7}; ok(NK.okRun(O)&&O.bag[0].p===NK.A.f1.mx-1,'옛 판의 높은 레벨은 새 최대 레벨에 맞춘다'); }
 /* 제련 트리(v.0.0.4): 무기마다 15종 이상 · 셋 → 둘 → 둘 · 모든 마디의 능력치와 표시가 셈에 있다 · 길마다 싸움이 만들어진다 */
 { let all=0; for(const wp in NK.WP){ const F=NK.FG[wp]; ok(Array.isArray(F)&&F.length===3,'1단계 제련 셋 '+wp); let n=0; const names=new Set();

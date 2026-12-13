@@ -4,11 +4,11 @@
    세계관 글(구역 · 계열 · 무기 · 유물의 한 줄)은 초안이며, 이미 세계관에 적힌 낱말만 빌렸다.
    난수는 판마다의 씨앗(R.rs)으로 돌린다(싸움 셈의 Math.random과 섞이지 않는다). */
 const NK=(()=>{ 'use strict';
-  const N={ W:6,H:7,open0:24,bossCell:2,tray:4,floors:35,chap:5,zones:7,lvMax:5,awk:25,
+  const N={ W:6,H:7,open0:24,bossCell:2,tray:4,floors:35,chap:5,zones:7,lvMax:5,nerf:.75,
     hp:100,heal:{boss:.3,rest:.4,potion:.3},pot:{max:3,start:1},
     depth:{max:5,hp:[0,25,50,80,115,155],dmg:[0,12,24,38,54,72],stone:[0,30,60,95,135,180],elite:3},   /* 심도: 단계별 적 체력% · 적 피해% · 나락석% · 3단계부터는 일반 방의 마지막 웨이브에도 엘리트가 나온다. 완주하면 다음 단계가 열린다 */
     lv:{base:45,step:45,heal:.05,up:1},   /* 레벨: 다음 레벨까지 경험치 = 45 + 45 × (레벨 - 1) · 오르면 유물 · 석판 셋 가운데 하나(등급 덤 1) · 고르면 체력 5% 회복 */
-    mx:[0,4,4,3,3],band:[0,[60,120],[130,200],[220,310],[390,570]],bandT:[0,[20,20],[25,50],[60,85],[90,130]],   /* 유물 최대 레벨: 등급마다의 기본값(유물 줄에 「등급/최대」로 적힌 것은 그 값). v.0.0.5에서 절반으로 줄이고 레벨당 값을 두 배로 올렸다 · 최대 레벨에 닿으면 각성: 효과 +awk%(개수 능력치 · 깎는 값 · 최대 레벨 1은 빼고) */
+    mx:[0,4,4,3,3],band:[0,[44,91],[96,151],[163,234],[290,440]],bandT:[0,[20,20],[25,50],[60,85],[90,130]],   /* 유물 최대 레벨: 등급마다의 기본값(유물 줄에 「등급/최대」로 적힌 것은 그 값). v.0.0.5에서 절반으로 줄이고 레벨당 값을 두 배로 올렸다 · v.0.0.14: 각성을 없애고 유물의 올려 주는 수치를 모두 nerf배로 낮췄다(개수 능력치는 그대로) */
     altar:{n:2,from:3,w:13},   /* 강화 제단: 한 번 들르면 유물 둘의 레벨을 +1(석판 없이도 남는다) · 3층부터 나온다 */
     dash:{n:2,re:1.4},   /* 대시: 기본 2회 · 한 칸이 다시 차는 데 1.4초(대시 쿨타임 감소가 줄인다) */
     combo:{per:.4,max:20,t:2.5},   /* 콤보: 한 대마다 피해 +0.4%(최대 +20%) · 2.5초 동안 못 치거나 맞으면 끊긴다 */
@@ -68,7 +68,7 @@ const NK=(()=>{ 'use strict';
   const PW={burn:30,atk:10,burnd:18,aura:22,area:6,boom:30,aspd:4,skilld:20,def:4,mv:5,elite:10,fullatk:15,crit:5,revive:1,chill:8,slowd:20,nova:70,regen:1,dodge:3,shield:30,novacd:15,chain:10,chaind:20,bolt:120,boltcd:10,echo:8,chainn:2,poison:8,toxd:20,poisonx:15,ls:2,exec:5,killheal:1.5,spread:1,critd:22,orbit:2,orbd:30,thorns:50,hp:25,shieldatk:6,hpp:8,lowatk:16,dashcd:8,dashd:80,skillcd:10,dashn:1,dashhaste:30,gold:20,luck:1,price:7,goldatk:1.5,range:6,proj:1,pierce:2,mark:12,far:14,rage:3,ragespd:2,bleed:25,hpatk:4,stun:6,nth:40,afterskill:18,skillreset:12,ambush:22,dodgeatk:16,shregen:12,weaken:12,cull:20,soul:.5};
   const power=a=>{ let b=0; for(const k in a.e) b+=a.e[k][0]/(PW[k]||10); return Math.round(b*100); };
   const powerT=t=>{ let p=0; for(const c of t.c) p+=c[2]>0?c[2]:c[2]/2; p+=(t.row|0)*5+(t.col|0)*6+(t.top|0)*6; return Math.round(p*(t.fam||t.cond==='corner'||t.cond==='alone'?.5:t.cond?.75:1)*10); };
-  const pA=(fam,s)=>{ for(const ln of s.trim().split('\n')){ const [id,nm,r0,e,lore,cond]=ln.trim().split('|'),[r,mx0]=r0.split('/'); const ef={}; for(const x of e.split(',')){ const [k,b,p]=x.split(':'); ef[k]=[+b,+p]; if(!ST[k]) throw new Error('모르는 능력치 '+k); } A[id]={id,n:nm,f:fam,r:+r,mx:Math.max(1,Math.min(N.lvMax,+mx0||N.mx[+r])),e:ef,lore:lore||'',cond:cond||'',u:(+r===4||!!cond||Object.keys(ef).some(k=>UK[k]))?1:0}; if(cond&&!ACOND[cond]) throw new Error('모르는 자리 조건 '+cond); } };
+  const pA=(fam,s)=>{ for(const ln of s.trim().split('\n')){ const [id,nm,r0,e,lore,cond]=ln.trim().split('|'),[r,mx0]=r0.split('/'); const ef={}; for(const x of e.split(',')){ const [k,b,p]=x.split(':'); ef[k]=UK[k]?[+b,+p]:[+b*N.nerf,+p*N.nerf]; if(!ST[k]) throw new Error('모르는 능력치 '+k); } A[id]={id,n:nm,f:fam,r:+r,mx:Math.max(1,Math.min(N.lvMax,+mx0||N.mx[+r])),e:ef,lore:lore||'',cond:cond||'',u:(+r===4||!!cond||Object.keys(ef).some(k=>UK[k]))?1:0}; if(cond&&!ACOND[cond]) throw new Error('모르는 자리 조건 '+cond); } };
   pA('fire',`f1|잔불 조각|1|burn:23:23
 f3|숯 목걸이|1|burnd:14:14
 f4|불씨 주머니|1|aura:17:17
@@ -686,10 +686,9 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
       fam[a.f]=(fam[a.f]||0)+1; for(const k in a.e) addS(k,valOf(a,k,lv[i])); }
     for(const f in fam) for(const [n,e] of SET[f]) if(fam[f]>=n){ sets.push([f,n]); for(const k in e) addS(k,e[k]); }
     return {lv,S,fam,sets,dup,tb:tbv,te:tbe}; };   /* te = 빈칸에 닿아 있는 석판 단계(v.0.0.11 · 놓으면 받을 단계를 미리 보여 준다) */
-  const awake=(a,lv)=>a.mx>1&&lv>=a.mx;
-  const valOf=(a,k,lv)=>{ const v=a.e[k][0]+a.e[k][1]*(Math.max(1,lv)-1); return awake(a,lv)&&!UK[k]&&v>0?v*(1+N.awk/100):v; };
+  const valOf=(a,k,lv)=>{ const v=a.e[k][0]+a.e[k][1]*(Math.max(1,lv)-1); return v; };
   const fmt=(k,v)=>{ const s=ST[k],d=s[2]||0; let x=d?Math.round(v*10)/10:s[1]==='개'||s[1]==='회'||s[1]==='명'?Math.floor(v+1e-9):Math.round(v),nm=s[0]; if(x<0&&/ 감소$/.test(nm)){ nm=nm.replace(/ 감소$/,' 증가'); x=-x; } return nm+' '+(x>=0?'+':'')+x+s[1]; };
-  const descA=(id,lv)=>{ const a=A[id]; return (a.cond?ACOND[a.cond]+'. ':'')+Object.keys(a.e).map(k=>fmt(k,valOf(a,k,lv))).join(' · '); };   /* 각성 표시는 화면이 awake로 따로 단다 */
+  const descA=(id,lv)=>{ const a=A[id]; return (a.cond?ACOND[a.cond]+'. ':'')+Object.keys(a.e).map(k=>fmt(k,valOf(a,k,lv))).join(' · '); };
   /* 석판이 건드리는 칸을 말로: 묶음(상하좌우 · 대각선 · 둘레)이면 그 이름, 아니면 방향을 늘어놓는다 */
   const cellN=(dx,dy)=>{ const h=dx>0?'오른쪽':dx<0?'왼쪽':'',v=dy<0?'위':dy>0?'아래':''; if(h&&v) return h+' '+v; const far=Math.abs(dx)>1||Math.abs(dy)>1; return (h||v+'쪽')+(far?' 두 번째':''); };
   const cellsN=L=>{ const K=L.map(x=>x[0]+','+x[1]).sort().join(' '),is=a=>a.map(x=>x[0]+','+x[1]).sort().join(' ')===K;
@@ -1135,6 +1134,6 @@ fist x|권의 극의:aspd=15,atk=20
       if(R.fg==null){ R.fg=''; delete R.wlv; if(Array.isArray(R.shop)) R.shop=R.shop.filter(it=>!it||it.k!=='forge'); }   /* v.0.0.3까지의 판: 옛 제련 단계는 버리고 모루를 다시 만난다 */ if(!fgOk(R.wp,R.fg)) return false; if(R.phase==='forge'&&!fgOpts(R).length) return false; if(R.dep!=null&&!(R.dep>=0&&R.dep<=N.depth.max)) return false; if(R.phase==='wup'&&!WP[R.wp].up[wupTier(R)]) return false;
       if(R.opts&&(!Array.isArray(R.opts)||R.opts.some(it=>!item(it)))) return false; if(R.shop&&(!Array.isArray(R.shop)||R.shop.some(it=>!it||(it.k?!['potion','dice','cell','ench','heal'].includes(it.k):!item(it))))) return false;
       stats(R); return true; }catch(e){ return false; } };
-  return {N,ZONE,GARB,garbOk,garbNeed,descGarb,shopReroll,rerollCost,bagCode,bagFrom,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,awake,PW,power,powerT,STAT,STATX,WT,wupOpts,sheet,famW,jarCost,jarPut,jarOut,jarRoll,statLv,statPt,statUsed,statCost,statSpent,statFx,FG,FGF,fgPath,fgOpts,fgDesc,fgDue,fgDmg,wpName,forge,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
+  return {N,ZONE,GARB,garbOk,garbNeed,descGarb,shopReroll,rerollCost,bagCode,bagFrom,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,PW,power,powerT,STAT,STATX,WT,wupOpts,sheet,famW,jarCost,jarPut,jarOut,jarRoll,statLv,statPt,statUsed,statCost,statSpent,statFx,FG,FGF,fgPath,fgOpts,fgDesc,fgDue,fgDmg,wpName,forge,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
 })();
 if(typeof module!=='undefined') module.exports=NK;
