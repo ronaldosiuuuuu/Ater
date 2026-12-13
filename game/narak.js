@@ -4,7 +4,7 @@
    세계관 글(구역 · 계열 · 무기 · 유물의 한 줄)은 초안이며, 이미 세계관에 적힌 낱말만 빌렸다.
    난수는 판마다의 씨앗(R.rs)으로 돌린다(싸움 셈의 Math.random과 섞이지 않는다). */
 const NK=(()=>{ 'use strict';
-  const N={ W:6,H:7,open0:24,bossCell:2,tray:4,floors:35,chap:5,zones:7,lvMax:5,nerf:.75,
+  const N={ W:6,H:7,maxRows:40,shopCell:4,bag2:{fight:.12,elite:.2,chest:.25},open0:24,bossCell:2,tray:4,floors:35,chap:5,zones:7,lvMax:5,nerf:.75,
     hp:100,heal:{boss:.3,rest:.4,potion:.3},pot:{max:3,start:1},
     depth:{max:5,hp:[0,25,50,80,115,155],dmg:[0,12,24,38,54,72],stone:[0,30,60,95,135,180],elite:3},   /* 심도: 단계별 적 체력% · 적 피해% · 나락석% · 3단계부터는 일반 방의 마지막 웨이브에도 엘리트가 나온다. 완주하면 다음 단계가 열린다 */
     lv:{base:45,step:45,heal:.05,up:1},   /* 레벨: 다음 레벨까지 경험치 = 45 + 45 × (레벨 - 1) · 오르면 유물 · 석판 셋 가운데 하나(등급 덤 1) · 고르면 체력 5% 회복 */
@@ -654,7 +654,8 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
   const pick=(R,L)=>L[Math.floor(rnd(R)*L.length)];
   const wpick=(R,W)=>{ let s=0; for(const w of W) s+=w; let x=rnd(R)*s; for(let i=0;i<W.length;i++){ x-=W[i]; if(x<0) return i; } return W.length-1; };
   /* ── 가방판 ── 칸 번호 = y × W + x. 처음에는 위 네 줄이 열려 있고 아래로 열린다 */
-  const ORDER=(()=>{ const L=[]; for(let i=0;i<N.W*N.H;i++) L.push(i); return L; })();   /* 4.6.0: 처음에 위 네 줄(가로 6 × 세로 4 = 24칸)이 열려 있고, 그 아래로 한 칸씩 왼쪽부터 열린다(가로 6 × 세로 7 = 42칸까지) */
+  const ORDER=(()=>{ const L=[]; for(let i=0;i<N.W*N.maxRows;i++) L.push(i); return L; })();   /* v.0.0.22: 가방 칸 수 제한을 없앴다(줄이 아래로 늘어난다 · 저장이 커지지 않게 40줄을 안전 한도로 둔다) */
+  const HB=bag=>Math.floor(bag.length/N.W);   /* 4.6.0: 처음에 위 네 줄(가로 6 × 세로 4 = 24칸)이 열려 있고, 그 아래로 한 칸씩 왼쪽부터 열린다(가로 6 × 세로 7 = 42칸까지) */
   const lastRow=open=>Math.max(0,Math.ceil(Math.max(1,Math.min(ORDER.length,open))/N.W)-1);   /* 열린 칸이 있는 맨 아랫줄 */
   const openSet=n=>new Set(ORDER.slice(0,Math.max(0,Math.min(ORDER.length,n))));
   const item=it=>it?(it.t==='a'?A[it.id]:T[it.id]):null;
@@ -662,23 +663,26 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
   const rotC=(C,r)=>{ let L=C; for(let i=0;i<(r&3);i++) L=L.map(c=>[-c[1],c[0],c[2]]); return L; };
   const canRot=id=>{ const t=T[id]; if(!t||t.fam) return false; if(t.row||t.col) return !t.cond&&!(t.row&&t.col); const key=L=>L.map(c=>c.join(',')).sort().join(' '); return key(rotC(t.c,1))!==key(t.c); };
   /* 석판 하나가 건드리는 칸 [칸, 더하기] · on = 조건을 채웠는가 */
-  const reach=(bag,open,i)=>{ const it=bag[i],t=it&&it.t==='t'?T[it.id]:null; if(!t) return {on:false,L:[]};
+  const reach1=(bag,open,i,id,q)=>{ const t=T[id]; if(!t) return {on:false,L:[]}; const H=HB(bag);
     const x=i%N.W,y=Math.floor(i/N.W),O=openSet(open); let on=true;
     if(t.cond==='top') on=y===0; else if(t.cond==='left') on=x===0; else if(t.cond==='bottom') on=y===lastRow(open); else if(t.cond==='corner') on=(x===0||x===N.W-1)&&(y===0||y===lastRow(open));
-    else if(t.cond==='alone') on=!O4.concat(D4).some(p=>{ const xx=x+p[0],yy=y+p[1]; if(xx<0||yy<0||xx>=N.W||yy>=N.H) return false; const b=bag[yy*N.W+xx]; return b&&b.t==='t'; });
-    const L=[]; const add=(xx,yy,v)=>{ if(xx<0||yy<0||xx>=N.W||yy>=N.H) return; const j=yy*N.W+xx; if(j===i||!O.has(j)) return; L.push([j,v]); };
-    const q=(it.r|0)&3,row=q%2?t.col:t.row,col=q%2?t.row:t.col;
-    if(t.top) for(let xx=0;xx<N.W;xx++) add(xx,0,t.top); if(row) for(let xx=0;xx<N.W;xx++) add(xx,y,row); if(col) for(let yy=0;yy<N.H;yy++) add(x,yy,col);
+    else if(t.cond==='alone') on=!O4.concat(D4).some(p=>{ const xx=x+p[0],yy=y+p[1]; if(xx<0||yy<0||xx>=N.W||yy>=H) return false; const b=bag[yy*N.W+xx]; return b&&b.t==='t'; });
+    const L=[],f=t.fam||''; const add=(xx,yy,v)=>{ if(xx<0||yy<0||xx>=N.W||yy>=H) return; const j=yy*N.W+xx; if(j===i||!O.has(j)) return; L.push([j,v,f]); };
+    const row=q%2?t.col:t.row,col=q%2?t.row:t.col;
+    if(t.top) for(let xx=0;xx<N.W;xx++) add(xx,0,t.top); if(row) for(let xx=0;xx<N.W;xx++) add(xx,y,row); if(col) for(let yy=0;yy<H;yy++) add(x,yy,col);
     for(const c of rotC(t.c,q)) add(x+c[0],y+c[1],c[2]);
-    return {on,L,fam:t.fam||''}; };
+    return {on,L,fam:f}; };
+  /* 석판 하나가 건드리는 칸 [칸, 더하기, 계열] · on = 조건을 채웠는가. 합친 석판(fx · v.0.0.22)은 두 석판이 한 칸에 있는 것처럼 셈하고, 조건은 따로 본다 */
+  const reach=(bag,open,i)=>{ const it=bag[i]; if(!it||it.t!=='t'||!T[it.id]) return {on:false,L:[]}; const q=(it.r|0)&3,a=reach1(bag,open,i,it.id,q); if(!it.fx||!T[it.fx]) return a;
+    const b=reach1(bag,open,i,it.fx,(q+(it.fr|0))&3); return {on:a.on||b.on,L:(a.on?a.L:[]).concat(b.on?b.L:[]),fam:''}; };
   /* 가방 셈: 칸마다 레벨 · 계열 수 · 켜진 덤 · 능력치 합 */
   const condOk=(c,i,bag,open)=>{ if(!c) return true; const x=i%N.W,y=Math.floor(i/N.W),yb=lastRow(open);
     if(c==='top') return y===0; if(c==='bottom') return y===yb; if(c==='edge') return x===0||x===N.W-1; if(c==='inner') return x>0&&x<N.W-1&&y>0&&y<yb; if(c==='corner') return (x===0||x===N.W-1)&&(y===0||y===yb);
-    if(c==='lone') return !O4.some(p=>{ const xx=x+p[0],yy=y+p[1]; if(xx<0||yy<0||xx>=N.W||yy>=N.H) return false; const b=bag[yy*N.W+xx]; return b&&b.t==='a'; }); return true; };
-  const calc=(bag,open)=>{ const lv=new Array(N.W*N.H).fill(0),tbv=new Array(N.W*N.H).fill(0),tbe=new Array(N.W*N.H).fill(0),ov=new Array(N.W*N.H).fill(0),O=openSet(open);
+    if(c==='lone') return !O4.some(p=>{ const xx=x+p[0],yy=y+p[1]; if(xx<0||yy<0||xx>=N.W||yy>=HB(bag)) return false; const b=bag[yy*N.W+xx]; return b&&b.t==='a'; }); return true; };
+  const calc=(bag,open)=>{ const n0=bag.length,lv=new Array(n0).fill(0),tbv=new Array(n0).fill(0),tbe=new Array(n0).fill(0),ov=new Array(n0).fill(0),O=openSet(open);
     for(let i=0;i<bag.length;i++){ const it=bag[i]; if(it&&it.t==='a'&&O.has(i)) lv[i]=1+(it.p|0); }
     for(let i=0;i<bag.length;i++){ const it=bag[i]; if(!it||it.t!=='t'||!O.has(i)) continue; const r=reach(bag,open,i); if(!r.on) continue;
-      for(const [j,v] of r.L){ const b=bag[j]; if(b&&b.t==='a'&&(!r.fam||A[b.id].f===r.fam)){ lv[j]+=v; tbv[j]+=v; } else if(!b&&O.has(j)) tbe[j]+=v; } }
+      for(const [j,v,f] of r.L){ const b=bag[j]; if(b&&b.t==='a'&&(!f||A[b.id].f===f)){ lv[j]+=v; tbv[j]+=v; } else if(!b&&O.has(j)) tbe[j]+=v; } }
     const S={},fam={},sets=[],dup=new Set(),best={}; const addS=(k,v)=>{ S[k]=(S[k]||0)+v; };
     for(let i=0;i<bag.length;i++){ const it=bag[i]; if(!it||it.t!=='a'||!O.has(i)) continue; const a=A[it.id]; ov[i]=Math.max(0,lv[i]-a.mx); lv[i]=Math.max(0,Math.min(a.mx,lv[i])); if(a.cond&&!condOk(a.cond,i,bag,open)){ lv[i]=0; ov[i]=0; }
       if(a.u&&lv[i]>0){ const b=best[it.id]; if(b==null) best[it.id]=i; else if(lv[i]>lv[b]){ dup.add(b); best[it.id]=i; } else dup.add(i); } }
@@ -694,6 +698,7 @@ p20|천 개의 혼불|4|soul:1.2:1,boom:50:50,echo:6:6|불빛 하나가 꺼질 �
   const cellsN=L=>{ const K=L.map(x=>x[0]+','+x[1]).sort().join(' '),is=a=>a.map(x=>x[0]+','+x[1]).sort().join(' ')===K;
     if(is(O4.concat(D4))) return '둘레 여덟'; if(is(O4)) return '상하좌우 네'; if(is(D4)) return '대각선 네'; if(is(O4.map(x=>[x[0]*2,x[1]*2]))) return '상하좌우로 한 칸씩 건너뛴 네';
     if(L.length===8&&L.every(x=>Math.abs(x[0])+Math.abs(x[1])===3)) return '체스의 나이트가 가는 자리 여덟'; return L.map(x=>cellN(x[0],x[1])).join(' · '); };
+  const descSlab=it=>it&&it.fx&&T[it.fx]?'① '+descT(it.id,it.r)+' ② '+descT(it.fx,((it.r|0)+(it.fr|0))&3):descT(it.id,it.r);
   const descT=(id,r)=>{ const t0=T[id],q=(r|0)&3,t=q?Object.assign({},t0,{c:rotC(t0.c,q),row:q%2?t0.col:t0.row,col:q%2?t0.row:t0.col}):t0,c=t.cond==='top'?'맨 윗줄에 놓아야 발동한다. ':t.cond==='bottom'?'열린 칸의 맨 아랫줄에 놓아야 발동한다. ':t.cond==='left'?'맨 왼쪽 세로줄에 놓아야 발동한다. ':t.cond==='corner'?'열린 가방의 네 귀퉁이(맨 윗줄 · 열린 맨 아랫줄의 양 끝) 중 한 곳에 놓아야 발동한다. ':t.cond==='alone'?'둘레 여덟 칸(대각선 포함)에 다른 석판이 없어야 발동한다. ':'';
     const w=t.top?'맨 윗줄의 모든 유물 레벨 +'+t.top:t.row?'같은 가로줄의 유물 레벨 +'+t.row:t.col?'같은 세로줄의 유물 레벨 +'+t.col:t.fam?'상하좌우의 '+FAM[t.fam][0]+' 유물 레벨 +2(다른 계열은 오르지 않는다)':(()=>{ const G={}; for(const x of t.c) (G[x[2]]=G[x[2]]||[]).push(x); return Object.keys(G).map(Number).sort((a,b)=>b-a).map(d=>(t.cond==='corner'?'맞닿은':cellsN(G[d]))+' 칸의 유물 레벨 '+(d>0?'+':'')+d).join(' · '); })();
     return c+w; };
@@ -1038,7 +1043,7 @@ fist x|권의 극의:aspd=15,atk=20
   const wupOpts=R=>{ const t=R.wup.length,W=WT[R.wp],k=String(R.fg||'').slice(0,t+1); if(W&&k.length===t+1&&W[k]){ const L=W[k].map((d,i)=>({u:['w',k,i],d})); if(t===2&&W.x) L.push({u:['w',k,2],d:W.x[0]}); return L; } const U=WP[R.wp].up[t]; return U?U.map((d,i)=>({u:['s',t,i],d})):[]; };
   const chapOf=f=>Math.max(1,Math.min(N.zones,Math.ceil(f/N.chap))), isBoss=f=>f%N.chap===0;
   const newRun=(M,wp,seed)=>{ const m=metaOf(M); if(!WP[wp]) wp='sword';
-    const R={v:3,bhp:0,rs:(seed>>>0)||1,floor:0,wp,wup:[],fg:'',wopts:null,pot:Math.min(N.pot.max,N.pot.start+(m.pot||0)),ev:null,dm:{},garb:M&&garbOk(M,M.garb)?M.garb:'wander',bag:new Array(N.W*N.H).fill(null),open:N.open0+m.slot,tray:[],gold:0,dice:1+m.dice,m,hp:0,lv:1,xp:0,lvp:0,lopts:null,after:null,dep:Math.max(0,Math.min(N.depth.max,M&&M.dep|0,M&&M.dsel|0)),cmax:0,
+    const R={v:3,bhp:0,rs:(seed>>>0)||1,floor:0,wp,wup:[],fg:'',wopts:null,pot:Math.min(N.pot.max,N.pot.start+(m.pot||0)),ev:null,dm:{},garb:M&&garbOk(M,M.garb)?M.garb:'wander',bag:new Array(N.W*N.maxRows).fill(null),open:N.open0+m.slot,tray:[],gold:0,dice:1+m.dice,m,hp:0,lv:1,xp:0,lvp:0,lopts:null,after:null,dep:Math.max(0,Math.min(N.depth.max,M&&M.dep|0,M&&M.dsel|0)),cmax:0,
       phase:'path',opts:null,paths:null,room:null,kills:0,bosses:0,cells:0,seen:[],rev:0,done:0};
     if(N.famN>0){ const F=Object.keys(FAM),L=[]; while(L.length<Math.min(N.famN,F.length)){ const k=pick(R,F); if(!L.includes(k)) L.push(k); } R.fams=F.filter(k=>L.includes(k)); }
     R.hp=stats(R).max; R.paths=[{k:'fight'}]; R.opts=offer(R,3,0,1); R.first=1; const P=Object.keys(PACT),L=[]; while(L.length<3+(m.popt||0)){ const k=pick(R,P); if(!L.includes(k)) L.push(k); } R.popts=L; R.phase='pact'; return R; };
@@ -1057,6 +1062,8 @@ fist x|권의 극의:aspd=15,atk=20
     /* 가진 계열이 조금 더 잘 나온다(계열 덤을 노릴 수 있게) */
     const fam=calc(R.bag,R.open).fam; const W2=P.map(a=>famW(fam,a.f)); return {t:'a',id:P[wpick(R,W2)].id}; };
   const offer=(R,n,up,noT)=>{ const L=[]; let g=0; while(L.length<n&&g++<60){ const it=rollItem(R,up||0,0); if(noT&&it.t==='t') continue; if(L.some(x=>x.t===it.t&&x.id===it.id)) continue; if(it.t==='a'&&A[it.id].u&&g<40&&R.bag.concat(R.tray).some(b=>b&&b.t==='a'&&b.id===it.id)) continue; L.push(it); } return L; };
+  /* 보상에 가방 칸 +2가 섞여 나온다(v.0.0.22): 셋 가운데 마지막 자리를 바꾼다 */
+  const bagOpt=(R,k)=>{ const p=N.bag2[k]||0; if(p>0&&R.opts&&R.opts.length&&R.open+2<=ORDER.length&&rnd(R)<p){ let j=R.opts.length-1; if(k==='elite') while(j>0&&R.opts[j].t==='t') j--; R.opts[j]={k:'bag2'}; } };   /* 엘리트 보상의 석판은 남긴다 */
   const give=(R,it)=>{ if(R.tray.length>=N.tray) return false; R.tray.push({t:it.t,id:it.id}); if(it.t==='a'&&!R.seen.includes(it.id)) R.seen.push(it.id); return true; };
   const heal=(R,p)=>{ const mx=stats(R).max; R.hp=Math.min(mx,Math.round(R.hp+mx*p)); };
   const clampHp=R=>{ const mx=stats(R).max; if(R.hp>mx) R.hp=mx; };
@@ -1093,12 +1100,12 @@ fist x|권의 극의:aspd=15,atk=20
     next(R); lvGate(R); return L.join(' · ')||'지나갔다'; };   /* 칸이 열리면 자리 조건이 바뀌고, 최대 체력 % 감소가 있으면 최대 체력이 덜 는다: 체력이 최대를 넘지 않게 자른다 */
   /* 물약: 싸움 밖에서 마신다(싸움 안에서는 sim이 센다) */
   const drink=R=>{ if(!R||R.phase==='fight'||R.phase==='end'||(R.pot|0)<=0) return false; if(R.hp>=stats(R).max) return false; R.pot--; heal(R,N.heal.potion); return true; };
-  const rotate=(R,p)=>{ const it=p&&(p[0]==='b'?R.bag[p[1]]:R.tray[p[1]]); if(!it||it.t!=='t'||!canRot(it.id)) return false; it.r=((it.r|0)+1)&3; clampHp(R); return true; };
+  const rotate=(R,p)=>{ const it=p&&(p[0]==='b'?R.bag[p[1]]:R.tray[p[1]]); if(!it||it.t!=='t'||!(canRot(it.id)||(it.fx&&canRot(it.fx)))) return false; it.r=((it.r|0)+1)&3; clampHp(R); return true; };
   /* 길을 고른다 → 그 층으로 내려간다 */
   const go=(R,i)=>{ const p=R.paths&&R.paths[i]; if(!p||R.phase!=='path') return false; if(R.tray.length>N.tray) return false; R.floor++; R.first=0; R.room={k:p.k,seed:Math.floor(rnd(R)*4294967296)};
     if(p.k==='fight'||p.k==='elite'||p.k==='boss') R.phase='fight';
-    else if(p.k==='chest'){ R.opts=offer(R,3,1); R.phase='reward'; R.rk='chest'; }
-    else if(p.k==='shop'){ R.shop=mkShop(R); R.phase='shop'; }
+    else if(p.k==='chest'){ R.opts=offer(R,3,1); bagOpt(R,'chest'); R.phase='reward'; R.rk='chest'; }
+    else if(p.k==='shop'){ R.shop=mkShop(R); R.shopCell=0; R.phase='shop'; }
     else if(p.k==='rest'){ R.phase='rest'; }
     else if(p.k==='event'){ R.ev=pick(R,Object.keys(EV)); R.phase='event'; }
     else if(p.k==='altar'){ R.alt=N.altar.n; R.phase='altar'; }
@@ -1112,11 +1119,11 @@ fist x|권의 극의:aspd=15,atk=20
   const buy=(R,i,pos)=>{ const it=R.shop&&R.shop[i]; if(!it||it.sold||R.phase!=='shop') return '살 수 없다';
     const p=priceOf(R,it); if(R.gold<p) return '골드가 부족하다';
     if(it.k==='potion'){ if((R.pot|0)>=N.pot.max) return '물약을 더 들 수 없다'; R.pot=(R.pot|0)+1; }
-    else if(it.k==='dice') R.dice++; else if(it.k==='cell'){ if(R.open>=ORDER.length) return '가방을 더 넓힐 수 없다'; R.open++; R.cells=(R.cells||0)+1; }
+    else if(it.k==='dice') R.dice++; else if(it.k==='cell'){ if(R.open>=ORDER.length) return '가방을 더 넓힐 수 없다'; if((R.shopCell|0)>=N.shopCell) return '이 상점에서는 더 살 수 없다'; R.open++; R.cells=(R.cells||0)+1; R.shopCell=(R.shopCell|0)+1; }
     else if(it.k==='ench'){ const b=pos&&(pos[0]==='b'?R.bag[pos[1]]:pos[0]==='t'?R.tray[pos[1]]:null); if(!b||b.t!=='a') return '강화할 유물을 가방에서 먼저 누른다'; if(baseLv(b)>=A[b.id].mx) return '이미 최대 레벨이다'; b.p=(b.p|0)+1; R.enchN=(R.enchN|0)+1; }
     else if(it.k==='heal'){ if(R.hp>=stats(R).max) return '체력이 이미 가득하다'; heal(R,N.heal.potion); it.sold=1; }
     else if(!give(R,it)) return '보관함이 가득 찼다 · 먼저 가방에 놓거나 판매한다';
-    R.gold-=p; clampHp(R); if(!it.k) it.sold=1; else if(it.k==='cell'&&R.open>=ORDER.length) it.sold=1; return ''; };   /* 가방 칸 · 유물 강화로 최대 체력이 줄 수 있다(자리 조건 · 체력이 깎이는 유물) */
+    R.gold-=p; clampHp(R); if(!it.k) it.sold=1; else if(it.k==='cell'&&(R.open>=ORDER.length||(R.shopCell|0)>=N.shopCell)) it.sold=1; return ''; };   /* 가방 칸 · 유물 강화로 최대 체력이 줄 수 있다(자리 조건 · 체력이 깎이는 유물) */
   const rest=(R,k)=>{ if(R.phase!=='rest') return false; if(k==='heal') heal(R,N.heal.rest); else if(k==='cell'){ if(R.open>=ORDER.length) return false; R.open+=1; clampHp(R); } else if(k==='tablet'){ if(R.tray.length>=N.tray||!give(R,rollItem(R,0,1))) return false; } else return false; return next(R); };
   const next=R=>{ if(R.floor>=N.floors){ R.phase='end'; R.done=1; return true; } if(fgDue(R)){ R.phase='forge'; R.opts=null; R.shop=null; R.wopts=null; R.ev=null; R.alt=0; R.rk=''; return true; } R.paths=mkPaths(R); R.phase='path'; R.opts=null; R.shop=null; R.wopts=null; R.ev=null; R.alt=0; R.rk=''; return true; };
   /* 싸움이 끝났다: win이면 보상 단계로, 아니면 끝 */
@@ -1125,7 +1132,7 @@ fist x|권의 극의:aspd=15,atk=20
     const g=Math.round((N.gold.room[0]+N.gold.room[1]*R.floor)*(k==='boss'?N.gold.boss:k==='elite'?N.gold.elite:1)*(1+(S.gold||0)/100)); R.gold+=g; R.lastGold=g+(o.gold|0);
     R.lastDice=0; { const D=N.diceGain; let d=xpDice(R,o.xp); const b=k==='boss'?D.boss:k==='elite'&&rnd(R)<D.elite?1:0; if(b>0){ R.dice+=b; d+=b; } if(d>0) R.lastDice=d; } let trait=false;
     if(k==='boss'){ R.bosses++; heal(R,N.heal.boss); R.open=Math.min(ORDER.length,R.open+N.bossCell); clampHp(R); if(R.floor<N.floors){ R.rk='boss'; if(R.bosses%2===1||R.bosses>6||!WP[R.wp].up[wupTier(R)]) R.lvp=(R.lvp|0)+1; else { R.phase='wup'; R.wopts=null; trait=true; } } }
-    if(!trait){ R.opts=offer(R,3,k==='boss'?2:k==='elite'?1:0); if(k==='elite'&&!R.opts.some(x=>x.t==='t')) R.opts[2]=rollItem(R,1,1); R.rk=k; R.phase='reward'; }
+    if(!trait){ R.opts=offer(R,3,k==='boss'?2:k==='elite'?1:0); if(k==='elite'&&!R.opts.some(x=>x.t==='t')) R.opts[2]=rollItem(R,1,1); else bagOpt(R,k); R.rk=k; R.phase='reward'; }
     lvGate(R); };
   /* 레벨: 경험치가 차면 레벨이 오르고, 오른 만큼 유물 · 석판 셋 가운데 하나를 고른다(싸움이 끝난 뒤 보상보다 먼저) */
   const gainXp=(R,x)=>{ x=Number.isFinite(x)?Math.max(0,Math.min(1e6,Math.floor(x))):0; R.lv=R.lv||1; R.xp=(R.xp|0)+x; let g=0; while(R.xp>=lvNeed(R.lv)&&g++<99){ R.xp-=lvNeed(R.lv); R.lv++; R.lvp=(R.lvp|0)+1; } };
@@ -1145,15 +1152,15 @@ fist x|권의 극의:aspd=15,atk=20
   const wupTier=R=>R.wup.length;
   const wup=(R,i)=>{ if(R.phase!=='wup'||!(i>=0&&i<3)) return false; { const O=wupOpts(R); if(!O[i]) return false; R.wup.push(O[i].u); }
     R.wopts=null; clampHp(R); R.opts=offer(R,3,2); R.phase='reward'; return true; };
-  const take=(R,i)=>{ if(R.phase!=='reward'||!R.opts||!R.opts[i]) return '고를 수 없다'; if(!give(R,R.opts[i])) return '보관함이 가득 찼다 · 먼저 가방에 놓거나 판매한다'; R.opts=null; if(R.first){ R.paths=[{k:'fight'}]; R.phase='path'; return ''; } next(R); return ''; };
+  const take=(R,i)=>{ if(R.phase!=='reward'||!R.opts||!R.opts[i]) return '선택할 수 없다'; if(R.opts[i].k==='bag2'){ R.open=Math.min(ORDER.length,R.open+2); clampHp(R); } else if(!give(R,R.opts[i])) return '보관함이 가득 찼다 · 먼저 가방에 놓거나 판매한다'; R.opts=null; if(R.first){ R.paths=[{k:'fight'}]; R.phase='path'; return ''; } next(R); return ''; };
   const skip=R=>{ if(R.phase!=='reward') return false; R.gold+=N.gold.skip; R.opts=null; if(R.first){ R.paths=[{k:'fight'}]; R.phase='path'; return true; } return next(R); };
-  const reroll=R=>{ if(R.phase!=='reward'||R.dice<=0||!R.opts) return false; R.dice--; const k=R.rk; R.opts=offer(R,3,k==='boss'?2:k==='elite'||k==='chest'?1:0,R.first); if(k==='elite'&&!R.opts.some(x=>x.t==='t')) R.opts[2]=rollItem(R,1,1); return true; };   /* 다시 뽑아도 엘리트 보상의 석판은 반드시 나온다 */
+  const reroll=R=>{ if(R.phase!=='reward'||R.dice<=0||!R.opts) return false; R.dice--; const k=R.rk; R.opts=offer(R,3,k==='boss'?2:k==='elite'||k==='chest'?1:0,R.first); if(k==='elite'&&!R.opts.some(x=>x.t==='t')) R.opts[2]=rollItem(R,1,1); else if(!R.first) bagOpt(R,k); return true; };   /* 다시 뽑아도 엘리트 보상의 석판은 반드시 나온다 */
   const shopReroll=R=>{ if(R.phase!=='shop'||!R.shop) return '지금은 할 수 없다'; const c=N.price.reroll+N.price.rerollUp*(R.srr|0); if(R.gold<c) return '골드가 부족하다'; R.gold-=c; R.srr=(R.srr|0)+1; const U=R.shop.filter(it=>it.k); R.shop=mkShop(R).filter(it=>!it.k).concat(U); return ''; };
   const rerollCost=R=>N.price.reroll+N.price.rerollUp*(R.srr|0);
   const leave=R=>{ if(R.phase!=='shop') return false; jarOut(R); return next(R); };
   /* 항아리(v.0.0.10 · 상점): 유물이나 석판 하나를 넣고 돌리면 같은 등급의 다른 것으로, 같은 종류 · 같은 등급 둘을 넣고 돌리면 한 등급 위의 것 하나로 바뀐다. 넣은 것은 R.jar에 있고 상점을 나가면 보관함으로 돌아온다. 강화 레벨(p)은 높은 쪽을 잇는다 */
   const jarCost=R=>N.price.jar+N.price.jarUp*(R.jarN|0);
-  const jarPut=(R,p)=>{ if(R.phase!=='shop') return '상점에서만 쓸 수 있다'; if(!Array.isArray(R.jar)) R.jar=[]; if(R.jar.length>=2) return '항아리가 가득 찼다'; const it=p&&(p[0]==='b'?R.bag[p[1]]:R.tray[p[1]]); if(!it||!item(it)) return '넣을 유물이나 석판을 먼저 누른다';
+  const jarPut=(R,p)=>{ if(R.phase!=='shop') return '상점에서만 쓸 수 있다'; if(!Array.isArray(R.jar)) R.jar=[]; if(R.jar.length>=2) return '항아리가 가득 찼다'; const it=p&&(p[0]==='b'?R.bag[p[1]]:R.tray[p[1]]); if(!it||!item(it)) return '넣을 유물이나 석판을 먼저 누른다'; if(it.fx) return '합친 석판은 넣을 수 없다';
     const a=R.jar[0]; if(a&&(a.t!==it.t||item(a).r!==item(it).r)) return '같은 종류 · 같은 등급만 함께 넣을 수 있다'; if(a&&item(it).r>=4) return '전설 등급은 합칠 수 없다';
     if(p[0]==='b') R.bag[p[1]]=null; else R.tray.splice(p[1],1); R.jar.push(it); clampHp(R); return ''; };
   /* 항아리에서 나온 것은 보관함에 넣고, 보관함이 차면 가방의 빈칸에 놓는다(둘 다 차면 보관함이 넘치고 화면이 알린다 · 물건을 잃지 않는다) */
@@ -1168,26 +1175,31 @@ fist x|권의 극의:aspd=15,atk=20
     if(!from||!to||!ok(from)||!ok(to)) return false; const a=get(from),b=get(to); if(!a) return false; if(from[0]===to[0]&&from[1]===to[1]) return false;
     const set=(p,v)=>{ if(p[0]==='b') R.bag[p[1]]=v||null; else { if(v) R.tray[p[1]]=v; else R.tray[p[1]]=null; } };
     set(to,a); set(from,b); R.tray=R.tray.filter(Boolean); clampHp(R); return true; };
-  const sell=(R,p)=>{ const it=p&&(p[0]==='b'?R.bag[p[1]]:R.tray[p[1]]); if(!it) return 0; const g=N.sell[item(it).r]; if(p[0]==='b') R.bag[p[1]]=null; else R.tray.splice(p[1],1); R.gold+=g; clampHp(R); return g; };
+  /* 석판 합치기(v.0.0.22): 석판 둘을 하나로 합친다 · 이미 합친 석판은 다시 합칠 수 없다 · 전투 밖이면 언제든 · 두 번째 석판의 방향은 첫 석판에 대한 차이로 기억한다 */
+  const fuse=(R,a,b)=>{ if(!R||R.phase==='fight') return '지금은 할 수 없다'; const get=p=>p&&(p[0]==='b'?R.bag[p[1]]:R.tray[p[1]])||null,x=get(a),y=get(b);
+    if(!x||!y||(a[0]===b[0]&&a[1]===b[1])) return '석판 둘을 선택한다'; if(x.t!=='t'||y.t!=='t') return '석판끼리만 합칠 수 있다'; if(x.fx||y.fx) return '이미 합친 석판은 다시 합칠 수 없다';
+    x.fx=y.id; x.fr=(((y.r|0)-(x.r|0))%4+4)%4; if(!x.fr) delete x.fr; if(b[0]==='b') R.bag[b[1]]=null; else R.tray.splice(b[1],1); clampHp(R); return ''; };
+  const sell=(R,p)=>{ const it=p&&(p[0]==='b'?R.bag[p[1]]:R.tray[p[1]]); if(!it) return 0; const g=N.sell[item(it).r]+(it.fx&&T[it.fx]?N.sell[T[it.fx].r]:0); if(p[0]==='b') R.bag[p[1]]=null; else R.tray.splice(p[1],1); R.gold+=g; clampHp(R); return g; };
   /* 가방 코드(4.8.0): 가방에 놓인 것을 글 한 줄로. 「NK1:」 + 칸마다 「종류+번호(~돌린 횟수)(+제단 레벨)」을 점으로 잇는다. 읽을 때는 하나라도 어긋나면 버린다 */
-  const bagCode=R=>'NK1:'+R.bag.map(it=>it?it.t+it.id+((it.r|0)?'~'+(it.r&3):'')+((it.p|0)?'+'+(it.p|0):''):'').join('.').replace(/\.+$/,'');
-  const bagFrom=code=>{ if(typeof code!=='string') return null; code=code.trim(); if(code.length>1200||code.slice(0,4)!=='NK1:') return null; const P=code.slice(4).split('.'); if(P.length>N.W*N.H) return null;
-    const bag=new Array(N.W*N.H).fill(null); for(let i=0;i<P.length;i++){ if(!P[i]) continue; const m=/^([at])([a-z]\d{1,3})(?:~([0-3]))?(?:\+(\d))?$/.exec(P[i]); if(!m) return null; const it={t:m[1],id:m[2]}; if(!item(it)) return null;
-      if(m[3]){ if(it.t!=='t') return null; it.r=+m[3]; } if(m[4]){ if(it.t!=='a'||+m[4]<1||1+(+m[4])>A[it.id].mx) return null; it.p=+m[4]; } bag[i]=it; } return bag; };
+  const bagCode=R=>'NK1:'+R.bag.map(it=>it?it.t+it.id+((it.r|0)?'~'+(it.r&3):'')+((it.p|0)?'+'+(it.p|0):'')+(it.fx?'*'+it.fx+((it.fr|0)?'~'+(it.fr&3):''):''):'').join('.').replace(/\.+$/,'');
+  const bagFrom=code=>{ if(typeof code!=='string') return null; code=code.trim(); if(code.length>6000||code.slice(0,4)!=='NK1:') return null; const P=code.slice(4).split('.'); if(P.length>N.W*N.maxRows) return null;
+    const bag=new Array(N.W*N.maxRows).fill(null); for(let i=0;i<P.length;i++){ if(!P[i]) continue; const m=/^([at])([a-z]\d{1,3})(?:~([0-3]))?(?:\+(\d))?(?:\*([a-z]\d{1,3})(?:~([0-3]))?)?$/.exec(P[i]); if(!m) return null; const it={t:m[1],id:m[2]}; if(!item(it)) return null;
+      if(m[3]){ if(it.t!=='t') return null; it.r=+m[3]; } if(m[4]){ if(it.t!=='a'||+m[4]<1||1+(+m[4])>A[it.id].mx) return null; it.p=+m[4]; } if(m[5]){ if(it.t!=='t'||!T[m[5]]) return null; it.fx=m[5]; if(m[6]) it.fr=+m[6]; } bag[i]=it; } return bag; };
   const payout=R=>{ const f=R.done?N.floors:Math.max(0,R.floor-1); return {floor:R.floor,stone:Math.round((f*N.pay.stone[0]+R.bosses*N.pay.stone[1]+(R.done?N.pay.stone[2]:0))*(1+N.depth.stone[R.dep|0]/100)),coin:f*N.pay.coin[0]+R.bosses*N.pay.coin[1]}; };
   /* 저장에서 읽은 판이 온전한가(깨졌으면 버린다) */
-  const okRun=R=>{ try{ if(R&&typeof R==='object'){ if(!(N.famN>0)) delete R.fams; if(Array.isArray(R.jar)) R.jar=R.jar.filter(it=>it&&(it.t==='a'?!!A[it.id]:!!T[it.id])).slice(0,2); const okI=it=>!it||it.k||(it.t==='a'?!!A[it.id]:it.t==='t'?!!T[it.id]:true); for(const k of ['bag','tray']) if(Array.isArray(R[k])) R[k]=R[k].map(it=>okI(it)?it:null); for(const k of ['opts','shop','lopts']) if(Array.isArray(R[k])) R[k]=R[k].filter(okI); }
+  const okRun=R=>{ try{ if(R&&typeof R==='object'){ if(!(N.famN>0)) delete R.fams; if(Array.isArray(R.jar)) R.jar=R.jar.filter(it=>it&&(it.t==='a'?!!A[it.id]:!!T[it.id])).slice(0,2); const okI=it=>!it||it.k||(it.t==='a'?!!A[it.id]:it.t==='t'?!!T[it.id]&&(!it.fx||!!T[it.fx]):true); for(const k of ['bag','tray']) if(Array.isArray(R[k])) R[k]=R[k].map(it=>okI(it)?it:null); for(const k of ['opts','shop','lopts']) if(Array.isArray(R[k])) R[k]=R[k].filter(okI); }
     if(R&&typeof R==='object'&&R.v===2&&Array.isArray(R.wup)){ R.wup=R.wup.filter(u=>Array.isArray(u)&&u[0]==='s'); R.wopts=null; if(R.phase==='lvup'){ R.phase=['reward','wup'].includes(R.after)?R.after:'reward'; R.lopts=null; R.after=null; } if(R.phase==='wup'&&!WP[R.wp].up[wupTier(R)]){ R.phase='reward'; } if(R.phase==='reward'&&!R.opts) R.opts=offer(R,3,0); R.v=3; }
       if(R&&typeof R==='object'&&R.v===3&&Array.isArray(R.bag)&&R.bag.length===30){ while(R.bag.length<N.W*N.H) R.bag.push(null); R.open=Math.max(N.open0,R.open|0); }   /* 4.5.0까지의 판(가로 6 × 세로 5): 칸 번호는 그대로이고 위 네 줄을 모두 연다 */
-      if(R&&typeof R==='object'&&Array.isArray(R.bag)){ R.open=Math.max(N.open0,Math.min(N.W*N.H,R.open|0)); if(R.phase==='path'&&!(Array.isArray(R.paths)&&R.paths.length&&R.paths.every(q=>q&&PATHN[q.k]))) R.paths=mkPaths(R); }
+      if(R&&typeof R==='object'&&Array.isArray(R.bag)){ if(R.bag.length===N.W*N.H) while(R.bag.length<N.W*N.maxRows) R.bag.push(null);   /* v.0.0.21까지의 판(가로 6 × 세로 7) */
+        R.open=Math.max(N.open0,Math.min(ORDER.length,R.open|0)); if(R.phase==='path'&&!(Array.isArray(R.paths)&&R.paths.length&&R.paths.every(q=>q&&PATHN[q.k]))) R.paths=mkPaths(R); }
       if(R&&R.phase==='pact'&&!(Array.isArray(R.popts)&&R.popts.length&&R.popts.every(k=>PACT[k]))) return false; if(R&&R.pact!=null&&!PACT[R.pact]) return false; if(R&&R.garb!=null&&!GARB[R.garb]) return false;
-      if(R&&R.phase==='event'&&!EV[R.ev]) return false; if(!R||typeof R!=='object'||R.v!==3||!WP[R.wp]||!Array.isArray(R.bag)||R.bag.length!==N.W*N.H||!Array.isArray(R.tray)) return false;
+      if(R&&R.phase==='event'&&!EV[R.ev]) return false; if(!R||typeof R!=='object'||R.v!==3||!WP[R.wp]||!Array.isArray(R.bag)||R.bag.length!==N.W*N.maxRows||!Array.isArray(R.tray)) return false;
       for(const it of R.bag.concat(R.tray)) if(it&&it.t==='a'&&A[it.id]&&it.p>A[it.id].mx-1) it.p=A[it.id].mx-1;   /* v.0.0.4까지의 판: 줄어든 최대 레벨에 맞춘다 */
       for(const it of R.bag.concat(R.tray)) if(it&&(!item(it)||(it.p!=null&&!(it.t==='a'&&it.p>=0&&it.p<N.lvMax&&Number.isInteger(it.p))))) return false; if(!Number.isFinite(R.hp)||!Number.isFinite(R.gold)||!Number.isFinite(R.floor)||R.floor<0||R.floor>N.floors) return false;
       if(!['path','fight','reward','shop','rest','wup','lvup','altar','event','end','pact','forge'].includes(R.phase)) return false; if(R.phase==='lvup'&&(!Array.isArray(R.lopts)||!R.lopts.length||R.lopts.some(it=>!item(it))||!['reward','wup','path','forge'].includes(R.after))) return false; if(R.phase==='altar'&&!(R.alt>0)) return false; if(R.bhp!=null&&!(R.bhp>=0&&R.bhp<=999)) return false; if(!Array.isArray(R.wup)||R.wup.length>3||R.wup.some(u=>!Array.isArray(u)||(u[0]!=='s'&&u[0]!=='w')||!wupOf(R,u))) return false;
       if(R.fg==null){ R.fg=''; delete R.wlv; if(Array.isArray(R.shop)) R.shop=R.shop.filter(it=>!it||it.k!=='forge'); }   /* v.0.0.3까지의 판: 옛 제련 단계는 버리고 모루를 다시 만난다 */ if(!fgOk(R.wp,R.fg)) return false; if(R.phase==='forge'&&!fgOpts(R).length) return false; if(R.dep!=null&&!(R.dep>=0&&R.dep<=N.depth.max)) return false; if(R.phase==='wup'&&!WP[R.wp].up[wupTier(R)]) return false;
-      if(R.opts&&(!Array.isArray(R.opts)||R.opts.some(it=>!item(it)))) return false; if(R.shop&&(!Array.isArray(R.shop)||R.shop.some(it=>!it||(it.k?!['potion','dice','cell','ench','heal'].includes(it.k):!item(it))))) return false;
+      if(R.opts&&(!Array.isArray(R.opts)||R.opts.some(it=>!(it&&it.k==='bag2')&&!item(it)))) return false; if(R.shop&&(!Array.isArray(R.shop)||R.shop.some(it=>!it||(it.k?!['potion','dice','cell','ench','heal'].includes(it.k):!item(it))))) return false;
       stats(R); return true; }catch(e){ return false; } };
-  return {SETX,N,ZONE,GARB,garbOk,garbNeed,descGarb,shopReroll,rerollCost,bagCode,bagFrom,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,PW,power,powerT,STAT,STATX,WT,wupOpts,sheet,famW,jarCost,jarPut,jarOut,jarRoll,statLv,statPt,statUsed,statCost,statSpent,statFx,FG,FGF,fgPath,fgOpts,fgDesc,fgDue,fgDmg,wpName,forge,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
+  return {fuse,HB,descSlab,SETX,N,ZONE,GARB,garbOk,garbNeed,descGarb,shopReroll,rerollCost,bagCode,bagFrom,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,PW,power,powerT,STAT,STATX,WT,wupOpts,sheet,famW,jarCost,jarPut,jarOut,jarRoll,statLv,statPt,statUsed,statCost,statSpent,statFx,FG,FGF,fgPath,fgOpts,fgDesc,fgDue,fgDmg,wpName,forge,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
 })();
 if(typeof module!=='undefined') module.exports=NK;

@@ -6,6 +6,9 @@
     "numbers": {
       "W": 6,
       "H": 7,
+      "maxRows": 40,
+      "shopCell": 4,
+      "bag2": {"fight":0.12,"elite":0.2,"chest":0.25},
       "open0": 24,
       "bossCell": 2,
       "tray": 4,

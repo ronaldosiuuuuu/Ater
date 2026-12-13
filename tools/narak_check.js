@@ -66,7 +66,7 @@ for(const f in NK.SET) for(const [n] of NK.SET[f]) ok(NK.descSet(f,n).length>0,'
   ok(n3===96&&f3===n3,'3단계 형태는 모두 고유 동작을 가진다 '+f3+' / '+n3); ok(Object.keys(NK.FGF).length>=29,'고유 동작 가짓수 '+Object.keys(NK.FGF).length); }
 /* 자동 조작으로 여러 판 */
 { const Rc=NK.newRun({},'sword',3); Rc.bag[0]={t:'a',id:'k1',p:1}; Rc.bag[7]={t:'t',id:'t1',r:1}; Rc.bag[41]={t:'a',id:'b23'}; const c=NK.bagCode(Rc),B=NK.bagFrom(c);
-  ok(B&&JSON.stringify(B)===JSON.stringify(Rc.bag),'가방 코드는 다시 읽으면 같아야 한다'); ok(NK.bagFrom('NK1:')&&!NK.bagFrom('NK1:azz9')&&!NK.bagFrom('NK1:ak1~1')&&!NK.bagFrom('NK1:ak1+9')&&!NK.bagFrom('x')&&!NK.bagFrom('NK1:'+'.'.repeat(60)),'어긋난 가방 코드는 버린다'); }
+  ok(B&&JSON.stringify(B)===JSON.stringify(Rc.bag),'가방 코드는 다시 읽으면 같아야 한다'); ok(NK.bagFrom('NK1:')&&!NK.bagFrom('NK1:azz9')&&!NK.bagFrom('NK1:ak1~1')&&!NK.bagFrom('NK1:ak1+9')&&!NK.bagFrom('x')&&!NK.bagFrom('NK1:'+'.'.repeat(NK.ORDER.length+5)),'어긋난 가방 코드는 버린다'); }
 /* v.0.0.8: 스탯 · 한 판의 계열 · 석판 단계 · 지운 유물 */
 { ok(Object.keys(NK.FAM).length===22&&Object.keys(NK.FAM).every(f=>NK.SET[f]&&NK.SET[f].length===6),'계열 22 · 세트 단계 6');
   for(const k in NK.STAT){ const D=NK.STAT[k]; ok(D[3].length===NK.N.stat.at.length,'스탯 보너스 넷: '+k); for(const e of [D[2]].concat(D[3])) for(const x in e) ok(NK.ST[x]||NK.STATX[x],'스탯이 아는 능력치: '+k+' '+x); }
@@ -295,7 +295,7 @@ ok(!nan,'셈에 숫자가 아닌 값');
 /* 일시정지에서 그만두면 쓰러진 것이 아니라 포기로 남는다 */
 { const R=NK.newRun({},'sword',9); R.floor=6; R.phase='fight'; R.room={k:'fight',seed:3}; NK.fought(R,{win:0,hp:0,xp:0,quit:1}); ok(R.quit===1,'포기 표시'); }
 /* 저장이 어긋나도(가방 칸 수 · 길 목록) 읽을 때 바로잡는다 */
-{ const R=NK.newRun({},'sword',9); R.floor=3; R.phase='path'; R.open=999; R.paths=[{k:'nope'}]; ok(NK.okRun(R)&&R.open<=NK.N.W*NK.N.H&&R.paths.every(q=>NK.PATHN[q.k]),'저장 바로잡기 '+R.open);
+{ const R=NK.newRun({},'sword',9); R.floor=3; R.phase='path'; R.open=999; R.paths=[{k:'nope'}]; ok(NK.okRun(R)&&R.open<=NK.ORDER.length&&R.paths.every(q=>NK.PATHN[q.k]),'저장 바로잡기 '+R.open);
   const R2=NK.newRun({},'sword',9); R2.open=-5; ok(NK.okRun(R2)&&R2.open===NK.N.open0,'가방 칸 아래 한도 '+R2.open); }
 /* 보스 조준 · 부채 사격은 쏘기 직전에 방향이 고정된다(마지막 순간까지 따라오지 않는다) · 원형 예고는 피해가 없는 시전 고리다 */
 { const S=NK.sim; let n=0,moved=0,cast=0,castDmg=0;
@@ -309,5 +309,18 @@ ok(!nan,'셈에 숫자가 아닌 값');
   G.mobs=[{id:99,t:'brute',x:12,y:5,r:.6,hp:99999,max:99999,st:'move',tt:0,cd:9,burn:99,slow:0,pois:0,flash:0}]; G.S.burn=400; let nums=0,flash=0;
   for(let i=0;i<60*3;i++){ S.step(G,1/60,{mx:0,my:0}); G.p.hp=G.p.max; for(const e of G.ev) if(e[0]==='hit'&&e[6]) nums++; if(G.mobs[0].flash>0) flash++; }
   ok(nums>=4&&nums<=8,'지속 피해 숫자는 묶어서 '+nums); ok(!flash,'지속 피해는 번쩍이지 않는다 '+flash); }
+{ // v.0.0.22 가방 확장 · 석판 합치기
+  const R=NK.newRun({},'sword',31); R.phase='shop'; R.gold=9999; R.shopCell=0; const o0=R.open; let okN=0;
+  R.shop=[{k:'cell',p:1}]; for(let i=0;i<6;i++){ if(NK.buy(R,0)==='') okN++; }
+  ok(okN===4&&R.open===o0+4,'상점마다 가방 칸 4번 '+okN+' '+(R.open-o0));
+  ok(NK.ORDER.length===NK.N.W*NK.N.maxRows,'가방 제한 없음 '+NK.ORDER.length);
+  const T2=Object.keys(NK.T); R.tray=[{t:'t',id:T2[0],r:0},{t:'t',id:T2[1],r:1},{t:'t',id:T2[2],r:0}];
+  ok(NK.fuse(R,['t',0],['t',1])==='','석판 합치기'); ok(R.tray[0].fx===T2[1]&&R.tray.length===2,'합친 석판 '+R.tray.length);
+  ok(NK.fuse(R,['t',0],['t',1])!=='','합친 석판은 다시 합칠 수 없다'); ok(NK.fuse(R,['t',1],['t',0])!=='','합친 석판은 재료도 될 수 없다');
+  R.bag[0]=R.tray.shift(); const c=NK.bagCode({bag:R.bag,open:R.open}); ok(/\*/.test(c),'합친 석판 가방 코드 '+c.slice(0,30));
+  const B=NK.bagFrom(c); ok(B&&B[0]&&B[0].fx===T2[1],'합친 석판 코드 되읽기');
+  ok(NK.okRun(R),'합친 석판 저장 검사'); ok(NK.calc(R.bag,R.open).lv.length===NK.ORDER.length,'가방 셈 길이');
+  ok(typeof NK.descSlab(R.bag[0])==='string'&&NK.descSlab(R.bag[0]).includes('②'),'합친 석판 설명');
+}
 console.log('나락 점검: 유물 '+A.length+' · 석판 '+T.length+' · 자동 '+runs+'판 도달 층 ['+reach.join(' ')+'] · 사건 '+evs+' · 레벨 업 '+lvs+' · 제단 '+alts+' · 제련 '+fgs+' · 걸음 '+steps+(bad?' · 실패 '+bad:' · 통과'));
 process.exit(bad?1:0);

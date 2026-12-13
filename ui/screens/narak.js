@@ -96,7 +96,7 @@
     </div>`); dkApply(el,ds); };
 
   /* ── 한 판 화면 ── */
-  let R=null,sel=null,view='run',pickI=-1,famK='',hp0=0,lastK='',fromRun=0,infoOpen=null,lockT=0,runY=null;
+  let fuseA=null,R=null,sel=null,view='run',pickI=-1,famK='',hp0=0,lastK='',fromRun=0,infoOpen=null,lockT=0,runY=null;
   /* 두 번 눌러야 하는 버튼(무기 해금 · 포기하기 · 판매 · 가방 비우기): 누른 것은 화면 노드가 아니라 여기(armS)에 적고 3초 뒤 풀린다 */
   let armS='',armT=0,armTm=0;
   const armed=k=>armS===k&&performance.now()-armT<3000;
@@ -111,7 +111,8 @@
   const gl=it=>it&&it.t==='a'&&NR.K[it.id]&&NR.T[NR.K[it.id][0]]?raw('<canvas class="nk-rel" width="16" height="16" data-rel="'+it.id+'" aria-hidden="true"></canvas>'):UI.nkfx?raw(UI.nkfx.icon(it)):it.t==='a'?NK.FAM[NK.item(it).f][2]:'▦';
   /* 돌린 석판의 이름: 이름에 든 방향을 돌린 만큼 바꾼다(가로 ↔ 세로 · 오른쪽 → 아래쪽 …). 방향 낱말이 없으면 ↻각도를 붙인다 */
   const DIRW=['오른쪽','아래쪽','왼쪽','위쪽'];
-  const nmOf=it=>{ const d=NK.item(it),q=it&&it.t==='t'?(it.r|0)&3:0; if(!d) return ''; if(!q) return d.n; let hit=false,n=d.n.replace(/오른쪽|아래쪽|왼쪽|위쪽/g,w=>{ hit=true; return DIRW[(DIRW.indexOf(w)+q)&3]; }); if(q&1) n=n.replace(/가로|세로/g,w=>{ hit=true; return w==='가로'?'세로':'가로'; }); return hit?n:n+' ↻'+(q*90)+'°'; };
+  const nmOf=it=>it&&it.fx&&NK.T[it.fx]?nm1(it)+' + '+nm1({t:'t',id:it.fx,r:((it.r|0)+(it.fr|0))&3}):nm1(it);
+  const nm1=it=>{ const d=NK.item(it),q=it&&it.t==='t'?(it.r|0)&3:0; if(!d) return ''; if(!q) return d.n; let hit=false,n=d.n.replace(/오른쪽|아래쪽|왼쪽|위쪽/g,w=>{ hit=true; return DIRW[(DIRW.indexOf(w)+q)&3]; }); if(q&1) n=n.replace(/가로|세로/g,w=>{ hit=true; return w==='가로'?'세로':'가로'; }); return hit?n:n+' ↻'+(q*90)+'°'; };
   /* 효과 글을 칩으로(v.0.0.5): 「이름(풀이) +값」을 · 로 이은 글을 조각마다 이름 · 값으로 가른다. 「~한다. 」로 시작하는 자리 조건은 따로 한 줄.
      값의 색: 커질수록 손해인 이름(간격 · 쿨타임 · 받는 피해 증가)은 +가 빨강, 그 밖에는 -가 빨강이다 */
   const INV=/(간격|쿨타임|쿨타임 증가|받는 피해 증가)$/;
@@ -134,7 +135,7 @@
     const main=all?S:S.filter(s=>n>=s[0]||s===nx),rest=all?[]:S.filter(s=>!main.includes(s));
     return h`<ol class="nk-setv">${main.map(row)}</ol>${rest.length?h`<details class="nk-more" data-dk="${'setr:'+f}"><summary>${'나머지 단계 '+rest.length+'개'}</summary><ol class="nk-setv">${rest.map(row)}</ol></details>`:''}`; };
   /* 석판 모양: 가운데(석판) · 오르는 칸(초록) · 내리는 칸(빨강). 줄 · 열 전체를 건드리는 석판은 글만 둔다 */
-  const slabMap=it=>{ const t=NK.T[it.id]; if(!t||!t.c||!t.c.length) return ''; const c=NK.rotC(t.c,(it.r|0)&3); let e=1; for(const x of c) e=Math.max(e,Math.abs(x[0]),Math.abs(x[1])); const Mp=new Map(); for(const x of c) Mp.set(x[0]+','+x[1],(Mp.get(x[0]+','+x[1])||0)+x[2]);
+  const slabMap=it=>{ const t=NK.T[it.id]; if(!t||!t.c||!t.c.length) return ''; const t2=it.fx&&NK.T[it.fx],c=NK.rotC(t.c,(it.r|0)&3).concat(t2&&t2.c?NK.rotC(t2.c,((it.r|0)+(it.fr|0))&3):[]); let e=1; for(const x of c) e=Math.max(e,Math.abs(x[0]),Math.abs(x[1])); const Mp=new Map(); for(const x of c) Mp.set(x[0]+','+x[1],(Mp.get(x[0]+','+x[1])||0)+x[2]);
     let s=''; for(let y=-e;y<=e;y++) for(let x=-e;x<=e;x++){ const v=Mp.get(x+','+y); s+=x===0&&y===0?'<i class="o"></i>':v==null||!v?'<i></i>':'<i class="'+(v>0?'p':'m')+'">'+(e<=1?(v>0?'+':'')+v:'')+'</i>'; }
     return raw('<span class="nk-smap n'+(2*e+1)+'" role="img" aria-label="석판이 레벨을 바꾸는 칸">'+s+'</span>'); };
   /* 계열 칩(한 줄 · 켜진 세트는 계열 색 테 · 하나 남았으면 초록 숫자)과 펼친 세트 패널 */
@@ -161,18 +162,18 @@
     if(sel&&sel[0]==='b'&&s&&s.t==='t'){ const r=NK.reach(R.bag,R.open,sel[1]); RE=new Map(); for(const [j,v] of r.L) RE.set(j,(RE.get(j)||0)+v); }
     if(sel&&sel[0]==='b'&&s&&s.t==='a'){ SRC=new Set(); for(let i=0;i<R.bag.length;i++) if(R.bag[i]&&R.bag[i].t==='t'&&O.has(i)){ const r=NK.reach(R.bag,R.open,i); if(r.on&&r.L.some(x=>x[0]===sel[1])) SRC.add(i); } }
     if(!RE){ RA=new Map(); for(let i=0;i<R.bag.length;i++) if(R.bag[i]&&R.bag[i].t==='t'&&O.has(i)){ const r=NK.reach(R.bag,R.open,i); if(r.on) for(const [j,v] of r.L) RA.set(j,(RA.get(j)||0)+v); } }
-    const cells=[],rows=Math.min(N.H,NK.lastRow(R.open)+(R.open%N.W===0?2:1)); for(let i=0;i<N.W*rows;i++) cells.push(cellHtml(i,st,O,RE,RA,SRC));
+    const cells=[],rows=Math.min(N.maxRows,NK.lastRow(R.open)+(R.open%N.W===0?2:1)); for(let i=0;i<N.W*rows;i++) cells.push(cellHtml(i,st,O,RE,RA,SRC));
     const TN=Math.max(N.tray,R.tray.length),over=R.tray.length>N.tray,tray=[];
     for(let i=0;i<TN;i++){ const it=R.tray[i],d=NK.item(it),on=sel&&sel[0]==='t'&&sel[1]===i;
       tray.push(h`<button type="button" class="${'nk-c tr'+(it?' has r'+d.r:'')+(it&&it.t==='t'?' tb':'')+(on?' on':'')+(i>=N.tray?' ovr':'')}" data-nk="tray" data-i="${i}" title="${it?nmOf(it):''}"${it&&it.t==='a'?raw(' data-f="'+d.f+'"'):''} aria-label="${it?nmOf(it)+(i>=N.tray?' · 넘친 칸':''):'빈 보관함 칸'}">${it?h`<i class="nk-gl">${gl(it)}</i>`:''}</button>`); }
     const fc=freeCells().length,bA=R.tray.length&&fc?h`<button type="button" class="ghost" data-nk="auto">${'자동 배치 · '+Math.min(R.tray.length,fc)+'개'}</button>`:'',bS=R.lab?'':h`<button type="button" class="ghost" data-nk="stats">스테이터스<kbd class="nk-kk">C</kbd></button>`;
-    return h`<div class="nk-bd"><p class="nk-cap"><b>${'가방 '+R.open+' / '+NK.ORDER.length+'칸'}</b>${R.open<NK.ORDER.length?h`<small>보스 · 상점 · 휴식처에서 확장</small>`:''}</p><div class="${'nk-grid'+(RE?' pv':'')}" role="group" aria-label="가방">${cells}</div>
+    return h`<div class="nk-bd"><p class="nk-cap"><b>${'가방 '+R.open+'칸'}</b>${R.open<NK.ORDER.length?h`<small>보스 · 상점 · 보상 · 휴식처에서 확장</small>`:''}</p><div class="${'nk-grid'+(RE?' pv':'')}" role="group" aria-label="가방">${cells}</div>
       <div class="${'nk-tray'+(TN>N.tray?' wide':'')}"><small>${'보관함 '+R.tray.length+' / '+N.tray}${over?h`<b class="nk-trw bad">넘쳤다 · 가방에 놓거나 판매한다</b>`:R.tray.length&&!R.lab?h`<b class="nk-trw">가방에 놓아야 효과가 있다</b>`:''}</small>${tray}</div>
       ${bS||bA?h`<div class="nk-auto">${bS}${bA}</div>`:''}${W?(sel?'':legendH()):h`${sel?infoHtml(st,false):legendH()}${famBlock(st)}`}</div>`; };
   /* 제련 트리(v.0.0.4): 무기 하나의 마디를 모두 보여 준다. fg = 지금까지 고른 길(없으면 빈 글) */
   const fgTree=(wp,fg)=>{ fg=String(fg||''); const row=(L,pre,st)=>h`<ul class="${'nk-fgl s'+st}">${L.map((nd,i)=>{ const id=pre+i,on=!!fg&&fg.startsWith(id),nx=!on&&fg===pre; return h`<li class="${(on?'on':nx?'nx':id.startsWith(fg)?'':'off')}"><b>${sprTag(wsKey(wp,id),'sm')}${nd.n}${on?h`<u>제련함</u>`:''}</b><small>${fxH(NK.fgDesc(nd,st))}</small>${NK.WT[wp]&&NK.WT[wp][id]?h`<small class="nk-wtl"><em>${'특성 '+(st+1)}</em>${NK.WT[wp][id].map(u=>u[0]).join(' · ')}</small>`:''}${nd.c.length?row(nd.c,id,st+1):''}</li>`; })}</ul>`; return h`<div class="nk-fgt">${row(NK.FG[wp],'',0)}</div>`; };
   const fgCard=(nd,i,st)=>{ const on=pickI===i,pre=String(R.fg||''); return h`<button type="button" class="${'nk-opt nk-fgo'+(on?' on':'')}" data-nk="opt" data-i="${i}"${knA(i)} aria-pressed="${String(on)}"><i class="nk-gl">${sprTag(wsKey(R.wp,pre+i),'',"⚒")}</i>${kn(i)}<span class="nk-ob"><span class="nk-ot"><b>${nd.n}</b>${nd.c.length?'':h`<em class="ae-tag is-mute">마지막 단계</em>`}</span>${nd.d?h`<span class="nk-od">${nd.d}</span>`:''}${fxH(NK.fgDesc(nd,st))}${nd.c.length?h`<span class="nk-oset">${'다음 제련 → '+nd.c.map(c=>c.n).join(' · ')}</span>`:''}${on&&nd.c.length?h`<ul class="nk-fgn">${nd.c.map((c,j)=>h`<li><b>${sprTag(wsKey(R.wp,pre+i+j),'sm')}${c.n}</b>${fxH(NK.fgDesc(c,st+1))}</li>`)}</ul>`:''}</span></button>`; };
-  const itemText=(it,lv)=>it.t==='t'?NK.descT(it.id,it.r):NK.descA(it.id,lv||1);
+  const itemText=(it,lv)=>it.t==='t'?NK.descSlab(it):NK.descA(it.id,lv||1);
   /* 용어 풀이: 글에 나온 능력치(또는 용어 이름)로 NK.KW를 찾아 뜻을 붙인다 */
   const kwHtml=(L,ttl)=>L&&L.length?h`<div class="nk-kw">${ttl?h`<small>${ttl}</small>`:''}${L.map(k=>h`<p><b>${NK.KW[k][0]}</b>${NK.KW[k][1]}</p>`)}</div>`:'';
   const kwOfItem=it=>{ if(!it||it.t!=='a') return []; const d=NK.item(it); return (d.u?['uniq']:[]).concat(d.cond?['spot']:[],NK.kwOf(Object.keys(d.e))); };
@@ -192,8 +193,9 @@
     if(R.phase==='altar'&&rel){ const mxd=NK.baseLv(it)>=d.mx; acts.push(h`<button type="button" class="ae-btn ae-btn--main" data-nk="ench"${mxd?raw(' disabled'):''}>${mxd?'최대 레벨':'레벨 +1 (남은 '+(R.alt|0)+')'}</button>`); }
     if(R.phase==='shop'&&!R.lab){ const ei=R.shop.findIndex(x=>x.k==='ench'&&!x.sold); if(rel&&ei>=0){ const c=NK.priceOf(R,R.shop[ei]),mxd=NK.baseLv(it)>=d.mx; acts.push(h`<button type="button" class="ae-btn" data-nk="buy" data-i="${ei}"${mxd||R.gold<c?raw(' disabled'):''}>${mxd?'최대 레벨':'강화 +1 (골드 '+c+')'}</button>`); }
       if((Array.isArray(R.jar)?R.jar.length:0)<2) acts.push(h`<button type="button" class="ae-btn" data-nk="jarput">항아리에 넣기</button>`); }
-    if(!rel&&NK.canRot(it.id)) acts.push(h`<button type="button" class="ae-btn" data-nk="rot">돌리기 ↻</button>`);
-    acts.push(h`<button type="button" class="${'ae-btn nk-sell'+(sa?' arm':'')}" data-nk="sell">${R.lab?'빼기':sa?'한 번 더 누르면 판매':'판매 (골드 '+N.sell[d.r]+')'}</button>`);
+    if(!rel&&(NK.canRot(it.id)||it.fx&&NK.canRot(it.fx))) acts.push(h`<button type="button" class="ae-btn" data-nk="rot">돌리기 ↻</button>`);
+    if(!rel&&!it.fx&&R.bag.concat(R.tray).some(b=>b&&b!==it&&b.t==='t'&&!b.fx)) acts.push(h`<button type="button" class="${'ae-btn'+(fuseA?' arm':'')}" data-nk="fuse">${fuseA?'합칠 석판을 누른다 (취소)':'석판 합치기'}</button>`);
+    acts.push(h`<button type="button" class="${'ae-btn nk-sell'+(sa?' arm':'')}" data-nk="sell">${R.lab?'빼기':sa?'한 번 더 누르면 판매':'판매 (골드 '+(N.sell[d.r]+(it.fx&&NK.T[it.fx]?N.sell[NK.T[it.fx].r]:0))+')'}</button>`);
     if(inBag&&R.tray.length<N.tray) acts.push(h`<button type="button" class="ae-btn" data-nk="totray">보관함으로</button>`);
     acts.push(h`<button type="button" class="ae-btn ae-btn--ghost nk-moreb" data-nk="info" aria-expanded="${String(open)}">${open?'접기':'자세히'}</button>`);
     return h`<div class="${'nk-info'+(why?' dead':'')+(open?' open':' cmp')}" role="region" aria-label="${'선택한 물건 · '+nmOf(it)}">${head}${why?h`<p class="nk-why"><b>효과 없음</b>${why}</p>`:''}${meta}<div class="nk-ifx">${fx}</div>${more}<div class="nk-ia">${acts}</div></div>`; };
@@ -206,11 +208,12 @@
     return h`<button type="button" class="${'nk-opt r'+d.r+(rel?'':' tb')+(on?' on':'')+(sold?' sold':'')}" data-nk="opt" data-i="${i}"${sold?'':knA(n)}${rel?raw(' data-f="'+d.f+'"'):''}${sold?raw(' disabled'):''} aria-pressed="${String(on)}"><i class="nk-gl">${gl(it)}</i>${sold?'':kn(n)}<span class="nk-ob"><span class="nk-ot"><b>${nmOf(it)}</b>${grH(d.r)}${price!=null?h`<em class="${'nk-price'+(poor?' poor':'')}">${sold?'구매 완료':h`${ic('coin')}${price}`}</em>`:''}</span>
       <span class="nk-om">${rel?h`<em class="ae-tag nk-ft" data-f="${d.f}">${NK.FAM[d.f][0]}</em><em class="ae-tag is-mute">${'최대 Lv.'+d.mx}</em>`:h`<em class="ae-tag is-mute">석판</em>`}<em class="ae-tag is-mute">${'위력 '+pwOf(it,d)}</em>${d.u?h`<em class="ae-tag nk-uq">고유</em>`:''}${it.sale?h`<em class="ae-tag is-ok">${it.sale+'% 할인'}</em>`:''}${it.main?h`<em class="ae-tag is-sel">주력 계열</em>`:''}${poor?h`<em class="ae-tag is-bad">${'골드 '+(price-R.gold)+' 부족'}</em>`:''}</span>
       ${rel?fxH(itemText(it,1)):h`<span class="nk-tbx">${slabMap(it)}<span class="nk-od">${itemText(it,1)}</span></span>`}${setLine(it,d,fc,nx,own)}${on&&d.lore?h`<span class="nk-lore">${d.lore}</span>`:''}${on?kwHtml(kwOfItem(it)):''}</span></button>${price!=null&&on&&!sold?h`<div class="nk-buyb"><button type="button" class="go" data-nk="buyput" data-main="1"${poor?raw(' disabled'):''}>구매 · 가방에 놓기</button><button type="button" class="ghost" data-nk="buysel"${poor?raw(' disabled'):''}>구매 · 보관함으로</button></div>`:''}`; };
+  const bagCard=i=>{ const on=pickI===i; return h`<button type="button" class="${'nk-opt r2 nk-bag2'+(on?' on':'')}" data-nk="opt" data-i="${i}"${knA(i)} aria-pressed="${String(on)}"><i class="nk-gl">＋</i>${kn(i)}<span class="nk-ob"><span class="nk-ot"><b>가방 확장</b></span><span class="nk-om"><em class="ae-tag is-ok">가방 칸 +2</em></span><span class="nk-od">${'가방 칸이 두 칸 늘어난다 · '+R.open+' → '+(R.open+2)+'칸'}</span></span></button>`; };
   /* 상점의 물건 아닌 것(서비스): [그림, 이름, 효과 한 줄, 지금 살 수 없는 까닭] */
   const utilInfo=it=>{ const k=it.k,s=selIt();
     if(k==='potion') return ['♥','회복 물약','마시면 체력 '+Math.round(N.heal.potion*100)+'% 회복 · '+(R.pot|0)+' / '+N.pot.max+'개',(R.pot|0)>=N.pot.max?'물약을 더 들 수 없다':''];
     if(k==='dice') return ['⚂','주사위','보상 다시 뽑기 +1',''];
-    if(k==='cell'){ const full=R.open>=NK.ORDER.length; return ['＋','가방 확장',full?'가방이 모두 열렸다':'가방 칸 +1 · '+R.open+' → '+(R.open+1)+'칸',full?'가방이 모두 열렸다':'']; }
+    if(k==='cell'){ const left=Math.max(0,N.shopCell-(R.shopCell|0)); return ['＋','가방 확장','가방 칸 +1 · '+R.open+' → '+(R.open+1)+'칸 · 이 상점에서 '+left+'번 더',left?'':'이 상점에서는 더 살 수 없다']; }
     if(k==='ench'){ const ok=s&&s.t==='a',mxd=ok&&NK.baseLv(s)>=NK.item(s).mx; return ['✦','유물 강화',ok?nmOf(s)+' 레벨 +1':'유물을 먼저 선택한다 · 레벨 +1',!ok?'가방이나 보관함의 유물을 선택한다':mxd?'이미 최대 레벨이다':'']; }
     if(k==='heal') return ['✚','치료','체력 '+Math.round(N.heal.potion*100)+'% 회복 · 상점마다 한 번',R.hp>=NK.stats(R).max?'체력이 이미 가득하다':''];
     return ['?',k,'','']; };
@@ -243,7 +246,7 @@
       return h`<section class="nk-ph"><h3>나락의 계약<small>하나를 선택한다</small></h3><p class="nk-hint">계약은 이번 판 내내 이어진다. 맺지 않아도 된다.</p>${famsH()}<div class="nk-opts">${R.popts.map((k,i)=>{ const P=NK.PACT[k],on=pickI===i; return h`<button type="button" class="${'nk-opt nk-pact'+(on?' on':'')}" data-nk="opt" data-i="${i}"${knA(i)} aria-pressed="${String(on)}"><i class="nk-gl">☾</i>${kn(i)}<span class="nk-ob"><span class="nk-ot"><b>${P[0]}</b></span>${fxH(NK.descPact(k))}${on?h`<span class="nk-lore">${P[1]}</span>${kwHtml(NK.kwOf(Object.keys(P[2])))}`:''}</span></button>`; })}</div>
         ${mainRow('pkgo','이 계약을 맺는다',sP?'선택: '+sP[0]:'계약 하나를 선택한다.',pickI<0)}<div class="nk-act nk-act2"><button type="button" class="ghost" data-nk="pkno">계약 없이 내려간다</button></div></section>`; }
     if(p==='reward'){ const ttl=R.first?'나락의 입구 · 첫 유물':R.rk==='chest'?'보물 상자':R.rk==='boss'?'보스 처치 · 보상':'전투 승리 · 보상',sI=pickI>=0&&R.opts[pickI]?nmOf(R.opts[pickI]):'';
-      return h`<section class="nk-ph"><h3>${ttl}${R.lastGold&&!R.first&&R.rk!=='chest'?h`<small><span class="nk-cost">${'골드 +'+R.lastGold+(R.lastDice?' · 주사위 +'+R.lastDice:'')}</span></small>`:h`<small>하나를 선택한다</small>`}</h3><div class="nk-opts">${R.opts.map((it,i)=>optCard(it,i,null,false,i))}</div>
+      return h`<section class="nk-ph"><h3>${ttl}${R.lastGold&&!R.first&&R.rk!=='chest'?h`<small><span class="nk-cost">${'골드 +'+R.lastGold+(R.lastDice?' · 주사위 +'+R.lastDice:'')}</span></small>`:h`<small>하나를 선택한다</small>`}</h3><div class="nk-opts">${R.opts.map((it,i)=>it.k==='bag2'?bagCard(i):optCard(it,i,null,false,i))}</div>
         ${mainRow('take','선택한 보상 받기',sI?'선택: '+sI:'보상 하나를 선택한다.',pickI<0)}<div class="nk-act nk-act2"><button type="button" class="ghost" data-nk="reroll"${R.dice>0?'':raw(' disabled')}>${'다시 뽑기 (주사위 '+R.dice+')'}</button><button type="button" class="ghost" data-nk="skip">${'건너뛰기 (골드 +'+N.gold.skip+')'}</button></div></section>`; }
     if(p==='path'){ const over=R.tray.length>N.tray,b=N.chap-1-(R.floor%N.chap);
       return h`<section class="nk-ph"><h3>다음 경로<small>${(R.floor+1)+'층 · '+(b?'보스까지 '+b+'층':'보스 층')}</small></h3>${R.floor%N.chap===0?h`<p class="nk-zone"><b>${'제'+NK.chapOf(R.floor+1)+'구역 · '+NK.ZONE[NK.chapOf(R.floor+1)-1][0]}</b>${NK.ZONE[NK.chapOf(R.floor+1)-1][1]}</p>`:''}${over?h`<p class="nk-warn bad" role="alert">${'보관함이 넘쳤다('+R.tray.length+' / '+N.tray+') · 가방에 놓거나 판매해야 내려갈 수 있다'}</p>`:''}<div class="nk-paths">${R.paths.map((x,i)=>h`<button type="button" class="${'nk-path pi k-'+x.k+(over?' off':'')}" data-nk="go" data-i="${i}"${knA(i)}${over?raw(' aria-disabled="true"'):''} title="${(NK.PATHN[x.k]||['',''])[1]}"><span class="nk-pi">${ic(PIC[x.k]||'flag')}</span><b>${(NK.PATHN[x.k]||[x.k])[0]}</b><small>${pathSh(x.k)}</small>${kn(i)}</button>`)}</div></section>`; }
@@ -314,6 +317,8 @@
       ['가방','받은 유물과 석판은 먼저 보관함('+N.tray+'칸)에 들어온다. 보관함의 물건을 누른 다음 가방의 열린 칸을 누르면 놓인다. 가방에 놓아야 효과가 적용되고 보관함에 둔 것은 효과가 없다. 보관함이 넘치면 다음 경로로 내려갈 수 없으니 가방에 놓거나 판매한다. 가방은 처음에 '+N.open0+'칸이 열려 있고, 보스를 처치하면 '+N.bossCell+'칸, 상점 · 휴식처 · 이벤트에서는 한 칸씩 더 열어 '+NK.ORDER.length+'칸까지 넓힐 수 있다.'],
       ['끌어다 놓기','유물과 석판은 끌어서 다른 칸이나 보관함에 놓을 수 있다. 마우스는 바로 끌고, 손가락은 잠깐 누르고 있다가 끈다. 다른 것이 있는 칸에 놓으면 서로 자리를 바꾼다. 눌러서 선택한 뒤 놓을 칸을 누르는 방법도 그대로 된다.'],
       ['석판','석판은 가방 칸을 하나 차지하고 그 자체로는 효과가 없다. 석판마다 정해진 방향의 칸에 놓인 유물의 레벨을 올려 준다. 여러 석판이 같은 유물을 가리키면 더해지고, 유물마다 정해진 최대 레벨까지만 오른다. 강한 석판은 일부 칸의 레벨을 내리기도 한다. 레벨이 0이 된 유물은 효과가 없고 세트 개수에도 들지 않는다. 조건이 붙은 석판은 조건이 맞지 않으면 효과가 없다. 가방에 놓인 석판을 누르면 건드리는 칸에 +숫자 · -숫자가 보인다.'],
+      ['석판 합치기','석판을 선택하고 「석판 합치기」를 누른 다음 다른 석판을 누르면 둘이 하나로 합쳐진다. 합친 석판은 칸 하나만 차지하고 두 석판의 효과를 함께 준다. 합친 석판은 다시 합칠 수 없고 항아리에도 넣을 수 없다. 전투 중에는 합칠 수 없다.'],
+      ['가방 확장','가방 칸은 상한 없이 늘릴 수 있다. 상점의 「가방 확장」은 상점마다 4번까지 살 수 있고, 전투 · 엘리트 · 상자 보상에 「가방 칸 +2」가 나오기도 한다. 보스와 휴식처에서도 늘어난다.'],
       ['석판 돌리기','방향이 있는 석판은 선택한 다음 「돌리기」로 90도씩 돌릴 수 있다. 돌리면 레벨을 올려 주는 칸도 함께 돌고, 이름의 방향도 바뀐다.'],
       ['칸의 표시','칸 오른쪽 아래 숫자는 지금 레벨이고, ★은 최대 레벨이다. 오른쪽 위의 +숫자는 석판이 올려 준 레벨이다. 빨갛게 채워져 있으면 최대 레벨을 넘쳐 버려지는 레벨이 있다. 왼쪽 위의 +숫자는 강화 제단에서 올린 레벨이다. 아래쪽 빨간 띠(중복 · 자리 · 비활성)는 효과가 없다는 뜻이다. 왼쪽 아래 점의 개수가 등급이다.'],
       ['최대 레벨','유물마다 최대 레벨이 다르다. 흔한 유물일수록 높이 오르고, 대시 횟수나 부활처럼 효과가 큰 유물은 낮은 레벨에서 멈춘다. 유물을 선택하고 「자세히」를 누르면 지금 · 다음 · 최대 레벨의 수치를 표로 본다.'],
@@ -346,7 +351,7 @@
       <div class="nk-act"><button type="button" class="ghost" data-nk="${cl}">닫기</button></div></div>`; };
   /* ── 연습 가방(4.8.0): 발견한 유물과 석판을 마음대로 놓아 본다. 판과는 따로이고 가방 코드로 주고받는다 ── */
   let labF='fire',labMsg='';
-  const mkLab=()=>{ const L=NK.newRun(M,M.pick,1); L.lab=1; L.phase='lab'; L.popts=null; L.opts=null; L.first=0; L.open=NK.ORDER.length; L.tray=[]; const B=M.lab&&NK.bagFrom(M.lab); if(B) L.bag=B; return L; };
+  const mkLab=()=>{ const L=NK.newRun(M,M.pick,1); L.lab=1; L.phase='lab'; L.popts=null; L.opts=null; L.first=0; L.open=N.W*N.H; L.tray=[]; const B=M.lab&&NK.bagFrom(M.lab); if(B) L.bag=B; return L; };
   const labTop=()=>{ const st=NK.stats(R); return h`<div class="nk-top"><button type="button" class="tb-ic" data-nk="out" aria-label="나가기(놓은 것은 저장된다)">${ic('back')}</button><span class="nk-fl"><b>연습 가방</b><small>${'최대 체력 '+st.max+' · 발동 중인 세트 '+st.sets.length}</small></span><span class="nk-res"></span><button type="button" class="tb-ic nk-hb" data-nk="help" aria-label="도움말(H)">${ic('book')}<small>도움말</small></button><button type="button" class="tb-ic" data-nk="stats" aria-label="스테이터스 보기(C)">${ic('list')}<small>스테이터스</small></button></div>`; };
   const labPanel=()=>{ const fams=Object.keys(NK.FAM).concat(['t']),L=labF==='t'?Object.keys(NK.T).map(id=>({t:'t',id})):M.seen.filter(id=>NK.A[id].f===labF).map(id=>({t:'a',id})),ca=armed('labclr');
     return h`<section class="nk-ph"><h3>연습 가방<small>실제 판에는 영향이 없다</small></h3><p class="nk-hint">발견한 유물과 석판을 눌러 보관함에 꺼낸 뒤 가방에 놓아 본다. 세트 효과와 석판 배치를 미리 맞춰 볼 수 있다.</p>
@@ -439,6 +444,7 @@
       if(A==='stats'){ sheetOpen('stats'); return; }
       if(A==='back'){ sheetBack(); return; }
       if(A==='cell'||A==='tray'){ if(dragT&&performance.now()-dragT<80) return; const me=[A==='cell'?'b':'t',i],it=me[0]==='b'?R.bag[i]:R.tray[i]; armOff();
+        if(fuseA){ const a=fuseA; fuseA=null; if(it&&it.t==='t'&&(a[0]!==me[0]||a[1]!==me[1])){ const e=NK.fuse(R,a,me); if(e) say(e,1800); else { snd('ui'); say('석판을 합쳤다 · '+nmOf(me[0]==='t'&&a[0]==='t'&&me[1]<a[1]?R.tray[a[1]-1]:(a[0]==='b'?R.bag[a[1]]:R.tray[a[1]])),2000); sel=a[0]==='t'&&me[0]==='t'&&me[1]<a[1]?['t',a[1]-1]:a; commit(); } render(); return; } say('합치기를 취소했다',1200); render(); return; }
         if(sel&&(sel[0]!==me[0]||sel[1]!==me[1])){ dropTo(me); return; }
         sel=sel?null:(it?me:null); render(); return; }
       if(A==='info'){ infoOpen=!(infoOpen==null?wideV():infoOpen); render(); return; }
@@ -450,6 +456,7 @@
       if(A==='labcopy'||A==='bagcopy'){ copyCode(NK.bagCode(R)); return; }
       if(A==='labload'){ if(!R.lab) return; const el=$('nk-labcode'),B=NK.bagFrom(el?el.value:''); if(!B){ labMsg='읽을 수 없는 코드다. 「NK1:」로 시작하는 코드를 통째로 붙여 넣는다.'; render(); return; } R.bag=B; R.tray=[]; sel=null; labMsg='가방을 불러왔다.'; commit(); render(); return; }
       if(A==='unsel'){ sel=null; armOff(); render(); return; }
+      if(A==='fuse'){ fuseA=fuseA?null:(sel&&selIt()&&selIt().t==='t'?sel.slice():null); if(fuseA) say('합칠 다른 석판을 누른다',1600); render(); return; }
       if(A==='rot'){ if(sel&&NK.rotate(R,sel)){ snd('ui'); commit(); } render(); return; }
       if(A==='drink'){ if(NK.drink(R)){ snd('ui'); say('물약을 마셨다 · 체력 '+Math.round(N.heal.potion*100)+'% 회복',1400); commit(); render(); } else say(R.phase==='fight'?'전투 중에 물약 버튼(Q)으로 마신다':(R.pot|0)>0?'체력이 이미 가득하다':'물약이 없다',1600); return; }
       if(A==='ev'){ const r=NK.choose(R,i); if(r){ say(r,2400); snd('ui'); afterAct(); } return; }
