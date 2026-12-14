@@ -346,3 +346,44 @@ body.rm .md-opt.fin,body.rm .md-dl{animation:none}
 .md-gl li span{font-size:var(--t2);line-height:1.6;color:var(--ink-2);word-break:keep-all}
 @media (max-width:420px){.md-gl li{grid-template-columns:1fr;gap:2px}}
 .md-tb .md-sm{white-space:nowrap}
+
+/* ── 휴대폰 세로 화면: 글이 잘리거나 낱말 가운데서 꺾이지 않게 · 누르는 곳은 44px · 글은 12px 이상 ── */
+#tomb,#mdv{word-break:keep-all;overflow-wrap:break-word}
+.md-fxr{flex-wrap:nowrap;align-items:flex-start}
+.md-fxr>i{margin-top:2px}
+.md-chs{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;gap:4px}
+.md-ch{max-width:100%}
+.md-opt b,.md-opt small{min-width:0}
+@media (max-width:600px){
+  #tomb,#mdv{--t1:12px}
+  .md-pips i small,.md-opt::before,.md-wtl li b,.md-opt em.md-odds i,.md-sm kbd,.md-push kbd,.md-guide kbd,.md-go kbd{font-size:var(--t1)}
+  .md-opt::before{min-width:18px;line-height:18px;margin-top:-10px}
+  .md-sm{min-height:var(--tap)}
+  .md-sheet h4 small,.md-graves li small{font-size:var(--t1)}
+  /* 딱지가 붙은 선택지: 딱지와 오른쪽 수치를 한 줄에, 글은 그 밑에 너비를 다 쓴다 */
+  .md-opt.tg{flex-wrap:wrap;row-gap:6px}
+  .md-opt.tg>span{order:2;flex:1 1 100%}
+  .md-opt.tg>em{margin-left:auto}
+  .md-opt.tg>em.md-odds{flex-direction:row;align-items:baseline;gap:6px}
+  .md-opt.tg::before{top:14px;margin-top:0}
+  .md-tabs{gap:4px}
+  .md-tab{flex:1 1 auto;padding:0 6px;white-space:nowrap}
+  .md-home .md-go>.go{flex-basis:100%}
+  .md-h3 small{display:inline-block}
+}
+@media (max-width:420px){
+  .md-org{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center}
+  .md-org .md-spr.sm{grid-row:1/3}
+  .md-org>b,.md-org>small{grid-column:2}
+  .md-org>b{padding-right:40px}
+  .md-org.lock{grid-template-columns:minmax(0,1fr)}.md-org.lock>b,.md-org.lock>small{grid-column:1}
+  .md-graves li{grid-template-columns:auto minmax(0,1fr)}
+  .md-graves li b{white-space:nowrap}
+}
+/* 손가락으로 누르는 화면: 키보드 안내(숫자 · L · H · G · Enter)는 숨기고 그 자리를 글에 준다 */
+@media (hover:none) and (pointer:coarse){
+  #tomb kbd,#mdv kbd{display:none}
+  .md-opt::before{content:none}
+  .md-opt{padding-left:12px}
+}
+.md-end{padding-top:env(safe-area-inset-top,0px)}
