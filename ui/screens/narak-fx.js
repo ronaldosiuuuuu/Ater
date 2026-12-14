@@ -729,7 +729,7 @@
     else if(k==='call'){ efx(FX,'portal',e[1],e[2]+.3,{c:'#ff8fb5'},rm); for(const q of MQ) add(FX,{k:'teth',x:e[1],y:e[2],x2:q[0],y2:q[1],T:.3}); MQ=[]; }
     else if(k==='bosspat') bossFx(FX,e,rm);   /* 패턴 이름은 보스 체력 줄 밑(화면 글)에 뜬다 */
     else if(k==='wave'&&e[1]>1) add(FX,{k:'banner',T:1.3,s:'웨이브 '+e[1]+' / '+e[2],c:'#7fe9ff',wv:1});
-    else if(k==='clear'&&!rm) for(let i=0;i<14;i++) efx(FX,'coin',G.p.x,G.p.y,{vx:(rnd()-.5)*9,vy:-rnd()*8,g:10,T:.9}); };
+    /* 방을 비웠을 때 몸에서 동전이 튀던 연출은 없앴다(v.0.0.24) */ };
   /* 손으로 찍은 장면 하나 넣기: 시간은 장 수 / 초당 장 수 · 큰 것(40×40칸 넘게)은 한 번에 여섯까지 · 움직임 줄이기면 가운데 장 하나에 멈추고 움직이지 않는다 */
   const efx=(FX,key,x,y,o,rm)=>{ const A0=efA(key); if(!A0) return null; const f=Object.assign({k:'ef',key,x,y,T:A0.fr.length/A0.fps},o||{}); if(A0.w*A0.h>=1600) f.big=1; if(rm){ f.hold=Math.floor(A0.fr.length*.4); f.vx=f.vy=f.g=0; } return add(FX,f); };
   /* 적이 쓰러짐: 몸 빛깔 조각이 부서져 떨어지고 연기(크기마다 셋) · 보스는 큰 폭발도. 크기는 지난 장면에 그린 적에서 찾는다 */
