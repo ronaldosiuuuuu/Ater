@@ -18,7 +18,7 @@
 
   /* ━━━━ 보상함 ━━━━ */
   const row=m=>h`<div class="${'pr'+(m.c?' got':'')}"><span class="${'pr-ic'+(m.ready||m.c?' ok':'')}">${ic(m.ready||m.c?'check':'list')}</span>
-    <div class="pr-b"><span><b>${m.txt}</b> ${fmt(m.p)+' / '+fmt(m.n)}</span><span class="ae-bar ae-bar--thin"><i style="${'--w:'+Math.round(100*Math.min(m.p,m.n)/m.n)+'%'}"></i></span></div>
+    <div class="pr-b"><span><b>${m.txt}</b> <i class="ae-nw">${fmt(m.p)+' / '+fmt(m.n)}</i></span><span class="ae-bar ae-bar--thin"><i style="${'--w:'+Math.round(100*Math.min(m.p,m.n)/m.n)+'%'}"></i></span></div>
     ${m.ready?h`<button type="button" class="ae-claim" data-a="box-claim" data-k="${m.id}">${'받기 '+fmt(m.coin)}</button>`:m.c?h`<span class="num-t">받음</span>`:h`<span class="num-t">${coinI()}${fmt(m.coin)}${m.star?h` ${ic('spark')}${String(m.star)}`:''}</span>`}</div>`;
   const body=()=>{ const V=UI.vm.boxVM();
     const all=V.ready>=2?h`<button type="button" class="go" data-a="box-all">${'모두 받기 ('+V.ready+')'}</button>`:'';

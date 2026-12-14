@@ -6,7 +6,7 @@
    index.html이 ui/legacy.css 바로 뒤에 읽으므로 선택자 세기가 같으면 이 파일이 이긴다. 금 채움은 화면마다 누를 단추 하나에만 둔다 */
 
 /* ───────── 단추 ae-btn ───────── */
-.ae-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:max(var(--tap),calc(var(--tap)/var(--zf)));padding:0 var(--s4);border:1px solid var(--line-2);border-radius:var(--r2);background:var(--bg-4);color:var(--ink-1);font:800 calc(var(--t3)*var(--k))/1.2 var(--font-body);white-space:nowrap;cursor:pointer;touch-action:manipulation;transition:transform var(--d-fast) var(--ease),filter var(--d-fast) var(--ease),background-color var(--d-mid) var(--ease),border-color var(--d-mid) var(--ease)}
+.ae-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:max(var(--tap),calc(var(--tap)/var(--zf)));padding:0 var(--s4);border:1px solid var(--line-2);border-radius:var(--r2);background:var(--bg-4);color:var(--ink-1);font:800 calc(var(--t3)*var(--k))/1.2 var(--font-body);white-space:normal;text-align:center;cursor:pointer;touch-action:manipulation;transition:transform var(--d-fast) var(--ease),filter var(--d-fast) var(--ease),background-color var(--d-mid) var(--ease),border-color var(--d-mid) var(--ease)}
 .ae-btn--main{min-height:max(var(--tap-main),calc(var(--tap-main)/var(--zf)));padding:0 var(--s6);border:0;border-radius:0;background:linear-gradient(180deg,var(--gold-hi) 0,var(--gold) 55%,var(--gold-2) 100%);color:var(--on-gold);font-size:calc(var(--t4)*var(--k));letter-spacing:.06em;clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
 .ae-btn--ghost{background:transparent;color:var(--ink-2)}
 .ae-btn--danger{background:transparent;border-color:var(--danger);color:var(--danger)}

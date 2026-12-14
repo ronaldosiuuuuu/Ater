@@ -66,7 +66,9 @@
     UI.on('pz:quit',()=>{ ask.replaceChildren(); const h=document.createElement('b'); h.textContent='그만두면'; ask.appendChild(h);
       for(const t of loss()){ const li=document.createElement('span'); li.textContent=t; ask.appendChild(li); }
       const no=document.createElement('button'); no.type='button'; no.className='ghost'; no.textContent='계속하기'; no.onclick=reset; ask.appendChild(no);
-      ask.hidden=false; if(quit){ quit.textContent=towerOn()?'그만둔다 · 등반 끝':'그만둔다'; quit.classList.add('ae-arm'); } });
+      ask.hidden=false; if(quit){ quit.textContent=towerOn()?'그만둔다 · 등반 끝':'그만둔다'; quit.classList.add('ae-arm'); }
+      /* 확인 칸과 다시 누를 버튼이 시트 아래로 밀려 보이지 않던 것: 시트 안에서만 보이는 자리까지 굴린다 */
+      const sc=wrap&&quit; if(sc){ const r=quit.getBoundingClientRect(),q=wrap.getBoundingClientRect(); if(r.bottom>q.bottom) wrap.scrollTop+=r.bottom-q.bottom+8; } });
     let was=!pz.hidden;
     UI.on('reg',e=>{ if(!e.open.includes('pause')&&!e.shut.includes('pause')) return; const v=!pz.hidden&&live(); if(v===was) return; was=v; if(v) open(); else reset(); UI.emit('pz',v); }); }   /* 멈춤 창이 열리고 닫힐 때(창 등록부 사건) */
 

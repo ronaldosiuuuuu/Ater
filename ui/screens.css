@@ -1163,3 +1163,56 @@ body.rm .ae-endst b{animation:none}
 /* 4.5.0 유희 결투 위 줄 단추: 보이는 크기는 그대로 두고 누르는 자리만 44px로 넓힌다(줄 높이는 바뀌지 않는다) */
 #yh .yh-top button{position:relative;isolation:isolate;height:var(--tap);min-height:var(--tap);min-width:var(--tap);margin:-6px 0;border:0;background:none}
 #yh .yh-top button::before{content:"";position:absolute;inset:6px 0;z-index:-1;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+
+/* ━━━━ 휴대폰 세로 글 잘림 손질(v.0.0.24 뒤) ━━━━
+   글은 자르기보다 줄을 바꾼다: 한글은 낱말(띄어쓰기) 단위로 넘기고, 한 낱말이 칸보다 길 때만 글자 사이에서 넘긴다.
+   싸움 화면(#hud · #pad · #stage)은 줄바꿈 규칙을 앞과 같게 둔다(#hud 높이가 판 중에 바뀌지 않게) */
+body{word-break:keep-all;overflow-wrap:break-word}
+#hud,#pad,#stage{word-break:normal;overflow-wrap:normal}
+/* 싸우기 바의 판 요약: 좁은 화면에서는 줄임표 대신 두 줄까지 */
+#sel .main>.dock>#sumline{white-space:normal;line-height:1.35}
+/* 위 띠 이름 밑 작은 글(칭호 · 전적): 줄임표 대신 두 줄까지(띠 높이 47 안에 든다) */
+@media (min-width:381px){ .tb-me small{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15} }
+/* 홈 「오늘 할 일」 칸의 작은 글: 줄임표 대신 줄을 바꾼다 */
+.ae-tile>small{white-space:normal;line-height:1.3}
+/* 함께 탭 맨 위 상태 줄 · 설정 묶음 머리의 작은 글: 줄을 바꾼다 */
+.ae-nstl span{white-space:normal;line-height:1.35}
+.ae-og>summary .gt small{white-space:normal;line-height:1.35}
+/* 캐릭터 칸의 나 · 상대 · NEW 딱지: 이름을 덮지 않게 칸 왼쪽 위로 */
+.ae-chb>.ae-tag,#ae-pickv .ae-chb>.ae-tag{top:4px;left:4px;transform:none}
+/* 캐릭터 찾기 칸: 자리 글이 잘리지 않게 조금 작게 */
+.ae-dex-q>#q::placeholder{font-size:var(--t2)}
+/* 상세의 고르기 버튼 줄: 좁으면 안쪽 여백과 자간을 줄이고 두 줄까지 */
+.ae-iact>.ae-btn{padding:4px 8px;letter-spacing:0}
+/* 뽑기 10번 값: 「13,500」 · 「서사 이상 1」을 끊지 않고 덩어리째 넘긴다 */
+.ae-gp small{flex-wrap:wrap;justify-content:center;text-align:center}
+.ae-gp small>span{white-space:nowrap}
+/* 등반 첫 화면 「○○로 오른다」: 이름을 줄이지 않고 줄을 바꾼다 */
+.ae-tw-who2>span{display:block;line-height:1.45}
+.ae-tw-who2>span svg{vertical-align:-3px;margin-right:4px}
+.ae-tw-who2>span b{white-space:normal;overflow:visible}
+/* 방 머리: 방 코드가 초대 버튼에 가리지 않게, 자리가 모자라면 버튼을 아래 줄로 */
+.ae-rmh{flex-wrap:wrap}
+.ae-rmt{flex:1 1 150px}
+.ae-net .ae-rmt #n-code{overflow-wrap:anywhere}
+/* 유희 결투: 위 줄 상대 글은 두 줄까지 · 손 카드 아래 글은 낱말 단위로 */
+#yh .yh-top span{white-space:normal;line-height:1.2}
+.yh-hc small{line-height:1.3;overflow-wrap:break-word}
+.yh-hc b{overflow-wrap:break-word}
+/* 보상함 임무 진행 수(0 / 3)는 끊지 않는다 */
+.ae-nw{font-style:normal;white-space:nowrap}
+/* 손가락 기기: 누르는 곳을 40px 넘게 */
+@media (hover:none),(pointer:coarse){
+  details.opt>summary,details.sy-d>summary,.jw-more summary,#tw-body details.tw25-own>summary{min-height:var(--tap);padding-top:10px;padding-bottom:10px;box-sizing:border-box}
+  details.sy-d.bcard>summary{margin:-10px -12px -10px -14px;padding:10px 12px 10px 14px}   /* 칸 안쪽 여백만큼 넓혀 줄 높이는 앞과 거의 같다 */
+  details.sy-d.bcard[open]>summary{margin-bottom:0}
+  .yh-tabs button,#yuhui .row>button,.ae-ytools>button{min-height:var(--tap)}
+  button.yh-chip{min-height:40px;padding-left:10px;padding-right:10px}
+  #chatv .cvq button,#ae-roomv [data-cq]{min-height:var(--tap)}
+  input[type="range"]{min-height:var(--tap)}
+}
+@media (max-width:420px){
+  .ae-btn--main{padding-left:var(--s3);padding-right:var(--s3);letter-spacing:.02em}
+  #yh .yh-top{gap:6px}
+  #yh .yh-top button{padding:0 8px}
+}

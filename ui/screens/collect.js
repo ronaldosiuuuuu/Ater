@@ -38,7 +38,7 @@
       <div class="ae-gban-t"><small>별의 부름</small><b>캐릭터 뽑기</b><span>처음 나온 캐릭터는 바로 얻는다 · 가진 캐릭터는 파편 3~5개</span></div>${rate}
       <div class="ae-pity"><span>${ic('spark')}<b>${'전설 보장까지 '+V.left+'번'}</b><small>${'천장 '+V.pity}</small></span><i class="ae-mb"><i style="${'width:'+pp+'%'}"></i></i></div>
       <div class="ae-gpull"><button type="button" data-pull="1" class="${'ae-gp'+(V.coin<V.pull?' low':'')}"><b>1번 뽑기</b><small>${ic('coin')}${fmt(V.pull)}</small></button>
-        <button type="button" data-pull="10" class="${'ae-gp ae-gp--10'+(V.coin<V.pull10?' low':'')}"><b>10번 뽑기</b><small>${ic('coin')}${fmt(V.pull10)+' · 서사 이상 1'}</small></button></div></section>`;
+        <button type="button" data-pull="10" class="${'ae-gp ae-gp--10'+(V.coin<V.pull10?' low':'')}"><b>10번 뽑기</b><small>${ic('coin')}<span>${fmt(V.pull10)}</span><span>· 서사 이상 1</span></small></button></div></section>`;
     const open=V.open?h`<p class="ae-gnote">${ic('info')}<span>모든 캐릭터가 열려 있다(보상 코드) · 같은 코드를 다시 입력하면 원래대로 돌아간다</span></p>`:'';
     const sg=h`<section class="ae-gsec"><h3>별무리 뽑기 <small>${'별무리의 흔적 '+fmt(V.star)}</small></h3><p class="ae-gsub">고른 등급에서 아직 없는 캐릭터 하나를 얻는다(누가 나올지는 고를 수 없다)</p>
       <ul class="ae-sgl">${V.sg.map(x=>{ const left=x.all-x.hv,ok=left>0&&V.star>=x.cost; return h`<li style="${'--g:'+gcol(x.g)}"><span class="ae-sgn"><b>${x.g}</b><small>${x.hv+' / '+x.all}</small><i class="ae-mb"><i style="${'width:'+(x.all?Math.round(100*x.hv/x.all):0)+'%'}"></i></i></span>
