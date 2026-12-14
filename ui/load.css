@@ -1,0 +1,12 @@
+/* 처음 불러오기 게이지(index.html의 #ae-load · 값은 boot.js가 채운다).
+   다 읽히기 전에는 부팅 막(body:not(.ready)::before) 위 한가운데에 뜨고, 시작 화면(game/meta.js의 #title)이 생기면 그 안으로 옮겨진다.
+   다 읽혔는데 시작 화면이 없으면(초대 링크 · 자동 시험 · ?bc) 바로 숨긴다. 움직임은 없다(body.rm에서 끌 것도 없다). 모서리는 각지게 */
+#ae-load{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(280px,64vw);font:400 var(--t2)/1.2 var(--font-body);color:var(--ink-2);text-shadow:1px 1px 0 var(--bg-0);pointer-events:none}
+body>#ae-load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);--zb:80;z-index:var(--zb)}
+body.ready>#ae-load,#ae-load[hidden]{display:none}
+#title #ae-load{position:relative;margin-top:26px}
+#ae-load p{margin:0;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+#ae-ldbar{-webkit-appearance:none;appearance:none;display:block;width:100%;height:14px;margin:0;padding:0;border:2px solid var(--line-2);border-radius:0;background:var(--bg-0);color:var(--aether);box-shadow:2px 2px 0 var(--bg-0)}
+#ae-ldbar::-webkit-progress-bar{background:var(--bg-0);border-radius:0}
+#ae-ldbar::-webkit-progress-value{background:repeating-linear-gradient(90deg,var(--aether) 0 6px,var(--aether-lo) 6px 8px);border-radius:0}
+#ae-ldbar::-moz-progress-bar{background:repeating-linear-gradient(90deg,var(--aether) 0 6px,var(--aether-lo) 6px 8px);border-radius:0}

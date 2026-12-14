@@ -495,6 +495,7 @@
 
   /* ━━━━ 싸움 ━━━━ */
   let fbBox=null,G=null,raf=0,last=0,acc=0,paused=false,endT=0,FX=[],shake=0,cv=null,cx=null,U=40,OX=0,OY=0;
+  const nkIpM=new WeakMap(); let nkIpT=0,nkIpO=0,nkFT=0,nkTR=null;   /* 그림 사이 메우기(아래 nkIpSnap) · 그리기 빈도 상한 */
   let dprCap=3,slow=0;   /* 싸움 그림의 선명도: 화소비 3까지 그리고, 그리기가 계속 밀리면 2로 낮춘다(셈과는 상관없다) */
   const inp={mx:0,my:0,dash:false,skill:false,potion:false}, keys={}; let stick=null;
   const rm=()=>document.body.classList.contains('rm');
@@ -509,7 +510,7 @@
          소수 배율로 화면을 채운다: UI.nkfx가 정수 배로 키운 뒤 조금만 부드럽게 줄여 붙인다 */ U=s>=1&&s/f>=.95?16*s:16*f; OX=Math.round((w-G.W*U)/2); OY=Math.round(P.t*k+(hh-G.H*U)/2); } };
   const startFight=()=>{ if(!R||R.phase!=='fight') return; try{ if(typeof bgmPlay==='function'&&!(typeof BOOTQ!=='undefined'&&BOOTQ.auto)&&OPT.bgf!==0) bgmPlay('abyss'); }catch(e){} const box=$('nk-fight'); $('nk-body').hidden=true; box.hidden=false; cv=$('nk-cv'); cx=cv.getContext('2d');
     const r=box.getBoundingClientRect(),P=pads(box,r,R.room&&R.room.k==='boss'),uw=Math.max(1,r.width-P.rt),uh=Math.max(1,r.height-P.t-P.b),land=uw>=uh,short=10,long=Math.max(11,Math.min(18,Math.round(short*(land?uw/uh:uh/uw)*10)/10));
-    G=NK.sim.make(R,land?[long,short]:[short,long]); hp0=R.hp; size(); FX=[]; shake=0; paused=false; endT=0; acc=0; last=0; inp.mx=inp.my=0; inp.dash=inp.skill=false; stick=null;
+    G=NK.sim.make(R,land?[long,short]:[short,long]); hp0=R.hp; size(); FX=[]; shake=0; paused=false; endT=0; acc=0; last=0; nkIpT=-1; nkIpO=0; inp.mx=inp.my=0; inp.dash=inp.skill=false; stick=null;
     document.body.classList.add('nk-fight'); document.body.classList.toggle('nk-bossf',!!(R.room&&R.room.k==='boss')); fbBox=null; armOff();
     if(UI.nkfx) UI.nkfx.start(G,R,FX); $('nk-pz').hidden=true; hud(); raf=requestAnimationFrame(loop); };
   const stopFight=quiet=>{ try{ if(typeof bgm!=='undefined'&&bgm&&bgmCur==='abyss') bgmStop(); }catch(e){} if(raf) cancelAnimationFrame(raf); raf=0; if(!quiet) G=null; };
@@ -538,15 +539,25 @@
       else if(k==='atk') snd(G.w.proj?'shot':'swing'); else if(k==='skill'){ snd('ult'); shake=Math.max(shake,.12); } else if(k==='dash') snd('jump'); else if(k==='revive'){ snd('respawn'); say('부활했다'); shake=.3; }
       else if(k==='heal') snd('respawn'); else if(k==='dead') shake=.4; else if(k==='clear') snd('ui');
       else if(k==='bosspat'){ const el=$('nk-bpat'); if(el&&UI.nkfx.patName){ el.textContent=UI.nkfx.patName(e[3]); el.dataset.t=String(G.t); } } } };
-  const loop=ts=>{ raf=0; if(!G||V().hidden) return; if(paused) return; if(!last) last=ts; let dt=Math.min(.1,(ts-last)/1000); last=ts; acc+=dt; let n=0; if(dprCap>2&&(window.devicePixelRatio||1)>2){ if(dt>.03) slow++; else if(slow>0) slow-=.25; if(slow>24){ dprCap=2; size(); } }
+  /* 그림 사이 메우기: 셈은 1/60초 걸음 그대로 두고, 걸음 직전의 자리를 셈 밖(WeakMap)에 적어 두었다가 그릴 때만 앞 걸음과 지금 사이(acc 비율)에 잠깐 놓고 그린 뒤 되돌린다.
+     120Hz 화면에서도 장면마다 자리가 움직인다. 새로 생긴 것은 지금 자리에, 한 걸음에 1.5칸 넘게 옮긴 것(순간이동)은 메우지 않는다 */
+  const nkIpEach=f=>{ f(G.p); for(const L of [G.mobs,G.shots,G.eshots,G.tele]) if(L) for(const o of L) f(o); };
+  const nkIpSnap=()=>{ nkIpT=G.t; nkIpO=G.orb||0; nkIpEach(o=>{ let r=nkIpM.get(o); if(!r){ r={}; nkIpM.set(o,r); } r.x=o.x; r.y=o.y; r.x2=o.x2; r.y2=o.y2; r.s=1; }); };
+  const nkIpOn=al=>{ const back=[],L1=(a,b)=>a+(b-a)*al,ok=(r,o)=>{ const dx=o.x-r.x,dy=o.y-r.y; return dx*dx+dy*dy<2.25; };
+    nkIpEach(o=>{ const r=nkIpM.get(o); if(!r||!r.s||typeof o.x!=='number'||!ok(r,o)) return; back.push([o,o.x,o.y,o.x2,o.y2]); o.x=L1(r.x,o.x); o.y=L1(r.y,o.y); if(typeof o.x2==='number'&&typeof r.x2==='number') o.x2=L1(r.x2,o.x2); if(typeof o.y2==='number'&&typeof r.y2==='number') o.y2=L1(r.y2,o.y2); });
+    const t0=G.t,o0=G.orb; nkTR=t0; if(G.t-nkIpT>0&&G.t-nkIpT<.05) G.t=L1(nkIpT,G.t); if(typeof o0==='number'&&Math.abs(o0-nkIpO)<1) G.orb=L1(nkIpO,o0); return ()=>{ for(const b of back){ b[0].x=b[1]; b[0].y=b[2]; if(b[3]!==undefined) b[0].x2=b[3]; if(b[4]!==undefined) b[0].y2=b[4]; } G.t=t0; G.orb=o0; }; };
+  /* 그리기 빈도 상한(설정 「장면 수」 OPT.cap: 120 · 60 · 30). 상한보다 빨리 온 장면은 아무것도 하지 않고 다음 장면에 시간을 넘긴다 */
+  const nkCapMs=()=>{ const v=typeof OPT!=='undefined'?+OPT.cap:0; return v===30||v===60?1000/v-2:0; };
+  const loop=ts=>{ raf=0; if(!G||V().hidden) return; if(paused) return; if(!last){ last=ts; nkFT=ts; } { const cm=nkCapMs(); if(cm&&ts-nkFT<cm){ raf=requestAnimationFrame(loop); return; } nkFT=ts; } let dt=Math.min(.1,(ts-last)/1000); last=ts; acc+=dt; let n=0; if(dprCap>2&&(window.devicePixelRatio||1)>2){ if(dt>.03) slow++; else if(slow>0) slow-=.25; if(slow>24){ dprCap=2; size(); } }
     let mx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),my=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0); if(stick){ mx=stick.x; my=stick.y; }
-    while(acc>=1/60&&n++<5){ acc-=1/60; NK.sim.step(G,1/60,{mx,my,atk:true,dash:inp.dash,skill:inp.skill,potion:inp.potion,gold0:R.gold}); inp.dash=false; inp.skill=false; inp.potion=false; onEv(); if(G.done) break; }
+    while(!G.done&&acc>=1/60-1e-7&&n++<5){   /* 끝난 뒤에는 셈이 걸음을 넘기므로(G.ev가 남는다) 부르지 않는다: 마지막 사건이 장면마다 되풀이되지 않게 */
+       acc=Math.max(0,acc-1/60); nkIpSnap(); NK.sim.step(G,1/60,{mx,my,atk:true,dash:inp.dash,skill:inp.skill,potion:inp.potion,gold0:R.gold}); inp.dash=false; inp.skill=false; inp.potion=false; onEv(); if(G.done) break; }
     if(n>=5) acc=0; for(const f of FX) f.t+=dt; FX=FX.filter(f=>f.t<f.T); shake=Math.max(0,shake-dt);
-    try{ draw(dt); hud(); }catch(e){ later(e); }
+    { let un=null; try{ un=nkIpOn(Math.max(0,Math.min(1,acc*60))); draw(dt); }catch(e){ later(e); } finally{ if(un) un(); } try{ hud(); }catch(e){ later(e); } }
     if(G.done){ endT+=dt; if(endT>1){ const o={win:G.win,hp:G.p.hp,gold:G.gold,kills:G.kills,rev:G.rev,pot:G.pot,dm:G.dm,cmax:G.cmax,xp:G.xp}; stopFight(); NK.fought(R,o); if(o.win) say('처치 '+(o.kills|0)+(o.cmax>1?' · 최대 콤보 '+(o.cmax|0):'')+' · 잃은 체력 '+Math.max(0,Math.round(hp0-o.hp))+(R.lastGold?' · 골드 +'+R.lastGold:''),2600); fightOff(); afterAct(); return; } }
     raf=requestAnimationFrame(loop); };
   /* 그리기 */
-  const draw=dt=>UI.nkfx.draw({c:cx,cv,G,R,FX,U,OX,OY,shake,rm:rm(),stick,dt:dt||0});
+  const draw=dt=>UI.nkfx.draw({c:cx,cv,G,R,FX,U,OX,OY,shake,rm:rm(),stick,dt:dt||0,tr:nkTR});
   /* 조작: 캔버스를 끌면 그 자리가 스틱이 된다 */
   const sp=e=>{ const r=cv.getBoundingClientRect(),k=cv.width/r.width; return [(e.clientX-r.left)*k,(e.clientY-r.top)*k,k]; };
   document.addEventListener('pointerdown',e=>{ if(!G||paused||!e.target||e.target.id!=='nk-cv') return; const [x,y,k]=sp(e); stick={id:e.pointerId,cx:x,cy:y,x:0,y:0,R:54*k}; try{ cv.setPointerCapture(e.pointerId); }catch(x2){} e.preventDefault(); });

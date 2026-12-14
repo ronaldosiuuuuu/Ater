@@ -1,6 +1,6 @@
 /* 떨어지는 나락의 그림(UI.nkfx): 싸움 캔버스 그리기 · 이펙트 · 유물과 석판 아이콘.
    셈은 하지 않는다(G를 읽기만 한다). 난수는 UI.rand만 쓴다. 움직임 줄이기(rm)에서는 입자와 흔들림을 끈다.
-   draw(env)   env = {c, cv, G, R, FX, U, OX, OY, shake, rm, stick, dt}
+   draw(env)   env = {c, cv, G, R, FX, U, OX, OY, shake, rm, stick, dt, tr}   (자리 · G.t는 narak.js가 걸음 사이로 메운 값 · tr은 메우기 전 셈 시각)
    ev(G, FX, e, rm)  싸움 사건 하나 → 이펙트
    start(G, R, FX)   싸움 시작(보스 등장 배너)
    icon(it)          유물 · 석판 아이콘(SVG 글, UI.raw로 넣는다) */
@@ -174,7 +174,7 @@
   const drawMe=E=>{ const c=E.c,G=E.G,U=E.U,p=G.p,x=E.OX+p.x*U,y=E.OY+p.y*U,t=G.t;
     if(PX.on){ /* 도트 주인공(D03 · D04 · D22): 의상마다의 그림 PSPR[의상][프레임]을 의상 팔레트(ppal)로 · 제 외곽선. 대시 d0 · 맞음 h0(처음 0.2초) · 휘두르기 a0 → a1 · 걷기 w0~w3 · 서 있기 i0 ↔ i1(숨 · 움직임 줄이기면 i0).
       무기는 drawWp: 손 자리에 프레임의 앞손 차이 PH를 더해 넘긴다 */
-      const r=p.r*U*PX.rk,dx=p.fx<0?-1:1,mv=ST.mx!==undefined&&(Math.abs(p.x-ST.mx)+Math.abs(p.y-ST.my)>.002),stp=mv?(Math.floor(t*9)&1):-1; ST.mx=p.x; ST.my=p.y;
+      const r=p.r*U*PX.rk,dx=p.fx<0?-1:1,mv0=ST.mx!==undefined&&(Math.abs(p.x-ST.mx)+Math.abs(p.y-ST.my)>.0005),mv=(ST.mvT=mv0?.1:Math.max(0,(ST.mvT||0)-E.dt))>0,stp=mv?(Math.floor(t*9)&1):-1; ST.mx=p.x; ST.my=p.y;
       const gk=GC[E.R&&E.R.garb]?E.R.garb:'wander',gc=GC[gk],pm=CHR.ppal(gk),PF=PSPR[gk]||PSPR.wander,ht0=ST.hurtT||0,
         fk=p.dt>0?'d0':ht0>0&&ht0>(ST.hurt0||.35)-.2?'h0':p.swing>0?(p.swing>.08?'a0':'a1'):stp>=0?'w'+(Math.floor(t*9)&3):E.rm?'i0':Math.floor(t*2.2)&1?'i1':'i0',fr=PF[fk]||PF.i0,ho=PH[fk]||[0,0];
       /* 대시 잔상: 0.05초마다 한 장 · 단색 실루엣이 망점으로 깎여 사라진다 */
@@ -189,7 +189,7 @@
       if(p.sh>0) apRing(c,x,y,r+2+(Math.sin(t*5)>0?1:0),'#9fb4ff',1);
       return; }
     const r=p.r*U;
-    if(p.dt>0&&!E.rm){ ST.trail.push({x:p.x,y:p.y,t:.25}); } for(const a of ST.trail){ a.t-=E.dt; if(a.t>0){ c.fillStyle='rgba(127,233,255,'+(a.t*1.4)+')'; c.beginPath(); c.arc(E.OX+a.x*U,E.OY+a.y*U,r*.95,0,TAU); c.fill(); } } ST.trail=ST.trail.filter(a=>a.t>0).slice(-14);
+    if(p.dt>0&&!E.rm){ ST.tq=(ST.tq||0)-E.dt; if(ST.tq<=0){ ST.tq=1/60; ST.trail.push({x:p.x,y:p.y,t:.25}); } } for(const a of ST.trail){ a.t-=E.dt; if(a.t>0){ c.fillStyle='rgba(127,233,255,'+(a.t*1.4)+')'; c.beginPath(); c.arc(E.OX+a.x*U,E.OY+a.y*U,r*.95,0,TAU); c.fill(); } } ST.trail=ST.trail.filter(a=>a.t>0).slice(-14);
     if(p.swing>0){ const R0=(p.sr||1.5)*U,w=(p.sw||1.9),q=Math.min(1,p.swing/.16); const g=c.createRadialGradient(x,y,R0*.35,x,y,R0); g.addColorStop(0,'rgba(232,236,255,0)'); g.addColorStop(.75,'rgba(232,236,255,'+(.10+.25*q)+')'); g.addColorStop(1,'rgba(127,233,255,'+(.25+.45*q)+')'); c.fillStyle=g; c.beginPath(); c.moveTo(x,y); c.arc(x,y,R0,p.sa-w/2,p.sa+w/2); c.closePath(); c.fill();
       c.strokeStyle='rgba(255,255,255,'+(.5*q)+')'; c.lineWidth=3; c.beginPath(); c.arc(x,y,R0,p.sa-w/2,p.sa+w/2); c.stroke(); }
     c.fillStyle='rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(x,y+r*.95,r*.9,r*.3,0,0,TAU); c.fill();
@@ -484,7 +484,7 @@
   const ASW={sword:['sword',26],dagger:['dagger',19],spear:['spear',42],scythe:['scythe',34],hammer:['ham',22],fist:['fistA',17]};
   /* 휘두르기(drawMe가 몸 뒤에 부른다): p.swing 0.16초를 표의 장면 수로 나눈다. 새로 휘두를 때 망치는 내리친 자리에 금 · 먼지(이펙트), 주먹은 위 · 아래를 번갈아.
      스킬로 한 바퀴(p.sw > 6) 돌면 회오리(검 spin · 낫 reap). 그 휘두르기에서 치명타가 났으면(ev가 ST.cT에 적는다) 치명타 장면 */
-  const atkSwing=(E,x,y)=>{ const G=E.G,p=G.p,wp=G.wp,NA=UI.nkAtk; if(!NA) return false; const W=ASW[wp]||ASW.sword,t0=G.t-(.16-p.swing),tint=WC||SLC[wp]||'#7fe9ff';
+  const atkSwing=(E,x,y)=>{ const G=E.G,p=G.p,wp=G.wp,NA=UI.nkAtk; if(!NA) return false; const W=ASW[wp]||ASW.sword,t0=(E.tr!=null?E.tr:G.t)-(.16-p.swing),tint=WC||SLC[wp]||'#7fe9ff';
     if(p.swing>(ST.lsw||0)+1e-6){ ST.sid=(ST.sid||0)+1; if(wp==='hammer'&&p.sw<6&&E.FX){ const rr=(G.w.slam||1.25)*(1+(G.S.area||0)/100),d0=Math.max(0,p.sr-rr); add(E.FX,{k:'as',key:'slam',x:p.x+Math.cos(p.sa)*d0,y:p.y+Math.sin(p.sa)*d0,d:0,c:tint,T:.42,s:rr/1.25,rm:E.rm?1:0}); } }
     ST.lsw=p.swing; const spin=p.sw>6,key0=spin?(wp==='scythe'?'reap':'spin'):wp==='fist'?(ST.sid&1?'fistB':'fistA'):W[0],R0=spin?(wp==='scythe'?46:37):W[1],crit=!spin&&ST.cT!=null&&ST.cT>=t0-1e-4&&NA.A[key0+'C'],key=crit?key0+'C':key0,A=NA.A[key];
     const q=1-Math.min(1,p.swing/.16),n=A.fr.length,fi=E.rm?(q<.6?(A.k||0):-1):Math.min(n-1,Math.floor(q*n)); if(fi<0) return true;
@@ -648,7 +648,7 @@
   const drawPx=(E,vg)=>{ const c=E.c,cv=E.cv,u=PX.u,ki=Math.floor(E.U/u+1e-6),fr=ki<1||Math.abs(E.U/u-ki)>1e-3,k=fr?E.U/u:ki,pad=PX.pad,OX=Math.round(E.OX),OY=Math.round(E.OY),mx=Math.ceil((OX/k+pad)/u)*u,my=Math.ceil((OY/k+pad)/u)*u,ox=OX-mx*k,oy=OY-my*k,aw=Math.ceil((cv.width-ox)/k)+pad,ah=Math.ceil((cv.height-oy)/k)+pad;
     PX.k=k; PX.fr=fr; PX.mx=mx; PX.my=my; PX.ox=ox; PX.oy=oy; PX.w=aw; PX.h=ah; PX.lab=[];
     if(!PX.A) PX.A=document.createElement('canvas'); if(PX.A.width!==aw||PX.A.height!==ah){ PX.A.width=aw; PX.A.height=ah; } const a=PX.A.getContext('2d');
-    let sx=0,sy=0; if(E.shake>0&&!E.rm){ sx=Math.max(-pad,Math.min(pad,Math.round((rnd()-.5)*E.shake*8))); sy=Math.max(-pad,Math.min(pad,Math.round((rnd()-.5)*E.shake*8))); }
+    let sx=0,sy=0; if(E.shake>0&&!E.rm){ const q=shk(); sx=Math.max(-pad,Math.min(pad,Math.round(q[0]*E.shake*8))); sy=Math.max(-pad,Math.min(pad,Math.round(q[1]*E.shake*8))); }
     const E2=Object.assign({},E,{c:a,U:u,OX:mx,OY:my}); a.setTransform(1,0,0,1,0,0); a.globalAlpha=1; a.imageSmoothingEnabled=false; a.drawImage(pxFloor(E2),0,0); wBg(E2); wSp(E2); wFx(E2,1); wDanger(E2); a.globalAlpha=1;
     /* 화면 덧칠(흔들려도 화면에 붙어 있게 흔들림만큼 거꾸로 놓는다): 맞았을 때 · 체력이 낮을 때의 붉은 테(두 단 · 단계로 바뀌고 흐려지지 않는다) · 배너 띠(망점) · 조이스틱 */
     const bx=Math.round(ox+sx*k),by=Math.round(oy+sy*k),L=-bx/k,T=-by/k,SW=cv.width/k,SH=cv.height/k;
@@ -672,6 +672,8 @@
       if(al>=.5){ txtAt(c,f.s,f.c,hh*.42,'#060917',w/2+(E.rm?0:(1-Math.min(1,q*6))*w*.2),yy+hh*(f.s2?.5:.64),800); if(f.s2) txtAt(c,f.s2,'#b7c0e8',hh*.2,'#060917',w/2,yy+hh*.84,600); } } }
     if(G.combo>=5){ const kk=Math.min(1,(G.comboT||0)/2.5); /* 끝나 가면 흐려지지 않고 깜박인다 */ if(!(kk<.25&&(Math.floor(G.t*8)&1))) { const fs=Math.min(w*.05,26*dk); txtAt(c,G.combo+' 콤보',G.combo>=30?'#ff8a5c':G.combo>=15?'#e3c377':'#e8ecff',fs,'#060917',E.OX+10*dk,y0+fs+8*dk,800,1); } }   /* 콤보(P1-4): 경기장 왼쪽 위 안 · 배너가 있으면 그 밑 */
     if(G.done){ txtAt(c,G.win?'승리':'쓰러졌다',G.win?'#e3c377':'#ff7d8c',w/10,'#060917',w/2,cv.height/2,800); } };
+  /* 흔들림 자리는 초당 60번만 새로 뽑는다(120Hz 화면에서 두 배로 떨리지 않게) */
+  const shk=()=>{ if(!ST.shq||ST.t-ST.shT>=1/60-1e-4||ST.t<ST.shT){ ST.shT=ST.t; ST.shq=[rnd()-.5,rnd()-.5]; } return ST.shq; };
   const draw=E=>{ if(!ST||ST.G!==E.G) init(E); const c=E.c,G=E.G,U=E.U,cv=E.cv,p=G.p,V=ST.V; ST.t+=E.dt;
     c.setTransform(1,0,0,1,0,0); c.globalAlpha=1;
     ST.flash=Math.max(0,ST.flash-E.dt*3); ST.hurtT=Math.max(0,(ST.hurtT||0)-E.dt); const lo=p.hp>0&&p.hp<p.max*.3,low=lo?(.5+.5*Math.sin(G.t*5)):0, vg=Math.max(ST.flash,low*.6);
@@ -681,7 +683,7 @@
     E.ban=ban; E.low=lo;
     if(PX.on){ drawPx(E,vg); pxText(E); return; }
     c.fillStyle=V.bg; c.fillRect(0,0,cv.width,cv.height);
-    if(E.shake>0&&!E.rm) c.translate((rnd()-.5)*E.shake*U*.5,(rnd()-.5)*E.shake*U*.5);
+    if(E.shake>0&&!E.rm){ const q=shk(); c.translate(q[0]*E.shake*U*.5,q[1]*E.shake*U*.5); }
     wBg(E); wSp(E); wFx(E,0); wDanger(E);
     c.globalAlpha=1; c.setTransform(1,0,0,1,0,0);
     /* 화면 덧칠(옛 벡터 그림): 맞았을 때 · 체력이 낮을 때 · 배너 · 콤보 */

@@ -21,7 +21,7 @@ const NET={host:false,client:false}; let UID=0;
 const HOOKS={}; const on=(ev,fn)=>{ (HOOKS[ev]=HOOKS[ev]||[]).push(fn); };
 function fire(ev,a,b,c,d,e2){ if(benching) return; const L=HOOKS[ev]; if(L) for(const f of L){ try{ f(a,b,c,d,e2); }catch(x){ console.error('hook '+ev,x); } } }
 /* 설정: SETTINGS에 한 줄 더하면 설정 화면(고르는 화면·멈춤 화면)에 단추 줄이 생기고 기기에 기억된다. 값은 OPT.이름으로 읽는다. */
-const OPT={view:'auto',cap:60,mon:'golem',monhp:'fit',myth:0,guide:1,ui:1,lefty:0,log:'auto',rg:'고화,서사,전설,히든',raid:'hero',imp:1,fst:1,els:1,ori:'auto',full:1,q:'auto',shake:1,stop:1,edge:1,tele:1,nums:1,vib:1,fps:0,map:'basic',px:1,bgt:0,bgf:1};
+const OPT={view:'auto',cap:120,capv:1,mon:'golem',monhp:'fit',myth:0,guide:1,ui:1,lefty:0,log:'auto',rg:'고화,서사,전설,히든',raid:'hero',imp:1,fst:1,els:1,ori:'auto',full:1,q:'auto',shake:1,stop:1,edge:1,tele:1,nums:1,vib:1,fps:0,map:'basic',px:1,bgt:0,bgf:1};
 const SETTINGS=[
  {k:'view',name:'화면 모드',opts:[['auto','자동'],['pc','컴퓨터'],['m','휴대폰']],note:'자동은 마우스가 있고 창 너비가 820 이상이면 컴퓨터 화면이다. 컴퓨터인데 휴대폰 화면으로 뜨면 「컴퓨터」를 누른다. 누르면 바로 바뀐다.',apply:()=>{ VIEW=OPT.view==='auto'?'':OPT.view; try{ localStorage.setItem('aetherView',VIEW); }catch(x){} pcSet(); toast(PC?'컴퓨터 화면':'휴대폰 화면',1600); }},
  {k:'ori',name:'화면 방향',opts:[['auto','자동'],['land','가로 고정'],['port','세로 고정']],note:'자동은 기기를 돌리는 대로 따른다. 고정은 전체 화면이 되는 휴대폰에서만 듣는다(전체 화면이 풀리면 화면을 누를 때 다시 걸린다). 경기장은 판을 시작할 때의 화면 방향을 따라 눕거나 선다.',apply:()=>goOri()},
@@ -30,7 +30,7 @@ const SETTINGS=[
  {k:'lefty',name:'손 배치',opts:[[0,'오른손 (스틱 왼쪽)'],[1,'왼손 (스틱 오른쪽)']],apply:()=>uiApply()},
  {k:'fst',name:'이동 스틱',opts:[[1,'떠다님'],[0,'제자리']],note:'떠다님: 화면 왼쪽 아무 데나 누르면 그 자리가 스틱이 된다.',apply:()=>document.body.classList.toggle('fst',!!OPT.fst)},
  {k:'els',name:'속성 타격음·궁극기 경고음',opts:[[1,'켬'],[0,'끔']]},
- {k:'cap',name:'장면 수',opts:[[60,'매끄럽게 (60)'],[30,'절전 (30)']],note:'절전은 초당 30장면만 그린다. 배터리와 발열이 줄고 느린 기기에서 끊김이 덜하다.'},
+ {k:'cap',name:'장면 수',opts:[[120,'최대 (120)'],[60,'보통 (60)'],[30,'절전 (30)']],note:'최대는 화면이 빠르면(120Hz 이상) 초당 120장면까지 그린다. 보통은 60장면, 절전은 30장면까지만 그린다. 낮출수록 배터리와 발열이 줄고 느린 기기에서 끊김이 덜하다. 움직임 빠르기는 어느 것이든 같다.'},
  {k:'q',name:'그래픽 품질',opts:[['auto','자동'],['high','높음'],['low','낮음']],note:'자동은 버벅이면 해상도를 스스로 낮춘다. 낮음은 입자와 꾸밈을 줄인다. 휴대폰에서 빛 번짐은 높음일 때만 켜진다.',apply:()=>{ qAuto=1; if(running) fit(); }},
  {k:'tele',name:'스킬 윤곽선',opts:[[0,'끔'],[1,'상대 것만'],[2,'모두']],note:'스킬이 실제로 맞는 범위에 또렷한 선을 덧그린다.'},
  {k:'imp',name:'타격 이펙트',opts:[[1,'켬'],[0,'끔']],note:'맞는 자리의 베임·불꽃·충격 고리, 투사체 꼬리, 스킬이 터지는 순간의 번쩍임, 착지 먼지, 쓰러질 때의 빛기둥.'},
@@ -404,7 +404,7 @@ function think(e,dt,noAct){ const t=seen(e); e.ai.sideT-=dt; if(e.ai.sideT<=0){ 
   if(diff>0&&e.ai.anchor){ const A2=e.ai.anchor; if(Math.hypot(e.x-A2.x,e.y-A2.y)>A2.r){ const c=norm(A2.x-e.x,A2.y-e.y); e.mv.x+=c.x*1.2; e.mv.y+=c.y*1.2; } }
   if(diff>0&&e.ai.still&&!flee) e.mv={x:0,y:0};
   if(noAct) return;
-  if(diff===2&&e.z<.01&&projs.some(p=>p.owner.team!==e.team&&Math.hypot(p.x-e.x,p.y-e.y)<3.2&&(p.vx*(e.x-p.x)+p.vy*(e.y-p.y))>0)&&Math.random()<.12) jump(e);
+  if(diff===2&&e.z<.01&&projs.some(p=>p.owner.team!==e.team&&Math.hypot(p.x-e.x,p.y-e.y)<3.2&&(p.vx*(e.x-p.x)+p.vy*(e.y-p.y))>0)&&Math.random()<(dt===.025?.12:1-Math.pow(.88,dt*60))) jump(e); /* 피하는 점프: 60fps 한 장면에 12%. 장면 수가 달라도 초당 같게 하고, 판 점검(1/40초 한 장면)은 옛 값 그대로 */
   e.ai.t-=dt; if(e.ai.t>0) return; e.ai.t=THINK[diff]*(.7+Math.random()*.6); if(Math.random()<MISS[diff]||(has(e,'blind')&&Math.random()<.6)) return;
   if(diff>0&&BRAIN[e.key]){ if(BRAIN[e.key](e,t,d)===true) return; } else
   for(const s of ['ult','x4','x3','x2','x1','aw','crouch','n2','n1']){ const k=e.c.skills[s]; if(!k||e.cd[s]>0||(s==='ult'&&e.ultUsed)||(k.can&&!k.can(e))) continue; if((k.ai?k.ai(e,d):d<=(k.r||3))&&cast(e,s)) return; }
@@ -457,7 +457,7 @@ function plate(nk,nm,mine){ const k=(typeof pxK==='number'&&pxK)||dpr*cell; if(k
     c.width=Math.max(1,Math.ceil(W0*k)); c.height=Math.max(1,Math.ceil(H0*k)); x.setTransform(k,0,0,k,0,0); x.textAlign='left'; x.textBaseline='alphabetic'; x.lineWidth=.06; x.lineJoin='round'; x.strokeStyle='rgba(6,9,23,.85)'; const ty=.34;
     if(nk){ x.font=f1; x.strokeText(nk,.08,ty); x.fillStyle=mine?'#ffffff':'#f1f3ff'; x.fillText(nk,.08,ty); } x.font=f2; x.strokeText(nm,.08+w1,ty); x.fillStyle='#9aa3c4'; x.fillText(nm,.08+w1,ty);
     P={c,w:W0,h:H0,a:ty}; PLATES.set(key,P); return P; }catch(err){ return null; } }
-function draw(){ const PX=typeof pxBegin==='function'?pxBegin():null; try{ g.setTransform(dpr*cell,0,0,dpr*cell,0,0); g.fillStyle='#060917'; g.fillRect(0,0,VW,VH); if(shake>0.01){ g.translate((Math.random()-.5)*shake*OPT.shake,(Math.random()-.5)*shake*OPT.shake); shake*=.86; } else shake=0;
+function draw(){ const PX=typeof pxBegin==='function'?pxBegin():null; try{ g.setTransform(dpr*cell,0,0,dpr*cell,0,0); g.fillStyle='#060917'; g.fillRect(0,0,VW,VH); if(shake>0.01){ g.translate((Math.random()-.5)*shake*OPT.shake,(Math.random()-.5)*shake*OPT.shake); shake*=fk60===1?.86:Math.pow(.86,fk60); /* 60fps 한 장면에 .86배씩. 장면 수가 달라도 초당 같이 잦아든다 */ } else shake=0;
   const cf=(me.dead&&TN()>1&&ents.find(o=>o.team===0&&!o.dead))||me; cam.x=W<=VW?(W-VW)/2:Math.max(0,Math.min(W-VW,cf.x-VW/2)); cam.y=H<=VH?(H-VH)/2:Math.max(0,Math.min(H-VH,cf.y-VH/2)); { const wb=wobble(); if(wb){ cam.x+=wb.x; cam.y+=wb.y; } } g.translate(-cam.x,-cam.y); if(PX) pxCam();
   const TH=MAP.theme; if(PX) pxFloor(); else { g.fillStyle=TH.floor; g.fillRect(0,0,W,H);
   const x0=Math.max(0,Math.floor(cam.x)),x1=Math.min(W,Math.ceil(cam.x+VW)),y0=Math.max(0,Math.floor(cam.y)),y1=Math.min(H,Math.ceil(cam.y+VH));
@@ -541,8 +541,11 @@ function hud(){ const F=window.UI&&UI.fight?UI.fight.foe(foe):foe; /* 체력 줄
     const k=s==='b'?null:me.c.skills[s]; if(s!=='b'&&!k) return; const fr=practice&&pFree&&s==='ult',used=s==='ult'&&me.ultUsed&&!fr,cd=me.cd[s],ok=fr||(!used&&(!k||!k.can||k.can(me))); if(used){ const n=b.querySelector('.need'); if(n.textContent!=='한 번 씀') n.textContent='한 번 씀'; }
     const usable=canUse(me)||(k&&k.whileChant&&canAct(me))||(s==='b'&&canAct(me)&&me.chant<=now);
     b.classList.toggle('cool',cd>0.05); b.classList.toggle('off',!ok||!usable); b.classList.toggle('ready',s==='ult'&&ok&&cd<=0); if(cd>0.05) setT(b.querySelector('.cd'),cd>=10?String(Math.ceil(cd)):cd.toFixed(1)); }); }
-let qT=0; function loop(t){ if(!running) return; if(OPT.cap===30&&t-last<28){ requestAnimationFrame(loop); return; } const raw=t-last; let dt=Math.max(0,Math.min(.05,raw/1000)); /* 첫 장면에서 시각이 거꾸로 잡혀 시간이 0 아래로 가던 것을 막는다 */ last=t; if(performance.now()<slowUntil) dt*=.25; if(performance.now()<stopUntil) dt*=.04;
-  if(raw>0&&raw<200&&!paused){ fpsA=fpsA*.94+raw*.06; qT+=raw; if(qT>2500){ qT=0; if(OPT.q==='auto'&&fpsA>20&&qAuto>.55){ qAuto=Math.max(.5,qAuto-.2); fpsA=17; fit(); } } } if(NET.client){ try{ NET.frame(dt); draw(); }catch(x){ console.error(x); } requestAnimationFrame(loop); return; }
+/* 장면 수 상한(설정 「장면 수」 OPT.cap: 120 · 60 · 30): 화면이 장면을 줄 때마다 흐른 시간을 모아, 상한 한 장면 몫이 찼을 때만 그린다(남은 시간은 다음 장면으로 넘긴다). 144Hz 화면에서 120이면 6장면 가운데 5장면을 그린다.
+   fk60: 이번에 그린 장면이 60fps 한 장면의 몇 배 시간인지. 그리기 쪽 흔들림이 잦아드는 빠르기 · 장면마다 확률로 피어나는 입자를 장면 수와 상관없이 초당 같게 맞춘다 */
+let qT=0,capAcc=0,capT=0,fk60=1; function loop(t){ if(!running) return; const cp=+OPT.cap||0; if(cp>0&&cp<240){ const iv=1000/cp; capAcc+=Math.max(0,Math.min(250,t-capT)); capT=t; if(capAcc<iv*.85){ requestAnimationFrame(loop); return; } capAcc=Math.max(-iv*.1,Math.min(iv,capAcc-iv)); }
+  const raw=t-last; let dt=Math.max(0,Math.min(.05,raw/1000)); /* 첫 장면에서 시각이 거꾸로 잡혀 시간이 0 아래로 가던 것을 막는다 */ last=t; fk60=Math.max(0,Math.min(3,raw/16.667)); if(performance.now()<slowUntil) dt*=.25; if(performance.now()<stopUntil) dt*=.04;
+  if(raw>0&&raw<200&&!paused){ fpsA=fpsA*.94+raw*.06; qT+=raw; if(qT>2500){ qT=0; /* 버벅임 기준은 상한 한 장면의 1.2배(60 · 120은 50fps 아래, 절전은 25fps 아래). 절전에서 33ms 장면을 버벅임으로 잘못 보지 않게 한다 */ if(OPT.q==='auto'&&fpsA>Math.max(20,1200/(cp||60))&&qAuto>.55){ qAuto=Math.max(.5,qAuto-.2); fpsA=Math.max(17,1000/(cp||60)); fit(); } } } if(NET.client){ try{ NET.frame(dt); draw(); }catch(x){ console.error(x); } requestAnimationFrame(loop); return; }
   if(paused){ requestAnimationFrame(loop); return; } /* 한 장면에서 오류가 나도 판이 통째로 멈추지 않게 한다. 오류는 화면 왼쪽 기록에 한 번 띄운다. */
   try{ if(!over) step(dt); else { now+=dt; floats=floats.filter(f=>now-f.t0<.9); } draw(); }catch(x){ console.error(x); if(loop.err!==x.message){ loop.err=x.message; try{ g.setTransform(dpr*cell,0,0,dpr*cell,0,0); msg('오류: '+x.message,1,true); }catch(y){} } }
   requestAnimationFrame(loop); }
@@ -639,7 +642,7 @@ $('diff').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; diff=+
 function bind(id,out,key,unit){ const i=$(id),o=$(out),f=()=>{ CFG[key]=+i.value; o.textContent=i.value+unit; }; i.addEventListener('input',f); f(); }
 /* 1.9.11: 저장된 설정을 엔진이 처음 저장하기(save) 전에 읽어 둔다. 뒤에 더한 설정(익명 통계 · 친구 초대 · 글자 크기 · 카드 캐릭터)은 이것을 읽는다 */
 const SAVE1=(()=>{ try{ return JSON.parse(localStorage.getItem('aether1')||'null'); }catch(x){ return null; } })();
-try{ const d=SAVE1; if(d&&Array.isArray(d.recent)) recent=d.recent.filter(k=>CH[k]&&!CH[k].re).slice(0,6); if(d&&d.OPT){ for(const S0 of SETTINGS){ const o=S0.opts.find(o=>String(o[0])===String(d.OPT[S0.k])); if(o) OPT[S0.k]=o[0]; } if(d.OPT.map==='random'||hasK(MAPS,d.OPT.map)) OPT.map=d.OPT.map; if(d.OPT.raid==='boss') OPT.raid='boss'; if(d.OPT.monhp==='card') OPT.monhp='card'; if(typeof d.OPT.mon==='string') OPT.mon=d.OPT.mon; if(typeof d.OPT.rg==='string') OPT.rg=d.OPT.rg.split(',').filter(x=>['고화','서사','전설','히든','신화'].includes(x)).join(','); } }catch(x){}
+try{ const d=SAVE1; if(d&&Array.isArray(d.recent)) recent=d.recent.filter(k=>CH[k]&&!CH[k].re).slice(0,6); if(d&&d.OPT){ for(const S0 of SETTINGS){ const o=S0.opts.find(o=>String(o[0])===String(d.OPT[S0.k])); if(o) OPT[S0.k]=o[0]; } if(d.OPT.capv!==1&&+d.OPT.cap===60) OPT.cap=120; /* 옛 「매끄럽게 (60)」은 상한 없이 화면 빠르기대로 그렸다. 그 뜻을 이어 최대(120)로 옮긴다 */ if(d.OPT.map==='random'||hasK(MAPS,d.OPT.map)) OPT.map=d.OPT.map; if(d.OPT.raid==='boss') OPT.raid='boss'; if(d.OPT.monhp==='card') OPT.monhp='card'; if(typeof d.OPT.mon==='string') OPT.mon=d.OPT.mon; if(typeof d.OPT.rg==='string') OPT.rg=d.OPT.rg.split(',').filter(x=>['고화','서사','전설','히든','신화'].includes(x)).join(','); } }catch(x){}
 OPT.view=VIEW||'auto';   /* 화면 방식은 aetherView가 정한다(설정 화면의 눌린 칸만 맞춘다) */
 try{ const d=SAVE1; if(d){ if([1,2,3,5].includes(d.teamN)){ teamN=d.teamN; $('size').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.n===teamN)); } if(['전체','고화','서사','전설','히든','신화'].includes(d.gf)){ gf=d.gf; $('gf').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===gf)); } if(CH[d.sel.me]&&!CH[d.sel.me].re) sel.me=d.sel.me; if(CH[d.sel.foe]&&!CH[d.sel.foe].re) sel.foe=d.sel.foe; sel.meR=!!d.sel.meR; sel.foeR=!!d.sel.foeR; for(const gk of ['al','fo']) if(Array.isArray(d.sel[gk])) sel[gk]=[0,1,2,3].map(i=>{ const k=d.sel[gk][i]; return k&&CH[k]&&!CH[k].re?k:null; }); diff=d.diff|0; $('diff').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.d===diff));
     if(d.v>=3&&d.CFG){ $('s-speed').value=d.CFG.speed; $('s-atk').value=d.CFG.atkInt; $('s-reach').value=d.CFG.reach; if(d.CFG.kb!==undefined) $('s-kb').value=d.CFG.kb; } sandHp=d.sandHp||1000; $('s-sand').value=sandHp; sandInf=!!d.sandInf; sandAct=d.sandAct|0;

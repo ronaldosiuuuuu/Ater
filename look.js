@@ -81,7 +81,7 @@ function drawRes(e){ const Rz=RES[e.key]; if(!Rz) return; const cx=e.x,cy=e.y+.0
         g.beginPath(); g.arc(x,y,.075,0,7); if(i<n){ g.fillStyle=col; g.fill(); } else { g.strokeStyle='#3a4788'; g.lineWidth=1.2/cell; g.stroke(); } } } } }
 
 /* ───── 캐릭터 고유 상태(몸 주변) ───── */
-const emit=(e,by,el,rate,r)=>{ if(Math.random()<rate) puff(e.x+(Math.random()-.5)*(r||.7),by+(Math.random()-.5)*(r||.7),el,1,1.2,.6); };
+const emit=(e,by,el,rate,r)=>{ if(Math.random()<rate*fk60) puff(e.x+(Math.random()-.5)*(r||.7),by+(Math.random()-.5)*(r||.7),el,1,1.2,.6); };
 const ringAt=(x,y,r,col,w,dash)=>{ g.strokeStyle=col; g.lineWidth=(w||2)/cell; if(dash) g.setLineDash(dash); g.beginPath(); g.ellipse(x,y+.06,r,r*.62,0,0,7); g.stroke(); if(dash) g.setLineDash([]); };
 function markOn(t,col,txt){ if(!t||t.dead) return; const y=t.y-t.z*.45,a=now*2.2; g.strokeStyle=col; g.lineWidth=2/cell; g.beginPath(); g.arc(t.x,y,.78,0,7); g.stroke(); g.beginPath(); for(let i=0;i<4;i++){ const q=a+i*Math.PI/2; g.moveTo(t.x+Math.cos(q)*.6,y+Math.sin(q)*.6); g.lineTo(t.x+Math.cos(q)*1,y+Math.sin(q)*1); } g.stroke();
   if(txt){ g.font='700 .36px "Galmuri11","Gothic A1",sans-serif'; g.textAlign='center'; g.fillStyle=col; g.fillText(txt,t.x,y-1.05); } }
@@ -124,8 +124,8 @@ function drawStatus(e,by,rr){ for(const s of e.st){ const x=e.x;
      case 'slow': g.strokeStyle='#7fb7ff'; g.lineWidth=2/cell; g.beginPath(); for(let i=-1;i<=1;i++){ const sx=x+i*.3,sy=e.y+.5+((now*1.2+i*.3)%1)*.2; g.moveTo(sx-.09,sy-.08); g.lineTo(sx,sy); g.lineTo(sx+.09,sy-.08); } g.stroke(); break;
      case 'silence': g.strokeStyle='#d7a6ff'; g.lineWidth=2.5/cell; g.beginPath(); g.arc(x+rr+.2,by-rr,.16,0,7); g.moveTo(x+rr+.09,by-rr-.11); g.lineTo(x+rr+.31,by-rr+.11); g.stroke(); break;
      case 'freeze': g.fillStyle='rgba(143,220,255,.35)'; g.strokeStyle='#eafaff'; g.lineWidth=2/cell; g.beginPath(); for(let i=0;i<6;i++){ const a=i*1.047+.52; g.lineTo(x+Math.cos(a)*(rr+.22),by+Math.sin(a)*(rr+.22)); } g.closePath(); g.fill(); g.stroke(); break;
-     case 'scorch': if(Math.random()<.5) puff(x+(Math.random()-.5)*.7,by+(Math.random()-.5)*.5,'hell',1,1,.5); break;
-     case 'sick': if(Math.random()<.35) puff(x+(Math.random()-.5)*.7,by+(Math.random()-.5)*.5,'curse',1,.8,.7); break;
+     case 'scorch': if(Math.random()<.5*fk60) puff(x+(Math.random()-.5)*.7,by+(Math.random()-.5)*.5,'hell',1,1,.5); break;
+     case 'sick': if(Math.random()<.35*fk60) puff(x+(Math.random()-.5)*.7,by+(Math.random()-.5)*.5,'curse',1,.8,.7); break;
      case 'spirit': { const a=now*4; g.fillStyle='#d6ffb0'; g.shadowColor='#7fdc7a'; g.shadowBlur=8; g.beginPath(); g.arc(x+Math.cos(a)*.7,by+Math.sin(a)*.45,.1,0,7); g.fill(); g.shadowBlur=0; break; }
      case 'spot': { g.strokeStyle='#ffffff'; g.lineWidth=1.6/cell; const a=-now*1.5; g.beginPath(); g.arc(x,by,rr+.3,a,a+1.2); g.stroke(); g.beginPath(); g.arc(x,by,rr+.3,a+3.14,a+4.34); g.stroke(); g.beginPath(); g.moveTo(x-rr-.5,by); g.lineTo(x-rr-.15,by); g.moveTo(x+rr+.15,by); g.lineTo(x+rr+.5,by); g.stroke(); break; }
      case 'gap': g.strokeStyle=s.v==='perm'?'#fff6d6':'#ffe2a8'; g.lineWidth=2.5/cell; g.beginPath(); g.moveTo(x-.12,by-rr-.34); g.lineTo(x+.06,by-rr-.2); g.lineTo(x-.06,by-rr-.1); g.lineTo(x+.12,by-rr+.06); g.stroke(); break;

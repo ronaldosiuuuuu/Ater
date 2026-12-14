@@ -25,7 +25,7 @@ function uniqName(n,p){ const used=new Set(NET.players.filter(x=>x!==p).map(x=>x
 const loadPeer=()=>new Promise((ok,no)=>{ if(window.Peer) return ok(); const s=document.createElement('script'); s.src='peerjs.min.js'; s.onload=()=>window.Peer?ok():no(new Error('PeerJS')); s.onerror=()=>no(new Error('연결 도구를 불러오지 못했다')); document.head.appendChild(s); });
 const ROOM=c=>'aether-room-'+c;
 /* 서로 같은 판이어야 화면이 맞는다. 파일을 고쳐 내보낼 때 sw.js의 V와 함께 올린다 */
-const APPV=20030;
+const APPV=20031;
 /* 길 찾기(STUN)는 여러 곳에 묻는다. 직접 길이 안 뚫리면 relay.json에 적힌 곳에서 중계 서버(TURN) 접속 정보를 받아 거친다. relay.json이 없으면 직접 연결만 쓴다 */
 let relayP=null;
 const relayGet=()=>relayP||(relayP=fetch('relay.json',{cache:'no-cache',credentials:'same-origin'}).then(q=>q.ok?q.json():null).then(r=>(r&&typeof r.url==='string'&&/^https:\/\/[A-Za-z0-9.-]+(\/[^\s]*)?$/.test(r.url)&&r.url.length<300)?{url:r.url}:null).catch(()=>null).then(r=>{ if(!r) relayP=null; return r; }));
@@ -118,7 +118,7 @@ function fitS(S){ if(!ENC) return S; const sz=()=>ENC.encode(JSON.stringify(S)).
   for(const k of ['fl','pr','f','m']){ if(S[k]===undefined) continue; if(k==='m'||k==='pr'){ S[k]=undefined; NET.mSig=''; } else S[k]=[]; if(sz()<LIM) return S; }
   for(const k of ['p','z','w']){ if(Array.isArray(S[k])&&S[k].length>6){ S[k]=S[k].slice(0,6); if(sz()<LIM) return S; } }
   if(Array.isArray(S.e)) for(const e of S.e) if(e&&e.dealt&&!S.ov) delete e.dealt; return S; }
-on('step',dt=>{ if(!NET.live) return; NET.acc+=dt; if(NET.acc>=1/NET.HZ){ NET.acc=0; snap(); } });
+on('step',dt=>{ if(!NET.live) return; NET.acc+=dt; if(NET.acc>=1/NET.HZ){ NET.acc=Math.min(NET.acc-1/NET.HZ,.5/NET.HZ); snap(); } /* 남은 시간을 넘겨 장면 수가 달라도 초당 HZ번 보낸다 */ });
 on('end',()=>{ if(NET.live){ snap(); NET.live=false; } });
 on('hit',(s,t,amt,label,o)=>{ if(NET.live&&NET.ev.h.length<80) NET.ev.h.push([s.id,t.id,r2(amt),label,(o&&o.basic?1:0)|(o&&o.skill?2:0)|(o&&o.fixed?4:0)|(PH?8:0)]); });
 on('kill',(s,t)=>{ if(NET.live) NET.ev.k.push([s.id,t.id]); });
@@ -172,7 +172,7 @@ function apply(S){ const E=NET.em,seen=new Set(); now=S.n; const list=[];
   if(S.ov&&!over){ over={winner:E.get(S.ov.w)||null,t:S.ov.t}; setTimeout(()=>{ if(NET.client&&over){ NET.playing=false; showResult(); } },900); } }
 function pickFoe(){ if(!me) return; const L=ents.filter(o=>o.team!==me.team); const f=L.filter(o=>!o.dead).sort((a,b)=>dist(me,a)-dist(me,b))[0]||L[0]||me; if(f!==foe) foe=f; }   /* 이름은 hud()가 쓴다 */
 /* 받은 상태 사이사이를 부드럽게 잇고, 내 조작을 보낸다 */
-NET.frame=dt=>{ if(!me) return; if(NET.hp) dt=0;   /* 방장이 메뉴를 연 동안에는 이쪽 시계도 세운다 */ now+=dt; const k=Math.min(1,(dt||.016)*16); for(const e of ents){ if(e.tx!==undefined){ e.x+=(e.tx-e.x)*k; e.y+=(e.ty-e.y)*k; } for(const c in e.cd) if(e.cd[c]>0) e.cd[c]=Math.max(0,e.cd[c]-dt); }   /* 대기시간은 받은 값 사이를 여기서 센다 */ for(const p of projs){ p.x+=p.vx*dt; p.y+=p.vy*dt; }
+NET.frame=dt=>{ if(!me) return; if(NET.hp) dt=0;   /* 방장이 메뉴를 연 동안에는 이쪽 시계도 세운다 */ now+=dt; const k=dt>=1/16?1:1-Math.pow(1-16/60,(dt||.016)*60); /* 받은 자리로 다가가는 몫: 60fps 한 장면에 16/60. 장면 수가 달라도 초당 같게 */ for(const e of ents){ if(e.tx!==undefined){ e.x+=(e.tx-e.x)*k; e.y+=(e.ty-e.y)*k; } for(const c in e.cd) if(e.cd[c]>0) e.cd[c]=Math.max(0,e.cd[c]-dt); }   /* 대기시간은 받은 값 사이를 여기서 센다 */ for(const p of projs){ p.x+=p.vx*dt; p.y+=p.vy*dt; }
   if(mAim&&!me.dead) mouseAim(); const t=performance.now(); if(t-NET.lastIn>33&&NET.tx){ NET.lastIn=t; NET.tx.send({t:'in',mv:[r2(stick.x),r2(stick.y)],hb:!!held.b&&!paused,aim:mAim?[r2(me.aim.x),r2(me.aim.y)]:0}); }
   if(!paused&&!over) for(const s in held) if(held[s]&&s!=='b') NET.cast(s); };
 NET.cast=slot=>{ if(!NET.tx||!me||over) return; const t=performance.now(); if(t-(NET.lastC[slot]||0)<90) return; NET.lastC[slot]=t; NET.tx.send({t:'cast',s:slot,aim:(me.aimMan>now||mAim)?[r2(me.aim.x),r2(me.aim.y)]:0}); };
