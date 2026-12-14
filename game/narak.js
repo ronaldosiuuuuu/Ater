@@ -1176,9 +1176,11 @@ fist x|권의 극의:aspd=15,atk=20
     const set=(p,v)=>{ if(p[0]==='b') R.bag[p[1]]=v||null; else { if(v) R.tray[p[1]]=v; else R.tray[p[1]]=null; } };
     set(to,a); set(from,b); R.tray=R.tray.filter(Boolean); clampHp(R); return true; };
   /* 석판 합치기(v.0.0.22): 석판 둘을 하나로 합친다 · 이미 합친 석판은 다시 합칠 수 없다 · 전투 밖이면 언제든 · 두 번째 석판의 방향은 첫 석판에 대한 차이로 기억한다 */
-  const fuse=(R,a,b)=>{ if(!R||R.phase==='fight') return '지금은 할 수 없다'; const get=p=>p&&(p[0]==='b'?R.bag[p[1]]:R.tray[p[1]])||null,x=get(a),y=get(b);
+  /* 석판 합치기는 모루에서만, 모루마다 한 번(R.fzd = 합친 모루의 제련 단계 수) */
+  const fuseOk=R=>!!R&&R.phase==='forge'&&R.fzd!==String(R.fg||'').length;
+  const fuse=(R,a,b)=>{ if(!R||R.phase!=='forge') return '석판 합치기는 모루에서만 할 수 있다'; if(!fuseOk(R)) return '이 모루에서는 이미 석판을 합쳤다'; const get=p=>p&&(p[0]==='b'?R.bag[p[1]]:R.tray[p[1]])||null,x=get(a),y=get(b);
     if(!x||!y||(a[0]===b[0]&&a[1]===b[1])) return '석판 둘을 선택한다'; if(x.t!=='t'||y.t!=='t') return '석판끼리만 합칠 수 있다'; if(x.fx||y.fx) return '이미 합친 석판은 다시 합칠 수 없다';
-    x.fx=y.id; x.fr=(((y.r|0)-(x.r|0))%4+4)%4; if(!x.fr) delete x.fr; if(b[0]==='b') R.bag[b[1]]=null; else R.tray.splice(b[1],1); clampHp(R); return ''; };
+    R.fzd=String(R.fg||'').length; x.fx=y.id; x.fr=(((y.r|0)-(x.r|0))%4+4)%4; if(!x.fr) delete x.fr; if(b[0]==='b') R.bag[b[1]]=null; else R.tray.splice(b[1],1); clampHp(R); return ''; };
   const sell=(R,p)=>{ const it=p&&(p[0]==='b'?R.bag[p[1]]:R.tray[p[1]]); if(!it) return 0; const g=N.sell[item(it).r]+(it.fx&&T[it.fx]?N.sell[T[it.fx].r]:0); if(p[0]==='b') R.bag[p[1]]=null; else R.tray.splice(p[1],1); R.gold+=g; clampHp(R); return g; };
   /* 가방 코드(4.8.0): 가방에 놓인 것을 글 한 줄로. 「NK1:」 + 칸마다 「종류+번호(~돌린 횟수)(+제단 레벨)」을 점으로 잇는다. 읽을 때는 하나라도 어긋나면 버린다 */
   const bagCode=R=>'NK1:'+R.bag.map(it=>it?it.t+it.id+((it.r|0)?'~'+(it.r&3):'')+((it.p|0)?'+'+(it.p|0):'')+(it.fx?'*'+it.fx+((it.fr|0)?'~'+(it.fr&3):''):''):'').join('.').replace(/\.+$/,'');
@@ -1200,6 +1202,6 @@ fist x|권의 극의:aspd=15,atk=20
       if(R.fg==null){ R.fg=''; delete R.wlv; if(Array.isArray(R.shop)) R.shop=R.shop.filter(it=>!it||it.k!=='forge'); }   /* v.0.0.3까지의 판: 옛 제련 단계는 버리고 모루를 다시 만난다 */ if(!fgOk(R.wp,R.fg)) return false; if(R.phase==='forge'&&!fgOpts(R).length) return false; if(R.dep!=null&&!(R.dep>=0&&R.dep<=N.depth.max)) return false; if(R.phase==='wup'&&!WP[R.wp].up[wupTier(R)]) return false;
       if(R.opts&&(!Array.isArray(R.opts)||R.opts.some(it=>!(it&&it.k==='bag2')&&!item(it)))) return false; if(R.shop&&(!Array.isArray(R.shop)||R.shop.some(it=>!it||(it.k?!['potion','dice','cell','ench','heal'].includes(it.k):!item(it))))) return false;
       stats(R); return true; }catch(e){ return false; } };
-  return {fuse,HB,descSlab,SETX,N,ZONE,GARB,garbOk,garbNeed,descGarb,shopReroll,rerollCost,bagCode,bagFrom,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,PW,power,powerT,STAT,STATX,WT,wupOpts,sheet,famW,jarCost,jarPut,jarOut,jarRoll,statLv,statPt,statUsed,statCost,statSpent,statFx,FG,FGF,fgPath,fgOpts,fgDesc,fgDue,fgDmg,wpName,forge,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
+  return {fuse,fuseOk,HB,descSlab,SETX,N,ZONE,GARB,garbOk,garbNeed,descGarb,shopReroll,rerollCost,bagCode,bagFrom,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,PW,power,powerT,STAT,STATX,WT,wupOpts,sheet,famW,jarCost,jarPut,jarOut,jarRoll,statLv,statPt,statUsed,statCost,statSpent,statFx,FG,FGF,fgPath,fgOpts,fgDesc,fgDue,fgDmg,wpName,forge,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
 })();
 if(typeof module!=='undefined') module.exports=NK;

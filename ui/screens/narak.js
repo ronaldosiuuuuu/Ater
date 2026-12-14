@@ -194,7 +194,7 @@
     if(R.phase==='shop'&&!R.lab){ const ei=R.shop.findIndex(x=>x.k==='ench'&&!x.sold); if(rel&&ei>=0){ const c=NK.priceOf(R,R.shop[ei]),mxd=NK.baseLv(it)>=d.mx; acts.push(h`<button type="button" class="ae-btn" data-nk="buy" data-i="${ei}"${mxd||R.gold<c?raw(' disabled'):''}>${mxd?'최대 레벨':'강화 +1 (골드\u00a0'+c+')'}</button>`); }
       if((Array.isArray(R.jar)?R.jar.length:0)<2) acts.push(h`<button type="button" class="ae-btn" data-nk="jarput">항아리에 넣기</button>`); }
     if(!rel&&(NK.canRot(it.id)||it.fx&&NK.canRot(it.fx))) acts.push(h`<button type="button" class="ae-btn" data-nk="rot">돌리기 ↻</button>`);
-    if(!rel&&!it.fx&&R.bag.concat(R.tray).some(b=>b&&b!==it&&b.t==='t'&&!b.fx)) acts.push(h`<button type="button" class="${'ae-btn'+(fuseA?' arm':'')}" data-nk="fuse">${fuseA?'합칠 석판을 누른다 (취소)':'석판 합치기'}</button>`);
+    if(!rel&&!it.fx&&NK.fuseOk(R)&&R.bag.concat(R.tray).some(b=>b&&b!==it&&b.t==='t'&&!b.fx)) acts.push(h`<button type="button" class="${'ae-btn'+(fuseA?' arm':'')}" data-nk="fuse">${fuseA?'합칠 석판을 누른다 (취소)':'석판 합치기'}</button>`);
     acts.push(h`<button type="button" class="${'ae-btn nk-sell'+(sa?' arm':'')}" data-nk="sell">${R.lab?'빼기':sa?'한 번 더 누르면 판매':'판매 (골드\u00a0'+(N.sell[d.r]+(it.fx&&NK.T[it.fx]?N.sell[NK.T[it.fx].r]:0))+')'}</button>`);
     if(inBag&&R.tray.length<N.tray) acts.push(h`<button type="button" class="ae-btn" data-nk="totray">보관함으로</button>`);
     acts.push(h`<button type="button" class="ae-btn ae-btn--ghost nk-moreb" data-nk="info" aria-expanded="${String(open)}">${open?'접기':'자세히'}</button>`);
@@ -263,7 +263,7 @@
       return h`<section class="nk-ph"><h3>강화 제단<small>${'남은 횟수 '+(R.alt|0)}</small></h3><p class="nk-hint">유물을 선택하고 「레벨 +1」을 누른다. 올린 레벨은 그 유물에 남는다.</p>
         ${mainRow('ench','레벨 +1',ok?(mxd?nmOf(it)+' · 이미 최대 레벨이다':'선택: '+nmOf(it)):'금색 테가 있는 유물을 선택한다.',!ok||mxd)}<div class="nk-act nk-act2"><button type="button" class="ghost" data-nk="altout">제단을 떠난다</button></div></section>`; }
     if(p==='forge'){ const st=String(R.fg||'').length,O=NK.fgOpts(R),sN=pickI>=0&&O[pickI]?O[pickI].n:'';
-      return h`<section class="nk-ph"><h3>${sprTag('anvil','sm')}무기 제련<small>${(st+1)+' / '+N.forge.at.length+' · '+NK.wpName(R)}</small></h3><p class="nk-lore">누군가 두고 간 모루가 아직 달아 있다.</p><p class="nk-hint">형태 하나로 제련한다. 선택한 형태에 따라 다음 모루의 선택지가 달라지고, 되돌릴 수 없다.</p><div class="nk-opts">${O.map((nd,i)=>fgCard(nd,i,st))}</div>
+      return h`<section class="nk-ph"><h3>${sprTag('anvil','sm')}무기 제련<small>${(st+1)+' / '+N.forge.at.length+' · '+NK.wpName(R)}</small></h3><p class="nk-lore">누군가 두고 간 모루가 아직 달아 있다.</p><p class="nk-hint">형태 하나로 제련한다. 선택한 형태에 따라 다음 모루의 선택지가 달라지고, 되돌릴 수 없다.</p>${NK.fuseOk(R)?h`<p class="nk-hint"><em class="ae-tag is-ok">석판 합치기</em> 이 모루에서 석판 둘을 한 번 합칠 수 있다. 가방이나 보관함에서 석판을 선택하고 「석판 합치기」를 누른다.</p>`:h`<p class="nk-hint"><em class="ae-tag">석판 합치기</em> 이 모루에서는 이미 석판을 합쳤다.</p>`}<div class="nk-opts">${O.map((nd,i)=>fgCard(nd,i,st))}</div>
         ${mainRow('fggo','이 형태로 제련한다',sN?'선택: '+sN:'제련할 형태 하나를 선택한다.',pickI<0)}<details class="nk-fgd" data-dk="fgt"><summary>${'제련 트리 전체 보기 · '+NK.WP[R.wp].n}</summary>${fgTree(R.wp,R.fg)}</details></section>`; }
     if(p==='wup'){ const t=NK.wupTier(R),O=NK.wupOpts(R),fp=NK.fgPath(R.wp,String(R.fg||'').slice(0,t+1)),fn=fp.length===t+1?fp[t].n:'';
       return h`<section class="nk-ph"><h3>${'무기 특성 · '+NK.wpName(R)}<small>${(fn?'「'+fn+'」 형태 · ':'')+'특성 '+(t+1)+' / 3'}</small></h3><p class="nk-om nk-wupm"><em class="ae-tag is-ok">보스 처치</em><em class="ae-tag">${'체력 '+Math.round(N.heal.boss*100)+'% 회복'}</em><em class="ae-tag">${'가방 칸 +'+N.bossCell}</em></p><div class="nk-paths nk-wups">${O.map((o,i)=>{ const x=o.u[0]==='w'&&t===2&&i===2; return h`<button type="button" class="${'nk-path k-elite'+(x?' nk-wtx':'')}" data-nk="wup" data-i="${i}"${knA(i)}><b>${o.d[0]}${x?h`<em class="ae-tag is-cost">극의</em>`:''}</b><small>${fxH(o.d[1])}</small>${kn(i)}</button>`; })}</div></section>`; }
@@ -317,7 +317,7 @@
       ['가방','받은 유물과 석판은 먼저 보관함('+N.tray+'칸)에 들어온다. 보관함의 물건을 누른 다음 가방의 열린 칸을 누르면 놓인다. 가방에 놓아야 효과가 적용되고 보관함에 둔 것은 효과가 없다. 보관함이 넘치면 다음 경로로 내려갈 수 없으니 가방에 놓거나 판매한다. 가방은 처음에 '+N.open0+'칸이 열려 있고, 보스를 처치하면 '+N.bossCell+'칸, 상점 · 휴식처 · 이벤트에서는 한 칸씩 더 열어 '+NK.ORDER.length+'칸까지 넓힐 수 있다.'],
       ['끌어다 놓기','유물과 석판은 끌어서 다른 칸이나 보관함에 놓을 수 있다. 마우스는 바로 끌고, 손가락은 잠깐 누르고 있다가 끈다. 다른 것이 있는 칸에 놓으면 서로 자리를 바꾼다. 눌러서 선택한 뒤 놓을 칸을 누르는 방법도 그대로 된다.'],
       ['석판','석판은 가방 칸을 하나 차지하고 그 자체로는 효과가 없다. 석판마다 정해진 방향의 칸에 놓인 유물의 레벨을 올려 준다. 여러 석판이 같은 유물을 가리키면 더해지고, 유물마다 정해진 최대 레벨까지만 오른다. 강한 석판은 일부 칸의 레벨을 내리기도 한다. 레벨이 0이 된 유물은 효과가 없고 세트 개수에도 들지 않는다. 조건이 붙은 석판은 조건이 맞지 않으면 효과가 없다. 가방에 놓인 석판을 누르면 건드리는 칸에 +숫자 · -숫자가 보인다.'],
-      ['석판 합치기','석판을 선택하고 「석판 합치기」를 누른 다음 다른 석판을 누르면 둘이 하나로 합쳐진다. 합친 석판은 칸 하나만 차지하고 두 석판의 효과를 함께 준다. 합친 석판은 다시 합칠 수 없고 항아리에도 넣을 수 없다. 전투 중에는 합칠 수 없다.'],
+      ['석판 합치기','모루에서만, 모루마다 한 번 할 수 있다. 모루에서 석판을 선택하고 「석판 합치기」를 누른 다음 다른 석판을 누르면 둘이 하나로 합쳐진다. 합친 석판은 칸 하나만 차지하고 두 석판의 효과를 함께 준다. 합친 석판은 다시 합칠 수 없고 항아리에도 넣을 수 없다.'],
       ['가방 확장','가방 칸은 상한 없이 늘릴 수 있다. 상점의 「가방 확장」은 상점마다 4번까지 살 수 있고, 전투 · 엘리트 · 상자 보상에 「가방 칸 +2」가 나오기도 한다. 보스와 휴식처에서도 늘어난다.'],
       ['석판 돌리기','방향이 있는 석판은 선택한 다음 「돌리기」로 90도씩 돌릴 수 있다. 돌리면 레벨을 올려 주는 칸도 함께 돌고, 이름의 방향도 바뀐다.'],
       ['칸의 표시','칸 오른쪽 아래 숫자는 지금 레벨이고, ★은 최대 레벨이다. 오른쪽 위의 +숫자는 석판이 올려 준 레벨이다. 빨갛게 채워져 있으면 최대 레벨을 넘쳐 버려지는 레벨이 있다. 왼쪽 위의 +숫자는 강화 제단에서 올린 레벨이다. 아래쪽 빨간 띠(중복 · 자리 · 비활성)는 효과가 없다는 뜻이다. 왼쪽 아래 점의 개수가 등급이다.'],
