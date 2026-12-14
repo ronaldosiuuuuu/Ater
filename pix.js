@@ -90,7 +90,8 @@ function pxChar(e,by,rr,L,el,c,fl,acc,rat){ L=pxLook(e,L); acc=L.acc||acc; const
   const ox=Math.round(e.x*PXU)/PXU,oy=Math.round((by+.47)*PXU)/PXU-19*u;
   const P=(x,y,w,h,col)=>{ g.fillStyle=fl?'#ffffff':col; g.fillRect(ox+(f>0?x:-x-w)*u,oy+y*u,w*u,h*u); };
   const sw=e.swingT!==undefined?(now-e.swingT)/.22:9,cq=e.castFx?(now-e.castFx.t0)/.42:9,rc=e.shotT!==undefined?(now-e.shotT)/.2:9;
-  const weapon=()=>{ g.save(); g.translate(ox,oy+(12+bob)*u); g.rotate(th); const s=k*.8; g.scale(s,s*.82); g.lineJoin='round'; g.lineCap='round'; drawWeapon(e,L,el,sw,cq,rc); g.restore(); g.globalAlpha=A; };
+  const weapon=(H)=>{ g.save(); g.translate(H?ox+f*(H[0]-8)*u:ox,oy+(H?H[1]-4+bob:12+bob)*u); g.rotate(th); const s=k*.8; g.scale(s,s*.82); g.lineJoin='round'; g.lineCap='round'; drawWeapon(e,L,el,sw,cq,rc); g.restore(); g.globalAlpha=A; };
+  if(!rat&&typeof PXC!=='undefined'&&PXC[e.key]){ pxCharC(e,PXC[e.key],back?'b0':mov?'w'+ph:bob?'i1':'i0',ox,oy,u,f,fl,th,bob,A,weapon); return; }
   if(rat){ const y=15; P(-3,y,6,3,'#8a7a70'); P(-2,y-1,4,1,'#8a7a70'); P(3,y+1,2,2,'#9a8a80'); P(4,y+1,1,1,INK); P(2,y-1,1,1,'#c9a0a0'); P(-6,y+2,3,1,'#c9a0a0'); P(-2,y+3,1,1,'#5a4a44'); P(1,y+3,1,1,'#5a4a44'); return; }
   const hair=L.hair||'#999',cd=pxShade(c,.62),cl=pxShade(c,1.18),leg=pxShade(c,.42),boot='#1c1626',hd=pxShade(hair,.7),up=th<-.3&&th>-2.84;
   if(up) weapon();
@@ -144,6 +145,20 @@ function pxChar(e,by,rr,L,el,c,fl,acc,rat){ L=pxLook(e,L); acc=L.acc||acc; const
   if(acc.includes('ears')){ P(-5,0+h,2,2,hair); P(-4,-1+h,1,1,hair); P(3,0+h,2,2,hair); P(3,-1+h,1,1,hair); P(-4,1+h,1,1,'#ffb0c0'); P(3,1+h,1,1,'#ffb0c0'); }
   if(acc.includes('sprout')){ P(-1,-1+h,1,2,'#6fbf5a'); P(-3,-2+h,2,1,'#b6f08a'); P(0,-3+h,2,2,'#b6f08a'); }
   if(!up) weapon();
+  g.globalAlpha=A; }
+
+/* 직접 찍은 캐릭터 도트(r9): pxchar*.js의 PXC 표. 틀마다 작은 캔버스로 한 번 칠해 두고(번쩍임은 흰 그림을 따로) 크게 올린다.
+   칸 (0,0)이 x -8 · y -4 이고 왼쪽을 볼 때는 거울로 뒤집는다. 무기는 예전처럼 손 자리(h)에 붙인다. 난수를 쓰지 않는다 */
+const PXCC={};
+function pxCharF(X,key,fr,fl){ const id=key+'|'+fr+(fl?'|w':''); let cv=PXCC[id]; if(cv!==undefined) return cv; cv=null;
+  try{ const F=X.f[fr]||X.f.i0; if(F&&typeof document!=='undefined'){ cv=document.createElement('canvas'); cv.__px=1; cv.width=16; cv.height=24; const x=cv.getContext('2d'),M={};
+      for(let i=0;i<X.p.length;i++) M[X.p[i]]=X.c[i];
+      for(let j=0;j<24;j++){ const row=F[j]||''; let i=0; while(i<16){ const ch=row[i]; if(!ch||ch==='.'||!M[ch]){ i++; continue; } let n=1; while(i+n<16&&row[i+n]===ch) n++; x.fillStyle=fl?'#ffffff':M[ch]; x.fillRect(i,j,n,1); i+=n; } } } }catch(err){ cv=null; }
+  return PXCC[id]=cv; }
+function pxCharC(e,X,fr,ox,oy,u,f,fl,th,bob,A,weapon){ const cv=pxCharF(X,e.key,fr,fl),up=th<-.3&&th>-2.84,H=X.h||[8,16];
+  if(up) weapon(H);
+  if(cv){ const sm=g.imageSmoothingEnabled; g.save(); g.imageSmoothingEnabled=false; g.translate(ox,oy); g.scale(f,1); g.drawImage(cv,-8*u,-4*u,16*u,24*u); g.restore(); g.imageSmoothingEnabled=sm; g.globalAlpha=A; }
+  if(!up) weapon(H);
   g.globalAlpha=A; }
 
 /* ───── 몬스터 · 보스 전용 도트(r2) ─────
