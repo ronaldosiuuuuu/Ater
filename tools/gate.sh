@@ -25,7 +25,7 @@ run "겹 지도"              python3 tools/layers.py --check
 run "정적 점검"            python3 tools/ui_lint.py
 if [ $FAST -eq 0 ]; then
   run "지문 40명"          python3 tools/smoke.py --chars 40 --n 1 --expect fdd3f966c9b69e25
-  run "지문 134명"         python3 tools/smoke.py --chars 134 --expect 314812b2fa9b16e3
+  run "지문 134명"         python3 tools/smoke.py --chars 134 --expect b0edc9d63893745d
   run "함께 하기"          python3 tools/mp_check.py
   run "화면 자료"          python3 tools/vm_check.py
 fi

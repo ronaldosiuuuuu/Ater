@@ -50,7 +50,7 @@ ganaan:{name:'소모라의 왕, 가나안',cls:'척후병',grade:'전설',range:
   init:e=>{e.r={sin:0,cr:0,cold:false,dark:false,king:0}}, hud:e=>'죄악 '+e.r.sin+'/100'+(e.r.king>now?' · 죄악의 왕':'')+(e.r.cold?' · 냉혈':'')+(e.r.dark?' · 암광':''),
   chk(e){ e.r.sin=Math.max(0,Math.min(100,e.r.sin)); if(e.r.sin>=100){ e.r.sin=0; add(e,'silence',3,0,{self:true}); proc(e,'원죄','죄악 초기화 · 침묵 3초'); } },
   onHurt(e,src){ if(e.r.king>now&&src!==e){ e.r.sin=Math.max(0,e.r.sin-10); add(e,'haste',1,.2); } },
-  altBasic(e){ if(e.cd.b>0) return true; const K=e.r.king>now; e.shotT=now; shotSnd(e); if(e.r.cr>now){ e.cd.b=K?.25:.5; e.hp=Math.max(1,e.hp-9); say(e,'-9','#c98a8a'); e.r.sin-=5; CH.ganaan.chk(e); return true; }
+  altBasic(e){ if(e.cd.b>0||has(e,'silence')) return true; /* 가나안은 침묵 중에 기본 공격(원죄)도 못 한다 */ const K=e.r.king>now; e.shotT=now; shotSnd(e); if(e.r.cr>now){ e.cd.b=K?.25:.5; e.hp=Math.max(1,e.hp-9); say(e,'-9','#c98a8a'); e.r.sin-=5; CH.ganaan.chk(e); return true; }
     /* 바라보는 쪽으로 아주 좁은 부채꼴(좌우 6도, 6.5칸). 그 안에서 가장 가까운 적 하나가 맞는다. 아무도 없으면 헛쏜다 */
     const RG=6.5,HALF=6*Math.PI/180,a0=Math.atan2(e.aim.y,e.aim.x),t=foes(e).filter(x=>{ const d=dist(e,x); if(d>RG+(x.rad||R)||!zok(e,x)) return false; if(d<.7) return true; let da=Math.atan2(x.y-e.y,x.x-e.x)-a0; da=Math.atan2(Math.sin(da),Math.cos(da)); return Math.abs(da)<=HALF+Math.atan2((x.rad||R),d); }).sort((p,q)=>dist(e,p)-dist(e,q))[0];
     e.cd.b=K?.25:.5; fx.push({k:'arc',x:e.x,y:e.y,a:a0,r:RG,half:HALF,t0:now,team:e.team,thin:true,src:e,lab:'원죄'}); fx.push({k:'seg',x0:e.x,y0:e.y,x1:t?t.x:e.x+Math.cos(a0)*RG,y1:t?t.y:e.y+Math.sin(a0)*RG,w:.5,t0:now,team:e.team,lab:'원죄',src:e,v:'tracer'}); if(!t){ e.r.sin+=5; CH.ganaan.chk(e); return true; } const c=e.r.cold,d=e.r.dark; e.r.cold=false; e.r.dark=false;
