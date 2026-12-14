@@ -16,7 +16,7 @@ const NK=(()=>{ 'use strict';
     price:{a:[0,45,90,160,280],t:[0,54,108,192,336],potion:60,dice:55,cell:90,cellUp:35,ench:110,enchUp:60,heal:70,reroll:30,rerollUp:25,sale:30,jar:25,jarUp:18},sell:[0,8,14,22,35],
     gold:{room:[14,3],elite:2,boss:4,skip:20},
     rar:[[70,25,5,0],[55,32,11,2],[42,36,17,5],[30,38,23,9],[20,36,30,14],[12,32,34,22],[8,28,36,28]],   /* 구역마다 등급 확률(일반 · 희귀 · 영웅 · 전설) */
-    adapt:{per:.5,max:5},   /* 적응형 확률(v.0.0.10): 가방에 놓은 계열 유물 하나마다 그 계열 유물이 나올 무게 +per · 최대 +max(무게 1에서 시작) */
+    adapt:{per:.5,max:5,soft:6,per2:.2,full:12,fullW:0},   /* 적응형 확률(v.0.0.10 · v.0.0.33 상한): 가방에 놓은 계열 유물 하나마다 그 계열 유물이 나올 무게 +per(soft개까지) · 그 뒤로는 +per2 · full개(세트 완성)부터는 덤이 fullW로 바뀐다 · 덤은 max를 넘지 않는다(무게 1에서 시작) */
     diceGain:{boss:1,elite:.5,lv:5},   /* 판 중에 얻는 주사위(v.0.0.10): 보스 처치 +boss · 엘리트 처치는 elite 확률로 +1 · 레벨이 lv의 배수가 될 때 +1 */
     famN:0,   /* 한 판에 나오는 계열 수: 0 = 모든 계열이 나온다(v.0.0.9 · 주인이 정함). 수를 적으면 그만큼만 판의 씨앗으로 골라 R.fams에 둔다 */
     stat:{max:20,pts:40,cost:[3,.5],at:[5,10,15,20]},   /* 스탯(v.0.0.9): 나락석으로 포인트를 산다(모두 pts = 40 · 저장의 M.pt) · 산 포인트는 여섯 스탯에 자유롭게 나눠 찍고 언제든 다시 나눈다(M.st) · 스탯마다 최대 20 · 다음 포인트의 값 = cost[0] + 내림(가진 포인트 × cost[1]) · 5 · 10 · 15 · 20에서 보너스. 표는 아래 STAT */
@@ -1053,7 +1053,13 @@ fist x|권의 극의:aspd=15,atk=20
     const dmg=w.dmg*Math.max(.1,1+(S.atk||0)/100),cd=w.cd/(1+(S.aspd||0)/100),crit=Math.max(0,Math.min(100,S.crit||0)),critm=1.5+(S.critd||0)/100,def=S.def||0,r1=x=>Math.round(x*10)/10;
     return {hp:Math.min(R.hp|0,st.max),max:st.max,dmg:r1(dmg),cd:Math.round(cd*100)/100,aps:Math.round(100/cd)/100,crit:r1(crit),critm:Math.round(critm*100),dps:Math.round(dmg/cd*(1+crit/100*(critm-1))),def:r1(def),shield:Math.round(S.shield||0),ehp:Math.round(st.max/Math.max(.05,1-def/100)+(S.shield||0)),
       dodge:r1(S.dodge||0),sk:WP[R.wp].sk[0],scd:r1(WP[R.wp].sk[2]*Math.max(.3,1-(S.skillcd||0)/100)),skd:Math.round(S.skilld||0),dashn:N.dash.n+Math.floor(S.dashn||0),dashre:Math.round(N.dash.re*Math.max(.3,1-(S.dashcd||0)/100)*100)/100,mv:Math.round(100+(S.mv||0))}; };
-  const famW=(fam,f)=>1+Math.min(N.adapt.max,((fam&&fam[f])||0)*N.adapt.per);
+  const famB=c=>{ const a=N.adapt; c=c|0; if(c>=a.full) return a.fullW; return Math.min(a.max,Math.min(c,a.soft)*a.per+Math.max(0,c-a.soft)*a.per2); };
+  const famW=(fam,f)=>1+famB((fam&&fam[f])||0);
+  /* 계열마다 「다음에 유물이 나올 때 이 계열일 확률」(rollItem과 같은 등급 무게 · 같은 후보 · 같은 계열 무게로 셈 · 난수를 쓰지 않는다) */
+  const famOdds=R=>{ const W=N.rar[Math.max(0,chapOf(Math.max(1,R.floor))-1)].slice(),L=(stats(R).S.luck||0); W[2]+=L*2; W[3]+=L; W[0]=Math.max(5,W[0]-L*3); const sw=W.reduce((a,b)=>a+b,0)||1;
+    const own=owned(R),AA=Object.values(A).filter(a=>!R.fams||R.fams.includes(a.f)),fam=calc(R.bag,R.open).fam,out={};
+    for(let r=1;r<=W.length;r++){ let P=AA.filter(a=>a.r===r&&!own.has(a.id)); if(!P.length) P=AA.filter(a=>!own.has(a.id)); if(!P.length) continue; let tot=0; const by={}; for(const a of P){ const w=famW(fam,a.f); tot+=w; by[a.f]=(by[a.f]||0)+w; } for(const f in by) out[f]=(out[f]||0)+(W[r-1]/sw)*(by[f]/tot); }
+    return Object.keys(FAM).map(f=>({f,n:fam[f]|0,b:famB(fam[f]|0),p:out[f]||0})); };
   const rollItem=(R,up,forceT)=>{ const W=N.rar[Math.max(0,chapOf(Math.max(1,R.floor))-1)].slice(),L=(stats(R).S.luck||0); W[2]+=L*2+up*10; W[3]+=L+up*5; W[0]=Math.max(5,W[0]-L*3-up*15);
     const r=wpick(R,W)+1, isT=forceT||rnd(R)<.3;
     const inF=f=>!R.fams||R.fams.includes(f);
@@ -1202,6 +1208,6 @@ fist x|권의 극의:aspd=15,atk=20
       if(R.fg==null){ R.fg=''; delete R.wlv; if(Array.isArray(R.shop)) R.shop=R.shop.filter(it=>!it||it.k!=='forge'); }   /* v.0.0.3까지의 판: 옛 제련 단계는 버리고 모루를 다시 만난다 */ if(!fgOk(R.wp,R.fg)) return false; if(R.phase==='forge'&&!fgOpts(R).length) return false; if(R.dep!=null&&!(R.dep>=0&&R.dep<=N.depth.max)) return false; if(R.phase==='wup'&&!WP[R.wp].up[wupTier(R)]) return false;
       if(R.opts&&(!Array.isArray(R.opts)||R.opts.some(it=>!(it&&it.k==='bag2')&&!item(it)))) return false; if(R.shop&&(!Array.isArray(R.shop)||R.shop.some(it=>!it||(it.k?!['potion','dice','cell','ench','heal'].includes(it.k):!item(it))))) return false;
       stats(R); return true; }catch(e){ return false; } };
-  return {fuse,fuseOk,HB,descSlab,SETX,N,ZONE,GARB,garbOk,garbNeed,descGarb,shopReroll,rerollCost,bagCode,bagFrom,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,PW,power,powerT,STAT,STATX,WT,wupOpts,sheet,famW,jarCost,jarPut,jarOut,jarRoll,statLv,statPt,statUsed,statCost,statSpent,statFx,FG,FGF,fgPath,fgOpts,fgDesc,fgDue,fgDmg,wpName,forge,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
+  return {fuse,fuseOk,HB,descSlab,SETX,N,ZONE,GARB,garbOk,garbNeed,descGarb,shopReroll,rerollCost,bagCode,bagFrom,ACOND,condOk,PACT,descPact,pactPick,KW,kwOf,FAMKW,lastRow,lvNeed,lvPick,lvSkip,lvReroll,gainXp,baseLv,enchant,altarLeave,EV,evNo,choose,drink,rotate,canRot,rotC,wupOf,wupTier,PW,power,powerT,STAT,STATX,WT,wupOpts,sheet,famW,famB,famOdds,jarCost,jarPut,jarOut,jarRoll,statLv,statPt,statUsed,statCost,statSpent,statFx,FG,FGF,fgPath,fgOpts,fgDesc,fgDue,fgDmg,wpName,forge,FAM,RAR,ST,A,T,SET,WP,ORDER,PATHN,rnd,pick,openSet,item,reach,calc,stats,fmt,descA,descT,descSet,valOf,metaOf,chapOf,isBoss,newRun,offer,give,go,priceOf,buy,rest,next,fought,wup,take,skip,reroll,leave,move,sell,payout,okRun,heal};
 })();
 if(typeof module!=='undefined') module.exports=NK;
