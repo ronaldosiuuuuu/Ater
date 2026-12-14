@@ -69,7 +69,7 @@ on('draw:world',()=>{ if(!OPT.imp||!me) return; const low=noGlow(); g.save(); g.
   /* 스킬이 터지는 순간, 맞는 범위 전체가 한 번 번쩍인다 */
   if(!low) for(const f of fx){ if(f.thin||f.team===undefined) continue; const q=(now-f.t0)/.08; if(q>=1||q<0) continue; g.globalAlpha=.2*(1-q); g.fillStyle=f.col||'#ffffff'; if(fxPath(f)) g.fill(); }
   /* 투사체 꼬리 */
-  if(!low) for(const p of projs){ const sp=Math.hypot(p.vx,p.vy)||1,L=Math.min(1.8,sp*.055)*(p.big?1.4:1),ux=p.vx/sp,uy=p.vy/sp,py=p.y-(p.z||0)*.45; g.strokeStyle=p.owner.c.col; g.lineCap='round';
+  if(!low&&!(typeof pfOn==='function'&&pfOn())) for(const p of projs){ /* 도트 화면에서는 투사체 그림이 제 꼬리를 그린다 */ const sp=Math.hypot(p.vx,p.vy)||1,L=Math.min(1.8,sp*.055)*(p.big?1.4:1),ux=p.vx/sp,uy=p.vy/sp,py=p.y-(p.z||0)*.45; g.strokeStyle=p.owner.c.col; g.lineCap='round';
     for(let i=0;i<3;i++){ g.globalAlpha=.34-.1*i; g.lineWidth=(p.big?.22:.13)*(1-i*.28); g.beginPath(); g.moveTo(p.x-ux*L*i/3,py-uy*L*i/3); g.lineTo(p.x-ux*L*(i+1)/3,py-uy*L*(i+1)/3); g.stroke(); } }
   /* 맞는 자리 */
   for(let i=imps.length-1;i>=0;i--){ const m=imps[i],q=(now-m.t0)/m.dur; if(q>=1||q<0){ imps.splice(i,1); continue; } const a=1-q,e2=1-(1-q)*(1-q);
