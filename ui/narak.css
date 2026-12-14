@@ -414,6 +414,9 @@ button.nk-fam.on{background:var(--bg-4);border-color:var(--fc);box-shadow:0 0 0 
 
 /* v.0.0.15: 최대 레벨을 넘겨 버려지는 단계 */
 .nk-lv .nk-ov{margin-left:2px;padding:0 2px;background:var(--danger);color:var(--bg-0);text-decoration:none;font-style:normal}
+/* v.0.0.34: 초과 레벨은 레벨 딱지 바로 위에 「초과 +N」으로 따로 보인다 */
+.nk-c .nk-ovb,.nk-legs .nk-ovb{padding:0 3px;background:var(--danger);color:var(--bg-0);font:800 11px/1.2 var(--font-body);text-decoration:none;font-style:normal;white-space:nowrap}
+.nk-c .nk-ovb{position:absolute;right:2px;bottom:17px;z-index:1}
 /* v.0.0.15: 휴대폰 화면 손질 · 누르는 곳은 40px 이상 · 선택한 물건의 정보는 화면 아래에 붙는다 */
 #nkv .nk-top .tb-ic,#nkv .nk-fh .tb-ic{min-width:40px;min-height:40px;display:inline-grid;place-items:center}
 #nkv .nk-top .tb-ic[data-nk="stats"]{display:inline-flex}
