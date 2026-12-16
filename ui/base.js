@@ -55,7 +55,7 @@
   /* ── 저장 칸 ── 꼴: 'num' · 'str' · 'obj'(배열 아닌 객체) · ['arr', 최대 수](끝의 것만 남긴다: 새 것을 뒤에 붙인다) · {…}(안쪽 꼴) */
   const SHAPE={
     ui:{ v:'num', seen:{ ch:'obj', ach:'obj', tip:'obj', news:'str' }, log:['arr',30], pre:['arr',3], dh:'obj', fr:'obj', title:'str' },
-    dev:{ pv:'str', moved:'obj' }
+    dev:{ pv:'str', moved:'obj', lobby:'num' }
   };
   const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
   /* 저장에서 읽은 객체는 겉 칸만 새 객체로 옮긴다(__proto__ 같은 이름은 버린다: 나중에 Object.assign으로 섞어도 바탕이 바뀌지 않게) */

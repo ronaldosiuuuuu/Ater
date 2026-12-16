@@ -1,0 +1,26 @@
+/* 광장(v.0.0.35): 함께 탭의 「전체 채팅」 카드 · 지금 접속 중인 플레이어 목록 */
+.ae-lobby{margin:0 0 var(--s3)}
+.ae-lobby .ae-sech{margin:0 0 6px;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.ae-lbst{color:var(--ink-3);font-size:var(--t1)}
+.ae-lobby.off .ae-lbst{color:var(--ink-4)}
+.ae-lbon{display:flex;width:100%;min-height:var(--tap);align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding:6px 10px;
+  background:var(--bg-2);border:1px solid var(--line-1);color:var(--ink-2);text-align:left;cursor:pointer}
+.ae-lbon b{color:var(--aether);font-size:var(--t3)}
+.ae-lbmore{color:var(--ink-3);font-size:var(--t1);white-space:nowrap}
+.ae-lbu{list-style:none;margin:0 0 6px;padding:4px 0;max-height:180px;overflow:auto;border:1px solid var(--line-1);background:var(--bg-1)}
+.ae-lbu li{display:flex;justify-content:space-between;gap:8px;padding:3px 10px;color:var(--ink-2)}
+.ae-lbu li b{font-weight:400;color:var(--ink-1);overflow-wrap:anywhere}
+.ae-lbu li span{color:var(--ink-3);font-size:var(--t1);white-space:nowrap}
+.ae-lbu li.me b{color:var(--gold)}
+.ae-lbu li.more{color:var(--ink-4);font-size:var(--t1)}
+.ae-lblog{height:220px;overflow-y:auto;overscroll-behavior:contain;margin:0 0 6px;padding:6px 8px;border:1px solid var(--line-1);background:var(--bg-1)}
+.ae-lblog p{margin:0 0 3px;line-height:1.45;color:var(--ink-1);overflow-wrap:anywhere;word-break:keep-all}
+.ae-lblog p time{color:var(--ink-4);font-size:var(--t1);margin-right:6px}
+.ae-lblog p b{color:var(--aether);font-weight:400;margin-right:6px}
+.ae-lblog p.me b{color:var(--gold)}
+.ae-lblog p.empty{color:var(--ink-4)}
+.ae-lbin{display:flex;gap:6px;margin:0 0 4px}
+.ae-lbin input{flex:1;min-width:0;min-height:var(--tap)}
+.ae-lbin button{min-height:var(--tap);flex:none}
+.ae-lbnote{display:block;color:var(--ink-4);font-size:var(--t1);line-height:1.4}
+@media (max-width:600px){ .ae-lblog{height:180px} }

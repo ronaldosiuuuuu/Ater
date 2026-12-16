@@ -11087,17 +11087,17 @@
   }
  ],
  "timers": {
-  "count": 25,
-  "setInterval": 15,
+  "count": 26,
+  "setInterval": 16,
   "by_kind": {
    "음악": 1,
-   "망": 11,
+   "망": 12,
    "화면엿보기": 2,
    "셈": 4,
    "그림": 7
   },
   "by_removeAt": {
-   "None": 24,
+   "None": 25,
    "9단계": 1
   },
   "note": "setInterval 전부(3.4.1 31곳 · 1단계에 하나를 걷어 30곳) + requestAnimationFrame 고리 · 장면 고리 안에서 되풀이하는 DOM 쓰기 · 스스로 다시 거는 setTimeout · MutationObserver. removeAt은 계획 architecture의 타이머 전수표 기준(없으면 null = 남기는 셈 · 망 · 그림). 9단계 기준: 화면엿보기 0곳 + 셈 · 망만. 한 번만 도는 setTimeout(0~1.5초 뒤 한 번 · fitSk 같은 requestAnimationFrame 한 번)은 넣지 않았다. peerjs.min.js는 바깥 라이브러리라 뺐다. 1단계에 제목이 닫히기를 0.2초마다 엿보던 타이머(v1.0-1.2.js)를 걷고 UI 사건(title:gone · ready)으로 바꿨다(걷은 것은 removed에 둔다). 제목 별 그림(meta.js raf)은 1단계에 걷기로 했으나 제목을 1초 보이기로 해서(결정 2) 남기고 UI.rand로 바꿨다(removeAt null). 창 등록부의 MutationObserver(ui/base.js)를 더했다 9단계: 화면 엿보기 setInterval 다섯(v1.8.7 · v1.8.14 · v2.7.6 · v2.8.0 · v2.9.4)과 관찰자 열(home · roster 둘 · detail 둘 · result 둘 · collect · 닉네임 잠금 · 멈춤 시트)을 UI 사건(seldraw · info · toast · 창 등록부의 reg · pf · page · fight · room)으로 바꿨다. 남은 화면 엿보기는 hud:tick 시계 하나와 등반 틀(ui/screens/tower.js) 관찰자 하나다",
@@ -11313,6 +11313,14 @@
     "kind": "화면엿보기",
     "removeAt": "9단계",
     "note": "6단계. 첫 화면(규칙 접기 · 캐릭터 줄) · 카드 아이콘 · 위험 눈금 · 시너지 칩 · 상인 차례 · 주시 접기도 여기서 붙인다. 9단계에 towerScreen · towerHome · coMine · coopInfo 사슬을 접을 때 맨 끝에서 UI.tw.frame을 부르고 걷는다"
+   },
+   {
+    "at": "ui/screens/lobby.js:33",
+    "how": "setInterval",
+    "every": "45초",
+    "does": "광장(전체 채팅) 연결이 열린 동안 ping을 보내 연결을 붙잡고, 바뀐 상태(이름 · 하는 일)를 알린다. 연결이 끊기면 걷는다",
+    "kind": "망",
+    "removeAt": null
    }
   ],
   "removed": [

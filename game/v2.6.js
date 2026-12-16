@@ -46,7 +46,7 @@ setTimeout(presBeat,4000); setInterval(presBeat,20000);
 setTimeout(()=>{ try{ if(OPT.pres===0&&presLive()&&/^https:$/.test(location.protocol)&&location.hostname==='ronaldosiuuuuu.github.io'&&!navigator.webdriver) presSend(-1); }catch(x){} },6000);
 /* 친구를 더하거나 지우면 목록이 바뀌었으니 곧 다시 알린다 */
 { let n=FRD.list.length; setInterval(()=>{ if(FRD.list.length!==n){ const had=n; n=FRD.list.length; if(!presOn()) return; if(!n&&had) presSend(-1); else { PRES.on=null; PRES.got=0; presBeat(); } } },1500); }
-SETTINGS.push({k:'pres',name:'접속 상태 보이기',opts:[[1,'켬'],[0,'끔']],note:'켜 두면 서로 친구로 등록한 사람에게 내가 게임을 켜 두었는지와 마지막 접속 시간이 보이고, 나도 친구의 것을 본다. 끄면 아무것도 보내지 않고 남아 있던 기록도 지운다.',apply:()=>{ if(OPT.pres===0){ PRES.map={}; PRES.got=0; PRES.on=null; if(/^https:$/.test(location.protocol)&&location.hostname==='ronaldosiuuuuu.github.io'&&!navigator.webdriver) presSend(-1); } else { PRES.on=null; presBeat(); } try{ presPaint(); }catch(x){} }});
+SETTINGS.push({k:'pres',name:'접속 상태 보이기',opts:[[1,'켬'],[0,'끔']],note:'켜 두면 서로 친구로 등록한 사람에게 내가 게임을 켜 두었는지와 마지막 접속 시간이 보이고, 나도 친구의 것을 본다. 함께 탭 「전체 채팅」의 접속자 목록에도 내 이름과 지금 하는 것이 뜬다. 끄면 친구에게 아무것도 보내지 않고 남아 있던 기록도 지우며, 접속자 목록에서도 내 이름을 숨긴다(전체 채팅에 쓴 말에는 이름이 붙는다).',apply:()=>{ if(OPT.pres===0){ PRES.map={}; PRES.got=0; PRES.on=null; if(/^https:$/.test(location.protocol)&&location.hostname==='ronaldosiuuuuu.github.io'&&!navigator.webdriver) presSend(-1); } else { PRES.on=null; presBeat(); } try{ presPaint(); }catch(x){} }});
 if(OPT.pres===undefined) OPT.pres=1;
 try{ const d=SAVE1; if(d&&d.OPT&&(d.OPT.pres===0||d.OPT.pres===1)) OPT.pres=d.OPT.pres; }catch(x){}
 try{ drawOpts(); }catch(x){}

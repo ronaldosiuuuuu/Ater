@@ -4,10 +4,10 @@
       채팅 창에 「지금 몇 개 / 한도」와 「비우기」 단추가 있다. 비우기는 내 기기의 기록만 지운다(남의 화면은 그대로).
    2) 손님이 0.6초 안에 연달아 보낸 말은 방장이 받지 않고 버렸다(알림도 없었다). 이제 보내는 쪽에서 줄을 세워 0.85초 간격으로 보낸다.
    (3번이던 「등반 그만두기 되돌리기」는 2.8.1에서 뺐다) */
-const CHATMAX=30;
+const CHATMAX=100;
 /* 한도에 닿았으면 비우고 알림 한 줄을 남긴 뒤 새 말을 받는다 */
 function chatWipe(why){ NET.chatLog.length=0; NET.unread=0; try{ if(window.chatHistClear) window.chatHistClear(); }catch(x){} if(why) NET.chatLog.push({name:'알림',text:why,team:(typeof myP==='function'&&myP()?myP().team:0),sys:true}); }
-/* 4.0: 한도에 닿아도 싹 비우지 않는다. 가장 오래된 말부터 하나씩 밀려난다(game/v1.6-1.7.0.js의 기록 겹이 30개를 넘으면 맨 앞을 뺀다) */
+/* 4.0: 한도에 닿아도 싹 비우지 않는다. 가장 오래된 말부터 하나씩 밀려난다(game/v1.6-1.7.0.js의 기록 겹이 CHATMAX(v.0.0.35부터 100)를 넘으면 맨 앞을 뺀다) */
 /* 채팅 창: 개수 · 비우기 단추(한 번 더 눌러야 지운다) */
 { /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
   const sh=chatSheet; chatSheet=function(open){ const r=sh.apply(this,arguments); try{ const d=document.getElementById('chatv'); if(!d) return r; const x=d.querySelector('#cv-x');
