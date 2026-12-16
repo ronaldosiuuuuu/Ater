@@ -87,9 +87,9 @@
     const end=()=>{ if(R.fin) return; R.fin=true; grab(); const tt=$('toast'); if(tt&&R.news.length) tt.classList.remove('on');   /* 모은 알림은 결과의 「받은 소식」에 있으니 다시 띄우지 않는다 */
       document.body.classList.remove('ae-garev'); keepNews(R.news); gachaScreen(res); };
     const cs=[...el.querySelectorAll('.gc')];
-    const flip=(c,i)=>{ if(R.fin||c.classList.contains('on')) return; c.classList.add('on'); const r=res[i]; if(r.got==='new'){ sfx('ult'); buzz(80); } else sfx('ui'); };
+    const flip=(c,i)=>{ if(R.fin||c.classList.contains('on')) return; c.classList.add('on'); const r=res[i]; sfx('reveal',gord(r.g)+(r.got==='new'?1:0)); if(r.got==='new') buzz(80); };
     const skipTxt=()=>{ const b=$('ga-skip'); if(b&&!R.fin) b.textContent='결과 보기'; };
-    if(rm()){ cs.forEach(c=>c.classList.add('on','pre')); sfx(res.some(r=>r.got==='new')?'ult':'ui'); skipTxt(); }
+    if(rm()){ cs.forEach(c=>c.classList.add('on','pre')); sfx('reveal',Math.max(...res.map(r=>gord(r.g)+(r.got==='new'?1:0)))); skipTxt(); }
     else { let t=350; cs.forEach((c,i)=>{ const up=gord(res[i].g)>=1; if(i) t+=one?0:260;
         setTimeout(()=>{ if(!R.fin) c.classList.add('pre'); },Math.max(0,t-220));   /* 예고: 뒷면이 먼저 그 등급 빛 */
         if(up) t+=400;                                                               /* 서사 이상은 0.4초 멈칫 */

@@ -16,7 +16,6 @@
 
 /* ── 2) 함께하는 사람 칸 ── */
 /* 모양(CSS)은 ui/legacy.css로 옮겼다 */
-const COPH={rew:'보상을 고르는 중',shop:'상인을 보는 중',fork:'길을 고르는 중',next:'올라갈 준비를 마쳤다'};
 const coPhase=()=>TW.rew?'rew':TW.shop?'shop':TW.fork?'fork':TW.next?'next':'';
 /* 「함께하는 사람」 칸 글(coStatHtml)은 game/v2.7.8.js가 새로 정의한다(여기 있던 앞 것과 그 줄 모으기 coRows는 4.0에 걷었다) */
 function coStatDraw(){ try{ const body=$('tw-body'); if(!body||$('tower').hidden) return; const old=$('co-stat'),h=(NET.host?coOn():!!(NET.client&&NET.twMe))&&!running?coStatHtml():''; if(old){ if(h){ if(old.outerHTML!==h) old.outerHTML=h; } else old.remove(); return; } if(!h) return; const hd=body.querySelector('header.brand'); if(hd) hd.insertAdjacentHTML('afterend',h); else body.insertAdjacentHTML('afterbegin',h); }catch(x){ console.error('함께하는 사람 칸',x); } }

@@ -8,7 +8,11 @@
   const safe=(f,d)=>{ try{ const v=f(); return v==null?d:v; }catch(e){ return d; } };
   const later=e=>setTimeout(()=>{ throw e; },0);
   const say=(t,ms)=>{ if(typeof toast==='function') toast(t,ms||1800); };
-  const snd=k=>{ try{ if(typeof sfx==='function') sfx(k); }catch(e){} };
+  const snd=(k,a)=>{ try{ if(typeof sfx==='function') sfx(k,a); }catch(e){} };
+  /* 셈이 보내는 고유 효과 이름 → 효과음(r3) */
+  const NKS={ignite:'fire',breath:'fire',freeze:'ice',storm:'zap',starfall:'holy',holy:'holy',arcane:'holy',heal5:'heal',mend:'heal',life:'heal',shadow:'dark',soul:'dark',soulshot:'dark',after:'dark',after2:'dark',venom:'poison',wind:'wind',earth:'earth',quake:'earth',knock:'earth',blood:'blood',shield:'shield',block:'shield',counter:'crit',blade:'crit',twin:'swing',spin:'swing',third:'swing',dashatk:'dash',haste:'dash',hunt:'shot',fury:'cast',recharge:'ok',skr:'zap'};
+  /* 길을 고른 뒤 그 방에 들어서는 소리 */
+  const PHS={reward:'chest',shop:'coin',rest:'heal',forge:'forge',altar:'fuse',event:'page',lvup:'lvup',pact:'item',wup:'item'};
   const N=NK.N, KEY='aetherNarak';
 
   /* ── 저장 ── */
@@ -429,12 +433,12 @@
     if(A.slice(0,3)!=='pz-'&&t.closest('#nkv')&&performance.now()-lockT<350) return;   /* 화면이 바뀐 직후의 누름은 버린다(두 번 누름이 다음 화면의 버튼까지 누르지 않게) */
     try{
       if(A==='wp'){ if(M.wp.includes(k)){ M.pick=k; armOff(); save(); home(); return; } const c=N.wpCost[k]; if(M.stone<c) return say('나락석이 부족하다 · '+(c-M.stone)+'개 더 필요하다');
-        if(!armed('wp:'+k)){ armOn('wp:'+k); home(); return; } armOff(); M.stone-=c; M.wp.push(k); M.pick=k; save(); home(); snd('ui'); say(NK.WP[k].n+josa(NK.WP[k].n,'을/를')+' 해금했다',1600); return; }
+        if(!armed('wp:'+k)){ armOn('wp:'+k); home(); return; } armOff(); M.stone-=c; M.wp.push(k); M.pick=k; save(); home(); snd('item'); say(NK.WP[k].n+josa(NK.WP[k].n,'을/를')+' 해금했다',1600); return; }
       if(A==='dep'){ if(i>=0&&i<=M.dep){ M.dsel=i; save(); home(); snd('ui'); } return; }
-      if(A==='up'){ if(!NK.STAT[k]) return; const lv=NK.statLv(M,k); if(lv>=N.stat.max||NK.statUsed(M)>=NK.statPt(M)) return; M.st[k]=lv+1; save(); home(); snd('ui'); return; }
-      if(A==='stdn'){ if(!NK.STAT[k]) return; const lv=NK.statLv(M,k); if(lv<1) return; M.st[k]=lv-1; save(); home(); snd('ui'); return; }
-      if(A==='stbuy'){ const p=NK.statPt(M),c=NK.statCost(p); if(p>=N.stat.pts||M.stone<c) return; M.stone-=c; M.pt=p+1; M.refund=0; save(); home(); snd('ui'); say('스탯 포인트 +1 · 나락석 -'+c,1400); return; }
-      if(A==='streset'){ M.st={}; save(); home(); snd('ui'); say('포인트를 모두 돌려받았다',1400); return; }
+      if(A==='up'){ if(!NK.STAT[k]) return; const lv=NK.statLv(M,k); if(lv>=N.stat.max||NK.statUsed(M)>=NK.statPt(M)) return; M.st[k]=lv+1; save(); home(); snd('ok'); return; }
+      if(A==='stdn'){ if(!NK.STAT[k]) return; const lv=NK.statLv(M,k); if(lv<1) return; M.st[k]=lv-1; save(); home(); snd('back'); return; }
+      if(A==='stbuy'){ const p=NK.statPt(M),c=NK.statCost(p); if(p>=N.stat.pts||M.stone<c) return; M.stone-=c; M.pt=p+1; M.refund=0; save(); home(); snd('buy'); say('스탯 포인트 +1 · 나락석 -'+c,1400); return; }
+      if(A==='streset'){ M.st={}; save(); home(); snd('page'); say('포인트를 모두 돌려받았다',1400); return; }
       if(A==='garb'){ if(!NK.GARB[k]) return; if(!NK.garbOk(M,k)) return say(NK.GARB[k][0]+' · '+NK.garbNeed(k)); M.garb=k; save(); home(); return; }
       if(A==='start'){ if(M.run) return; armOff(); R=NK.newRun(M,M.pick,UI.rand?Math.floor(UI.rand()*4294967296):Date.now()); commit(); openV('run'); return; }
       if(A==='resume'){ if(!M.run) return home(); armOff(); R=M.run; openV('run'); return; }
@@ -448,7 +452,7 @@
       if(A==='stats'){ sheetOpen('stats'); return; }
       if(A==='back'){ sheetBack(); return; }
       if(A==='cell'||A==='tray'){ if(dragT&&performance.now()-dragT<80) return; const me=[A==='cell'?'b':'t',i],it=me[0]==='b'?R.bag[i]:R.tray[i]; armOff();
-        if(fuseA){ const a=fuseA; fuseA=null; if(it&&it.t==='t'&&(a[0]!==me[0]||a[1]!==me[1])){ const e=NK.fuse(R,a,me); if(e) say(e,1800); else { snd('ui'); say('석판을 합쳤다 · '+nmOf(me[0]==='t'&&a[0]==='t'&&me[1]<a[1]?R.tray[a[1]-1]:(a[0]==='b'?R.bag[a[1]]:R.tray[a[1]])),2000); sel=a[0]==='t'&&me[0]==='t'&&me[1]<a[1]?['t',a[1]-1]:a; commit(); } render(); return; } say('합치기를 취소했다',1200); render(); return; }
+        if(fuseA){ const a=fuseA; fuseA=null; if(it&&it.t==='t'&&(a[0]!==me[0]||a[1]!==me[1])){ const e=NK.fuse(R,a,me); if(e) say(e,1800); else { snd('fuse'); say('석판을 합쳤다 · '+nmOf(me[0]==='t'&&a[0]==='t'&&me[1]<a[1]?R.tray[a[1]-1]:(a[0]==='b'?R.bag[a[1]]:R.tray[a[1]])),2000); sel=a[0]==='t'&&me[0]==='t'&&me[1]<a[1]?['t',a[1]-1]:a; commit(); } render(); return; } say('합치기를 취소했다',1200); render(); return; }
         if(sel&&(sel[0]!==me[0]||sel[1]!==me[1])){ dropTo(me); return; }
         sel=sel?null:(it?me:null); render(); return; }
       if(A==='info'){ infoOpen=!(infoOpen==null?wideV():infoOpen); render(); return; }
@@ -461,35 +465,35 @@
       if(A==='labload'){ if(!R.lab) return; const el=$('nk-labcode'),B=NK.bagFrom(el?el.value:''); if(!B){ labMsg='읽을 수 없는 코드다. 「NK1:」로 시작하는 코드를 통째로 붙여 넣는다.'; render(); return; } R.bag=B; R.tray=[]; sel=null; labMsg='가방을 불러왔다.'; commit(); render(); return; }
       if(A==='unsel'){ sel=null; armOff(); render(); return; }
       if(A==='fuse'){ fuseA=fuseA?null:(sel&&selIt()&&selIt().t==='t'?sel.slice():null); if(fuseA) say('합칠 다른 석판을 누른다',1600); render(); return; }
-      if(A==='rot'){ if(sel&&NK.rotate(R,sel)){ snd('ui'); commit(); } render(); return; }
-      if(A==='drink'){ if(NK.drink(R)){ snd('ui'); say('물약을 마셨다 · 체력 '+Math.round(N.heal.potion*100)+'% 회복',1400); commit(); render(); } else say(R.phase==='fight'?'전투 중에 물약 버튼(Q)으로 마신다':(R.pot|0)>0?'체력이 이미 가득하다':'물약이 없다',1600); return; }
-      if(A==='ev'){ const r=NK.choose(R,i); if(r){ say(r,2400); snd('ui'); afterAct(); } return; }
+      if(A==='rot'){ if(sel&&NK.rotate(R,sel)){ snd('tab'); commit(); } render(); return; }
+      if(A==='drink'){ if(NK.drink(R)){ snd('heal'); say('물약을 마셨다 · 체력 '+Math.round(N.heal.potion*100)+'% 회복',1400); commit(); render(); } else say(R.phase==='fight'?'전투 중에 물약 버튼(Q)으로 마신다':(R.pot|0)>0?'체력이 이미 가득하다':'물약이 없다',1600); return; }
+      if(A==='ev'){ const r=NK.choose(R,i); if(r){ say(r,2400); snd('page'); afterAct(); } return; }
       if(A==='totray'){ if(sel&&sel[0]==='b'&&NK.move(R,sel,['t',R.tray.length])){ sel=null; commit(); } render(); return; }
       if(A==='sell'){ const it=selIt(); if(!it) return; const d=NK.item(it),key='sell:'+sel[0]+sel[1];
         if(!R.lab&&(d.r>=2||it.t==='t')&&!armed(key)){ armOn(key); render(); return; } armOff(); const nm=nmOf(it),g=NK.sell(R,sel); if(g&&!R.lab) say(nm+' 판매 · 골드 +'+g,1400); sel=null; commit(); render(); return; }
       if(A==='opt'){ pickI=pickI===i?-1:i; render(); return; }
-      if(A==='take'){ if(pickI<0) return; const r=NK.take(R,pickI); if(r) return say(r,2200); snd('ui'); afterAct(); return; }
+      if(A==='take'){ if(pickI<0) return; const r=NK.take(R,pickI); if(r) return say(r,2200); snd('item'); afterAct(); return; }
       if(A==='skip'){ if(NK.skip(R)) say('골드 +'+N.gold.skip,1200); afterAct(); return; }
       if(A==='reroll'){ if(NK.reroll(R)){ pickI=-1; commit(); render(); } return; }
-      if(A==='go'){ if(R.tray.length>N.tray) return say('보관함이 넘쳤다 · 먼저 가방에 놓거나 판매한다',2000); if(NK.go(R,i)) afterAct(); else say('보관함이 넘쳤다 · 먼저 가방에 놓거나 판매한다',2000); return; }
-      if(A==='sreroll'){ const c=NK.rerollCost(R),r=NK.shopReroll(R); if(r) say(r,2000); else { snd('ui'); pickI=-1; say('진열을 새로 고쳤다 · 골드 -'+c,1400); } commit(); render(); return; }
+      if(A==='go'){ if(R.tray.length>N.tray) return say('보관함이 넘쳤다 · 먼저 가방에 놓거나 판매한다',2000); if(NK.go(R,i)){ if(PHS[R.phase]) snd(PHS[R.phase]); afterAct(); } else say('보관함이 넘쳤다 · 먼저 가방에 놓거나 판매한다',2000); return; }
+      if(A==='sreroll'){ const c=NK.rerollCost(R),r=NK.shopReroll(R); if(r) say(r,2000); else { snd('coin'); pickI=-1; say('진열을 새로 고쳤다 · 골드 -'+c,1400); } commit(); render(); return; }
       if(A==='buy'){ const it=R.shop[i]; if(!it) return; const c=NK.priceOf(R,it),s=selIt(),r=NK.buy(R,i,sel);
-        if(r) say(r,2000); else { snd('ui'); say((({potion:'물약 +1',dice:'주사위 +1',cell:'가방 칸 +1',heal:'체력 '+Math.round(N.heal.potion*100)+'% 회복',ench:(s?nmOf(s)+' ':'')+'레벨 +1'})[it.k]||'구매 완료')+' · 골드 -'+c,1600); } commit(); render(); return; }
+        if(r) say(r,2000); else { snd('buy'); say((({potion:'물약 +1',dice:'주사위 +1',cell:'가방 칸 +1',heal:'체력 '+Math.round(N.heal.potion*100)+'% 회복',ench:(s?nmOf(s)+' ':'')+'레벨 +1'})[it.k]||'구매 완료')+' · 골드 -'+c,1600); } commit(); render(); return; }
       if(A==='buysel'||A==='buyput'){ if(pickI<0) return; const it=R.shop[pickI],c=it?NK.priceOf(R,it):0; let mv=0; if(R.tray.length>=N.tray&&freeCells().length) mv=autoPut();   /* 보관함이 가득 차 있으면 먼저 가방으로 옮긴다 */
-        const r=NK.buy(R,pickI); if(r) say(r,2000); else { snd('ui'); pickI=-1; sel=null; const n=A==='buyput'?autoPut(1):0; say((it?nmOf(it)+' 구매 · 골드 -'+c+' · ':'')+(n?'가방에 놓았다':A==='buyput'?'가방에 빈칸이 없어 보관함에 두었다':mv?'보관함에 있던 것은 가방에 놓았다':'보관함에 두었다'),1800); } commit(); render(); return; }
-      if(A==='jarput'){ const s=selIt(),r=NK.jarPut(R,sel); if(r) say(r,2000); else { snd('ui'); sel=null; if(s) say(nmOf(s)+josa(nmOf(s),'을/를')+' 항아리에 넣었다',1400); } commit(); render(); return; }
-      if(A==='jarout'){ if(NK.jarOut(R)){ snd('ui'); say(R.tray.length>N.tray?'항아리에서 꺼냈다 · 보관함이 넘쳤다':'항아리에서 꺼냈다',1600); } commit(); render(); return; }
-      if(A==='jarroll'){ const c=NK.jarCost(R),r=NK.jarRoll(R); if(r) say(r,2000); else { snd('ui'); const o=R.jarLast,nm=o?nmOf(o):'',ti=o?R.tray.indexOf(o):-1,bi=o?R.bag.indexOf(o):-1;
+        const r=NK.buy(R,pickI); if(r) say(r,2000); else { snd('buy'); pickI=-1; sel=null; const n=A==='buyput'?autoPut(1):0; say((it?nmOf(it)+' 구매 · 골드 -'+c+' · ':'')+(n?'가방에 놓았다':A==='buyput'?'가방에 빈칸이 없어 보관함에 두었다':mv?'보관함에 있던 것은 가방에 놓았다':'보관함에 두었다'),1800); } commit(); render(); return; }
+      if(A==='jarput'){ const s=selIt(),r=NK.jarPut(R,sel); if(r) say(r,2000); else { snd('jar'); sel=null; if(s) say(nmOf(s)+josa(nmOf(s),'을/를')+' 항아리에 넣었다',1400); } commit(); render(); return; }
+      if(A==='jarout'){ if(NK.jarOut(R)){ snd('jar'); say(R.tray.length>N.tray?'항아리에서 꺼냈다 · 보관함이 넘쳤다':'항아리에서 꺼냈다',1600); } commit(); render(); return; }
+      if(A==='jarroll'){ const c=NK.jarCost(R),r=NK.jarRoll(R); if(r) say(r,2000); else { snd('jar'); setTimeout(()=>snd('item'),380); const o=R.jarLast,nm=o?nmOf(o):'',ti=o?R.tray.indexOf(o):-1,bi=o?R.bag.indexOf(o):-1;
           say('항아리에서 '+nm+josa(nm,'이/가')+' 나왔다 · '+(ti>=N.tray?'보관함이 넘쳤다':ti>=0?'보관함에 들어갔다':bi>=0?'가방의 빈칸에 놓였다':'골드 -'+c),2600); } commit(); render(); return; }
       if(A==='leave'){ const J=Array.isArray(R.jar)?R.jar.length:0; NK.leave(R); if(J) say('항아리에 넣은 것을 돌려받았다',1600); afterAct(); return; }
-      if(A==='rest'){ const hp=Math.round(R.hp); if(NK.rest(R,k)){ snd('ui'); say(k==='heal'?'체력 '+hp+' → '+Math.round(R.hp):k==='cell'?'가방 칸 +1':'석판을 만들었다 · 보관함에 들어갔다',1600); afterAct(); } return; }
-      if(A==='fggo'){ if(pickI<0) return; const nd=NK.fgOpts(R)[pickI]; if(nd&&NK.forge(R,pickI)){ snd('ui'); say(nd.n+josa(nd.n,'으로/로')+' 제련했다',1800); afterAct(); } return; }
+      if(A==='rest'){ const hp=Math.round(R.hp); if(NK.rest(R,k)){ snd(k==='heal'?'heal':'fuse'); say(k==='heal'?'체력 '+hp+' → '+Math.round(R.hp):k==='cell'?'가방 칸 +1':'석판을 만들었다 · 보관함에 들어갔다',1600); afterAct(); } return; }
+      if(A==='fggo'){ if(pickI<0) return; const nd=NK.fgOpts(R)[pickI]; if(nd&&NK.forge(R,pickI)){ snd('forge'); say(nd.n+josa(nd.n,'으로/로')+' 제련했다',1800); afterAct(); } return; }
       if(A==='wup'){ if(NK.wup(R,i)) afterAct(); return; }
-      if(A==='lv'){ if(pickI<0) return; const r=NK.lvPick(R,pickI); if(r) return say(r,2200); snd('ui'); afterAct(); return; }
+      if(A==='lv'){ if(pickI<0) return; const r=NK.lvPick(R,pickI); if(r) return say(r,2200); snd('item'); afterAct(); return; }
       if(A==='lvskip'){ if(NK.lvSkip(R)){ say('골드 +'+N.gold.skip,1200); afterAct(); } return; }
-      if(A==='ench'){ const s=selIt(),ph=R.phase,r=NK.enchant(R,sel); if(r) return say(r,1800); snd('ui'); say((s?nmOf(s)+' ':'')+'레벨 +1'+(R.phase==='altar'?' · 남은 횟수 '+(R.alt|0):''),1400); if(R.phase!==ph){ afterAct(); return; } commit(); render(); return; }
+      if(A==='ench'){ const s=selIt(),ph=R.phase,r=NK.enchant(R,sel); if(r) return say(r,1800); snd('forge'); say((s?nmOf(s)+' ':'')+'레벨 +1'+(R.phase==='altar'?' · 남은 횟수 '+(R.alt|0):''),1400); if(R.phase!==ph){ afterAct(); return; } commit(); render(); return; }
       if(A==='altout'){ if(NK.altarLeave(R)) afterAct(); return; }
-      if(A==='lvre'){ if(NK.lvReroll(R)){ snd('ui'); pickI=-1; commit(); render(); } return; }
+      if(A==='lvre'){ if(NK.lvReroll(R)){ snd('page'); pickI=-1; commit(); render(); } return; }
       if(A==='fam'){ famK=famK===k?'':k; render(); return; }
       if(A==='fight'){ startFight(); return; }
       if(A==='endok'){ R=null; closeV(); return; }
@@ -512,12 +516,12 @@
     if(G){ const P=pads(box,r,G.k==='boss'),k=cv.width/Math.max(1,r.width),w=cv.width-P.rt*k,hh=cv.height-(P.t+P.b)*k,f=Math.min(w/G.W,hh/G.H)/16,s=Math.floor(f+1e-6);
       /* 도트 한 칸 = 기기 화소 정수 개가 기본(U = 16 × 정수 · 자리도 정수 · 그림은 UI.nkfx가 경기장 밖까지 채운다). 정수로 내리면 경기장이 많이 작아질 때(가로세로 95% 미만 = 넓이 90% 미만, 배율 1 미만)는
          소수 배율로 화면을 채운다: UI.nkfx가 정수 배로 키운 뒤 조금만 부드럽게 줄여 붙인다 */ U=s>=1&&s/f>=.95?16*s:16*f; OX=Math.round((w-G.W*U)/2); OY=Math.round(P.t*k+(hh-G.H*U)/2); } };
-  const startFight=()=>{ if(!R||R.phase!=='fight') return; try{ if(typeof bgmPlay==='function'&&!(typeof BOOTQ!=='undefined'&&BOOTQ.auto)&&OPT.bgf!==0) bgmPlay('abyss'); }catch(e){} const box=$('nk-fight'); $('nk-body').hidden=true; box.hidden=false; cv=$('nk-cv'); cx=cv.getContext('2d');
+  const startFight=()=>{ if(!R||R.phase!=='fight') return; try{ if(typeof bgmPlay==='function'&&!(typeof BOOTQ!=='undefined'&&BOOTQ.auto)&&OPT.bgf!==0) bgmPlay(R.room&&R.room.k==='boss'?'abyssboss':'abyss'); }catch(e){} const box=$('nk-fight'); $('nk-body').hidden=true; box.hidden=false; cv=$('nk-cv'); cx=cv.getContext('2d');
     const r=box.getBoundingClientRect(),P=pads(box,r,R.room&&R.room.k==='boss'),uw=Math.max(1,r.width-P.rt),uh=Math.max(1,r.height-P.t-P.b),land=uw>=uh,short=10,long=Math.max(11,Math.min(18,Math.round(short*(land?uw/uh:uh/uw)*10)/10));
     G=NK.sim.make(R,land?[long,short]:[short,long]); hp0=R.hp; size(); FX=[]; shake=0; paused=false; endT=0; acc=0; last=0; nkIpT=-1; nkIpO=0; inp.mx=inp.my=0; inp.dash=inp.skill=false; stick=null;
     document.body.classList.add('nk-fight'); document.body.classList.toggle('nk-bossf',!!(R.room&&R.room.k==='boss')); fbBox=null; armOff();
     if(UI.nkfx) UI.nkfx.start(G,R,FX); $('nk-pz').hidden=true; hud(); raf=requestAnimationFrame(loop); };
-  const stopFight=quiet=>{ try{ if(typeof bgm!=='undefined'&&bgm&&bgmCur==='abyss') bgmStop(); }catch(e){} if(raf) cancelAnimationFrame(raf); raf=0; if(!quiet) G=null; };
+  const stopFight=quiet=>{ try{ if(typeof bgm!=='undefined'&&bgm&&(bgmCur==='abyss'||bgmCur==='abyssboss')) bgmStop(); }catch(e){} if(raf) cancelAnimationFrame(raf); raf=0; if(!quiet) G=null; };
   /* 전투 화면을 닫고 한 판 화면으로 돌아간다(알림 자리를 정하는 body 표시도 걷는다) */
   const fightOff=()=>{ $('nk-fight').hidden=true; $('nk-body').hidden=false; document.body.classList.remove('nk-fight','nk-bossf'); };
   const pause=v=>{ if(!G||G.done) return; paused=v==null?!paused:!!v; const p=$('nk-pz'); p.hidden=!paused; if(paused){ const q=p.querySelector('[data-nk="pz-quit"]'); if(q){ q.dataset.sure=''; q.textContent='포기하기'; } } else { last=0; if(!raf) raf=requestAnimationFrame(loop); } };
@@ -539,9 +543,12 @@
       const pt=$('nk-bpat'); if(pt&&pt.textContent&&G.t-(+pt.dataset.t||0)>1.8) pt.textContent=''; }
     try{ fbDim(); }catch(e){} };
   const onEv=()=>{ const q=rm(); for(const e of G.ev){ const k=e[0]; UI.nkfx.ev(G,FX,e,q);
-      if(k==='hurt'){ shake=.2; snd('hit'); } else if(k==='kill') snd('kill'); else if(k==='boom') shake=Math.max(shake,.1);
-      else if(k==='atk') snd(G.w.proj?'shot':'swing'); else if(k==='skill'){ snd('ult'); shake=Math.max(shake,.12); } else if(k==='dash') snd('jump'); else if(k==='revive'){ snd('respawn'); say('부활했다'); shake=.3; }
-      else if(k==='heal') snd('respawn'); else if(k==='dead') shake=.4; else if(k==='clear') snd('ui');
+      if(k==='hurt'){ shake=.2; snd('hit',true); } else if(k==='kill'){ snd('kill'); if(e[4]>0) snd('coin'); } else if(k==='boom') shake=Math.max(shake,.1);
+      else if(k==='atk') snd(G.w.proj?'shot':'swing'); else if(k==='skill'){ snd('ult'); shake=Math.max(shake,.12); } else if(k==='dash') snd('dash'); else if(k==='revive'){ snd('respawn'); say('부활했다'); shake=.3; }
+      else if(k==='heal') snd('heal'); else if(k==='dead') shake=.4; else if(k==='clear') snd('clear');
+      else if(k==='hit'){ if(!e[6]) snd(e[4]?'crit':'hit'); } else if(k==='exec') snd('crit'); else if(k==='lvup') snd('lvup'); else if(k==='dodge') snd('dash');
+      else if(k==='sfx'){ const s2=NKS[e[1]]; if(s2) snd(s2); }
+      else if(k==='wave'){ if(G.mobs.some(m=>m.boss&&m.hp>0)){ snd('boss'); try{ if(typeof bgmScene==='function') bgmScene('abyssboss',1); }catch(x){} } else snd('wave'); }
       else if(k==='bosspat'){ const el=$('nk-bpat'); if(el&&UI.nkfx.patName){ el.textContent=UI.nkfx.patName(e[3]); el.dataset.t=String(G.t); } } } };
   /* 그림 사이 메우기: 셈은 1/60초 걸음 그대로 두고, 걸음 직전의 자리를 셈 밖(WeakMap)에 적어 두었다가 그릴 때만 앞 걸음과 지금 사이(acc 비율)에 잠깐 놓고 그린 뒤 되돌린다.
      120Hz 화면에서도 장면마다 자리가 움직인다. 새로 생긴 것은 지금 자리에, 한 걸음에 1.5칸 넘게 옮긴 것(순간이동)은 메우지 않는다 */

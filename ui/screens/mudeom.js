@@ -9,7 +9,11 @@
   const safe=(f,d)=>{ try{ const v=f(); return v==null?d:v; }catch(e){ return d; } };
   const later=e=>setTimeout(()=>{ throw e; },0);
   const say=(t,ms)=>{ if(typeof toast==='function') toast(t,ms||1800); };
-  const snd=k=>{ try{ if(typeof sfx==='function') sfx(k); }catch(e){} };
+  const snd=(k,a)=>{ try{ if(typeof sfx==='function') sfx(k,a); }catch(e){} };
+  /* 행동 뒤의 소리(r3): 판정은 주사위가 구르고 0.4초 뒤 성공/실패 · 장면이 넘어가면 책장 · 전투에 들어서면 전투 곡, 끝나면 묘역 곡 */
+  const tsnd=(A,k)=>{ if((A==='opt'||A==='reroll')&&rollK){ const r=R.res||{},hi=r.d&&r.d[0]===6&&r.d[1]===6; snd('dice'); setTimeout(()=>snd(r.ok?(hi?'great':'pass'):'fail'),420); }
+      else if(A==='opt'||A==='door'||A==='cont'||A==='way'||A==='gate'||A==='accept') snd('page'); else if(A==='take'||A==='patron'||A==='swap') snd('item'); else if(A==='buy') snd('buy'); else if(A==='rest') snd('heal'); else if(A==='force') snd('crit'); else if(A==='trial') snd('boss');
+      try{ if(typeof bgmScene!=='function'||!R) return; if(R.phase==='fight') bgmScene('tombfight',1); else if(typeof bgm!=='undefined'&&bgm&&bgmCur==='tombfight') bgmPlay('tomb'); }catch(e){} };
   const N=MD.N, KEY='aetherTomb', OK=Object.keys(MD.ORIGIN), WMAX=N.wt.length;
   const sg=v=>(v>=0?'+':'')+v;
 
@@ -263,7 +267,7 @@
     const a2=v.querySelector('.md-colA'); if(a2) a2.scrollTop=view==='log'?a2.scrollHeight:k0===lastK?y:0; else if(R.phase==='end'&&k0!==lastK){ const b=$('md-body'); if(b) b.scrollTop=0; } lastK=k0; rollK=''; };
   const openV=()=>{ const v=V(); if(!v) return; view='run'; push=false; sub=''; v.hidden=false; render(); try{ if(typeof bgmPlay==='function'&&!(typeof BOOTQ!=='undefined'&&BOOTQ.auto)&&OPT.bgf!==0) bgmPlay('tomb'); }catch(e){} };
   const commit=()=>{ M.run=R&&R.phase!=='end'?R:null; if(R) for(const id of R.seen.concat(R.used.map(x=>'e:'+x))) if(!M.seen.includes(id)) M.seen.push(id); save(); };
-  const closeV=()=>{ const v=V(); if(!v||v.hidden) return; v.hidden=true; try{ if(typeof bgm!=='undefined'&&bgm&&bgmCur==='tomb') bgmStop(); }catch(e){} if(R&&R.phase!=='end') commit(); home(); if(UI.emit) UI.emit('tower'); };
+  const closeV=()=>{ const v=V(); if(!v||v.hidden) return; v.hidden=true; try{ if(typeof bgm!=='undefined'&&bgm&&(bgmCur==='tomb'||bgmCur==='tombfight')) bgmStop(); }catch(e){} if(R&&R.phase!=='end') commit(); home(); if(UI.emit) UI.emit('tower'); };
   /* 판이 끝났다: 기록 · 묘비 · 위업 · 코인(한 번만) */
   const finish=()=>{ if(R.pay) return; const P=MD.payout(R),sc=MD.score(R),open0=OK.filter(k=>!locked(k)),w0=M.wmax; R.pay=P; M.runs++; if(R.done) M.clears++; if(R.out) M.outs++; M.best=Math.max(M.best,R.done?N.floors:R.floor); M.byO[R.o]=(M.byO[R.o]|0)+1;
     const rec=sc>M.bestScore; if(rec) M.bestScore=sc; if(R.end&&MD.END[R.end]&&!M.ends.includes(R.end)) M.ends.push(R.end); if(R.done&&R.wt>=M.wmax) M.wmax=Math.min(WMAX,R.wt+1);
@@ -299,10 +303,10 @@
       else if(A==='door') ok=MD.go(R,i); else if(A==='grave') ok=MD.graveAct(R,k);
       else if(A==='opt'){ ok=MD.choose(R,i,push); if(ok&&R.res&&R.res.d) rollK='1'; }
       else if(A==='reroll'){ ok=MD.reroll(R); if(ok) rollK='1'; } else if(A==='force') ok=MD.force(R); else if(A==='accept') ok=MD.accept(R); else if(A==='cont') ok=MD.cont(R);
-      else if(A==='act'){ const keep=k==='co'&&push,h0=R.hp,f0=R.F?R.F.hp:0; ok=MD.act(R,k,i,k==='atk'&&push); if(ok) dl=R.phase==='fight'&&R.F?{me:Math.round(R.hp-h0),foe:Math.round(R.F.hp-f0)}:null; if(ok){ snd(k==='def'||k==='pot'||k==='co'?'ui':'hit'); if(keep&&R.phase==='fight'){ commit(); render(); return; } } }
+      else if(A==='act'){ const keep=k==='co'&&push,h0=R.hp,f0=R.F?R.F.hp:0; ok=MD.act(R,k,i,k==='atk'&&push); if(ok) dl=R.phase==='fight'&&R.F?{me:Math.round(R.hp-h0),foe:Math.round(R.F.hp-f0)}:null; if(ok){ snd(k==='def'||k==='guard'?'shield':k==='pot'?'heal':k==='co'?'ok':k==='fin'?'crit':'hit',true); if(keep&&R.phase==='fight'){ commit(); render(); return; } } }
       else if(A==='take') ok=MD.take(R,i); else if(A==='rrw') ok=MD.rerollReward(R); else if(A==='swap') ok=MD.swap(R,i); else if(A==='rest') ok=MD.rest(R,k,i); else if(A==='buy') ok=MD.buy(R,i); else if(A==='leave') ok=MD.leave(R);
       else if(A==='trial') ok=MD.trialGo(R,k==='1'); else if(A==='gate') ok=MD.gatePick(R,i); else if(A==='way') ok=MD.gateGo(R,k==='1');
-      if(ok) after();
+      if(ok){ tsnd(A,k); after(); }
     }catch(x){ later(x); } });
   /* 키보드: 숫자 = 선택지 · Enter/Space = 큰 버튼 · L = 지난 글 · G = 기력 쓰기 · F = 결정타 */
   document.addEventListener('keydown',e=>{ const v=V(); if(!v||v.hidden||!R||e.ctrlKey||e.metaKey||e.altKey) return; const a=document.activeElement,tg=a&&a.tagName; if(tg==='INPUT'||tg==='TEXTAREA') return;

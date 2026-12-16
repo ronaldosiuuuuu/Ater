@@ -51,7 +51,7 @@
     if(t==='nm'){ const u=users.get(str(m.i,12)); if(u) u.n=str(m.n,13)||u.n; drawList(); return; }
     if(t==='left'){ users.delete(str(m.i,12)); drawList(); return; }
     if(t==='n'){ count=Math.max(0,Math.min(100000,+m.c||0)); drawList(); return; }
-    if(t==='msg'){ const x=entry(m.e); if(!x||!x.m) return; log.push(x); while(log.length>MAXLOG) log.shift(); addLine(x); return; }
+    if(t==='msg'){ const x=entry(m.e); if(!x||!x.m) return; log.push(x); while(log.length>MAXLOG) log.shift(); addLine(x); if(!fighting&&!(x.i&&x.i===myId)) try{ if(typeof sfx==='function') sfx('chat'); }catch(e2){} return; }
     if(t==='err'){ if(m.c==='fast') say('너무 빠르다 · 1초에 두 번까지 보낼 수 있다'); } };
 
   /* ━━ 상태가 바뀌면 알린다(3초에 한 번까지) ━━ */

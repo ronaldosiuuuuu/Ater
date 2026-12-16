@@ -96,4 +96,12 @@
       const a=ac(); if(!a) return; if(a.state==='running'){ off(); return; }
       try{ const p=a.resume(); if(p&&typeof p.then==='function') p.then(()=>done(a),()=>{}); }catch(x){} };   /* 아이폰의 'interrupted'도 다시 켠다 */
     for(const t of EV) addEventListener(t,wake,true); }
+
+  /* ── 화면 사건에 붙는 소리(r3) ── 알림 · 창 여닫기 효과음, 뽑기 탭 · 함께 탭의 장면 곡. 소리 장치(engine.js)가 없으면 조용히 넘긴다 */
+  { const S=(k,a)=>{ try{ if(typeof sfx==='function') sfx(k,a); }catch(x){} };
+    const fighting=()=>{ try{ return typeof running!=='undefined'&&running; }catch(x){ return false; } };
+    const SKIP=['res','pause','title','yh'];
+    UI.on('toast',()=>S('toast'));
+    UI.on('reg',e=>{ if(fighting()||!e) return; const o=(e.open||[]).filter(x=>!SKIP.includes(x)),c=(e.shut||[]).filter(x=>!SKIP.includes(x)); if(o.length) S('open'); else if(c.length) S('close'); });
+    UI.on('page',p=>{ try{ if(typeof bgmScene!=='function') return; if(p==='bag') bgmScene('gacha'); else if(p==='net') bgmScene('lobby'); else bgmBack(['gacha','lobby']); }catch(x){} }); }
 })();

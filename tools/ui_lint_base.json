@@ -1,7 +1,7 @@
 {
  "v": 1,
- "made": "2026-12-07",
- "ver": "r1",
+ "made": "2026-12-16",
+ "ver": "v.0.0.35",
  "note": "python tools/ui_lint.py --update가 쓴다. 옛 코드(ui/ 밖 + ui/legacy.css)의 수. 줄면 낮추고, 늘어난 수는 주인과 정한 때만 --update --raise --note \"까닭\"으로 올린다.",
  "counts": {
   "wrap": 268,
@@ -9,7 +9,7 @@
   "style_chars": 0,
   "html_concat": 67,
   "html_raw": 98,
-  "math_random": 211,
+  "math_random": 209,
   "set_interval": 15,
   "z_index": 30,
   "inline_style": 197,
@@ -49,7 +49,7 @@
   "engine.js": {
    "html_concat": 10,
    "html_raw": 19,
-   "math_random": 24,
+   "math_random": 22,
    "set_interval": 1,
    "inline_style": 16,
    "color_lit": 3,
@@ -463,6 +463,11 @@
    "when": "2026-12-07",
    "ver": "r1",
    "what": "inline_style 199→197"
+  },
+  {
+   "when": "2026-12-16",
+   "ver": "v.0.0.35",
+   "what": "math_random 211→209"
   }
  ]
 }

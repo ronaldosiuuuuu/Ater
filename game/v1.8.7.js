@@ -48,10 +48,10 @@ function frGot(d,from){ if(!d||typeof d!=='object'||d.t!=='inv') return; const c
   const yh=d.yh===1&&typeof yhAuto==='function';
   if(running||NET.code===room){ if(running&&window.UI&&UI.together) UI.together.missed({who,room,yh:yh?1:0}); return toast(who+' 님이 '+(yh?'유희 결투를 신청했다':'함께 하자고 한다')+' · 방 '+room+(running?' · 함께 탭 「놓친 초대」에 남겼다':''),3200); }
   /* 4.0: 위 띠 카드(누가 · 무슨 판 · 남은 시간)로 띄운다. 받지 않으면 함께 탭 「놓친 초대」에 남는다(ui/screens/together.js). 화면 쪽이 없으면 아래 옛 창 */
-  if(window.UI&&UI.together){ UI.together.invite({who,room,yh:yh?1:0}); sfx('win'); return; }
+  if(window.UI&&UI.together){ UI.together.invite({who,room,yh:yh?1:0}); sfx('notify'); return; }
   const old=document.getElementById('invv'); if(old) old.remove(); const v=document.createElement('div'); v.className='overlay'; v.id='invv'; v.style.zIndex=48;
   v.innerHTML='<div class="wrap">'+head('INVITE','함께 하자','')+'<p class="note" style="font-size:15px"><b>'+esc(who)+'</b> 님이 방 <b>'+esc(room)+'</b>에서 '+(yh?'유희 결투를 신청했다. 들어가면 지금 고른 덱으로 바로 결투가 시작된다.':'부른다.')+'</p><div class="dock"><button class="go" id="inv-ok" type="button">들어가기</button><button class="ghost" id="inv-no" type="button">나중에</button></div></div>';
-  document.body.appendChild(v); sfx('win');
+  document.body.appendChild(v); sfx('notify');
   v.querySelector('#inv-no').onclick=()=>v.remove();
   v.querySelector('#inv-ok').onclick=()=>{ v.remove(); if(NET.host||NET.client){ try{ netLeave(); }catch(x){} } if(yh) yhAuto(room); goPage('net'); $('n-join-code').value=room; setTimeout(()=>$('n-join').click(),150); }; }
 /* 친구에게 지금 있는 방으로 초대를 보낸다. 알림은 사실대로 한다(4.0): 보냈으면 「친구도 나를 친구로 더해 두었으면 받는다」(받는 쪽 frGot은 친구로 등록한 사람의 초대만 띄운다). 보내지 못했으면 아무것도 가지 않았으므로 초대 링크(파일로 연 때는 방 코드)를 복사해 주고 친구에게 직접 보내라고 한다(복사가 안 되면 함께 탭 「초대 링크 보내기」로) */

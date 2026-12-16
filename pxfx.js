@@ -26,9 +26,6 @@ function pfBits(x,y,r0,r1,n,q,seed,c1,a0,a1){ for(let i=0;i<n;i++){ const t=a1==
 /* 길쭉한 마름모(찌르기 · 베기 선) */
 function pfSpike(x0,y0,x1,y1,w,col){ const dx=x1-x0,dy=y1-y0,L=pfHy(dx,dy)||1,px=-dy/L*w/2,py=dx/L*w/2,mx=x0+dx*.3,my=y0+dy*.3; g.fillStyle=col; g.beginPath(); g.moveTo(x0,y0); g.lineTo(mx+px,my+py); g.lineTo(x1,y1); g.lineTo(mx-px,my-py); g.closePath(); g.fill(); }
 function pfBand(x0,y0,x1,y1,w,col){ const dx=x1-x0,dy=y1-y0,L=pfHy(dx,dy)||1,px=-dy/L*w/2,py=dx/L*w/2; g.fillStyle=col; g.beginPath(); g.moveTo(x0+px,y0+py); g.lineTo(x1+px,y1+py); g.lineTo(x1-px,y1-py); g.lineTo(x0-px,y0-py); g.closePath(); g.fill(); }
-/* 지그재그 띠(번개 · 균열) */
-function pfZig(x0,y0,x1,y1,w,amp,n,seed,col){ const dx=x1-x0,dy=y1-y0,L=pfHy(dx,dy)||1,px=-dy/L,py=dx/L,P=[]; for(let i=0;i<=n;i++){ const u=i/n,o=i&&i<n?(hsh(i+seed)-.5)*2*amp:0; P.push([x0+dx*u+px*o,y0+dy*u+py*o,w*(1-u*.6)/2]); }
-  g.fillStyle=col; g.beginPath(); for(const p of P) g.lineTo(p[0]+px*p[2],p[1]+py*p[2]); for(let i=P.length-1;i>=0;i--){ const p=P[i]; g.lineTo(p[0]-px*p[2],p[1]-py*p[2]); } g.closePath(); g.fill(); }
 /* 큰 베기: 색 초승달이 뒤따르고 흰 초승달이 앞선다. 휘두른 뒤에는 꼬리부터 깎여 나간다 */
 function pfSlash(x,y,r,a0,a1,q,c1,th,seed){ const sp=a1-a0,head=a0+sp*pfCl(q*3.2,0,1),tail=a0+sp*pfCl((q-.3)/.7,0,1),k=1-q*.45,dk=pfSh(c1,.5),lag=sp*.2;
   pfCres(x,y,r*1.16,tail-lag*1.7,head-lag*.9,th*k*1.05,dk); pfCres(x,y,r*1.1,tail-lag*1.1,head-lag*.45,th*k*1.15,c1); pfCres(x,y,r,tail,head,th*k,PFW);
@@ -38,8 +35,6 @@ function pfBoom(x,y,r,q,c1,seed,blades){ const rr=r*ease(pfCl(q*2.4,0,1)),hole=r
   pfStar(x,y,rr*1.3,Math.max(hole,rr*.9),9,seed+.4,dk,seed+2,hole); pfStar(x,y,rr*1.2,Math.max(hole,rr*.86),9,seed,c1,seed,hole); pfStar(x,y,rr*1.04,Math.max(hole*1.04,rr*.84),9,seed+.17,PFW,seed+5,Math.min(rr*.83,hole*1.04));
   if(blades&&q<.5){ const n=blades,rot=seed+q*2.2; for(let i=0;i<n;i++){ const b=rot+i*PFT/n; pfCres(x,y,rr*.86,b,b+PFT/n*.8,rr*.3*(1-q*1.6),i&1?dk:c1); } pfRing(x,y,rr*.2*(1-q*2),0,dk); }
   pfBits(x,y,r*.7,r*1.35,9,q,seed,c1); }
-function pfPoly(P,col){ g.fillStyle=col; g.beginPath(); for(const q of P) g.lineTo(q[0],q[1]); g.closePath(); g.fill(); }
-function pfRingT(x,y,r,th,c1){ pfRing(x,y,r+th*.35,Math.max(0,r-th*.85),c1); pfRing(x,y,r,Math.max(0,r-th*.5),PFW); }
 
 /* ── 부채꼴 ── (A: 빛 계산 도트. 모양 · 면의 방향 · 재질을 칸마다 정하고 명암은 pxlit.js가 셈한다.
    한 이펙트는 6장(pfaFr)으로 끊어 움직이고, 장마다 한 번 굽혀 둔다(열쇠 = 모양 · 반지름 · 폭 · 방향 32칸 · 휘두른 쪽 · 장 · 색).
@@ -446,9 +441,6 @@ function pxFxZone(z,E){ g.globalAlpha=1; const Rz=Math.round(z.r*.94*PXU),per=PF
     return {m:Math.abs(T[2])>.7?1:rel>per*.42&&T[2]<0?2:0,nx:T[0],ny:T[1]}; },pfbM(E[0],c2)),z.x,z.y,Rz-2); }
 
 /* ── r5: 남은 투사체(사냥개 · 로봇 · 뿌리 · 사슬) · 벽 · 시전 문양의 도트 그림 ── */
-/* 글자로 찍은 작은 도트 표: 한 글자 = 한 점. 가운데를 (x,y)에 둔다. fl이면 좌우를 뒤집는다 */
-function pfSpr(x,y,rows,pal,fl,big){ const u=(big||1)/PXU,H=rows.length,W=Math.max(...rows.map(r=>r.length)),ox=Math.round((x-W*u/2)*PXU)/PXU,oy=Math.round((y-H*u/2)*PXU)/PXU;
-  for(let j=0;j<H;j++){ const r=rows[j]; for(let i=0;i<r.length;i++){ const col=pal[r[i]]; if(!col) continue; g.fillStyle=col; g.fillRect(ox+(fl?W-1-i:i)*u,oy+j*u,u,u); } } }
 const PF_DOG=[[
  '..........oo.oo..',
  '.........owwowwo.',
@@ -513,7 +505,6 @@ function pxFxWall(w){ const sn=v=>Math.round(v*PXU)/PXU,x0=sn(w.x0),y0=sn(w.y0),
     const mn=Math.min(dl-1,dr,dt-1,db); if(mn<1) return {m:0,nx:mn===dl-1?-.7:mn===dr?.7:0,ny:mn===dt-1?-.7:mn===db?.7:0,s:hot?1:-1};
     return {m:0,nx:(hsh(ci*7+r*13)-.5)*.35,ny:(hsh(ci*11+r*3)-.5)*.35,s:hot?1:-1}; },[pfcR(base,5),pfcR(pfSh(base,.55),3)]),(x0+x1)/2,(y0+y1)/2); }
 /* 시전 문양: 바닥에 눕힌(세로를 눌러 그린) 끊긴 도넛 고리 두 겹과 네 갈래 별. 15도씩 끊어 돌며, 흐려지지 않고 토막이 하나씩 빠져 사라진다 */
-function pfSeg(ro,ri,a0,a1,col){ g.fillStyle=col; g.beginPath(); g.arc(0,0,ro,a0,a1); g.arc(0,0,ri,a1,a0,true); g.closePath(); g.fill(); }
 function pxFxSigil(r,q){ const x=r.e.x,y=r.e.y+.15,Rq=Math.round((r.ult?2.3:1.5)*(.6+.4*Math.min(1,q*3))*PXU/2)*2,o1=1-pfCl((q-.5)/.3,0,1),o2=1-pfCl((q-.68)/.3,0,1),n=r.ult?8:6,cnt=r.ult?16:12,SQ=.46,
     b=((Math.floor(now*2.2/(PFT/24))%24)+24)%24,oo=(b%2)*PFT/24,oi=-(b%4)*PFT/24,m1=Math.ceil(cnt*o1),m2=Math.ceil(n*o2),W=Rq*2+10,H=Math.ceil((Rq+6)*SQ)*2+6,sz=Math.round((.16*o2+.05)*PXU)+2,c2=k2(r);
   if(m1<=0&&m2<=0) return;

@@ -22,8 +22,6 @@ function jwFixBag(B){ if(!B) return jwNew(); const s=B.jw&&typeof B.jw==='object
   const t=s.tr; o.tr=t&&typeof t==='object'&&JW.has(t.by)&&hasK(JW.TR,t.k)?{by:t.by,k:t.k}:null; o.hex=JW.F.includes(s.hex)?s.hex:''; o.w=N(s.w,0,9999); const ev=s.ev&&typeof s.ev==='object'?s.ev:{}; for(const k of ['rest','path','dup','chat']) if(ev[k]) o.ev[k]=1;
   B.jw=o; return o; }
 const jwOf=()=>jwFixBag(TW);
-/* 알림 한 줄: 원문 꼴(작은따옴표 한 줄 · …합니다체) */
-const jwLine=(b,what)=>"'"+b.f+', '+b.t+josa(b.t,'이/가')+' '+what+".'";
 const jwTrialText=k=>JW.trText(k);
 /* 시련을 넘었는가(X = 끝났을 때의 셈 · S = 싸움 동안 센 것 · e = 그 사람) */
 function jwTrOk(k,X,S,e){ const T=JW.N.t; switch(k){ case 'fast': return X.time<=T.trialFast; case 'safe': return X.r0-X.minR<=T.trialSafe; case 'blood': return X.minR<=.3; case 'duel': return X.cast<=3; case 'lion': return X.basic>=20; case 'myth': return S.ultN>0; case 'origin': return !!S.half; case 'leap': return X.jump>=8;
