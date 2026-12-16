@@ -20,7 +20,7 @@
         ${card('yuhui','cards','유희','카드 결투 · 덱 편집 · 친구 결투','',{})}
         ${(()=>{ const n=UI.narak?UI.narak.info():{best:0,floor:0}; return card('abyss','skull','떨어지는 나락',n.floor?'이어서 '+n.floor+'층':'가장 깊이 '+n.best+'층','유물과 석판으로 가방을 꾸려 일곱 구역 35층을 내려간다',{off:role!=='solo'}); })()}
         ${(()=>{ const n=UI.tomb?UI.tomb.info():{best:0,floor:0}; return card('tomb','tomb','전사의 무덤',n.floor?'이어서 '+n.floor+'층':n.best?'최고 '+n.best+'층':'새 모험','글을 읽고 선택한다 · 어빌리티 판정과 턴제 전투로 무덤 10층을 내려간다',{off:role!=='solo',cls:n.best||n.floor?'':'ae-new'}); })()}
-        ${(()=>{ const n=UI.jy?UI.jy.info():{clear:0,best:0}; return card('janyeol','flame','잔열','맛보기 · 4장 요르',n.clear?'클리어 '+n.clear+'회 · 최고 '+Math.floor(n.best/60)+':'+String(n.best%60).padStart(2,'0'):'울란이 되어 꺼져 가는 잔불로 절망의 실을 태운다 · 옆에서 보는 이야기 전투',{off:role!=='solo',cls:n.clear?'':'ae-new'}); })()}
+        ${(()=>{ const n=UI.jy?UI.jy.info():{clear:0,best:0}; if(!n.ok) return card('janyeol','flame','잔열','잠김','코드를 넣은 사람만 플레이할 수 있다 · 만드는 중'); return card('janyeol','flame','잔열','맛보기 · 4장 요르',n.clear?'클리어 '+n.clear+'회 · 최고 '+Math.floor(n.best/60)+':'+String(n.best%60).padStart(2,'0'):'울란이 되어 꺼져 가는 잔불로 절망의 실을 태운다 · 옆에서 보는 이야기 전투',{off:role!=='solo',cls:n.clear?'':'ae-new'}); })()}
       </div>`;
     if(el.__h!==String(html)){ el.__h=String(html); el.innerHTML=html; } };
 

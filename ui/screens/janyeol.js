@@ -19,8 +19,11 @@
 
   /* ── 저장 ── */
   const load=()=>{ let o=null; try{ o=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){} const n=(v,mx)=>Number.isFinite(v)&&v>=0?Math.min(mx,Math.floor(v)):0;
-    if(!o||typeof o!=='object'||Array.isArray(o)) o={}; return {v:1,seen:o.seen?1:0,clear:n(o.clear,1e6),best:n(o.best,36e4),tries:n(o.tries,1e7)}; };
+    if(!o||typeof o!=='object'||Array.isArray(o)) o={}; return {v:1,ok:o.ok?1:0,seen:o.seen?1:0,clear:n(o.clear,1e6),best:n(o.best,36e4),tries:n(o.tries,1e7)}; };
   let M=load();
+  /* 잠금: 아직 만드는 중인 모드라 코드를 넣은 사람만 한다. 원문은 두지 않고 암호값(보상 코드와 같은 codeKey)만 둔다 */
+  const LOCKH='de201852300224f8b94353fb', unlocked=()=>!!M.ok;
+  const tryKey=v=>{ try{ if(typeof codeKey==='function'&&codeKey(v)===LOCKH){ M.ok=1; save(); return true; } }catch(e){} return false; };
   const save=()=>{ if(typeof PFLOCK!=='undefined'&&PFLOCK) return; try{ localStorage.setItem(KEY,JSON.stringify(M)); }catch(e){} };
 
   /* ── 도트 그림(UI.jySpr) · 없으면 네모 ── */
@@ -269,7 +272,8 @@
     let L=T('win').slice(); if(!G.u.arm){ const a=T('win_arm'); if(a.length){ let j=-1; L.forEach((l,i)=>{ if(l&&l.t) j=i; }); if(j>=0) L[j]=a[0]; } }
     play(L,{then:()=>play(T('next'),{stopAt:'card',then:rest=>{ mode='end'; card('end',rest); }})}); };
   const card=(k,rest)=>{ const el=$('jy-card'); V().classList.remove('cine'); let html='';
-    if(k==='title'){ const tl=T('title')[0]; html=h`<div class="jy-tc"><small>맛보기 · 4장 요르</small><h1>잔열</h1>${tl?h`<p class="jy-tag">${tl.t}</p>`:''}
+    if(k==='lock'){ html=h`<div class="jy-tc sm"><small>${'잠김'}</small><h2>잔열</h2><p>${'아직 만드는 중인 모드다. 코드를 넣어야 플레이할 수 있다'}</p><input id="jy-code" class="jy-code" type="text" maxlength="40" autocomplete="off" placeholder="코드" aria-label="코드"><p class="jy-err" id="jy-err" hidden>${'코드가 맞지 않는다'}</p><div class="jy-btns"><button type="button" class="go" data-jy="unlock" data-main="1">확인</button><button type="button" class="ghost" data-jy="close">닫기</button></div></div>`; }
+    else if(k==='title'){ const tl=T('title')[0]; html=h`<div class="jy-tc"><small>맛보기 · 4장 요르</small><h1>잔열</h1>${tl?h`<p class="jy-tag">${tl.t}</p>`:''}
         <div class="jy-btns"><button type="button" class="go" data-jy="start" data-main="1">${M.seen?'이야기부터 다시':'시작하기'}</button>${M.seen?h`<button type="button" class="ghost" data-jy="fight">바로 전투</button>`:''}<button type="button" class="ghost" data-jy="close">닫기</button></div>
         <ul class="jy-how"><li><b>잔열</b>때리거나 맞아서는 오르지 않는다. 요르가 화살을 챙길 때 다가가 말을 건다</li><li><b>약점 태우기</b>이벨이 부른 자리를 달아오른 검으로 벤다</li><li><b>단절</b>실 화살은 구르기로만 피한다. 맞으면 몸이 끊긴다</li></ul>
         <p class="jy-keys">이동 ←→ · A D / 공격 J · Z / 구르기 K · X · Space / 말하기 E / 일시정지 Esc · P</p>
@@ -296,7 +300,7 @@
   /* ── 조작 ── */
   const ours=()=>{ const v=V(); if(!v||v.hidden) return false; try{ const t=UI.reg&&UI.reg.top?UI.reg.top():''; if(t&&t!=='jyv') return false; }catch(e){} return true; };
   const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
-  document.addEventListener('keydown',e=>{ if(!ours()||e.ctrlKey||e.metaKey||e.altKey) return; const c=e.code,a=document.activeElement,tg=a&&a.tagName; if(tg==='INPUT'||tg==='TEXTAREA') return;
+  document.addEventListener('keydown',e=>{ if(!ours()||e.ctrlKey||e.metaKey||e.altKey) return; const c=e.code,a=document.activeElement,tg=a&&a.tagName; if(a&&a.id==='jy-code'&&(c==='Enter'||c==='NumpadEnter')){ e.preventDefault(); const b=document.querySelector('#jy-card [data-jy="unlock"]'); if(b) b.click(); return; } if(tg==='INPUT'||tg==='TEXTAREA') return;
     if(mode==='fight'&&!paused){ if(KM[c]){ keys[KM[c]]=1; e.preventDefault(); return; } if(e.repeat) return;
       if(c==='KeyJ'||c==='KeyZ'){ inp.atk=1; e.preventDefault(); } else if(c==='KeyK'||c==='KeyX'||c==='Space'){ inp.roll=1; e.preventDefault(); } else if(c==='KeyE'){ inp.talk=1; e.preventDefault(); } else if(c==='KeyP'){ pause(true); e.preventDefault(); } return; }
     if(e.repeat) return;
@@ -320,6 +324,8 @@
   document.addEventListener('click',e=>{ const t=e.target&&e.target.closest?e.target.closest('#jyv [data-jy]'):null;
     if(!t){ if(mode==='cut'&&e.target&&e.target.closest&&e.target.closest('#jy-stage')&&!e.target.closest('button')) adv(); return; }
     const A=t.dataset.jy; try{
+      if(A==='unlock'){ const i=$('jy-code'); if(i&&tryKey(i.value)){ i.value=''; card('title'); } else { const e=$('jy-err'); if(e) e.hidden=false; } return; }
+      if(!unlocked()&&A!=='close') return;
       if(A==='start') story(); else if(A==='fight'){ $('jy-card').hidden=true; toFight(1); } else if(A==='close') close();
       else if(A==='retry'){ $('jy-card').hidden=true; begin(1); } else if(A==='resume') pause(false); else if(A==='pause') pause(true);
       else if(A==='skip') skip(); else if(A==='say') pick(+t.dataset.i); else if(A==='talk'){ if(mode==='fight') inp.talk=1; } }catch(x){ later(x); } });
@@ -328,12 +334,12 @@
   /* ── 열기 · 닫기 ── */
   const open=()=>{ const v=V(); if(!v) return; M=load(); v.hidden=false; cv=$('jy-cv'); cx=cv.getContext('2d'); if(!buf){ buf=document.createElement('canvas'); buf.width=VW; buf.height=VH; bx=buf.getContext('2d'); }
     v.classList.toggle('touch',!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)); G=null; mode='title'; paused=false; CS=null; FX=[]; stars=[]; V().classList.remove('fight','cine'); BEAT.cave(); cut.thr=1; cut.prayer=1; camX=camT;
-    ['jy-hud','jy-sub','jy-cho','jy-line','jy-bub','jy-think','jy-tp','jy-skip','jy-hint'].forEach(id=>{ $(id).hidden=true; }); size(); card('title'); music('jycave'); last=0; if(!raf) raf=requestAnimationFrame(loop); };
+    ['jy-hud','jy-sub','jy-cho','jy-line','jy-bub','jy-think','jy-tp','jy-skip','jy-hint'].forEach(id=>{ $(id).hidden=true; }); size(); if(!unlocked()){ card('lock'); setTimeout(()=>{ const i=$('jy-code'); if(i) try{ i.focus({preventScroll:true}); }catch(e){} },60); } else card('title'); music('jycave'); last=0; if(!raf) raf=requestAnimationFrame(loop); };
   const close=()=>{ const v=V(); if(!v||v.hidden) return; v.hidden=true; if(raf) cancelAnimationFrame(raf); raf=0; G=null; CS=null; mode='title';
     try{ if(typeof bgmBack==='function') bgmBack(['jycave','jyfight']); }catch(e){} if(UI.emit) UI.emit('tower'); };
   UI.jy={ open, close, isOpen:()=>!V().hidden,
     back:()=>{ if(mode==='fight'){ pause(); return; } if(mode==='cut'&&CS&&!$('jy-skip').hidden){ skip(); return; } if(mode==='cho') return; close(); },
-    info:()=>({clear:M.clear,best:M.best,seen:M.seen}),
+    info:()=>({clear:M.clear,best:M.best,seen:M.seen,ok:M.ok}),
     /* 점검용(tools): 지금 상태 */
     peek:()=>({mode,paused,G:G?{t:G.t,heat:G.heat,stage:G.stage,burn:G.burn,sev:G.u.sev,knot:G.knot,talkOk:G.talkOk,done:G.done,win:G.win,ux:G.u.x,yx:G.y.x,yst:G.y.st,arrows:G.arrows.map(a=>[a.x,a.d,a.passed])}:null,line:CS?CS.i:-1}) };
 })();

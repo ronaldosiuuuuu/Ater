@@ -115,3 +115,8 @@ body.rm .jy-tp{animation:none}
 }
 #jyv .jy-skip,#jyv .jy-btns button,#jyv .jy-cho button,#jyv .jy-pad button,#jyv .jy-tp{width:auto}
 #jyv .jy-skip{padding:6px 14px;font-size:13px}
+
+/* 잠금 카드: 코드 칸 */
+#jyv .jy-code{display:block;width:min(260px,80%);margin:14px auto 6px;padding:10px 12px;min-height:44px;background:#0a0710;border:2px solid #3a3048;color:var(--ink-1);font:inherit;font-size:16px;text-align:center}
+#jyv .jy-code:focus{outline:none;border-color:var(--ember)}
+#jyv .jy-err{color:#ff8a8a;font-size:13px;margin:4px 0 0}
