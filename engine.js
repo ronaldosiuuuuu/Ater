@@ -219,7 +219,9 @@ const SFX={
  jyHeat:(a,m)=>{ nz(.55,{v:.09,f:500*m,to:2600,q:.6}); vox(110*m,.6,{w:'sawtooth',v:.04,to:220,lp:900}); vox(440*m,.5,{v:.02,dl:.2,rv:.3}); },
  jyDesp:(a,m)=>{ vox(58*m,1,{w:'sine',v:.08,to:44,rv:.5}); vox(466*m,.9,{v:.018,det:30,rv:.5,dl:.1}); },
  jyShatter:(a,m)=>{ [2093,2637,3136,4186].forEach((f,i)=>vox(f*m,.9,{v:.03,dl:i*.035,rv:.5,fm:[3.01,.3]})); nz(.35,{v:.09,f:6500,q:.7}); },
- jyEmber:(a,m)=>{ vox(1568*m,.6,{v:.018,rv:.6}); vox(2349*m,.5,{v:.012,dl:.12,rv:.6}); }
+ jyEmber:(a,m)=>{ vox(1568*m,.6,{v:.018,rv:.6}); vox(2349*m,.5,{v:.012,dl:.12,rv:.6}); },
+ jyReload:(a,m)=>{ vox(392*m,.3,{w:'triangle',v:.035,rv:.35}); vox(523*m,.35,{v:.025,dl:.12,rv:.35}); },
+ jyResist:(a,m)=>{ vox(147*m,.5,{w:'sawtooth',v:.035,to:220,lp:1100}); vox(587*m,.4,{v:.02,dl:.1,rv:.4}); }
 };
 function sfx(k,a){ if(benching||(typeof BOOTQ!=='undefined'&&BOOTQ.auto)) return; const t=performance.now(); if(lastS[k]&&t-lastS[k]<55) return; if((k==='toast'||k==='open'||k==='close')&&t-sndLast<150) return; lastS[k]=t; if(k!=='ui'&&k!=='tab') sndLast=t;
   const f=SFX[k]; if(!f||!AC||muted) return; try{ f(a,sndVar(k)); }catch(x){} }
@@ -305,6 +307,9 @@ const BGM_MENU=['journey','dawn'];
 function bgmScene(id,fight){ if(benching||(typeof BOOTQ!=='undefined'&&BOOTQ.auto)||!TRK[id]||bgmOff||muted||running) return; if(fight?OPT.bgf===0:!bgm) return; bgmPlay(id); }
 function bgmBack(ids){ if(!bgm||running||BGM_MENU.includes(bgmCur)||(ids&&!ids.includes(bgmCur))) return; bgmStop(); bgmStart(); }
 function buzz(ms){ if(!OPT.vib||benching) return; try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(x){} }
+/* 잔열(ui/screens/janyeol.js): 음악을 잠깐 줄였다가(lv 0~1 · sec초) 되돌린다 · 게임패드 진동(세게 s · 약하게 w · ms). 난수를 쓰지 않는다 */
+function bgmDuck(lv,sec){ if(!AC||!SB||!SB.mu) return; try{ const g=SB.mu.gain,t=AC.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value,t); g.setTargetAtTime(Math.max(0.0001,+lv||0),t,.06); g.setTargetAtTime(1,t+Math.max(.1,+sec||1),.3); }catch(x){} }
+function rumble(s,w,ms){ if(benching) return; try{ const L=navigator.getGamepads?navigator.getGamepads():[]; for(const g of L){ const v=g&&g.connected&&g.vibrationActuator; if(v&&v.playEffect){ v.playEffect('dual-rumble',{duration:ms|0,strongMagnitude:Math.min(1,s||0),weakMagnitude:Math.min(1,w||0)}).catch(()=>{}); break; } } }catch(x){} }
 function burst(x,y,n,col,spd){ if(parts.length>(noGlow()?140:420)) return; if(noGlow()) n=Math.ceil(n/2); for(let i=0;i<n;i++){ const a=Math.random()*6.283,v=(spd||4)*(.3+Math.random()); parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t0:now,life:.35+Math.random()*.3,col}); } }
 /* ───── 상태·피해 ───── */
 const SNAME={stun:'기절',silence:'침묵',slow:'둔화',root:'속박',grab:'붙잡힘',gap:'빈틈',focus:'정신집중',nojump:'점프 불가',stealth:'은신',blind:'실명',glow:'발광',spot:'포착',sick:'병세',scorch:'멸화',freeze:'빙결',weak:'쇠약',vuln:'받는 피해↑',dealdown:'주는 피해↓',invuln:'강림',face:'대면',pmark:'표적',disarm:'무장 해제',spirit:'정령',rebel:'불령',hades:'명부',wound:'상처',noheal:'치유불가',pyre:'화형',nonormal:'일반 스킬 제한',ember:'화흔',paradox:'역설'};

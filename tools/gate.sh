@@ -36,6 +36,7 @@ if [ $FULL -eq 1 ]; then
   run "전투"               python3 tools/fight_check.py --quick
   run "등반"               python3 tools/tower_check.py --quick
   run "꼭 있어야 하는 노드" python3 tools/ui_contract_scan.py --quick --check
+  run "잔열 화면 크기"     python3 tools/janyeol_shots.py --quick
 fi
 bad=0; for c in "${codes[@]}"; do [ "$c" -ne 0 ] && bad=$((bad+1)); done
 echo "────────"; echo "관문 ${#codes[@]}개 가운데 실패 $bad개 (기록: $LOG)"

@@ -1,27 +1,46 @@
 /* 잔열의 셈(JY · 맛보기 판): 옆에서 보는 1대1 이야기 전투 하나 — 4장 · 굴 · 요르. 화면은 그리지 않는다(화면은 ui/screens/janyeol.js).
    대본(JY.TXT 대사 · JY.CHO 말하기 선택지)은 game/janyeol-data.js가 채운다. 없으면 아래의 짧은 대신 글(TXT0 · CHO0)을 쓴다.
    난수는 판의 씨앗(G.rs)으로 돈다: 대전 셈 난수(Math.random)를 건드리지 않는다. node로도 읽힌다(tools/janyeol_check.js).
-   걸음: JY.step(G, 1/60, 입력)을 1초에 60번 부른다. 입력 = {mx:-1~1 이동, atk 공격, roll 구르기, talk 말하기}(atk · roll · talk는 누른 그 걸음만 참).
+   걸음: JY.step(G, 1/60, 입력)을 1초에 60번 부른다.
+     입력 = {l,r 누르고 있음 · atkP,rollP,talkP 이 걸음에 누름}. 옛 꼴 {mx, atk, roll, talk}(atk · roll · talk = 누른 그 걸음)도 받는다.
+     누른 것은 8걸음 동안 쌓아 두었다가(N.inp.buf) 움직일 수 있게 되는 첫 걸음에 쓴다. 공격의 후딜(판정이 끝난 뒤)은 구르기로 끊을 수 있다.
+     말하기는 틈이 닫힌 뒤 9걸음 동안도 받는다(N.inp.talkGrace).
    장치 셋
    1. 잔열(heat): 때리거나 맞아서는 차지 않는다. 요르가 화살을 다시 챙기는 틈(reload)에 가까이 붙으면 「말하기」가 열리고(G.talkOk), 고른 말의 heat만큼 찬다.
-      절망이 조금씩 식히고(drain), 가끔 「무의미하다」 같은 생각이 끼어들어 한 번에 깎는다(desp). 단계는 N.heat.st(맛보기는 N.heat.cap까지 = 2단계 「날 절반」).
+      말한 뒤 N.heat.hold초는 식지 않는다. 절망이 조금씩 식히고(drain), 가끔 「무의미하다」 같은 생각이 끼어들어 한 번에 깎는다(desp).
+      생각이 뜬 뒤 N.desp.resist초 안에 말하기를 누르면 밀어낸다(깎인 것의 절반을 돌려받고 처지지 않는다).
+      단계는 N.heat.st(맛보기는 N.heat.cap까지 = 2단계 「날 절반」). 내려갈 때는 경계보다 N.heat.hys만큼 더 식어야 내려간다.
+      막대용 예상: G.hb = {p: 3초 뒤 잔열, cool: 지금 단계가 식기까지 초, next: 다음 단계 문턱, hold: 남은 유예}.
    2. 약점 태우기(burn): 첫 화살 묶음이 끝나면 이벨이 매듭 자리를 부른다(G.knot). 그 뒤 잔열 1단계 이상으로 휘두른 공격이 닿을 때만 태운다. 다 태우면 이긴다.
-   3. 단절(sev): 실 화살은 막거나 벨 수 없고 구르기로만 피한다. 맞으면 체력 대신 몸이 끊긴다: 왼팔(공격이 느려지고 짧아진다) → 왼쪽 귀(경고음이 오른쪽에서만) → 쓰러짐(다시) */
+      다시 할 때 매듭을 절반 넘게 태웠었으면(opts.burn0) 절반부터 시작한다.
+   3. 단절(sev): 실 화살은 막거나 벨 수 없고 구르기로만 피한다. 맞으면 체력 대신 몸이 끊긴다: 왼팔(공격이 느려지고 짧아진다) → 왼쪽 귀(경고음이 오른쪽에서만) → 쓰러짐(다시)
+   화살 쏘는 법(패턴)은 말한 횟수(G.round)마다 하나씩 늘어난다: 0 겨누기 → 1 뜸 들이기(feint) → 2 두 발(dbl) → 3 뒤로 뛰며 쏘기(jump · 뛰어넘을 때도 쏜다).
+   시위 길이는 판마다 G.y.T(뜸 들이기면 더 길다). N.yor.draw1은 옛 화면을 위해 draw와 같은 값으로 남긴다(귀를 잃어도 예고 길이는 같다 · 귀 벌칙은 정보만).
+   새 패턴이 열리면 다음 시위에서 꼭 그것을 쓰고 대사 roundN을 띄운다(사건 line · round).
+   사건 G.ev: 칸마다 배열 [이름, 값…]이고, 같은 것을 이름 있는 칸으로도 단다(e.k · e.x …). 옛 화면은 e[0] · e[1]로, 새 화면은 e.k로 읽는다.
+   도움(opts.assist): {speed 0.7~1 요르와 화살 빠르기 · tele 1~1.5 시위 길이 · talk 1~1.6 말하기 틈 · earVis 귀를 잃어도 예고 표시 · noDown 쓰러지지 않음 · desp 0.3~1 절망 세기}.
+     JY.N은 건드리지 않고 판 안의 사본(G.n)만 바꾼다.
+   리플레이: 걸음마다 입력을 6비트 하나로 적는다(G.rec · JY.mask). 비트 0 l · 1 r · 2 공격 · 3 구르기 · 4 말하기, 32 + i = 말하기 선택 i.
+     JY.record(G) → {v:1, seed, o, inputs, hash} · JY.replay(rec) → {G, hash, ok} · JY.recEncode / JY.recDecode.
+   다음 보스는 JY.BOSS에 한 칸(ai · 말하기 차례 · 매듭 자리 · 패턴)을 더한다. */
 var JY=(typeof JY!=='undefined'&&JY)?JY:{};
 (J=>{ 'use strict';
   const N={hz:60, W:400, view:320, floor:152, tmax:900,
-    u:{x0:96, spd:80, w:9, roll:{t:.42,inv:[.03,.38],d:76,cd:.18}, atk:{t:.46,hit:[.16,.3],reach:44}, atk1:{t:.62,hit:[.24,.4],reach:38}, stun:.7, inv:1.7},
-    yor:{x0:300, far:[118,168], near:64, spd:46, idle:[.55,.95], draw:.85, draw1:.7, shoot:.28, volley:[2,3,3], reload:2.3, talkExt:1.0, gap:18,
-         back:{d:58,t:.36,cd:2.2}, vault:{d:96,t:.62,cd:4.5}, flinch:.2},
+    u:{x0:96, spd:80, w:9, roll:{t:.42,inv:[.03,.38],d:76,cd:.18}, atk:{t:.46,hit:[.16,.3],reach:44,lunge:5}, atk1:{t:.62,hit:[.24,.4],reach:38,lunge:4}, stun:.7, inv:1.7},
+    inp:{buf:8, talkGrace:9},
+    yor:{x0:300, far:[110,150], near:64, spd:46, idle:[.55,.95], draw:.85, draw1:.85, shoot:.28, volley:[2,3,3], reload:2.3, talkExt:1.0, gap:18,
+         back:{d:58,t:.36,cd:2.2,open:.1}, vault:{d:96,t:.62,cd:3,shot:.85,p:.6,min:50}, flinch:.2,
+         keep:48, cue:16/60, feint:[.3,.5], dbl:8/60, jump:{d:52,h:20},
+         pats:[['aim'],['aim','feint'],['aim','feint','dbl'],['aim','feint','dbl','jump']]},
     arrow:{v:255, h:22, hb:8},
-    heat:{st:[0,30,62,90,100], names:['미지근함','검 끝 한 뼘','날 절반','손잡이까지','진짜 불꽃'], cap:89, drain:1.3, start:6},
-    desp:{gap:[8,13], drop:8, droop:1.4},
-    talk:{range:70, rounds:['yor1','yor2','yor3']},
+    heat:{st:[0,30,62,90,100], names:['미지근함','검 끝 한 뼘','날 절반','손잡이까지','진짜 불꽃'], cap:89, drain:.9, start:6, hold:3, hys:4},
+    desp:{gap:[10,15], drop:6, droop:1.4, resist:.6, keep:.5},
+    talk:{range:70, rounds:['yor1','yor2','yor3'], rep:.5},
     burn:{max:100, per:[0,6,9,15,20], half:50, knotT:12},
     sev:['arm','ear','down']};
   /* 대본이 아직 없을 때의 대신 글(맛보기를 끝까지 할 수 있을 만큼만) */
   const TXT0={title:[{s:'',t:'꺼져 가는 불씨 하나로 절망을 그을린다.'}],
-    intro:[{cut:'cave'},{s:'',t:'횃불 수십 개가 꽂힌 굴 한가운데가 이상하게 어두웠다.'},{s:'',t:'이십 년 전의 용병단이 그날 그대로 서 있었다.'},{cut:'prayer'},{s:'',t:'쓰러진 사제의 입에서 기도가 흘러나왔다.'},{cut:'threads'},{s:'',t:'균열에서 검은 실이 뻗어 단원들에게 감겼다.'},{s:'울란*',t:'닿으면 끊긴다.'},{cut:'escape'},{s:'',t:'검이 부러졌다. 우리는 갱도로 물러났다.'},{cut:'plea'},{s:'이벨',t:'아빠의 마지막을.. 저런 식으로 마무리하게 두지만 말아 줘.'},{cut:'take_sword'},{s:'울란',t:'그거, 이리 줘.'},{cut:'ember'},{s:'울란*',t:'타올라라.'},{s:'',t:'불은 붙지 않았다. 검 끝에 잔불만 겨우 돌았다.'}],
+    intro:[{cut:'cave'},{s:'',t:'횃불 수십 개가 꽂힌 굴 한가운데가 이상하게 어두웠다.'},{s:'',t:'이십 년 전의 용병단이 그날 그대로 서 있었다.'},{cut:'prayer'},{s:'',t:'쓰러진 노인의 입에서 기도가 흘러나왔다.'},{cut:'threads'},{s:'',t:'균열에서 검은 실이 뻗어 단원들에게 감겼다.'},{s:'울란*',t:'닿으면 끊긴다.'},{cut:'escape'},{s:'',t:'검이 부러졌다. 우리는 갱도로 물러났다.'},{cut:'plea'},{s:'이벨',t:'아빠의 마지막을.. 저런 식으로 마무리하게 두지만 말아 줘.'},{cut:'take_sword'},{s:'울란',t:'그거, 이리 줘.'},{cut:'ember'},{s:'울란*',t:'타올라라.'},{s:'',t:'불은 붙지 않았다. 검 끝에 잔불만 겨우 돌았다.'}],
     fight_start:[{s:'단장',t:'고작 그 잔불이 무엇을 막겠다는 것이냐.'},{s:'울란*',t:'요르. 활부터 내려놔.'}],
     ibel_call:[{s:'이벨',t:'사람마다 검은 실이 묶인 데가 있어!'},{s:'이벨',t:'베지 말고 태워! 요르 아저씨는 오른쪽 손목!'}],
     despair:[{s:'울란*',t:'무의미하다.'},{s:'울란*',t:'어차피 또 등을 돌릴 거잖아.'},{s:'울란*',t:'늦었다. 이십 년이나.'}],
@@ -41,89 +60,186 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
   const rnd=G=>{ let t=(G.rs=(G.rs+0x6D2B79F5)>>>0); t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; };
   const rr=(G,a)=>a[0]+(a[1]-a[0])*rnd(G);
   const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+  const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
   const stageOf=h=>{ const S=N.heat.st; let s=0; for(let i=1;i<S.length;i++) if(h>=S[i]) s=i; return Math.min(s,S.length-2); };
+  /* 단계(내려갈 때만 hys만큼 늦게) */
+  const stageH=(h,cur)=>{ let s=stageOf(h); if(s<cur&&h>=N.heat.st[cur]-N.heat.hys) s=cur; return s; };
 
-  const newFight=(seed,o)=>{ o=o||{}; const G={v:1,seed:seed>>>0,rs:(seed>>>0)^0x9e3779b9,t:0,done:0,win:0,down:0,ev:[],
-      u:{x:N.u.x0,face:1,st:'idle',sT:0,hitOn:0,rollCd:0,inv:0,arm:1,ear:1,sev:0,droop:0,rd:1},
-      y:{x:N.yor.x0,face:-1,st:'idle',sT:.9,left:0,vol:0,backCd:1.2,vaultCd:2,fl:0,hop:0,from:0,to:0},
-      arrows:[],cracks:[],heat:N.heat.start,stage:0,burn:0,knot:0,half:0,round:0,talkOk:0,cho:null,despT:0,hits:0,swings:0,burns:0,talks:0,dodges:0,retry:o.retry|0};
-    G.despT=rr(G,N.desp.gap); G.stage=stageOf(G.heat); return G; };
+  /* 사건: 배열 + 이름 있는 칸 */
+  const ev=(G,k,a,o)=>{ const e=[k].concat(a||[]); e.k=k; if(o) for(const q in o) e[q]=o[q]; G.ev.push(e); return e; };
+  const line=(G,key,i)=>ev(G,'line',[key,i|0],{key,i:i|0});
 
-  const ev=(G,...a)=>{ G.ev.push(a); };
-  const sever=G=>{ const u=G.u,p=N.sev[Math.min(u.sev,N.sev.length-1)]; u.sev++;
-    if(p==='arm') u.arm=0; else if(p==='ear') u.ear=0;
-    ev(G,'sever',p,u.x);
+  /* 도움: 판 안의 수치 사본(G.n)만 바꾼다 */
+  const ASSIST={speed:[.7,1], tele:[1,1.5], talk:[1,1.6], desp:[.3,1]};
+  const normAssist=a=>{ if(!a||typeof a!=='object') return null; const o={}; let any=0;
+    for(const k in ASSIST){ const v=+a[k]; if(Number.isFinite(v)&&v!==1){ o[k]=clamp(v,ASSIST[k][0],ASSIST[k][1]); if(o[k]!==1) any=1; else delete o[k]; } }
+    if(a.earVis){ o.earVis=1; any=1; } if(a.noDown){ o.noDown=1; any=1; } return any?o:null; };
+  const numsFor=as=>{ const n=JSON.parse(JSON.stringify(N)); if(!as) return n; const Y=n.yor;
+    if(as.speed){ const s=as.speed; Y.spd*=s; n.arrow.v*=s; Y.idle=Y.idle.map(v=>v/s); Y.shoot/=s; Y.back.t/=s; Y.vault.t/=s; Y.draw/=s; Y.feint=Y.feint.map(v=>v/s); }
+    if(as.tele){ Y.draw*=as.tele; }
+    if(as.talk){ Y.reload*=as.talk; Y.talkExt*=as.talk; n.inp.talkGrace=Math.round(n.inp.talkGrace*as.talk); }
+    if(as.desp){ n.desp.drop*=as.desp; n.heat.drain*=as.desp; }
+    return n; };
+
+  const newFight=(seed,o)=>{ o=o||{}; const as=normAssist(o.assist), boss=J.BOSS[o.boss]?o.boss:'yor', B=J.BOSS[boss];
+    const G={v:2,seed:seed>>>0,rs:(seed>>>0)^0x9e3779b9,t:0,done:0,win:0,down:0,ev:[],boss,as,n:numsFor(as),
+      u:{x:N.u.x0,face:1,st:'idle',sT:0,hitOn:0,rollCd:0,inv:0,arm:1,ear:1,sev:0,droop:0,rd:1,buf:null},
+      y:{x:B.x0,face:-1,st:'idle',sT:.9,left:0,vol:0,backCd:1.2,vaultCd:2,fl:0,hop:0,from:0,to:0,pat:'aim',T:0,cued:0,dbl:0,vs:0,said:0},
+      arrows:[],cracks:[],heat:N.heat.start,stage:0,burn:0,knot:0,half:0,round:0,talkOk:0,tg:0,cho:null,despT:0,hold:0,think:null,newPat:null,pats:{aim:1},
+      hits:0,swings:0,burns:0,talks:0,dodges:0,resists:0,cancels:0,bufUsed:0,stT:[0,0,0,0],said:{},hb:null,
+      retry:o.retry|0,burn0:0,pend:[],rec:[]};
+    G.o={}; if(o.retry) G.o.retry=1; if(boss!=='yor') G.o.boss=boss;
+    const b0=+o.burn0||0; if(b0>=N.burn.half){ G.o.burn0=b0; G.burn0=N.burn.half; G.burn=N.burn.half; G.half=1; G.knot=1; G.pend.push(['knot'],['burnHalf'],['line','retry_half']); }
+    G.despT=rr(G,G.n.desp.gap); G.stage=stageOf(G.heat); hud(G); return G; };
+
+  /* 막대용 예상 */
+  const hud=G=>{ const H=G.n.heat,S=N.heat.st,s=G.stage,hold=Math.max(0,G.hold);
+    const p=Math.max(0,G.heat-H.drain*Math.max(0,3-hold)), floor=s>0?S[s]-N.heat.hys:0;
+    G.hb={p, cool:s>0?hold+Math.max(0,G.heat-floor)/Math.max(1e-6,H.drain):0, next:S[Math.min(s+1,S.length-1)], hold, floor}; };
+
+  const sever=G=>{ const u=G.u,p=N.sev[Math.min(u.sev,N.sev.length-1)];
+    if(p==='down'&&G.as&&G.as.noDown){ ev(G,'sever',['graze',u.x],{p:'graze',x:u.x}); ev(G,'hit',[],{x:u.x,y:N.floor-N.arrow.h,dir:0,big:2,on:'u'}); u.st='hit'; u.sT=N.u.stun; u.inv=N.u.inv; u.hitOn=0; u.buf=null; G.y.left=0; return; }
+    u.sev++; if(p==='arm') u.arm=0; else if(p==='ear') u.ear=0;
+    ev(G,'sever',[p,u.x],{p,x:u.x}); ev(G,'hit',[],{x:u.x,y:N.floor-N.arrow.h,dir:0,big:3,on:'u'});
     if(p==='down'){ u.st='down'; u.sT=0; G.down=1; G.done=1; G.talkOk=0; ev(G,'down'); return; }
-    u.st='hit'; u.sT=N.u.stun; u.inv=N.u.inv; u.hitOn=0; G.y.left=0; ev(G,'line','sever_'+p,0); };   /* 맞힌 뒤에는 묶음을 끊고 화살을 챙긴다(숨 돌릴 틈) */
+    u.st='hit'; u.sT=N.u.stun; u.inv=N.u.inv; u.hitOn=0; u.buf=null; G.y.left=0; line(G,'sever_'+p,0); };   /* 맞힌 뒤에는 묶음을 끊고 화살을 챙긴다(숨 돌릴 틈) */
 
-  /* 요르: 거리를 두고 → 시위를 당긴다(예고) → 쏜다(묶음) → 화살을 다시 챙긴다(말하기 틈) · 가까우면 물러나고, 벽에 몰리면 뛰어넘는다 */
-  const yorStep=(G,dt)=>{ const y=G.y,u=G.u,Y=N.yor,dx=u.x-y.x,ad=Math.abs(dx);
+  const fire=(G,d,second)=>{ const y=G.y; G.arrows.push({x:y.x+d*10,d,ux:G.u.x,passed:0,h:N.arrow.h+(y.hop||0)}); ev(G,'shoot',[y.x],{x:y.x,d,pat:y.pat,second:second?1:0}); };
+  const atkE=G=>{ const u=G.u,A=u.arm?G.n.u.atk:G.n.u.atk1; return u.st==='atk'?{e:A.t-u.sT,A}:null; };
+
+  /* 요르: 거리를 두고 → 시위를 당긴다(예고 · 패턴) → 쏜다(묶음) → 화살을 다시 챙긴다(말하기 틈) · 가까우면 물러나고, 벽에 몰리면 뛰어넘는다 */
+  const yorStep=(G,dt)=>{ const y=G.y,u=G.u,Y=G.n.yor,dx=u.x-y.x,ad=Math.abs(dx);
     y.backCd=Math.max(0,y.backCd-dt); y.vaultCd=Math.max(0,y.vaultCd-dt); y.fl=Math.max(0,y.fl-dt); y.sT-=dt;
     if(y.st!=='back'&&y.st!=='vault') y.face=dx>=0?1:-1;
     const near=ad<Y.near&&u.st!=='down', wallB=y.face>0?y.x<40:y.x>N.W-40;
-    if(y.st==='back'||y.st==='vault'){ const T=y.st==='back'?Y.back.t:Y.vault.t,k=clamp(1-y.sT/T,0,1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; y.x=y.from+(y.to-y.from)*e; y.hop=y.st==='vault'?Math.sin(Math.PI*k)*34:Math.sin(Math.PI*k)*6;
+    if(y.st==='back'||y.st==='vault'){ const T=y.st==='back'?Y.back.t:Y.vault.t,k=clamp(1-y.sT/T,0,1); y.x=y.from+(y.to-y.from)*ease(k); y.hop=y.st==='vault'?Math.sin(Math.PI*k)*34:Math.sin(Math.PI*k)*6;
+      if(y.st==='vault'&&y.vs){ /* 뛰어넘으며 쏘기 */
+        if(!y.cued&&k>=Y.vault.shot-Y.cue/T){ y.cued=1; ev(G,'cue',[],{pat:'jump'}); }
+        if(k>=Y.vault.shot){ y.vs=0; const d=u.x>=y.x?1:-1; if(Math.abs(u.x-y.x)>=Y.vault.min&&u.st!=='down'){ y.face=d; y.pat='jump'; fire(G,d); } } }
       if(y.sT<=0){ y.x=y.to; y.hop=0; y.st='idle'; y.sT=rr(G,Y.idle)*.6; } return; }
-    /* 물러나기 · 뛰어넘기(화살을 챙기는 틈에는 하지 않는다) */
-    if(near&&y.st==='idle'){
+    /* 물러나기 · 뛰어넘기(울란이 휘두르는 중에는 시작하지 않는다: 이미 휘두른 칼을 지우지 않게) */
+    const A=atkE(G), swinging=A&&A.e<=A.A.hit[1];
+    if(near&&y.st==='idle'&&!swinging){
       if(!wallB&&y.backCd<=0){ y.st='back'; y.sT=Y.back.t; y.from=y.x; y.to=clamp(y.x-y.face*Y.back.d,18,N.W-18); y.backCd=Y.back.cd; ev(G,'back'); return; }
-      if(wallB&&y.vaultCd<=0){ y.st='vault'; y.sT=Y.vault.t; y.from=y.x; y.to=clamp(u.x+y.face*Y.vault.d,18,N.W-18); y.vaultCd=Y.vault.cd; ev(G,'vault'); return; } }
+      if(wallB&&y.vaultCd<=0){ y.st='vault'; y.sT=Y.vault.t; y.from=y.x; y.to=clamp(u.x+y.face*Y.vault.d,18,N.W-18); y.vaultCd=Y.vault.cd; y.cued=0; y.vs=G.round>=3&&rnd(G)<Y.vault.p?1:0; ev(G,'vault',[],{shot:y.vs}); return; } }
     if(y.st==='idle'){ /* 알맞은 거리로 걸어간다 */
       if(ad<Y.far[0]&&!wallB) y.x-=y.face*Y.spd*dt; else if(ad>Y.far[1]) y.x+=y.face*Y.spd*dt; y.x=clamp(y.x,18,N.W-18);
-      if(y.sT<=0){ if(y.left<=0){ y.left=Y.volley[Math.min(y.vol,Y.volley.length-1)]; } y.st='draw'; y.sT=u.ear?Y.draw:Y.draw1; ev(G,'warn',dx<0?1:-1,u.ear); } return; }
-    if(y.st==='draw'){ if(y.sT<=0){ y.st='shoot'; y.sT=Y.shoot; y.left--; G.arrows.push({x:y.x+y.face*10,d:y.face,ux:u.x,passed:0}); ev(G,'shoot',y.x); } return; }
-    if(y.st==='shoot'){ if(y.sT<=0){ if(y.left>0){ y.st='idle'; y.sT=rr(G,Y.idle)*.55; } else { y.vol++; y.st='reload'; y.sT=Y.reload; y.said=0; ev(G,'reload'); if(!G.knot){ G.knot=1; ev(G,'knot'); ev(G,'line','ibel_call',0); } } } return; }
+      if(y.sT<=0){ if(y.left<=0){ y.left=Y.volley[Math.min(y.vol,Y.volley.length-1)]; }
+        const P=Y.pats[Math.min(G.round,Y.pats.length-1)]; let pat=G.newPat||P[Math.floor(rnd(G)*P.length)];
+        const room=y.face>0?y.x-Y.jump.d>18:y.x+Y.jump.d<N.W-18; if(pat==='jump'&&!room) pat=G.newPat?'jump_':'aim';
+        if(pat==='jump_') pat='aim'; else if(G.newPat){ const r=['','feint','dbl','jump'].indexOf(G.newPat); ev(G,'round',[r],{n:r,pat:G.newPat}); line(G,'round'+r,0); G.newPat=null; }
+        G.pats[pat]=1; y.pat=pat; y.st='draw'; y.cued=0; y.T=Y.draw+(pat==='feint'?rr(G,Y.feint):0); y.sT=y.T;
+        if(pat==='jump'){ y.from=y.x; y.to=clamp(y.x-y.face*Y.jump.d,18,N.W-18); }
+        const vis=u.ear||(G.as&&G.as.earVis)?1:0;
+        ev(G,'warn',[dx<0?1:-1,u.ear],{side:dx<0?1:-1,ear:u.ear,vis,pat}); ev(G,'telegraph',[pat],{pat,t:y.T}); } return; }
+    if(y.st==='draw'){
+      if(y.pat!=='jump'&&ad<Y.keep&&u.st!=='down'){   /* 당기는 동안 너무 붙으면 뒷걸음질하고, 벽에 몰렸으면 뛰어넘으며 쏜다(코앞에서 쏘지 않게) */
+        if(!wallB) y.x=clamp(y.x-y.face*Y.back.d/Y.back.t*dt,18,N.W-18);
+        else if(y.vaultCd<=0&&y.sT>Y.cue){ y.left--; y.st='vault'; y.sT=Y.vault.t; y.from=y.x; y.to=clamp(u.x+y.face*Y.vault.d,18,N.W-18); y.vaultCd=Y.vault.cd; y.cued=0; y.vs=1; ev(G,'vault',[],{shot:1}); return; } }
+      if(y.pat==='jump'){ const k=clamp(1-y.sT/y.T,0,1); y.x=y.from+(y.to-y.from)*ease(k); y.hop=Math.sin(Math.PI*k*.8)*Y.jump.h; }
+      if(!y.cued&&y.sT<=Y.cue){ y.cued=1; ev(G,'cue',[],{pat:y.pat}); }
+      if(y.sT<=0){ y.st='shoot'; y.sT=Y.shoot; y.left--; fire(G,y.face); y.dbl=y.pat==='dbl'?Y.dbl:0; } return; }
+    if(y.st==='shoot'){
+      if(y.pat==='jump'&&y.hop>0){ const k=clamp(1-y.sT/Y.shoot,0,1); y.hop=Math.max(0,Math.sin(Math.PI*(.8+.2*k))*Y.jump.h); }
+      if(y.dbl>0){ y.dbl-=dt; if(y.dbl<=0){ y.dbl=0; fire(G,y.face,1); } }
+      if(y.sT<=0){ y.hop=0; if(y.left>0){ y.st='idle'; y.sT=rr(G,Y.idle)*.55; } else { y.vol++; y.st='reload'; y.sT=Y.reload; y.said=0; { const Lh=txt('reload_hint').length||1, hi=y.vol<=1?0:(y.vol-1)%Lh; ev(G,'reload',[],{i:hi,n:y.vol}); } if(!G.knot){ G.knot=1; ev(G,'knot'); line(G,'ibel_call',0); } } } return; }
     if(y.st==='reload'){ if(y.sT<=0){ y.st='idle'; y.sT=rr(G,Y.idle); } } };
 
-  const step=(G,dt,inp)=>{ if(G.done||G.cho) { G.ev=[]; return G; } G.ev=[]; inp=inp||{}; dt=dt||1/N.hz; G.t+=dt;
-    const u=G.u,y=G.y,U=N.u;
+  /* 보스 표: 다음 장의 상대는 여기에 한 칸 더한다 */
+  J.BOSS=Object.assign(J.BOSS||{},{yor:{id:'yor',name:'요르',x0:N.yor.x0,ai:yorStep,rounds:N.talk.rounds,knot:{part:'wrist_r',dx:7,dy:-21},sev:N.sev,pats:N.yor.pats}});
+  const B=G=>J.BOSS[G.boss]||J.BOSS.yor;
+  const roundKey=G=>{ const b=B(G),k=b.id+(G.round+1); if(J.CHO&&Array.isArray(J.CHO[k])&&J.CHO[k].length) return k; return b.rounds[Math.min(G.round,b.rounds.length-1)]; };
+
+  /* 입력 → 6비트(0 l · 1 r · 2 공격 · 3 구르기 · 4 말하기) */
+  const mask=inp=>{ inp=inp||{}; const hasP=('atkP' in inp)||('rollP' in inp)||('talkP' in inp);
+    let mx; if(inp.mx!=null&&inp.mx!==0) mx=Math.sign(+inp.mx)||0; else mx=(inp.r?1:0)-(inp.l?1:0);
+    return (mx<0?1:0)|(mx>0?2:0)|((hasP?inp.atkP:inp.atk)?4:0)|((hasP?inp.rollP:inp.roll)?8:0)|((hasP?inp.talkP:inp.talk)?16:0); };
+
+  const startRoll=(G,mx)=>{ const u=G.u,U=G.n.u; u.st='roll'; u.sT=U.roll.t; u.rd=mx?mx:-(G.y.x>=u.x?1:-1); u.buf=null; ev(G,'roll'); };
+
+  const step=(G,dt,inp)=>{ G.ev=[]; if(G.done||G.cho) return G; dt=dt||1/N.hz;
+    const m=typeof inp==='number'?inp&31:mask(inp); if(G.rec) G.rec.push(m);
+    const mx=((m&2)?1:0)-((m&1)?1:0), pA=m&4, pR=m&8; let pT=m&16;
+    G.t+=dt; if(G.pend.length){ for(const p of G.pend){ if(p[0]==='line') line(G,p[1],0); else ev(G,p[0]); } G.pend=[]; }
+    const u=G.u,y=G.y,U=G.n.u,Nn=G.n;
     u.rollCd=Math.max(0,u.rollCd-dt); u.inv=Math.max(0,u.inv-dt); u.droop=Math.max(0,u.droop-dt); u.sT-=dt;
+    G.stT[Math.min(G.stage,3)]+=dt;
+    /* 절망의 생각을 밀어낸다 */
+    if(G.think&&pT){ G.heat=Math.min(N.heat.cap,G.heat+G.think.d*Nn.desp.keep); u.droop=0; const L=txt('think_resist'); ev(G,'resist',[G.resists%Math.max(1,L.length)],{i:G.resists%Math.max(1,L.length)}); G.resists++; G.think=null; pT=0; }
+    if(pR) u.buf={k:'roll',t:Nn.inp.buf}; else if(pA) u.buf={k:'atk',t:Nn.inp.buf}; else if(pT) u.buf={k:'talk',t:Nn.inp.buf};
     /* 울란 */
     const A=u.arm?U.atk:U.atk1;
     if(u.st==='hit'){ if(u.sT<=0){ u.st='idle'; } }
     else if(u.st==='roll'){ u.x+=u.rd*U.roll.d/U.roll.t*dt; if(u.sT<=0){ u.st='idle'; u.rollCd=U.roll.cd; } }
-    else if(u.st==='atk'){ const e=A.t-u.sT; if(!u.hitOn&&e>=A.hit[0]&&e<=A.hit[1]){ const dx=(y.x-u.x)*u.face; if(dx>-4&&dx<=A.reach&&y.st!=='vault'&&y.st!=='back'){ u.hitOn=1; G.hits++; y.fl=N.yor.flinch;
-          if(!G.knot) ev(G,'clang',y.x); else if(G.stage<1) ev(G,'cold',y.x);
-          else { const b=N.burn.per[G.stage]; G.burn=Math.min(N.burn.max,G.burn+b); G.burns++; ev(G,'burn',b,G.stage,y.x); if(G.burns%4===1) ev(G,'line','burn_hit',G.burns>>2);
-            if(!G.half&&G.burn>=N.burn.half){ G.half=1; ev(G,'line','burn_half',0); }
-            if(G.burn>=N.burn.max){ G.win=1; G.done=1; ev(G,'shatter'); } } } }
-      if(u.sT<=0) u.st='idle'; }
-    if(u.st==='idle'||u.st==='walk'){
-      const mx=clamp(+inp.mx||0,-1,1);
-      if(inp.roll&&u.rollCd<=0){ u.st='roll'; u.sT=U.roll.t; u.rd=mx?Math.sign(mx):-(y.x>=u.x?1:-1); ev(G,'roll'); }
-      else if(inp.atk){ u.st='atk'; u.sT=A.t; u.hitOn=0; u.face=y.x>=u.x?1:-1; G.swings++; ev(G,'swing',u.arm); }
-      else if(inp.talk&&G.talkOk){ const k=N.talk.rounds[Math.min(G.round,N.talk.rounds.length-1)]; G.cho=k; G.talkOk=0; u.st='idle'; ev(G,'cho',k); return G; }
+    else if(u.st==='atk'){ const e=A.t-u.sT;
+      if(e>=A.hit[0]&&e<=A.hit[1]) u.x+=u.face*A.lunge/(A.hit[1]-A.hit[0])*dt;   /* 무게 실은 한 걸음 */
+      const backOpen=y.st==='back'&&(Nn.yor.back.t-y.sT)<Nn.yor.back.open;
+      if(!u.hitOn&&e>=A.hit[0]&&e<=A.hit[1]){ const dx=(y.x-u.x)*u.face; if(dx>-4&&dx<=A.reach&&y.st!=='vault'&&(y.st!=='back'||backOpen)){ u.hitOn=1; G.hits++; y.fl=Nn.yor.flinch;
+          const hx=y.x+y.face*B(G).knot.dx, hy=N.floor+B(G).knot.dy;
+          if(!G.knot){ ev(G,'clang',[y.x],{x:y.x}); ev(G,'hit',[],{x:hx,y:hy,dir:u.face,big:0,on:'y'}); }
+          else if(G.stage<1){ ev(G,'cold',[y.x],{x:y.x}); ev(G,'hit',[],{x:hx,y:hy,dir:u.face,big:0,on:'y'}); }
+          else { const b=N.burn.per[G.stage]; G.burn=Math.min(N.burn.max,G.burn+b); G.burns++; ev(G,'burn',[b,G.stage,y.x],{amt:b,s:G.stage,x:y.x}); ev(G,'hit',[],{x:hx,y:hy,dir:u.face,big:G.burn>=N.burn.max?3:G.stage,on:'y'}); if(G.burns%4===1) line(G,'burn_hit',G.burns>>2);
+            if(!G.half&&G.burn>=N.burn.half){ G.half=1; line(G,'burn_half',0); ev(G,'burnHalf'); }
+            if(G.burn>=N.burn.max){ G.win=1; G.done=1; ev(G,'shatter'); ev(G,'win'); } } } }
+      if(u.buf&&u.buf.k==='roll'&&e>A.hit[1]&&u.rollCd<=0){ G.cancels++; ev(G,'cancel'); startRoll(G,mx); }   /* 후딜은 구르기로 끊는다 */
+      else if(u.sT<=0) u.st='idle'; }
+    if(G.done) return G;
+    if(u.st==='idle'||u.st==='walk'){ const b=u.buf&&u.buf.k, used=u.buf&&u.buf.t<Nn.inp.buf;
+      const canTalk=(G.talkOk||G.tg>0)&&!y.said&&u.st!=='down';
+      if(b==='roll'&&u.rollCd<=0){ if(used) G.bufUsed++; startRoll(G,mx); }
+      else if(b==='atk'){ if(used) G.bufUsed++; u.buf=null; u.st='atk'; u.sT=A.t; u.hitOn=0; u.face=y.x>=u.x?1:-1; G.swings++; ev(G,'swing',[u.arm],{arm:u.arm}); }
+      else if(b==='talk'&&canTalk){ const k=roundKey(G); u.buf=null; G.cho=k; G.talkOk=0; G.tg=0; u.st='idle'; ev(G,'cho',[k],{key:k}); return G; }
       else { u.x+=mx*U.spd*(u.droop?.75:1)*dt; u.st=mx?'walk':'idle'; u.face=y.x>=u.x?1:-1; } }
+    if(u.buf&&--u.buf.t<=0) u.buf=null;
     u.x=clamp(u.x,14,N.W-14);
+    B(G).ai(G,dt);
     /* 둘이 겹치지 않게 */
-    yorStep(G,dt);
-    if(Math.abs(y.x-u.x)<N.yor.gap&&y.st!=='vault'){ const s=y.x>=u.x?1:-1,m=(N.yor.gap-Math.abs(y.x-u.x))/2; y.x=clamp(y.x+s*m,18,N.W-18); u.x=clamp(u.x-s*m,14,N.W-14); }
+    if(Math.abs(y.x-u.x)<Nn.yor.gap&&y.st!=='vault'){ const s=y.x>=u.x?1:-1,mm=(Nn.yor.gap-Math.abs(y.x-u.x))/2; y.x=clamp(y.x+s*mm,18,N.W-18); u.x=clamp(u.x-s*mm,14,N.W-14); }
     /* 화살: 막을 수도 벨 수도 없다. 구르기의 무적 시간만 지나간다. 지나간 자리의 바닥은 매끈하게 갈라진다 */
-    for(const a of G.arrows){ a.x+=a.d*N.arrow.v*dt;
+    for(const a of G.arrows){ a.x+=a.d*Nn.arrow.v*dt;
       const hitNow=Math.abs(a.x-u.x)<N.arrow.hb&&!a.passed;
       if(hitNow){ const inv=u.inv>0||(u.st==='roll'&&(U.roll.t-u.sT)>=U.roll.inv[0]&&(U.roll.t-u.sT)<=U.roll.inv[1]);
-        if(inv||u.st==='down'){ a.passed=1; G.dodges++; G.cracks.push({x:u.x,t:G.t}); ev(G,'crack',u.x); ev(G,'dodge'); }
+        if(inv||u.st==='down'){ a.passed=1; G.dodges++; G.cracks.push({x:u.x,t:G.t}); ev(G,'crack',[u.x],{x:u.x}); ev(G,'dodge'); }
         else { a.dead=1; sever(G); if(G.done) break; } }
       if(a.x<-20||a.x>N.W+20) a.dead=1; }
     G.arrows=G.arrows.filter(a=>!a.dead); if(G.cracks.length>14) G.cracks.splice(0,G.cracks.length-14);
     if(G.done) return G;
-    /* 절망: 조금씩 식히고, 가끔 생각이 끼어든다 */
-    G.heat=Math.max(0,G.heat-N.heat.drain*dt); G.despT-=dt;
-    if(G.despT<=0){ G.despT=rr(G,N.desp.gap); G.heat=Math.max(0,G.heat-N.desp.drop); u.droop=N.desp.droop; const L=txt('despair'); ev(G,'desp',L.length?Math.floor(rnd(G)*L.length):0); }
-    if(!G.knot&&G.t>=N.burn.knotT){ G.knot=1; ev(G,'knot'); ev(G,'line','ibel_call',0); }
-    const s=stageOf(G.heat); if(s!==G.stage){ ev(G,'stage',s,s>G.stage?1:-1); G.stage=s; }
-    /* 말하기: 요르가 화살을 챙기는 동안 가까이 있으면 열린다(누르는 것은 서 있거나 걷는 중에만 받는다) */
-    const ok=y.st==='reload'&&!y.said&&Math.abs(y.x-u.x)<=N.talk.range&&u.st!=='down'?1:0; if(ok!==G.talkOk){ G.talkOk=ok; ev(G,'talkok',ok); }
+    /* 절망: 말한 뒤 hold초는 쉬고, 그 뒤 조금씩 식히고, 가끔 생각이 끼어든다 */
+    if(G.think){ G.think.t-=dt; if(G.think.t<=0) G.think=null; }
+    if(G.hold>0) G.hold=Math.max(0,G.hold-dt);
+    else { G.heat=Math.max(0,G.heat-Nn.heat.drain*dt); G.despT-=dt;
+      if(G.despT<=0){ G.despT=rr(G,Nn.desp.gap); const d=Math.min(G.heat,Nn.desp.drop); G.heat-=d; u.droop=Nn.desp.droop; const L=txt('despair'),i=L.length?Math.floor(rnd(G)*L.length):0;
+        ev(G,'desp',[i],{i}); G.think={t:Nn.desp.resist,d}; ev(G,'thinkTalk',[],{t:Nn.desp.resist}); } }
+    if(!G.knot&&G.t>=N.burn.knotT){ G.knot=1; ev(G,'knot'); line(G,'ibel_call',0); }
+    const s=stageH(G.heat,G.stage); if(s!==G.stage){ ev(G,'stage',[s,s>G.stage?1:-1],{s,dir:s>G.stage?1:-1}); G.stage=s; }
+    /* 말하기: 요르가 화살을 챙기는 동안 가까이 있으면 열린다(누르는 것은 서 있거나 걷는 중에만 받는다 · 닫힌 뒤 조금 더 받는다) */
+    const ok=y.st==='reload'&&!y.said&&Math.abs(y.x-u.x)<=Nn.talk.range&&u.st!=='down'?1:0; if(ok!==G.talkOk){ G.talkOk=ok; ev(G,'talkok',[ok],{on:ok}); }
+    if(ok) G.tg=Nn.inp.talkGrace; else if(G.tg>0) G.tg--;
+    hud(G);
     if(G.t>=N.tmax){ G.done=1; G.down=1; ev(G,'down'); }
     return G; };
 
-  /* 말하기 선택(틈 하나에 한 번): i번째 말을 한다. 잔열이 그 말의 heat만큼 오르고(맛보기 상한 N.heat.cap), 요르는 화살을 챙기는 틈이 조금 길어진다 */
-  const say=(G,i)=>{ if(!G||!G.cho) return false; const L=cho(G.cho),c=L[i|0]; if(!c) return false; const k=G.cho; G.cho=null; G.ev=[];
-    const h=Math.max(0,+c.heat||0); G.heat=Math.min(N.heat.cap,G.heat+h); G.round++; G.talks++; if(G.y.st==='reload'){ G.y.sT+=N.yor.talkExt; G.y.said=1; }
-    ev(G,'reply',k,i|0,h); const s=stageOf(G.heat); if(s!==G.stage){ ev(G,'stage',s,s>G.stage?1:-1); G.stage=s; } return true; };
+  /* 말하기 선택(틈 하나에 한 번): i번째 말을 한다. 잔열이 그 말의 heat만큼 오르고(같은 말을 또 하면 절반 · 맛보기 상한 N.heat.cap), 요르는 화살을 챙기는 틈이 조금 길어진다.
+     말한 뒤 hold초는 식지 않는다. 말한 횟수가 늘면 요르의 새 패턴이 열린다 */
+  const say=(G,i)=>{ if(!G||!G.cho) return false; const L=cho(G.cho),c=L[i|0]; if(!c) return false; const k=G.cho; G.cho=null; G.ev=[]; if(G.rec) G.rec.push(32+(i|0));
+    const id=k+':'+(i|0); let h=Math.max(0,+c.heat||0); if(G.said[id]) h*=N.talk.rep; G.said[id]=1;
+    G.heat=Math.min(N.heat.cap,G.heat+h); G.round++; G.talks++; G.hold=G.n.heat.hold; G.u.buf=null; G.tg=0; G.think=null;
+    const y=G.y; if(y.st!=='reload'){ y.st='reload'; y.sT=0; y.dbl=0; y.hop=0; } y.sT+=G.n.yor.talkExt; y.said=1;
+    const P=G.n.yor.pats, np=P[Math.min(G.round,P.length-1)].find(p=>!G.pats[p]); if(np) G.newPat=np;
+    ev(G,'reply',[k,i|0,h],{key:k,i:i|0,heat:h}); const s=stageH(G.heat,G.stage); if(s!==G.stage){ ev(G,'stage',[s,s>G.stage?1:-1],{s,dir:s>G.stage?1:-1}); G.stage=s; } hud(G); return true; };
 
   /* 걸음을 돌리지 않고 판을 비교할 지문(점검용) */
-  const hash=G=>{ const s=[G.t.toFixed(3),G.u.x.toFixed(2),G.y.x.toFixed(2),G.heat.toFixed(2),G.burn,G.u.sev,G.hits,G.burns,G.arrows.length,G.rs,G.win,G.down].join('|'); let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(16); };
+  const hash=G=>{ const s=[G.t.toFixed(3),G.u.x.toFixed(2),G.y.x.toFixed(2),G.heat.toFixed(2),G.burn,G.u.sev,G.hits,G.burns,G.arrows.length,G.rs,G.win,G.down,G.stage,G.talks,G.resists].join('|'); let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(16); };
 
-  Object.assign(J,{N,TXT0,CHO0,txt,cho,newFight,step,say,stageOf,hash,rnd});
+  /* 리플레이: 값 하나 = 글자 하나(숫자가 아닌 64자) + 되풀이 수(1이면 생략) */
+  const AL='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&*+-.:;=';
+  const recEncode=M=>{ let s='',i=0; while(i<M.length){ const v=M[i]&63; let n=1; while(i+n<M.length&&(M[i+n]&63)===v) n++; s+=AL[v]+(n>1?n:''); i+=n; } return s; };
+  const recDecode=str=>{ const M=[],re=/([^0-9])(\d*)/g; let r; while((r=re.exec(String(str||'')))){ const v=AL.indexOf(r[1]); if(v<0) continue; const n=r[2]?+r[2]:1; for(let j=0;j<n;j++) M.push(v); } return M; };
+  const record=G=>{ if(!G) return null; const r={v:1,seed:G.seed}; if(G.as) r.assist=G.as; if(Object.keys(G.o).length) r.o=G.o; r.inputs=recEncode(G.rec||[]); r.steps=(G.rec||[]).length; r.hash=hash(G); return r; };
+  const replay=rec=>{ const o=Object.assign({},rec.o||{}); if(rec.assist) o.assist=rec.assist; const G=newFight(rec.seed>>>0,o), M=recDecode(rec.inputs); let desync=0;
+    for(const m of M){ if(G.done) break; if(m&32){ if(G.cho) say(G,m&31); else { desync=1; break; } continue; } if(G.cho){ desync=1; break; } step(G,1/N.hz,m); }
+    const h=hash(G); return {G,hash:h,ok:rec.hash?h===rec.hash:null,desync,win:G.win,down:G.down,t:G.t,burn:G.burn,sev:G.u.sev}; };
+
+  Object.assign(J,{N,TXT0,CHO0,txt,cho,newFight,step,say,stageOf,stageH,hash,rnd,mask,recEncode,recDecode,record,replay,roundKey,normAssist});
 })(JY);
 if(typeof module!=='undefined') module.exports=JY;
