@@ -1,0 +1,117 @@
+/* 잔열(ui/screens/janyeol.js)의 모양: 창 #jyv · 무대(#jy-stage: 캔버스와 그 위의 #jy-view) · 아래 터치 버튼(#jy-pad).
+   #jy-view는 캔버스에서 게임 그림이 붙은 자리(정수 배)와 같은 크기다. --u = 그림 한 점의 CSS 크기. 색은 토큰, 불빛 색만 여기서 정한다 */
+#jyv{--ember:#ff7a3a;--ember-hi:#ffc27a;--thread:#8a5ad0;background:#050308;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;word-break:keep-all;overflow-wrap:break-word}
+#jyv[hidden]{display:none}
+#jyv [hidden]{display:none!important}
+.jy-stage{position:relative;flex:1 1 auto;min-height:0}
+#jy-cv{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+.jy-view{position:absolute;pointer-events:none;font-size:max(12px,calc(var(--u,2)*6.4px));color:var(--ink-1)}
+.jy-view>*{pointer-events:auto}
+.jy-view>.jy-lb,.jy-view>.jy-hint,.jy-view>.jy-bub,.jy-view>.jy-think,.jy-view>.jy-line{pointer-events:none}
+
+/* 위아래 검은 띠(컷신 · 말하기) */
+.jy-lb{position:absolute;left:0;right:0;height:0;background:#000;transition:height var(--d-slow) ease}
+.jy-lb.t{top:0}.jy-lb.b{bottom:0}
+#jyv.cine .jy-lb{height:13%}
+body.rm .jy-lb{transition:none}
+
+/* HUD: 잔열 · 매듭 · 몸 · 시간 · 일시정지 */
+.jy-hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:6px 8px;background:linear-gradient(#050308d0,#05030800);font-size:max(12px,calc(var(--u,2)*5.2px))}
+.jy-heat{display:flex;align-items:center;gap:6px;flex:1 1 40%;min-width:0}
+.jy-hl{color:var(--ember-hi);text-shadow:1px 1px 0 #000}
+.jy-hb{position:relative;flex:1 1 auto;height:10px;min-width:60px;background:#1a1020;border:1px solid #3a2030;box-shadow:inset 0 0 0 1px #000}
+.jy-hb u{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#6a3020,var(--ember),var(--ember-hi));transition:width var(--d-fast) linear}
+.jy-hb s{position:absolute;top:-3px;bottom:-3px;width:2px;background:#e8d8c0;opacity:.75}
+.jy-hb em{position:absolute;top:0;bottom:0;right:0;background:repeating-linear-gradient(135deg,#1a1020 0 3px,#2a1830 3px 6px)}
+.jy-hb em{left:auto}
+.jy-heat b{white-space:nowrap;color:var(--ink-3);text-shadow:1px 1px 0 #000}
+.jy-heat[data-s="1"] b{color:var(--ember-hi)}.jy-heat[data-s="2"] b{color:#fff0c8}
+.jy-heat[data-s="2"] .jy-hb{box-shadow:0 0 8px var(--ember)}
+.jy-burn{display:flex;align-items:center;gap:6px;flex:1 1 26%;min-width:0}
+.jy-burn span{color:#ffb090;text-shadow:1px 1px 0 #000}
+.jy-burn i{flex:1 1 auto;height:8px;min-width:40px;background:#140a10;border:1px solid #402018;position:relative}
+.jy-burn u{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#401808,#ff5a2a,#fff4e0)}
+.jy-burn b{min-width:3.2em;text-align:right;text-shadow:1px 1px 0 #000}
+.jy-body{display:flex;gap:4px}
+.jy-body span{padding:2px 5px;border:1px solid #3a3048;color:var(--ink-2);background:#0c0812;white-space:nowrap}
+.jy-body span.cut{color:#6a6078;text-decoration:line-through;border-color:#5a2a6a;background:#140a1c}
+.jy-time{color:var(--ink-4);font-variant-numeric:tabular-nums}
+.jy-pzb{min-width:40px;min-height:40px;display:inline-grid;place-items:center;background:#0c0812cc;border:1px solid #3a3048;color:var(--ink-2)}
+.jy-pzb svg{width:18px;height:18px}
+.jy-hint{position:absolute;left:8px;right:8px;top:calc(40px + 2%);margin:0;text-align:center;color:var(--ink-3);font-size:max(11px,calc(var(--u,2)*4.6px));text-shadow:1px 1px 0 #000}
+
+/* 이벨의 외침(말풍선) · 끼어드는 생각 · 짧은 대사 */
+.jy-bub{position:absolute;bottom:42%;max-width:46%;padding:5px 8px;background:#f4ead8;color:#24140c;border:2px solid #000;box-shadow:2px 2px 0 #000;line-height:1.35}
+.jy-bub b{display:block;font-size:.8em;color:#8a3a1a}
+.jy-bub::after{content:'';position:absolute;left:10px;bottom:-8px;border:6px solid transparent;border-top-color:#000;border-bottom:0}
+.jy-think{position:absolute;left:10%;right:10%;top:36%;margin:0;text-align:center;color:#b8a8d8;font-style:italic;text-shadow:0 0 8px #2a0a40,1px 1px 0 #000;font-size:1.2em;opacity:0}
+.jy-think.go{animation:jy-think 2.6s ease forwards}
+@keyframes jy-think{0%{opacity:0;letter-spacing:.4em}15%{opacity:1;letter-spacing:.06em}75%{opacity:.9}100%{opacity:0}}
+body.rm .jy-think.go{animation:none;opacity:1}
+.jy-line{position:absolute;left:6%;right:6%;bottom:6%;margin:0;text-align:center;text-shadow:1px 1px 0 #000,0 0 6px #000;line-height:1.4}
+.jy-line b{color:var(--gold);margin-right:.5em}
+.jy-line.in span,.jy-sub.in p{font-style:italic;color:#d8cce8}
+.jy-tp{position:absolute;left:50%;top:24%;transform:translateX(-50%);min-height:44px;min-width:120px;padding:6px 14px;display:flex;gap:8px;align-items:center;justify-content:center;background:#2a120a;border:2px solid var(--ember);color:#fff0dc;box-shadow:0 0 12px var(--ember);animation:jy-pulse 1s ease-in-out infinite}
+.jy-tp kbd{font-size:.8em;padding:0 4px;border:1px solid #ffb090}
+@keyframes jy-pulse{50%{box-shadow:0 0 22px var(--ember-hi)}}
+body.rm .jy-tp{animation:none}
+
+/* 컷신 자막 */
+.jy-sub{position:absolute;left:0;right:0;bottom:0;min-height:13%;padding:4px 12% 6px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;line-height:1.45}
+.jy-sub b{color:var(--gold);font-size:.9em}
+.jy-sub b:empty{display:none}
+.jy-sub p{margin:0;min-height:1.45em;text-shadow:1px 1px 0 #000}
+.jy-sub.nar p{color:var(--ink-2)}
+.jy-sub small{position:absolute;right:2%;bottom:6px;color:var(--ink-4);font-size:.7em}
+.jy-skip{position:absolute;right:8px;top:8px;min-height:40px;min-width:88px}
+
+/* 말하기 선택지(아래 시트) */
+.jy-cho{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(640px,100%);padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:#0c0812f0;border-top:2px solid var(--ember);display:flex;flex-direction:column;gap:6px;font-size:14px;z-index:2}
+.jy-cho p{margin:0 0 2px;color:var(--ink-3)}
+.jy-cho button{display:flex;gap:10px;align-items:center;text-align:left;min-height:44px;padding:8px 12px;background:#170e1c;border:1px solid #4a3050;color:var(--ink-1)}
+.jy-cho button:hover,.jy-cho button:focus-visible{border-color:var(--ember);background:#24121a}
+.jy-cho kbd{flex:0 0 auto;min-width:1.6em;text-align:center;border:1px solid var(--ink-4);color:var(--ink-3)}
+
+/* 카드(제목 · 쓰러짐 · 일시정지 · 맛보기 끝): 창 전체를 덮는다 */
+.jy-card{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 60%,#140a0ccc,#050308ee 70%);overflow-y:auto;z-index:3;font-size:14px}
+.jy-tc{width:min(520px,100%);text-align:center;padding:18px 16px;background:#0c0812e6;border:2px solid #3a2030;box-shadow:0 0 0 2px #000,0 0 30px #ff5a2a22}
+.jy-tc.sm{width:min(400px,100%)}
+.jy-tc small{color:var(--ember-hi);letter-spacing:.08em}
+.jy-tc h1{margin:6px 0 4px;font-size:44px;letter-spacing:.2em;color:#ffe2c0;text-shadow:0 0 16px var(--ember),3px 3px 0 #2a0a08}
+.jy-tc h2{margin:4px 0 8px;font-size:22px;color:#ffe2c0;text-shadow:2px 2px 0 #000}
+.jy-tc p{margin:4px 0;color:var(--ink-2);line-height:1.5}
+.jy-tag{color:var(--ink-3)!important;font-style:italic}
+.jy-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 6px}
+.jy-btns button{min-height:44px;min-width:120px}
+.jy-how{list-style:none;margin:10px 0 4px;padding:0;text-align:left;display:grid;gap:6px}
+.jy-how li{padding:6px 8px;background:#140c18;border-left:3px solid var(--ember);color:var(--ink-2);font-size:13px;line-height:1.45}
+.jy-how b{display:block;color:var(--ember-hi)}
+.jy-keys{font-size:12px;color:var(--ink-4)!important}
+.jy-rec{color:var(--gold)!important}
+
+/* 터치 버튼: 손가락 기기 · 세로 화면에서만 */
+.jy-pad{display:none;flex:0 0 auto;justify-content:space-between;align-items:flex-end;gap:10px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:#07050b}
+#jyv.touch .jy-pad{display:flex}
+.jy-pad button{min-width:56px;min-height:56px;padding:6px 10px;background:#140c18;border:2px solid #3a3048;color:var(--ink-1);font-size:14px;touch-action:none}
+.jy-pad button.dn{background:#2a1830;border-color:var(--ember)}
+.jy-pl,.jy-pr{display:flex;gap:8px;align-items:flex-end}
+.jy-pad .atk{min-width:72px;min-height:72px;border-color:#6a3a2a}
+.jy-pad .talk{opacity:.45}
+.jy-pad .talk.on{opacity:1;border-color:var(--ember);box-shadow:0 0 10px var(--ember)}
+/* 가로 손가락 기기: 버튼을 그림 위 아래 모서리에 얹는다 */
+@media (orientation:landscape){ #jyv.touch .jy-pad{position:absolute;left:0;right:0;bottom:0;background:none;pointer-events:none} #jyv.touch .jy-pad button{pointer-events:auto;background:#140c18b0} }
+/* 세로 화면: 그림은 위(16:9), 버튼은 아래 · 자막은 그림 밑에 */
+@media (orientation:portrait){
+  .jy-stage{flex:0 0 auto;height:min(82vw,50vh);margin-top:env(safe-area-inset-top)}
+  #jyv .jy-pad{display:flex;flex:1 1 auto;align-items:flex-end}
+  .jy-sub{position:fixed;left:0;right:0;top:calc(min(82vw,50vh) + env(safe-area-inset-top));bottom:auto;padding:14px 16px;font-size:15px;min-height:110px;background:#0a0710;border-top:1px solid #2a1830}
+  .jy-sub small{bottom:auto;top:6px}
+  /* HUD · 짧은 대사 · 알림은 그림 밑 빈자리로 */
+  .jy-hud{position:fixed;left:0;right:0;top:calc(min(82vw,50vh) + env(safe-area-inset-top) + 6px);flex-wrap:wrap;row-gap:6px;padding:6px 12px;background:none;font-size:13px}
+  .jy-heat{flex:1 1 100%}
+  .jy-hint{position:fixed;left:12px;right:12px;top:calc(min(82vw,50vh) + env(safe-area-inset-top) + 96px);font-size:13px}
+  .jy-line{position:fixed;left:12px;right:12px;bottom:auto;top:calc(min(82vw,50vh) + env(safe-area-inset-top) + 130px);font-size:15px}
+  .jy-tp{position:fixed;top:auto;bottom:calc(100px + env(safe-area-inset-bottom))}
+}
+#jyv .jy-skip,#jyv .jy-btns button,#jyv .jy-cho button,#jyv .jy-pad button,#jyv .jy-tp{width:auto}
+#jyv .jy-skip{padding:6px 14px;font-size:13px}

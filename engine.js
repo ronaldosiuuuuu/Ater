@@ -115,7 +115,8 @@ function sndBus(){ if(SB) return SB; if(!AC) return null; try{ const R=AC.sample
   const nb=AC.createBuffer(1,R,R),na=nb.getChannelData(0),r=sndLcg(20240607); for(let i=0;i<R;i++) na[i]=r();
   SB={C,fx,mu,rv,nb,no:0}; }catch(x){ SB=null; } return SB; }
 function audioOn(){ try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); sndBus(); }catch(x){ AC=null; } }
-const sndFx=()=>{ const b=SB||sndBus(); return b?b.fx:AC.destination; };
+let sndPanN=null;   /* sfxPan이 잠깐 끼우는 좌우 나누기(잔열: 귀가 끊기면 경고음이 오른쪽에서만) */
+const sndFx=()=>{ if(sndPanN) return sndPanN; const b=SB||sndBus(); return b?b.fx:AC.destination; };
 const sndVol=()=>{ const v=+OPT.vol; return Number.isFinite(v)?Math.max(0,Math.min(1,v)):1; };   /* 설정 「음량」. 옛 tone · noise는 game/v2.8.0.js가 따로 감싼다 */
 const mf=m=>440*Math.pow(2,(m-69)/12);
 function nsrc(t,d){ const s=AC.createBufferSource(); s.buffer=SB.nb; const off=SB.no; SB.no=(SB.no+.2371)%.48; if(d>.5) s.loop=true; s.start(t,off); s.stop(t+d+.03); return s; }
@@ -206,12 +207,27 @@ const SFX={
  dark:(a,m)=>{ vox(90*m,.35,{w:'sawtooth',v:.06,to:50,lp:600,det:20}); vox(300*m,.3,{v:.03,to:150,fm:[1.5,2]}); },
  wind:(a,m)=>nz(.3,{v:.08,f:1500*m,to:4500,q:.5}),
  earth:(a,m)=>{ nz(.25,{v:.14,f:200*m,to:90,q:.5}); vox(70*m,.25,{w:'triangle',v:.12,to:40}); },
- blood:(a,m)=>{ nz(.15,{v:.08,f:500*m,q:1}); vox(150*m,.2,{w:'sawtooth',v:.04,to:80,lp:700}); }
+ blood:(a,m)=>{ nz(.15,{v:.08,f:500*m,q:1}); vox(150*m,.2,{w:'sawtooth',v:.04,to:80,lp:700}); },
+ /* 잔열(ui/screens/janyeol.js): 시위 예고(잔향 없이 · 좌우로 나눌 수 있게) · 실 화살 · 갈라지는 바닥 · 끊김 · 태움 · 식은 검 · 말하기 · 잔열 오름 · 절망 · 부서지는 실 · 불티 */
+ jyWarn:(a,m)=>{ vox(1320*m,.07,{w:'triangle',v:.06}); vox(1760*m,.12,{w:'triangle',v:.05,dl:.09}); nz(.18,{v:.03,f:2400,to:900,q:6}); },
+ jyShot:(a,m)=>{ nz(.11,{v:.12,f:5200*m,to:9000,q:2}); vox(880*m,.06,{w:'square',v:.02,to:1760,lp:5000}); },
+ jyCrack:(a,m)=>{ vox(2400*m,.3,{v:.035,to:3400*m,rv:.25}); nz(.05,{v:.08,f:7000,q:4}); },
+ jySever:(a,m)=>{ nz(.04,{v:.16,f:3200*m,q:3}); vox(92*m,.5,{w:'sawtooth',v:.07,to:38,lp:500}); vox(1046*m,.04,{w:'sine',v:.03}); },
+ jyBurn:(a,m)=>{ nz(.42,{v:.1,f:4200*m,to:1800,q:.7,ft:'highpass'}); vox(220*m,.28,{w:'sawtooth',v:.03,to:160,lp:900}); },
+ jyCold:(a,m)=>{ vox(330*m,.12,{w:'square',v:.03,lp:1400}); nz(.05,{v:.05,f:2600,q:2}); },
+ jyTalk:(a,m)=>{ vox(196*m,.45,{w:'triangle',v:.05,rv:.3}); vox(294*m,.35,{v:.025,dl:.08,rv:.3}); },
+ jyHeat:(a,m)=>{ nz(.55,{v:.09,f:500*m,to:2600,q:.6}); vox(110*m,.6,{w:'sawtooth',v:.04,to:220,lp:900}); vox(440*m,.5,{v:.02,dl:.2,rv:.3}); },
+ jyDesp:(a,m)=>{ vox(58*m,1,{w:'sine',v:.08,to:44,rv:.5}); vox(466*m,.9,{v:.018,det:30,rv:.5,dl:.1}); },
+ jyShatter:(a,m)=>{ [2093,2637,3136,4186].forEach((f,i)=>vox(f*m,.9,{v:.03,dl:i*.035,rv:.5,fm:[3.01,.3]})); nz(.35,{v:.09,f:6500,q:.7}); },
+ jyEmber:(a,m)=>{ vox(1568*m,.6,{v:.018,rv:.6}); vox(2349*m,.5,{v:.012,dl:.12,rv:.6}); }
 };
 function sfx(k,a){ if(benching||(typeof BOOTQ!=='undefined'&&BOOTQ.auto)) return; const t=performance.now(); if(lastS[k]&&t-lastS[k]<55) return; if((k==='toast'||k==='open'||k==='close')&&t-sndLast<150) return; lastS[k]=t; if(k!=='ui'&&k!=='tab') sndLast=t;
   const f=SFX[k]; if(!f||!AC||muted) return; try{ f(a,sndVar(k)); }catch(x){} }
+/* 효과음 하나를 왼쪽(-1) ~ 오른쪽(1)으로 나눠 낸다. 잔향은 가운데로 남으니 나눌 소리에는 잔향을 넣지 않는다 */
+function sfxPan(k,a,p){ if(!AC||muted||typeof AC.createStereoPanner!=='function'){ sfx(k,a); return; } const b=SB||sndBus(); if(!b){ sfx(k,a); return; } let n=null;
+  try{ n=AC.createStereoPanner(); n.pan.value=Math.max(-1,Math.min(1,+p||0)); n.connect(b.fx); sndPanN=n; sfx(k,a); }catch(x){} finally{ sndPanN=null; } if(n) setTimeout(()=>{ try{ n.disconnect(); }catch(x){} },2500); }
 /* 음악(r2 · r3): 곡 표 TRK. 곡마다 빠르기 · 화음 여덟 마디 · 가락 · 악기 꼴(st)이 다르다.
-   메뉴 = journey · dawn, 대전 = clash, 레이드 = dread, 등반 = ascent, 나락 = abyss(문지기가 나오면 abyssboss), 전사의 무덤 = tomb(전투 중 tombfight),
+   메뉴 = journey · dawn, 대전 = clash, 레이드 = dread, 등반 = ascent, 나락 = abyss(문지기가 나오면 abyssboss), 전사의 무덤 = tomb(전투 중 tombfight), 잔열 = jycave(이야기) · jyfight(요르와의 전투),
    뽑기 탭 = gacha, 함께 탭 = lobby, 유희 결투 = duel.
    st: pad 화음 크기(padw 'str'이면 두 겹 현악) · arp [악기, 크기, 한 마디 음 수] · bass [악기, 박 자리들](walk 1이면 화음을 걸어 다닌다) · lead [악기, 크기]
        악기 = 파형 이름 또는 'bell'(종) · 'pluck'(뜯는 줄) · 'fm'(금속 빛 리드) · drum 0 없음 · 1 가볍게 · 2 킥 · 스네어 · 하이햇 · 3 북 · 4 큰북 · 5 스윙 · 6 부드럽게
@@ -241,6 +257,11 @@ TRK.abyssboss={name:'나락의 문지기',bpm:150,st:{pad:.03,padw:'str',arp:['s
   mel:[[[0,76,.5],[.5,77,.5],[1,76,1],[2,71,1],[3,74,1]],[[0,77,1.5],[1.5,76,.5],[2,72,2]],[[0,76,.5],[.5,79,.5],[1,83,1],[2,81,.5],[2.5,79,.5],[3,77,1]],[[0,74,2],[2,77,1],[3,81,1]],[[0,88,1],[1,89,1],[2,88,.5],[2.5,86,.5],[3,83,1]],[[0,84,1.5],[1.5,83,.5],[2,81,2]],[[0,79,1],[1,76,1],[2,72,1],[3,76,1]],[[0,77,1],[1,74,1],[2,71,2]]]};
 TRK.tombfight={name:'무덤의 칼부림',bpm:124,st:{pad:.028,padw:'str',arp:['square',.016,8],bass:['sawtooth',[0,.75,1.5,2,2.75,3.5]],lead:['square',.04],drum:2,rv:.22},ch:[[50,53,57],[46,50,53],[48,52,55],[45,49,52],[50,53,57],[43,46,50],[45,49,52],[45,49,52]],
   mel:[[[0,74,.5],[.5,77,.5],[1,81,1],[2,79,.5],[2.5,77,.5],[3,74,1]],[[0,70,1],[1,74,1],[2,77,2]],[[0,76,.5],[.5,79,.5],[1,84,1],[2,82,1],[3,79,1]],[[0,81,3],[3,73,1]],[[0,74,.5],[.5,77,.5],[1,81,1],[2,86,1],[3,84,1]],[[0,82,1.5],[1.5,81,.5],[2,79,1],[3,77,1]],[[0,76,1],[1,73,1],[2,76,1],[3,79,1]],[[0,81,2],[2,73,2]]]};
+/* 잔열: 굴(이야기 · 첫 화면) = jycave · 요르와의 전투 = jyfight */
+TRK.jycave={name:'잔불이 남은 굴',bpm:60,st:{pad:.03,padw:'str',arp:['bell',.018,4],bass:['sine',[0]],lead:['triangle',.04],rv:.45},ch:[[50,53,57],[46,50,53],[48,51,55],[45,49,52],[50,53,57],[43,46,50],[46,50,53],[45,48,52]],
+  mel:[[[0,69,3]],[[1,70,1],[2,69,2]],[[0,67,2],[2,63,2]],[[0,64,4]],[[0,74,2],[2,72,1],[3,70,1]],[[0,69,4]],[[0,65,2],[2,62,2]],[[0,61,4]]]};
+TRK.jyfight={name:'실 끝의 활',bpm:118,st:{pad:.024,padw:'str',arp:['pluck',.03,8],bass:['sawtooth',[0,.75,1.5,2,2.75,3.5]],lead:['fm',.04],drum:3,rv:.25},ch:[[52,55,59],[53,57,60],[52,55,59],[50,53,57],[52,55,59],[53,57,60],[55,59,62],[53,56,59]],
+  mel:[[[0,76,1],[1,77,.5],[1.5,76,.5],[2,71,2]],[[0,72,1.5],[1.5,71,.5],[2,69,2]],[[0,76,.5],[.5,79,.5],[1,83,1],[2,81,1],[3,77,1]],[[0,76,3],[3,74,1]],[[0,83,1],[1,84,.5],[1.5,83,.5],[2,79,2]],[[0,77,1.5],[1.5,76,.5],[2,72,2]],[[0,74,1],[1,77,1],[2,79,1],[3,83,1]],[[0,80,2],[2,77,1],[3,76,1]]]};
 TRK.lobby={name:'함께 피운 모닥불',bpm:88,st:{pad:.022,arp:['pluck',.035,8],bass:['sine',[0,1.5,2,3]],walk:1,lead:['pluck',.065],drum:6,rv:.3},ch:[[55,59,62],[52,55,59],[48,52,55],[50,54,57],[55,59,62],[47,50,55],[48,52,55],[50,54,57]],
   mel:[[[0,71,1],[1,74,1],[2,79,2]],[[0,76,1.5],[1.5,74,.5],[2,71,2]],[[0,72,1],[1,76,1],[2,79,1],[3,76,1]],[[0,74,3],[3,78,1]],[[0,79,1],[1,81,1],[2,83,2]],[[0,81,1.5],[1.5,79,.5],[2,74,2]],[[0,76,1],[1,79,1],[2,84,1],[3,83,1]],[[0,81,2],[2,78,1],[3,74,1]]]};
 let BG=TRK.journey,bgmNzB=null;

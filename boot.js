@@ -4,7 +4,7 @@
 const BOOTQ=(function(){ var s='',m=null,auto=false; try{ s=String(location.search||''); }catch(x){} m=/[?&]room=([A-Za-z0-9]{4,6})/.exec(s); try{ auto=!!navigator.webdriver; }catch(x){}
   /* 처음 불러오기 게이지(index.html의 #ae-load · 모양은 ui/load.css): 파일(<script>)이 하나 읽힐 때마다 0~70%, 다 읽힌 뒤의 준비(warmRun)가 70~100%.
      LDN은 index.html의 <script> 수(대강 맞으면 된다 · 실제 수가 더 많으면 그 수를 쓴다). 막대는 뒤로 가지 않는다 */
-  var LDN=140,ld={n:0,p:-1,ph:-1,bar:null,tx:null},wq=[],wp=null;
+  var LDN=144,ld={n:0,p:-1,ph:-1,bar:null,tx:null},wq=[],wp=null;
   function ldShow(p,ph){ p=Math.max(ld.p,Math.min(100,Math.round(p))); if(p===ld.p&&ph===ld.ph) return; ld.p=p; ld.ph=ph;
     if(!ld.bar){ ld.bar=document.getElementById('ae-ldbar'); ld.tx=document.getElementById('ae-ldt'); }
     if(ld.bar) ld.bar.value=p; if(ld.tx) ld.tx.textContent=(ph?'준비하는 중':'불러오는 중')+' · '+p+'%'; }

@@ -1,4 +1,4 @@
-/* 모험 탭(UI.adv): 혼자 하는 놀이의 입구를 한 곳에 모은다. 등반 · 이야기 · 오늘의 도전 · 유희 · 떨어지는 나락.
+/* 모험 탭(UI.adv): 혼자 하는 놀이의 입구를 한 곳에 모은다. 등반 · 이야기 · 오늘의 도전 · 유희 · 떨어지는 나락 · 전사의 무덤 · 잔열.
    들어가면 옛 화면(#tower의 등반 · 이야기 · 도전, 유희 쪽, 나락 쪽)이 그대로 열린다. 셈 · 저장은 건드리지 않는다.
    방 안이면 세 갈래 표(UI.vm.ROLE)를 따른다: 방장은 등반이 「함께 등반」이 되고 이야기 · 도전은 흐리게, 손님은 유희 말고 흐리게 */
 (()=>{ 'use strict';
@@ -20,6 +20,7 @@
         ${card('yuhui','cards','유희','카드 결투 · 덱 편집 · 친구 결투','',{})}
         ${(()=>{ const n=UI.narak?UI.narak.info():{best:0,floor:0}; return card('abyss','skull','떨어지는 나락',n.floor?'이어서 '+n.floor+'층':'가장 깊이 '+n.best+'층','유물과 석판으로 가방을 꾸려 일곱 구역 35층을 내려간다',{off:role!=='solo'}); })()}
         ${(()=>{ const n=UI.tomb?UI.tomb.info():{best:0,floor:0}; return card('tomb','tomb','전사의 무덤',n.floor?'이어서 '+n.floor+'층':n.best?'최고 '+n.best+'층':'새 모험','글을 읽고 선택한다 · 어빌리티 판정과 턴제 전투로 무덤 10층을 내려간다',{off:role!=='solo',cls:n.best||n.floor?'':'ae-new'}); })()}
+        ${(()=>{ const n=UI.jy?UI.jy.info():{clear:0,best:0}; return card('janyeol','flame','잔열','맛보기 · 4장 요르',n.clear?'클리어 '+n.clear+'회 · 최고 '+Math.floor(n.best/60)+':'+String(n.best%60).padStart(2,'0'):'울란이 되어 꺼져 가는 잔불로 절망의 실을 태운다 · 옆에서 보는 이야기 전투',{off:role!=='solo',cls:n.clear?'':'ae-new'}); })()}
       </div>`;
     if(el.__h!==String(html)){ el.__h=String(html); el.innerHTML=html; } };
 
@@ -33,6 +34,7 @@
     else if(A==='cotower'){ const b=$('n-qtower'); if(b) b.click(); }
     else if(A==='story'){ if(typeof storyScreen==='function') storyScreen(); }
     else if(A==='daily'){ if(typeof dailyScreen==='function') dailyScreen(); }
+    else if(A==='janyeol'){ if(UI.jy) UI.jy.open(); }
     else if(A==='yuhui'||A==='abyss'||A==='tomb'){ if(typeof goPage==='function') goPage(A); } });
 
   /* ━━━━ 이야기 · 오늘의 도전(공용 창 #tower의 #tw-body에 그린다) ━━━━
