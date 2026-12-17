@@ -22,7 +22,20 @@
      JY.N은 건드리지 않고 판 안의 사본(G.n)만 바꾼다.
    리플레이: 걸음마다 입력을 6비트 하나로 적는다(G.rec · JY.mask). 비트 0 l · 1 r · 2 공격 · 3 구르기 · 4 말하기, 32 + i = 말하기 선택 i.
      JY.record(G) → {v:1, seed, o, inputs, hash} · JY.replay(rec) → {G, hash, ok} · JY.recEncode / JY.recDecode.
-   다음 보스는 JY.BOSS에 한 칸(ai · 말하기 차례 · 매듭 자리 · 패턴)을 더한다. */
+   보스 표 JY.BOSS[id] (4장의 단원 넷 · 다음 상대는 한 칸만 더한다 · game/janyeol-b4.js):
+     {id, name, x0 처음 자리, ai(G,dt) 한 걸음, rounds 말하기 선택지 열쇠 목록(JY.CHO), knot:{part,dx,dy} 매듭 자리(보스 발 기준),
+      sev 단절 차례(예 ['arm','ear','down'] · 이미 끊긴 곳은 건너뛴다), pats 말한 횟수마다 열리는 패턴 목록, music 전투 곡, draw 화면 그림 훅 이름(UI.jy.boss),
+      고를 수 있는 훅: init(G) 판을 만든 뒤 · talkOpen(G) 말하기 틈인가(기본: 요르처럼 y.st==='reload'이고 아직 말하지 않음) ·
+      hittable(G) 벨 수 있는가(기본: 요르의 뛰어넘기 · 물러나기 규칙) · onSay(G,key,i) 말한 뒤(기본: 요르의 틈 늘이기 · 다음 패턴) ·
+      solid(G) 몸이 겹치지 않게 밀어내는가 · gap 밀어내는 거리 · cap 이 전투의 잔열 상한 · talkRange 말하기 거리 ·
+      step(G,dt,m) 걸음을 통째로 맡는다(울란 · 잔열 · 보스 모두 · m = 11비트 mask2 + 1024 행동 누르고 있음 · 기록은 r.w = 1 · 선택 = 2048 + i · game/janyeol-b4.js)}
+     대사 열쇠는 보스 이름을 앞에 붙인 것이 있으면 그것을 쓴다(예 'mira_ibel_call' → 없으면 'ibel_call').
+   판 설정(newFight의 o): boss · retry · burn0 · assist · heat0(앞 장에서 이어 온 잔열) · body(이미 끊긴 곳 ['arm',…]) · cap · ember(잔불: 더 어렵게 N.ember).
+     story:1 이야기 판: 칸 G.pip(N.story.pip · 잔불 pipE)을 가진다. 맞으면 B.storySev(없으면 ['graze']) 차례로 읽되 정해진 단절 말고는 'graze'(멈칫 · 무적 · 칸 하나)이고
+     칸이 다 없어지면 쓰러진다(사건 pip). 요르는 storySev ['arm','graze','down'] · 이벨의 부름(ibel_call) 뒤 N.story.call초에 피할 수 없는 한 발(예고 N.story.sure초 ·
+     telegraph pat 'sure' · 구르기 무적도 지나간다)로 왼팔을 잃는다(그 전에 잃었으면 쏘지 않는다) · 귀는 끊기지 않는다. 맛보기 판 · 고정 녹화는 story 없이 그대로.
+     몸 칸: u.arm · u.breath · u.ear · u.leg(1 있음 · 0 끊김) · u.cut 끊긴 곳 목록 · G.lost 이 판에서 끊긴 곳.
+   이야기 흐름(장 · 장면 · 저장할 상태)은 game/janyeol-story.js(JY.CH · JY.story), 장면 종류마다의 셈 표는 JY.MODE(아래 · 같은 파일의 끝). */
 var JY=(typeof JY!=='undefined'&&JY)?JY:{};
 (J=>{ 'use strict';
   const N={hz:60, W:400, view:320, floor:152, tmax:900,
@@ -37,7 +50,13 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
     desp:{gap:[10,15], drop:6, droop:1.4, resist:.6, keep:.5},
     talk:{range:70, rounds:['yor1','yor2','yor3'], rep:.5},
     burn:{max:100, per:[0,6,9,15,20], half:50, knotT:12},
-    sev:['arm','ear','down']};
+    sev:['arm','ear','down'],
+    /* 잔불(첫 클리어 뒤 어려움): 판 안 사본에만 곱한다 */
+    ember:{speed:1.12, tele:.88, desp:1.3, talk:.85},
+    /* 다리가 끊겼으면(앞 장에서): 걷기 · 구르기 거리 */
+    leg:{spd:.7, roll:.75},
+    /* 이야기 판(newFight의 story:1): 칸(실 자국) pip · 잔불이면 pipE · 이벨의 부름에서 정해진 한 발까지 call초 · 그 한 발의 예고 sure초 */
+    story:{pip:3, pipE:2, call:2.4, sure:.5}};
   /* 대본이 아직 없을 때의 대신 글(맛보기를 끝까지 할 수 있을 만큼만) */
   const TXT0={title:[{s:'',t:'꺼져 가는 불씨 하나로 절망을 그을린다.'}],
     intro:[{cut:'cave'},{s:'',t:'횃불 수십 개가 꽂힌 굴 한가운데가 이상하게 어두웠다.'},{s:'',t:'이십 년 전의 용병단이 그날 그대로 서 있었다.'},{cut:'prayer'},{s:'',t:'쓰러진 노인의 입에서 기도가 흘러나왔다.'},{cut:'threads'},{s:'',t:'균열에서 검은 실이 뻗어 단원들에게 감겼다.'},{s:'울란*',t:'닿으면 끊긴다.'},{cut:'escape'},{s:'',t:'검이 부러졌다. 우리는 갱도로 물러났다.'},{cut:'plea'},{s:'이벨',t:'아빠의 마지막을.. 저런 식으로 마무리하게 두지만 말아 줘.'},{cut:'take_sword'},{s:'울란',t:'그거, 이리 줘.'},{cut:'ember'},{s:'울란*',t:'타올라라.'},{s:'',t:'불은 붙지 않았다. 검 끝에 잔불만 겨우 돌았다.'}],
@@ -65,50 +84,71 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
   /* 단계(내려갈 때만 hys만큼 늦게) */
   const stageH=(h,cur)=>{ let s=stageOf(h); if(s<cur&&h>=N.heat.st[cur]-N.heat.hys) s=cur; return s; };
 
+  const B=G=>J.BOSS[G.boss]||J.BOSS.yor;
+  /* 보스 이름을 붙인 대사가 있으면 그것(예 mira_ibel_call) */
+  const lk=(G,k)=>{ const p=G&&G.boss&&G.boss!=='yor'?G.boss+'_'+k:''; return p&&J.TXT&&Array.isArray(J.TXT[p])&&J.TXT[p].length?p:k; };
   /* 사건: 배열 + 이름 있는 칸 */
   const ev=(G,k,a,o)=>{ const e=[k].concat(a||[]); e.k=k; if(o) for(const q in o) e[q]=o[q]; G.ev.push(e); return e; };
-  const line=(G,key,i)=>ev(G,'line',[key,i|0],{key,i:i|0});
+  const line=(G,key,i)=>{ key=lk(G,key); return ev(G,'line',[key,i|0],{key,i:i|0}); };
 
   /* 도움: 판 안의 수치 사본(G.n)만 바꾼다 */
   const ASSIST={speed:[.7,1], tele:[1,1.5], talk:[1,1.6], desp:[.3,1]};
   const normAssist=a=>{ if(!a||typeof a!=='object') return null; const o={}; let any=0;
     for(const k in ASSIST){ const v=+a[k]; if(Number.isFinite(v)&&v!==1){ o[k]=clamp(v,ASSIST[k][0],ASSIST[k][1]); if(o[k]!==1) any=1; else delete o[k]; } }
     if(a.earVis){ o.earVis=1; any=1; } if(a.noDown){ o.noDown=1; any=1; } return any?o:null; };
-  const numsFor=as=>{ const n=JSON.parse(JSON.stringify(N)); if(!as) return n; const Y=n.yor;
+  const numsFor=(as,em)=>{ const n=JSON.parse(JSON.stringify(N)); if(em){ const E=N.ember,Y=n.yor; Y.spd*=E.speed; n.arrow.v*=E.speed; Y.idle=Y.idle.map(v=>v/E.speed); Y.draw*=E.tele; Y.reload*=E.talk; n.desp.drop*=E.desp; n.heat.drain*=E.desp; }
+    if(!as) return n; const Y=n.yor;
     if(as.speed){ const s=as.speed; Y.spd*=s; n.arrow.v*=s; Y.idle=Y.idle.map(v=>v/s); Y.shoot/=s; Y.back.t/=s; Y.vault.t/=s; Y.draw/=s; Y.feint=Y.feint.map(v=>v/s); }
     if(as.tele){ Y.draw*=as.tele; }
     if(as.talk){ Y.reload*=as.talk; Y.talkExt*=as.talk; n.inp.talkGrace=Math.round(n.inp.talkGrace*as.talk); }
     if(as.desp){ n.desp.drop*=as.desp; n.heat.drain*=as.desp; }
     return n; };
 
-  const newFight=(seed,o)=>{ o=o||{}; const as=normAssist(o.assist), boss=J.BOSS[o.boss]?o.boss:'yor', B=J.BOSS[boss];
-    const G={v:2,seed:seed>>>0,rs:(seed>>>0)^0x9e3779b9,t:0,done:0,win:0,down:0,ev:[],boss,as,n:numsFor(as),
+  const PART=['arm','breath','ear','leg'];
+  const newFight=(seed,o)=>{ o=o||{}; const as=normAssist(o.assist), boss=J.BOSS[o.boss]?o.boss:'yor', B=J.BOSS[boss], em=o.ember?1:0;
+    const G={v:2,mode:'fight',seed:seed>>>0,rs:(seed>>>0)^0x9e3779b9,t:0,done:0,win:0,down:0,ev:[],boss,as,n:numsFor(as,em),
       u:{x:N.u.x0,face:1,st:'idle',sT:0,hitOn:0,rollCd:0,inv:0,arm:1,ear:1,sev:0,droop:0,rd:1,buf:null},
       y:{x:B.x0,face:-1,st:'idle',sT:.9,left:0,vol:0,backCd:1.2,vaultCd:2,fl:0,hop:0,from:0,to:0,pat:'aim',T:0,cued:0,dbl:0,vs:0,said:0},
       arrows:[],cracks:[],heat:N.heat.start,stage:0,burn:0,knot:0,half:0,round:0,talkOk:0,tg:0,cho:null,despT:0,hold:0,think:null,newPat:null,pats:{aim:1},
       hits:0,swings:0,burns:0,talks:0,dodges:0,resists:0,cancels:0,bufUsed:0,stT:[0,0,0,0],said:{},hb:null,
       retry:o.retry|0,burn0:0,pend:[],rec:[]};
-    G.o={}; if(o.retry) G.o.retry=1; if(boss!=='yor') G.o.boss=boss;
+    G.o={}; if(o.retry) G.o.retry=1; if(boss!=='yor') G.o.boss=boss; if(em) G.o.ember=1;
+    /* 앞 장에서 끊긴 곳 · 이어 온 잔열 · 상한 */
+    const body=Array.isArray(o.body)?o.body.filter(p=>PART.includes(p)):[]; if(body.length){ G.o.body=body.slice(); for(const p of body){ G.u[p]=0; } G.u.cut=body.slice(); }
+    G.cap=clamp(+o.cap||+B.cap||N.heat.cap,N.heat.st[1],100); if(o.cap) G.o.cap=G.cap;
+    if(Number.isFinite(+o.heat0)&&o.heat0!=null){ G.heat=clamp(+o.heat0,0,G.cap); G.o.heat0=G.heat; }
+    if(!('leg' in G.u)) G.u.leg=1; if(!('breath' in G.u)) G.u.breath=1; if(o.story){ G.o.story=1; G.story=1; G.pip=G.pip0=em?N.story.pipE:N.story.pip; }
     const b0=+o.burn0||0; if(b0>=N.burn.half){ G.o.burn0=b0; G.burn0=N.burn.half; G.burn=N.burn.half; G.half=1; G.knot=1; G.pend.push(['knot'],['burnHalf'],['line','retry_half']); }
-    G.despT=rr(G,G.n.desp.gap); G.stage=stageOf(G.heat); hud(G); return G; };
+    G.despT=rr(G,G.n.desp.gap); G.stage=stageOf(G.heat); if(typeof B.init==='function') B.init(G); hud(G); return G; };
 
   /* 막대용 예상 */
   const hud=G=>{ const H=G.n.heat,S=N.heat.st,s=G.stage,hold=Math.max(0,G.hold);
     const p=Math.max(0,G.heat-H.drain*Math.max(0,3-hold)), floor=s>0?S[s]-N.heat.hys:0;
     G.hb={p, cool:s>0?hold+Math.max(0,G.heat-floor)/Math.max(1e-6,H.drain):0, next:S[Math.min(s+1,S.length-1)], hold, floor}; };
 
-  const sever=G=>{ const u=G.u,p=N.sev[Math.min(u.sev,N.sev.length-1)];
+  /* 다음에 끊길 곳: 보스의 단절 차례에서 이미 끊긴 곳(앞 장 · 이 판)을 건너뛴다 */
+  const sevNext=G=>{ const L=B(G).sev||N.sev,cut=G.u.cut||[]; for(let i=G.u.sev;i<L.length;i++) if(!cut.includes(L[i])) return L[i]; return 'down'; };
+  const sever=G=>{ const u=G.u; let p=sevNext(G);
+    /* 이야기 판: 정해진 단절(B.storySev) 말고는 끊기지 않고 칸(G.pip)을 잃는다. 칸이 다 없어지면 쓰러짐 */
+    if(G.story){ const L=B(G).storySev||['graze']; p=L[u.sev]||'graze'; if(p!=='down'&&p!=='graze'&&(u.cut||[]).includes(p)) p='graze';
+      /* 정해진 단절(이야기가 정한 한 번)은 칸을 잃지 않는다(4장의 넷이 모두 같다 · c4-단원.md 1절) */
+      if(G.pip!=null&&(p==='graze'||p==='down')){ G.pip--; ev(G,'pip',[G.pip],{n:G.pip}); if(G.pip<=0) p='down'; else if(p==='down') p='graze'; }
+      if(p==='down'&&G.as&&G.as.noDown){ G.pip=Math.max(1,G.pip|0); p='graze'; }
+      if(p==='graze'){ u.sev++; ev(G,'sever',['graze',u.x],{p:'graze',x:u.x}); ev(G,'hit',[],{x:u.x,y:N.floor-N.arrow.h,dir:0,big:2,on:'u'}); u.st='hit'; u.sT=N.u.stun; u.inv=N.u.inv; u.hitOn=0; u.buf=null; G.y.left=0; line(G,'graze',0); return; } }
     if(p==='down'&&G.as&&G.as.noDown){ ev(G,'sever',['graze',u.x],{p:'graze',x:u.x}); ev(G,'hit',[],{x:u.x,y:N.floor-N.arrow.h,dir:0,big:2,on:'u'}); u.st='hit'; u.sT=N.u.stun; u.inv=N.u.inv; u.hitOn=0; u.buf=null; G.y.left=0; return; }
-    u.sev++; if(p==='arm') u.arm=0; else if(p==='ear') u.ear=0;
+    u.sev++; if(p==='arm') u.arm=0; else if(p==='ear') u.ear=0; else if(p==='leg') u.leg=0; else if(p==='breath') u.breath=0; if(p!=='down'){ (u.cut=u.cut||[]).push(p); (G.lost=G.lost||[]).push(p); }
     ev(G,'sever',[p,u.x],{p,x:u.x}); ev(G,'hit',[],{x:u.x,y:N.floor-N.arrow.h,dir:0,big:3,on:'u'});
     if(p==='down'){ u.st='down'; u.sT=0; G.down=1; G.done=1; G.talkOk=0; ev(G,'down'); return; }
     u.st='hit'; u.sT=N.u.stun; u.inv=N.u.inv; u.hitOn=0; u.buf=null; G.y.left=0; line(G,'sever_'+p,0); };   /* 맞힌 뒤에는 묶음을 끊고 화살을 챙긴다(숨 돌릴 틈) */
 
-  const fire=(G,d,second)=>{ const y=G.y; G.arrows.push({x:y.x+d*10,d,ux:G.u.x,passed:0,h:N.arrow.h+(y.hop||0)}); ev(G,'shoot',[y.x],{x:y.x,d,pat:y.pat,second:second?1:0}); };
+  const fire=(G,d,second)=>{ const y=G.y; G.arrows.push(Object.assign({x:y.x+d*10,d,ux:G.u.x,passed:0,h:N.arrow.h+(y.hop||0)},y.sure?{sure:1}:{})); y.sure=0; ev(G,'shoot',[y.x],{x:y.x,d,pat:y.pat,second:second?1:0}); };
   const atkE=G=>{ const u=G.u,A=u.arm?G.n.u.atk:G.n.u.atk1; return u.st==='atk'?{e:A.t-u.sT,A}:null; };
 
   /* 요르: 거리를 두고 → 시위를 당긴다(예고 · 패턴) → 쏜다(묶음) → 화살을 다시 챙긴다(말하기 틈) · 가까우면 물러나고, 벽에 몰리면 뛰어넘는다 */
   const yorStep=(G,dt)=>{ const y=G.y,u=G.u,Y=G.n.yor,dx=u.x-y.x,ad=Math.abs(dx);
+    /* 이야기 판: 이벨이 매듭을 부른 뒤 피할 수 없는 한 발(왼팔) · 이미 팔을 잃었으면 쏘지 않는다 */
+    if(G.story&&G.sureT!=null&&!G.sureDone){ G.sureT-=dt; if(!u.arm) G.sureDone=1; else if(G.sureT<=0&&(y.st==='idle'||y.st==='reload')){ G.sureDone=1; y.sure=1; y.pat='aim'; y.st='draw'; y.cued=0; y.T=y.sT=N.story.sure; y.left=Math.max(1,y.left); y.hop=0;
+      ev(G,'telegraph',['sure'],{pat:'sure',t:y.T}); } }
     y.backCd=Math.max(0,y.backCd-dt); y.vaultCd=Math.max(0,y.vaultCd-dt); y.fl=Math.max(0,y.fl-dt); y.sT-=dt;
     if(y.st!=='back'&&y.st!=='vault') y.face=dx>=0?1:-1;
     const near=ad<Y.near&&u.st!=='down', wallB=y.face>0?y.x<40:y.x>N.W-40;
@@ -142,12 +182,16 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
     if(y.st==='shoot'){
       if(y.pat==='jump'&&y.hop>0){ const k=clamp(1-y.sT/Y.shoot,0,1); y.hop=Math.max(0,Math.sin(Math.PI*(.8+.2*k))*Y.jump.h); }
       if(y.dbl>0){ y.dbl-=dt; if(y.dbl<=0){ y.dbl=0; fire(G,y.face,1); } }
-      if(y.sT<=0){ y.hop=0; if(y.left>0){ y.st='idle'; y.sT=rr(G,Y.idle)*.55; } else { y.vol++; y.st='reload'; y.sT=Y.reload; y.said=0; { const Lh=txt('reload_hint').length||1, hi=y.vol<=1?0:(y.vol-1)%Lh; ev(G,'reload',[],{i:hi,n:y.vol}); } if(!G.knot){ G.knot=1; ev(G,'knot'); line(G,'ibel_call',0); } } } return; }
+      if(y.sT<=0){ y.hop=0; if(y.left>0){ y.st='idle'; y.sT=rr(G,Y.idle)*.55; } else { y.vol++; y.st='reload'; y.sT=Y.reload; y.said=0; { const Lh=txt(lk(G,'reload_hint')).length||1, hi=y.vol<=1?0:(y.vol-1)%Lh; ev(G,'reload',[],{i:hi,n:y.vol}); } if(!G.knot){ G.knot=1; ev(G,'knot'); line(G,'ibel_call',0); if(G.story) G.sureT=N.story.call; } } } return; }
     if(y.st==='reload'){ if(y.sT<=0){ y.st='idle'; y.sT=rr(G,Y.idle); } } };
 
   /* 보스 표: 다음 장의 상대는 여기에 한 칸 더한다 */
-  J.BOSS=Object.assign(J.BOSS||{},{yor:{id:'yor',name:'요르',x0:N.yor.x0,ai:yorStep,rounds:N.talk.rounds,knot:{part:'wrist_r',dx:7,dy:-21},sev:N.sev,pats:N.yor.pats}});
-  const B=G=>J.BOSS[G.boss]||J.BOSS.yor;
+  J.BOSS=Object.assign(J.BOSS||{},{yor:{id:'yor',name:'요르',x0:N.yor.x0,ai:yorStep,rounds:N.talk.rounds,knot:{part:'wrist_r',dx:7,dy:-21},sev:N.sev,storySev:['arm','graze','down'],pats:N.yor.pats,music:'jyfight',draw:'yor'}});
+  /* 기본 훅(요르의 규칙): 보스가 주지 않으면 이것을 쓴다 */
+  const talkOpen0=G=>G.y.st==='reload'&&!G.y.said;
+  const hittable0=G=>{ const y=G.y,backOpen=y.st==='back'&&(G.n.yor.back.t-y.sT)<G.n.yor.back.open; return y.st!=='vault'&&(y.st!=='back'||backOpen); };
+  const onSay0=(G)=>{ const y=G.y; if(y.st!=='reload'){ y.st='reload'; y.sT=0; y.dbl=0; y.hop=0; } y.sT+=G.n.yor.talkExt; y.said=1;
+    const P=B(G).pats||G.n.yor.pats, np=P[Math.min(G.round,P.length-1)].find(p=>!G.pats[p]); if(np) G.newPat=np; };
   const roundKey=G=>{ const b=B(G),k=b.id+(G.round+1); if(J.CHO&&Array.isArray(J.CHO[k])&&J.CHO[k].length) return k; return b.rounds[Math.min(G.round,b.rounds.length-1)]; };
 
   /* 입력 → 6비트(0 l · 1 r · 2 공격 · 3 구르기 · 4 말하기) */
@@ -158,6 +202,8 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
   const startRoll=(G,mx)=>{ const u=G.u,U=G.n.u; u.st='roll'; u.sT=U.roll.t; u.rd=mx?mx:-(G.y.x>=u.x?1:-1); u.buf=null; ev(G,'roll'); };
 
   const step=(G,dt,inp)=>{ G.ev=[]; if(G.done||G.cho) return G; dt=dt||1/N.hz;
+    /* 보스가 걸음을 통째로 맡으면(B.step · 4장 미라 · 도른 · 페이): 입력은 11비트(mask2 + 1024 행동 누르고 있음)로 적는다 */
+    if(B(G).step){ const m=typeof inp==='number'?inp&2047:(mask2(inp)|(inp&&inp.act?1024:0)); if(G.rec) G.rec.push(m); B(G).step(G,dt,m); return G; }
     const m=typeof inp==='number'?inp&31:mask(inp); if(G.rec) G.rec.push(m);
     const mx=((m&2)?1:0)-((m&1)?1:0), pA=m&4, pR=m&8; let pT=m&16;
     G.t+=dt; if(G.pend.length){ for(const p of G.pend){ if(p[0]==='line') line(G,p[1],0); else ev(G,p[0]); } G.pend=[]; }
@@ -165,16 +211,15 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
     u.rollCd=Math.max(0,u.rollCd-dt); u.inv=Math.max(0,u.inv-dt); u.droop=Math.max(0,u.droop-dt); u.sT-=dt;
     G.stT[Math.min(G.stage,3)]+=dt;
     /* 절망의 생각을 밀어낸다 */
-    if(G.think&&pT){ G.heat=Math.min(N.heat.cap,G.heat+G.think.d*Nn.desp.keep); u.droop=0; const L=txt('think_resist'); ev(G,'resist',[G.resists%Math.max(1,L.length)],{i:G.resists%Math.max(1,L.length)}); G.resists++; G.think=null; pT=0; }
+    if(G.think&&pT){ G.heat=Math.min(G.cap,G.heat+G.think.d*Nn.desp.keep); u.droop=0; const L=txt(lk(G,'think_resist')); ev(G,'resist',[G.resists%Math.max(1,L.length)],{i:G.resists%Math.max(1,L.length)}); G.resists++; G.think=null; pT=0; }
     if(pR) u.buf={k:'roll',t:Nn.inp.buf}; else if(pA) u.buf={k:'atk',t:Nn.inp.buf}; else if(pT) u.buf={k:'talk',t:Nn.inp.buf};
     /* 울란 */
     const A=u.arm?U.atk:U.atk1;
     if(u.st==='hit'){ if(u.sT<=0){ u.st='idle'; } }
-    else if(u.st==='roll'){ u.x+=u.rd*U.roll.d/U.roll.t*dt; if(u.sT<=0){ u.st='idle'; u.rollCd=U.roll.cd; } }
+    else if(u.st==='roll'){ u.x+=u.rd*U.roll.d/U.roll.t*(u.leg===0?N.leg.roll:1)*dt; if(u.sT<=0){ u.st='idle'; u.rollCd=U.roll.cd; } }
     else if(u.st==='atk'){ const e=A.t-u.sT;
       if(e>=A.hit[0]&&e<=A.hit[1]) u.x+=u.face*A.lunge/(A.hit[1]-A.hit[0])*dt;   /* 무게 실은 한 걸음 */
-      const backOpen=y.st==='back'&&(Nn.yor.back.t-y.sT)<Nn.yor.back.open;
-      if(!u.hitOn&&e>=A.hit[0]&&e<=A.hit[1]){ const dx=(y.x-u.x)*u.face; if(dx>-4&&dx<=A.reach&&y.st!=='vault'&&(y.st!=='back'||backOpen)){ u.hitOn=1; G.hits++; y.fl=Nn.yor.flinch;
+      if(!u.hitOn&&e>=A.hit[0]&&e<=A.hit[1]){ const dx=(y.x-u.x)*u.face; if(dx>-4&&dx<=A.reach&&(B(G).hittable||hittable0)(G)){ u.hitOn=1; G.hits++; y.fl=Nn.yor.flinch;
           const hx=y.x+y.face*B(G).knot.dx, hy=N.floor+B(G).knot.dy;
           if(!G.knot){ ev(G,'clang',[y.x],{x:y.x}); ev(G,'hit',[],{x:hx,y:hy,dir:u.face,big:0,on:'y'}); }
           else if(G.stage<1){ ev(G,'cold',[y.x],{x:y.x}); ev(G,'hit',[],{x:hx,y:hy,dir:u.face,big:0,on:'y'}); }
@@ -185,20 +230,20 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
       else if(u.sT<=0) u.st='idle'; }
     if(G.done) return G;
     if(u.st==='idle'||u.st==='walk'){ const b=u.buf&&u.buf.k, used=u.buf&&u.buf.t<Nn.inp.buf;
-      const canTalk=(G.talkOk||G.tg>0)&&!y.said&&u.st!=='down';
+      const canTalk=(G.talkOk||G.tg>0)&&!y.said&&u.st!=='down';   /* y.said: 보스 훅도 말한 뒤 이 칸을 1로 둔다 */
       if(b==='roll'&&u.rollCd<=0){ if(used) G.bufUsed++; startRoll(G,mx); }
       else if(b==='atk'){ if(used) G.bufUsed++; u.buf=null; u.st='atk'; u.sT=A.t; u.hitOn=0; u.face=y.x>=u.x?1:-1; G.swings++; ev(G,'swing',[u.arm],{arm:u.arm}); }
       else if(b==='talk'&&canTalk){ const k=roundKey(G); u.buf=null; G.cho=k; G.talkOk=0; G.tg=0; u.st='idle'; ev(G,'cho',[k],{key:k}); return G; }
-      else { u.x+=mx*U.spd*(u.droop?.75:1)*dt; u.st=mx?'walk':'idle'; u.face=y.x>=u.x?1:-1; } }
+      else { u.x+=mx*U.spd*(u.droop?.75:1)*(u.leg===0?N.leg.spd:1)*dt; u.st=mx?'walk':'idle'; u.face=y.x>=u.x?1:-1; } }
     if(u.buf&&--u.buf.t<=0) u.buf=null;
     u.x=clamp(u.x,14,N.W-14);
     B(G).ai(G,dt);
     /* 둘이 겹치지 않게 */
-    if(Math.abs(y.x-u.x)<Nn.yor.gap&&y.st!=='vault'){ const s=y.x>=u.x?1:-1,mm=(Nn.yor.gap-Math.abs(y.x-u.x))/2; y.x=clamp(y.x+s*mm,18,N.W-18); u.x=clamp(u.x-s*mm,14,N.W-14); }
+    const gap=B(G).gap||Nn.yor.gap; if(Math.abs(y.x-u.x)<gap&&(B(G).solid?B(G).solid(G):y.st!=='vault')){ const s=y.x>=u.x?1:-1,mm=(gap-Math.abs(y.x-u.x))/2; y.x=clamp(y.x+s*mm,18,N.W-18); u.x=clamp(u.x-s*mm,14,N.W-14); }
     /* 화살: 막을 수도 벨 수도 없다. 구르기의 무적 시간만 지나간다. 지나간 자리의 바닥은 매끈하게 갈라진다 */
     for(const a of G.arrows){ a.x+=a.d*Nn.arrow.v*dt;
       const hitNow=Math.abs(a.x-u.x)<N.arrow.hb&&!a.passed;
-      if(hitNow){ const inv=u.inv>0||(u.st==='roll'&&(U.roll.t-u.sT)>=U.roll.inv[0]&&(U.roll.t-u.sT)<=U.roll.inv[1]);
+      if(hitNow){ const inv=!a.sure&&u.inv>0||!a.sure&&(u.st==='roll'&&(U.roll.t-u.sT)>=U.roll.inv[0]&&(U.roll.t-u.sT)<=U.roll.inv[1]);
         if(inv||u.st==='down'){ a.passed=1; G.dodges++; G.cracks.push({x:u.x,t:G.t}); ev(G,'crack',[u.x],{x:u.x}); ev(G,'dodge'); }
         else { a.dead=1; sever(G); if(G.done) break; } }
       if(a.x<-20||a.x>N.W+20) a.dead=1; }
@@ -208,12 +253,12 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
     if(G.think){ G.think.t-=dt; if(G.think.t<=0) G.think=null; }
     if(G.hold>0) G.hold=Math.max(0,G.hold-dt);
     else { G.heat=Math.max(0,G.heat-Nn.heat.drain*dt); G.despT-=dt;
-      if(G.despT<=0){ G.despT=rr(G,Nn.desp.gap); const d=Math.min(G.heat,Nn.desp.drop); G.heat-=d; u.droop=Nn.desp.droop; const L=txt('despair'),i=L.length?Math.floor(rnd(G)*L.length):0;
+      if(G.despT<=0){ G.despT=rr(G,Nn.desp.gap); const d=Math.min(G.heat,Nn.desp.drop); G.heat-=d; u.droop=Nn.desp.droop; const L=txt(lk(G,'despair')),i=L.length?Math.floor(rnd(G)*L.length):0;
         ev(G,'desp',[i],{i}); G.think={t:Nn.desp.resist,d}; ev(G,'thinkTalk',[],{t:Nn.desp.resist}); } }
-    if(!G.knot&&G.t>=N.burn.knotT){ G.knot=1; ev(G,'knot'); line(G,'ibel_call',0); }
+    if(!G.knot&&G.t>=N.burn.knotT){ G.knot=1; ev(G,'knot'); line(G,'ibel_call',0); if(G.story) G.sureT=N.story.call; }
     const s=stageH(G.heat,G.stage); if(s!==G.stage){ ev(G,'stage',[s,s>G.stage?1:-1],{s,dir:s>G.stage?1:-1}); G.stage=s; }
     /* 말하기: 요르가 화살을 챙기는 동안 가까이 있으면 열린다(누르는 것은 서 있거나 걷는 중에만 받는다 · 닫힌 뒤 조금 더 받는다) */
-    const ok=y.st==='reload'&&!y.said&&Math.abs(y.x-u.x)<=Nn.talk.range&&u.st!=='down'?1:0; if(ok!==G.talkOk){ G.talkOk=ok; ev(G,'talkok',[ok],{on:ok}); }
+    const ok=(B(G).talkOpen||talkOpen0)(G)&&Math.abs(y.x-u.x)<=(B(G).talkRange||Nn.talk.range)&&u.st!=='down'?1:0; if(ok!==G.talkOk){ G.talkOk=ok; ev(G,'talkok',[ok],{on:ok}); }
     if(ok) G.tg=Nn.inp.talkGrace; else if(G.tg>0) G.tg--;
     hud(G);
     if(G.t>=N.tmax){ G.done=1; G.down=1; ev(G,'down'); }
@@ -221,11 +266,10 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
 
   /* 말하기 선택(틈 하나에 한 번): i번째 말을 한다. 잔열이 그 말의 heat만큼 오르고(같은 말을 또 하면 절반 · 맛보기 상한 N.heat.cap), 요르는 화살을 챙기는 틈이 조금 길어진다.
      말한 뒤 hold초는 식지 않는다. 말한 횟수가 늘면 요르의 새 패턴이 열린다 */
-  const say=(G,i)=>{ if(!G||!G.cho) return false; const L=cho(G.cho),c=L[i|0]; if(!c) return false; const k=G.cho; G.cho=null; G.ev=[]; if(G.rec) G.rec.push(32+(i|0));
+  const say=(G,i)=>{ if(!G||!G.cho) return false; const L=cho(G.cho),c=L[i|0]; if(!c) return false; const k=G.cho; G.cho=null; G.ev=[]; if(G.rec) G.rec.push((B(G).step?CH0:32)+(i|0));
     const id=k+':'+(i|0); let h=Math.max(0,+c.heat||0); if(G.said[id]) h*=N.talk.rep; G.said[id]=1;
-    G.heat=Math.min(N.heat.cap,G.heat+h); G.round++; G.talks++; G.hold=G.n.heat.hold; G.u.buf=null; G.tg=0; G.think=null;
-    const y=G.y; if(y.st!=='reload'){ y.st='reload'; y.sT=0; y.dbl=0; y.hop=0; } y.sT+=G.n.yor.talkExt; y.said=1;
-    const P=G.n.yor.pats, np=P[Math.min(G.round,P.length-1)].find(p=>!G.pats[p]); if(np) G.newPat=np;
+    G.heat=Math.min(G.cap,G.heat+h); G.round++; G.talks++; G.hold=G.n.heat.hold; G.u.buf=null; G.tg=0; G.think=null;
+    (B(G).onSay||onSay0)(G,k,i|0); G.y.said=1;
     ev(G,'reply',[k,i|0,h],{key:k,i:i|0,heat:h}); const s=stageH(G.heat,G.stage); if(s!==G.stage){ ev(G,'stage',[s,s>G.stage?1:-1],{s,dir:s>G.stage?1:-1}); G.stage=s; } hud(G); return true; };
 
   /* 걸음을 돌리지 않고 판을 비교할 지문(점검용) */
@@ -235,11 +279,48 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
   const AL='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&*+-.:;=';
   const recEncode=M=>{ let s='',i=0; while(i<M.length){ const v=M[i]&63; let n=1; while(i+n<M.length&&(M[i+n]&63)===v) n++; s+=AL[v]+(n>1?n:''); i+=n; } return s; };
   const recDecode=str=>{ const M=[],re=/([^0-9])(\d*)/g; let r; while((r=re.exec(String(str||'')))){ const v=AL.indexOf(r[1]); if(v<0) continue; const n=r[2]?+r[2]:1; for(let j=0;j<n;j++) M.push(v); } return M; };
-  const record=G=>{ if(!G) return null; const r={v:1,seed:G.seed}; if(G.as) r.assist=G.as; if(Object.keys(G.o).length) r.o=G.o; r.inputs=recEncode(G.rec||[]); r.steps=(G.rec||[]).length; r.hash=hash(G); return r; };
-  const replay=rec=>{ const o=Object.assign({},rec.o||{}); if(rec.assist) o.assist=rec.assist; const G=newFight(rec.seed>>>0,o), M=recDecode(rec.inputs); let desync=0;
-    for(const m of M){ if(G.done) break; if(m&32){ if(G.cho) say(G,m&31); else { desync=1; break; } continue; } if(G.cho){ desync=1; break; } step(G,1/N.hz,m); }
+  const record=G=>{ if(!G) return null; const r={v:1,seed:G.seed}, w=!!B(G).step; if(G.as) r.assist=G.as; if(Object.keys(G.o).length) r.o=G.o; if(w) r.w=1; r.inputs=w?recEnc2(G.rec||[]):recEncode(G.rec||[]); r.steps=(G.rec||[]).length; r.hash=hash(G); return r; };
+  const replay=rec=>{ const o=Object.assign({},rec.o||{}); if(rec.assist) o.assist=rec.assist; const G=newFight(rec.seed>>>0,o), w=!!rec.w, M=w?recDec2(rec.inputs):recDecode(rec.inputs); let desync=0;
+    for(const m of M){ if(G.done) break; if(w?m>=CH0:(m&32)){ if(G.cho) say(G,w?m-CH0:m&31); else { desync=1; break; } continue; } if(G.cho){ desync=1; break; } step(G,1/N.hz,m); }
     const h=hash(G); return {G,hash:h,ok:rec.hash?h===rec.hash:null,desync,win:G.win,down:G.down,t:G.t,burn:G.burn,sev:G.u.sev}; };
 
-  Object.assign(J,{N,TXT0,CHO0,txt,cho,newFight,step,say,stageOf,stageH,hash,rnd,mask,recEncode,recDecode,record,replay,roundKey,normAssist});
+  /* ── 장면 종류마다의 셈 표 JY.MODE ── (이야기 흐름 game/janyeol-story.js가 장면 종류 k로 고른다)
+     JY.MODE[k] = {make(seed,o,S)→G, step(G,dt,입력), say?(G,i)→true/false, done(G)→null|'win'|'down'|'next'|…, result?(G)→{heat,lost,mem,flag…}, hash?(G), bot?(bseed,o)→{inp(G),pick?(G)}}
+       make가 S(이야기 상태)에서 읽은 것은 G.o에 적어 둔다(리플레이는 make(seed,G.o,null)로 다시 만든다). G.cho가 참이면 say(G,i)를 기다린다.
+       step이 받는 입력은 JY.unmask2(m)의 꼴: {l,r,u,d 누르고 있음 · atk,roll 누르고 있음 · atkP,rollP,talkP,actP 이 걸음에 누름}.
+       흐름은 JY.mnew(k,seed,o,S) · JY.mstep(G,dt,입력) · JY.msay(G,i) · JY.mdone(G)로 부른다(입력 기록은 여기서 한다).
+     전투(fight)는 위의 요르 셈 그대로다(기록도 옛 꼴 v:1 · 6비트). 다른 종류는 기록 v:2(10비트 · 선택 = 2048+i). */
+  const MODE=J.MODE=J.MODE||{};
+  MODE.fight=Object.assign(MODE.fight||{},{v:1,selfRec:1,
+    make:(seed,o)=>newFight(seed,o), step:(G,dt,m)=>step(G,dt,m), say:(G,i)=>say(G,i), hash,
+    done:G=>G.win?'win':G.down?'down':null,
+    result:G=>({heat:G.heat,lost:(G.lost||[]).slice(),t:G.t,win:G.win})});
+  /* 10비트 입력: 0 l · 1 r · 2 u · 3 d · 4 공격 누름 · 5 구르기 누름 · 6 말하기 누름 · 7 행동 누름 · 8 공격 누르고 있음 · 9 구르기 누르고 있음 */
+  const CH0=2048;
+  const mask2=inp=>{ if(typeof inp==='number') return inp&1023; inp=inp||{}; return (inp.l?1:0)|(inp.r?2:0)|(inp.u?4:0)|(inp.d?8:0)|(inp.atkP?16:0)|(inp.rollP?32:0)|(inp.talkP?64:0)|(inp.actP?128:0)|(inp.atk?256:0)|(inp.roll?512:0); };
+  const unmask2=m=>({l:!!(m&1),r:!!(m&2),u:!!(m&4),d:!!(m&8),atkP:!!(m&16),rollP:!!(m&32),talkP:!!(m&64),actP:!!(m&128),atk:!!(m&256),roll:!!(m&512),mx:((m&2)?1:0)-((m&1)?1:0),my:((m&8)?1:0)-((m&4)?1:0)});
+  const modeOf=G=>MODE[G&&G.mode||'fight']||MODE.fight;
+  const clone=o=>o==null?o:JSON.parse(JSON.stringify(o));
+  const mnew=(k,seed,o,S)=>{ const M=MODE[k]; if(!M||typeof M.make!=='function') throw new Error('JY.MODE '+k+' 없음'); const G=M.make(seed>>>0,o||{},S||null);
+    if(k==='fight') return G; G.mode=k; if(G.seed==null) G.seed=seed>>>0; if(!G.o) G.o=clone(o||{}); if(!Array.isArray(G.ev)) G.ev=[]; if(G.t==null) G.t=0; G.rec=[]; if(S) Object.defineProperty(G,'s0',{value:clone(S),enumerable:false,writable:true}); return G; };
+  const mstep=(G,dt,inp)=>{ const M=modeOf(G); if(M.selfRec) return M.step(G,dt||1/N.hz,inp); const m=mask2(inp); if(G.rec) G.rec.push(m); G.ev=[]; M.step(G,dt||1/N.hz,unmask2(m)); return G; };
+  const msay=(G,i)=>{ const M=modeOf(G); if(M.selfRec) return M.say(G,i); if(typeof M.say!=='function') return false; const r=!!M.say(G,i|0); if(r&&G.rec) G.rec.push(CH0+(i|0)); return r; };
+  const mdone=G=>{ const M=modeOf(G); try{ return M.done(G)||null; }catch(e){ return null; } };
+  const fnv=s=>{ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(16); };
+  const mhash=G=>{ const M=modeOf(G); if(typeof M.hash==='function') return M.hash(G); return fnv(JSON.stringify(G,(k,v)=>k==='ev'||k==='rec'||k==='n'?undefined:typeof v==='number'?Math.round(v*1000)/1000:v)); };
+  /* 기록 글자(v:2): 64보다 작으면 글자 하나 · 크면 ~ + 글자 둘(12비트) · 되풀이 수는 뒤에 숫자로 */
+  const recEnc2=M=>{ let s='',i=0; const one=v=>v<64?AL[v]:'~'+AL[(v>>6)&63]+AL[v&63]; while(i<M.length){ const v=M[i]&4095; let n=1; while(i+n<M.length&&(M[i+n]&4095)===v) n++; s+=one(v)+(n>1?n:''); i+=n; } return s; };
+  const recDec2=str=>{ const M=[],re=/(~[^0-9~][^0-9~]|[^0-9~])(\d*)/g; let r; while((r=re.exec(String(str||'')))){ const c=r[1]; let v; if(c[0]==='~'){ const a=AL.indexOf(c[1]),b=AL.indexOf(c[2]); if(a<0||b<0) continue; v=a*64+b; } else { v=AL.indexOf(c); if(v<0) continue; } const n=r[2]?+r[2]:1; for(let j=0;j<n;j++) M.push(v); } return M; };
+  const record1=record, replay1=replay;
+  const record2=G=>{ if(!G) return null; if(!G.mode||G.mode==='fight') return record1(G); return {v:2,m:G.mode,seed:G.seed>>>0,o:clone(G.o||{}),s:G.s0||null,inputs:recEnc2(G.rec||[]),steps:(G.rec||[]).length,hash:mhash(G)}; };
+  const replay2=rec=>{ if(!rec||!rec.m||rec.m==='fight') return replay1(rec); const G=mnew(rec.m,rec.seed>>>0,rec.o||{},rec.s||null),L=recDec2(rec.inputs); let desync=0;
+    for(const m of L){ if(mdone(G)) break; if(m>=CH0){ if(G.cho&&msay(G,m-CH0)) continue; desync=1; break; } if(G.cho){ desync=1; break; } mstep(G,1/N.hz,m); }
+    const h=mhash(G),d=mdone(G); return {G,hash:h,ok:rec.hash?h===rec.hash:null,desync,done:d,win:d&&d!=='down'?1:0,down:d==='down'?1:0,t:G.t||0}; };
+  /* 봇으로 한 판(점검 · 장면 넘기기용): M.bot이 없으면 null */
+  const botRun=(k,seed,bseed,o,S,max)=>{ const M=MODE[k]; if(!M||typeof M.bot!=='function') return null; const G=mnew(k,seed,o,S),b=M.bot(bseed>>>0,o||{}); let n=0; max=max||N.hz*600;
+    while(!mdone(G)&&n++<max){ if(G.cho){ const i=b.pick?b.pick(G):0; if(!msay(G,i)) break; continue; } mstep(G,1/N.hz,b.inp(G)); } return {G,done:mdone(G),steps:n}; };
+
+  Object.assign(J,{N,TXT0,CHO0,txt,cho,newFight,step,say,stageOf,stageH,hash,rnd,mask,recEncode,recDecode,record:record2,replay:replay2,record1,replay1,roundKey,normAssist,lk,sevNext,
+    mask2,unmask2,mnew,mstep,msay,mdone,mhash,recEnc2,recDec2,botRun,fnv});
 })(JY);
 if(typeof module!=='undefined') module.exports=JY;

@@ -1,0 +1,47 @@
+/* 잔열 · 6장 「절망」(ui/screens/janyeol-final.js)의 모양: 위 띠(#jy-shud 안 .f6h) · 가운데 큰 이름(.f6big) · 아래 카드 줄이 있을 때의 자막 자리(#jyv.f6row).
+   위 띠: 걸음 12칸(마지막 세 칸은 다른 빛) · 고른 기억(좋았던 날 = 금 · 삼켜 온 날 = 그을린 쇠) · 균열의 자세(지금 ▸ 다음) · 누르고 있기 막대. 색은 토큰과 잔열의 불빛 변수만 쓴다 */
+.jy-shud .f6h{display:flex;align-items:center;gap:.8em;flex-wrap:wrap;width:100%;text-shadow:1px 1px 0 #000;line-height:1.25}
+.f6st{display:flex;gap:2px;flex:0 0 auto}
+.f6st i{display:block;width:.62em;height:.62em;background:#1c1424;border:1px solid #3a3048}
+.f6st i.half{background:linear-gradient(90deg,var(--ember) 50%,#1c1424 50%)}
+.f6st i.on{background:var(--ember);border-color:var(--ember-hi)}
+.f6st i.l3{border-color:#8a7a60}
+.f6st i.l3.on{background:#fff0c8;border-color:#fff;box-shadow:0 0 6px var(--ember-hi)}
+.f6card{display:flex;flex-direction:column;min-width:0;flex:1 1 9em;padding-left:.5em;border-left:3px solid #5a5560}
+.f6card.good{border-left-color:var(--gold)}
+.f6card b{color:var(--ink-1);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f6card small{color:var(--ink-3);font-size:.82em}
+.f6card.good small{color:var(--ember-hi)}
+.f6stn{display:flex;align-items:center;gap:.35em;flex:0 0 auto;font-size:.9em}
+.f6stn span{padding:1px .45em;border:1px solid #3a3048;background:#0d0912;color:var(--ink-2)}
+.f6stn span.tear{border-color:#9a7ae0}
+.f6stn span.snip{border-color:#c05a3a}
+.f6stn span.now{color:#fff}
+.f6stn span.now.tear{background:#2a1a48}
+.f6stn span.now.snip{background:#3a1a14}
+.f6stn span.nx{animation:f6-blink .5s steps(2,end) infinite}
+.f6stn em{font-style:normal;color:var(--ink-3)}
+.f6stn small{color:var(--ink-3);margin-left:.4em}
+.f6a{justify-content:center}
+.f6beat{padding:2px .7em;border:1px solid #3a3048;color:var(--ink-3);background:#0d0912}
+.f6beat.on{color:#fff0c8;border-color:var(--ember);box-shadow:0 0 6px var(--ember)}
+.f6a.early .f6beat.on{border-color:#5a5560;box-shadow:none;color:var(--ink-3)}
+.f6lab{color:var(--ember-hi)}
+.f6cd{display:block;position:relative;width:5em;height:.45em;background:#1c1424;border:1px solid #3a3048;overflow:hidden}
+.f6cd.wide{width:min(14em,46vw)}
+.f6cd u{position:absolute;inset:0;background:linear-gradient(90deg,#6a3020,var(--ember),var(--ember-hi));transform:scaleX(0);transform-origin:left center}
+@keyframes f6-blink{50%{opacity:.35}}
+/* 가운데 큰 이름(불티가 건너올 때 · 마흔 번째) */
+.jy-view>.f6big{position:absolute;left:4%;right:4%;top:34%;z-index:5;margin:0;text-align:center;pointer-events:none;color:#fff0c8;font-size:max(20px,calc(var(--u,2)*14px));letter-spacing:.12em;
+  text-shadow:2px 2px 0 #000,0 0 14px var(--ember);opacity:0}
+.jy-view>.f6big.play{animation:f6-big 2.4s ease-out forwards}
+@keyframes f6-big{0%{opacity:0;transform:translateY(6px)}14%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0}}
+#jyv.port .jy-view>.f6big{top:30%;font-size:26px}
+/* 아래에 카드 줄이 있을 때(가로 화면): 자막과 이벨의 말을 줄 위로 올린다 */
+#jyv.f6row:not(.port) .jy-line{bottom:34%}
+#jyv.f6row:not(.port) .jy-bub{bottom:48%}
+#jyv.port .jy-shud .f6h{gap:.5em .7em}
+#jyv.port .f6card{flex-basis:100%;order:3;border-left-width:3px}
+body.rm .f6stn span.nx{animation:none}
+body.rm .jy-view>.f6big.play{animation:f6-big-rm 2.4s linear forwards}
+@keyframes f6-big-rm{0%,85%{opacity:1}100%{opacity:0}}

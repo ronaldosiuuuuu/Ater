@@ -193,12 +193,15 @@ body.rm .jy-chap.play i{animation:none;width:6em}
 #jyv .jy-pad .atk{min-width:72px;min-height:72px;border-color:#6a3a2a}
 .jy-pad .talk{opacity:.45}
 .jy-pad .talk.on{opacity:1;border-color:var(--ember);box-shadow:0 0 10px var(--ember)}
+#jyv.scn .jy-pad .talk{opacity:1}
 .jy-pad.idle{opacity:.35}
 body.rm .jy-pad{transition:none}
 /* 가로: 버튼은 그림 아래 모서리에 얹는다(가운데는 비워 두 사람이 보이게) */
 #jyv:not(.port).touch .jy-pad{position:absolute;left:0;right:0;bottom:0;background:none;pointer-events:none}
+#jyv:not(.port).touch .jy-pad{padding-left:max(12px,calc(var(--sl) + 8px),calc(var(--cvl,0px) + 8px));padding-right:max(12px,calc(var(--sr) + 8px),calc(var(--cvr,0px) + 8px))}
 #jyv:not(.port).touch .jy-pad button{pointer-events:auto;background:#140c18a0}
-#jyv:not(.port).touch .jy-pad .talk{display:none}
+/* 가로 터치: 전투에서는 그림 위의 말하기 버튼(#jy-tp)이 대신하므로 아래 말하기만 숨긴다(장면의 귀 기울이기 · 쉿 · 말하기는 남긴다) */
+#jyv.fight:not(.scn):not(.port).touch .jy-pad .talk{display:none}
 #jyv:not(.port).touch .jy-tp{top:auto;bottom:calc(90px + var(--sbt))}
 @media (max-width:400px){ #jyv .jy-pad button{min-width:52px;padding:4px 6px;font-size:13px} #jyv .jy-pad .atk{min-width:64px;min-height:64px} .jy-pl,.jy-pr{gap:6px} }
 
@@ -237,8 +240,14 @@ body.rm .jy-pad{transition:none}
   .jy-logo h1{font-size:34px;margin:0}
   .jy-logo small{font-size:12px}
   .jy-logo .jy-tag{display:none}
-  .jy-ttl{gap:2px;width:min(320px,100%)}
+  .jy-ttl{gap:2px;width:min(460px,100%)}
   .jy-menu{gap:4px;margin:4px 0 0}
+  /* 제목 메뉴도 두 줄로(기억첩 · 잔불 버튼이 늘어 한 줄이면 화면 밖으로 나간다) · 큰 버튼은 한 줄 전체 */
+  .jy-ttl .jy-menu{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px}
+  .jy-ttl .jy-menu button.go,.jy-ttl .jy-menu button[data-jy="contE"]{grid-column:1/-1}
+  /* 반 칸 버튼에는 덧글이 들어가지 않는다(기억첩 수 · 잔불 설명은 그 화면에서 본다) · 이어하기의 장 이름은 남긴다 */
+  .jy-ttl .jy-menu button[data-jy="book"] small,.jy-ttl .jy-menu button[data-jy="ember"] small{display:none}
+  .jy-ttl .jy-menu button{white-space:nowrap}
   #jyv .jy-menu button{min-height:44px;padding:4px 12px}
   .jy-tc{padding:10px 12px}
   .jy-tc h2{font-size:18px;margin:2px 0 4px}
@@ -260,3 +269,106 @@ body.rm .jy-pad{transition:none}
 #jyv .jy-code{display:block;width:min(260px,80%);margin:14px auto 6px;padding:10px 12px;min-height:44px;background:#0a0710;border:2px solid #3a3048;color:var(--ink-1);font:inherit;font-size:16px;text-align:center}
 #jyv .jy-code:focus{outline:none;border-color:var(--ember)}
 #jyv .jy-err{color:#ff8a8a;font-size:13px;margin:4px 0 0}
+
+/* ── 이야기 전체(장 선택 · 장면 목록 · 장면 HUD · 장면 터치 버튼 · 크레디트) ── */
+.jy-chs li.on,.jy-scs li.on{padding:0;background:none;border:0}
+#jyv .jy-chs li button,#jyv .jy-scs li button{width:100%;min-height:44px;display:flex;align-items:center;gap:10px;text-align:left;padding:6px 10px;background:#1c0e14;border:1px solid var(--ember)}
+.jy-chs li button b,.jy-scs li button b{min-width:3em;color:var(--ember-hi)}
+.jy-chs li button small{margin-left:auto}
+.jy-scs{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px;text-align:left}
+.jy-scs li.lk{display:flex;gap:10px;align-items:center;padding:8px 10px;background:#110a14;border:1px solid #2a1830;color:var(--ink-4)}
+.jy-scs li.lk b{min-width:3em}
+/* 지난 판에 태운 기억: 크레디트를 끝까지 볼 때까지 잿빛 */
+#jyv .jy-chs li.ash button,#jyv .jy-scs li.ash button{filter:grayscale(1);opacity:.6;border-color:#5a5460;background:#141216}
+@media (max-height:500px){
+  .jy-chs li.on{grid-column:auto}
+  .jy-scs{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin:4px 0}
+}
+/* 장면 HUD(장면이 hud(el)로 채운다) */
+.jy-shud{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:6px max(8px,var(--sr)) 6px max(8px,var(--sl));background:linear-gradient(#050308d0,#05030800);font-size:max(12px,calc(var(--u,2)*5.2px));pointer-events:none}
+#jyv.port .jy-shud{position:fixed;top:calc(var(--sb) + 4px);background:none;font-size:13px}
+/* 장면 중에도 터치 버튼(장면이 정한 것) */
+#jyv.touch.scn:not(.cs):not(.carding):not(.choing):not(.endc) .jy-pad{display:flex}
+.jy-pl:empty,.jy-pr:empty{display:none}
+/* 크레디트: 그림 위로 글이 천천히 올라간다 */
+.jy-cred{position:absolute;inset:11% 0;overflow:hidden;pointer-events:none;text-align:center;color:#ffe2c0;text-shadow:1px 1px 0 #000,0 0 6px #000}
+.jy-crl{will-change:transform}
+.jy-crl p{margin:0 0 1.2em;line-height:1.5}
+.jy-crl p:first-child{font-size:1.6em;letter-spacing:.3em;color:var(--ember-hi)}
+/* 이야기 표시: 기억 카드(아래에 떠올랐다가 오른쪽 아래로) · 점 다섯 줄 · 장 카드 · 재가 되었다 · 잿빛이 걷힘 */
+.jy-view>.jy-memc,.jy-view>.jy-dots{pointer-events:none}
+.jy-memc{position:absolute;left:50%;bottom:22%;z-index:6;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 18px;background:rgba(10,7,12,.92);border:2px solid var(--ember);box-shadow:3px 3px 0 #000;color:#ffe2c0;text-shadow:1px 1px 0 #000;opacity:0}
+.jy-memc small{color:var(--ember-hi);letter-spacing:.2em;font-size:max(11px,.8em)}
+.jy-memc b{font-size:1.15em;letter-spacing:.06em}
+.jy-memc.vivid{border-color:#fff0c8;color:#fff}
+.jy-memc.play{animation:jy-memgo 1.6s steps(16) forwards}
+@keyframes jy-memgo{0%{opacity:0;transform:translate(-50%,8px)}15%{opacity:1;transform:translate(-50%,0)}60%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(30vw,14vh) scale(.4)}}
+body.rm .jy-memc.play{animation:jy-fadeio 1.6s steps(4) forwards;transform:translateX(-50%)}
+.jy-dots{position:absolute;left:50%;top:50%;z-index:6;transform:translate(-50%,-50%);display:flex;gap:14px}
+.jy-dots i{display:block;width:6px;height:6px;background:#ffe2c0;box-shadow:2px 2px 0 #000;opacity:0}
+.jy-dots.play i{animation:jy-dot .1s steps(1) forwards;animation-delay:calc(var(--i)*.35s)}
+@keyframes jy-dot{to{opacity:1}}
+body.rm .jy-dots.play i{animation:none;opacity:1}
+.jy-ccard{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#050308;color:#ffe2c0;text-shadow:2px 2px 0 #000;cursor:pointer}
+.jy-ccard[hidden]{display:none}
+.jy-ccard small{color:var(--ember-hi);letter-spacing:.3em}
+.jy-ccard b{font-size:2.2em;letter-spacing:.3em}
+.jy-ccard span{color:#b8a8a0;letter-spacing:.1em}
+.jy-ccard.play{animation:jy-fadeio 2.2s ease forwards}
+body.rm .jy-ccard.play{animation:none}
+#jyv .jy-scs li.ash{display:flex;gap:.6em;align-items:center;opacity:.55;filter:grayscale(1);padding:6px 10px;border:2px solid #5a5460}
+#jyv .jy-scs li.ash small{margin-left:auto;color:#8a8490}
+#jyv .jy-scs li.thaw button{animation:jy-thaw .6s steps(6) both;animation-delay:calc(var(--i,0)*.12s)}
+@keyframes jy-thaw{from{filter:grayscale(1);opacity:.5}to{filter:none;opacity:1}}
+body.rm #jyv .jy-scs li.thaw button{animation:none}
+/* 칸(실 자국): 왼쪽 위 검은 실 매듭 · 잃으면 하얗게 끊긴다 */
+.jy-view>.jy-pip{pointer-events:none}
+.jy-pip{position:absolute;left:12px;top:52px;z-index:4;display:flex;gap:6px}
+.jy-pip[hidden]{display:none}
+.jy-pip i{display:block;width:10px;height:10px;background:#120c14;border:2px solid #c9b8a8;box-shadow:2px 2px 0 #000}
+.jy-pip i.off{background:transparent;border-color:#5a5460;border-style:dashed}
+.jy-pip i.snap{animation:jy-snap .5s steps(3) both}
+@keyframes jy-snap{0%{background:#fff;border-color:#fff}100%{background:transparent;border-color:#5a5460}}
+body.rm .jy-pip i.snap{animation:none}
+#jyv.cine .jy-pip{display:none}
+/* 기억첩 · 유품 · 트로피(카드 coll): 위 탭 셋 · 기억 5×5 칸과 뒷면 칸(넓으면 옆) · 유품 넷 · 트로피 줄 */
+.jy-card.coll{place-items:start center}
+.jy-tc.jy-coll{width:min(760px,100%)}
+.jy-ctab{display:flex;gap:4px;justify-content:center;margin:0 0 8px}
+#jyv .jy-ctab button{flex:1 1 0;min-width:0;min-height:44px;padding:4px 8px}
+#jyv .jy-ctab button.on{border-color:var(--ember);color:var(--ember-hi);background:#1c0e14}
+.jy-cs{font-size:13px;color:var(--ink-3)!important;margin:0 0 8px!important}
+.jy-cb{display:grid;gap:10px;grid-template-columns:1fr;align-items:start}
+.jy-mg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:400px;justify-self:center;width:100%}
+#jyv .jy-mg button{display:block;width:100%;min-height:44px;padding:3px;background:#110a14;border:2px solid #2a1830;line-height:0}
+#jyv .jy-mg button:focus,#jyv .jy-mg button:focus-visible{border-color:var(--ember-hi);outline:none}
+.jy-mg canvas{width:100%;height:auto;aspect-ratio:34/46;image-rendering:pixelated}
+.jy-mg li.lk canvas{opacity:.55}
+.jy-mg li.ash canvas{filter:grayscale(1) brightness(.6)}
+.jy-mg li.scorch button{box-shadow:inset 0 0 0 2px #3a1a10,inset 0 0 6px #ff5a2a66}
+.jy-mg li.thaw canvas{animation:jy-thaw .6s steps(6) both;animation-delay:calc(var(--i,0)*.12s)}
+body.rm .jy-mg li.thaw canvas{animation:none}
+.jy-md{min-height:96px;text-align:left;padding:8px 10px;background:#110a14;border:2px solid #2a1830}
+.jy-md b{display:block;color:#ffe2c0;font-size:16px}
+.jy-md em{display:inline-block;font-style:normal;font-size:12px;padding:0 6px;margin:2px 0 4px;border:1px solid #5a5460;color:var(--ink-2)}
+.jy-md em.good{border-color:#c9a040;color:#ffd890}
+.jy-md p{margin:2px 0!important;color:var(--ink-1)!important}
+.jy-md p.ash{font-size:22px;color:#8a8490!important}
+.jy-md small{display:block;margin-top:6px;color:var(--ink-3)!important;letter-spacing:0!important;font-size:12px!important}
+.jy-kp,.jy-tr{list-style:none;margin:0;padding:0;display:grid;gap:6px;text-align:left}
+#jyv .jy-kp button,#jyv .jy-tr button{width:100%;min-height:52px;display:flex;align-items:center;gap:12px;text-align:left;padding:6px 10px;background:#110a14;border:2px solid #2a1830}
+.jy-kp li.on button,.jy-tr li.on button{border-color:#6a3a2a;background:#1c0e14}
+.jy-kp canvas{flex:0 0 auto;width:112px;height:40px;image-rendering:pixelated}
+.jy-kp li.lk canvas{opacity:.5}
+.jy-kp span,.jy-tr span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.jy-kp b,.jy-tr b{color:#ffe2c0}
+.jy-kp li.lk b,.jy-tr li.lk b{color:var(--ink-3)}
+.jy-kp small,.jy-tr small{color:var(--ink-3)!important;letter-spacing:0!important;font-size:12px!important;line-height:1.4}
+.jy-tr i{flex:0 0 auto;width:20px;text-align:center;font-style:normal;color:var(--ink-4)}
+.jy-tr li.on i{color:var(--ember-hi)}
+@media (min-width:700px){ .jy-tr{grid-template-columns:1fr 1fr} .jy-kp{grid-template-columns:1fr 1fr} }
+/* 넓거나 가로인 화면: 기억 칸 옆에 뒷면 */
+@media (min-width:600px){ .jy-cb{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)} .jy-md{position:sticky;top:0} }
+/* 가로 휴대폰: 기억 칸을 아홉 줄로 넓게 펴서 세 줄에 담는다(방향 옮기기는 화면에 보이는 줄 수를 읽는다) */
+@media (max-height:500px) and (orientation:landscape){ .jy-cb{grid-template-columns:minmax(0,2fr) minmax(0,1fr)} .jy-mg{grid-template-columns:repeat(9,minmax(0,1fr));max-width:none;gap:3px} #jyv .jy-mg button{padding:2px} .jy-tc.jy-coll h2{display:none} .jy-coll .jy-btns{margin:6px 0 0} .jy-cs{margin:0 0 4px!important} .jy-ctab{margin:0 0 4px} .jy-tc.jy-coll{padding-top:6px;padding-bottom:6px} }
+@media (max-width:430px){ .jy-tc.jy-coll h2{margin:0 0 4px} .jy-cs{margin:0 0 6px!important} }

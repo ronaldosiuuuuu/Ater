@@ -1,0 +1,10 @@
+/* 잔열 · 5장 말의 전투(ui/screens/janyeol-word.js): 위 띠의 「한 말」 다섯 칸. 닿은 말은 칸이 밝아지고 그 말의 토막이 찍힌다 */
+.jy-wd{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%}
+.jy-wdl{color:var(--ember-hi);text-shadow:1px 1px 0 #000;white-space:nowrap}
+.jy-wd i{font-style:normal;min-width:3.2em;padding:2px 6px;border:1px solid #3a2a34;background:#0b0710cc;color:#6d6068;text-align:center;white-space:nowrap;text-shadow:1px 1px 0 #000}
+.jy-wd i.nx{border-color:var(--ember);color:var(--ember-hi)}
+.jy-wd i.on{border-color:#8a5a3a;background:#2a120acc;color:#ffd9a0}
+#jyv.port .jy-wd{gap:4px}
+#jyv.port .jy-wd i{min-width:2.4em;padding:1px 4px}
+/* 선택지가 열리면 칸을 잠깐 감춘다(세로 화면에서 선택 창과 겹치지 않게) */
+#jyv.choing .jy-wd{visibility:hidden}

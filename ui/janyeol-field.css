@@ -1,0 +1,7 @@
+/* 잔열 · 걷기 장면(ui/screens/janyeol-field.js): 위 띠의 막대(광차 뒤 · 이벨의 떨림) */
+.jy-meter{display:flex;align-items:center;gap:8px;color:var(--ink-2);text-shadow:1px 1px 0 #000}
+.jy-meter i{display:block;width:min(36vw,140px);height:8px;background:#120c14;border:2px solid #c9b8a8;box-shadow:2px 2px 0 #000}
+.jy-meter b{display:block;height:100%;background:#d6dcff;transition:width var(--d-1,.12s) steps(4)}
+body.rm .jy-meter b{transition:none}
+/* 밝은 눈밭 하늘 위에서도 안내 글이 읽히도록: 화면 위에 뜨는 안내는 어두운 띠 위에 둔다(세로 화면은 이미 어두운 칸이라 그대로) */
+#jyv:not(.port) .jy-view>.jy-hint:not(:empty):not([hidden]){width:fit-content;max-width:calc(100% - 16px);margin:0 auto;padding:2px 10px;background:var(--bg-0);background:color-mix(in srgb,var(--bg-0) 62%,transparent);color:var(--ink-2)}

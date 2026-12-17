@@ -136,17 +136,25 @@ def run_one(cfg, base, out, fps_min, dev, timeout_s=220):
                 res['states'][st] = pg.evaluate(MEASURE)
 
             snap('1title')
-            pg.click('#jyv [data-jy="start"]')
+            # 이야기 안에서 연다: 3장 이벨의 부탁(intro plea~ember) → 3장 끝 → 4장 → 요르(story:1) → 끝 컷신(win)
+            Y = pg.evaluate("(()=>{ const C=JY.CH; for(let c=0;c<C.length;c++){ const s=C[c].sc.findIndex(x=>x.k==='cut'&&x.key==='intro'&&x.from==='plea'); if(s>=0) return [c,s]; } return null; })()")
+            if Y:
+                pg.evaluate("UI.jy.dev.goto(%d,%d)" % (Y[0], Y[1]))
+            else:
+                pg.click('#jyv [data-jy="start"]')
             pg.wait_for_timeout(1600)
             for _ in range(3):
                 pg.keyboard.press('Enter'); pg.wait_for_timeout(100); pg.keyboard.press('Enter'); pg.wait_for_timeout(500)
             snap('2cut')
-            for _ in range(60):
-                if pg.evaluate("UI.jy.peek().mode") != 'cut':
+            for _ in range(160):
+                P = pg.evaluate("UI.jy.peek()")
+                if P.get('mode') not in ('cut', 'ccard', 'scene', 'card') or (P.get('at') or {}).get('k') == 'fight':
                     break
+                if P.get('card') in ('scard', 'todo'):
+                    pg.click('#jyv [data-main]'); pg.wait_for_timeout(200); continue
                 who = pg.evaluate("(document.querySelector('#jy-sub b')||{}).textContent||''")
-                if who == '이벨':
-                    pg.wait_for_timeout(900); snap('3plea'); break
+                if who == '이벨' and '3plea' not in res['states']:
+                    pg.wait_for_timeout(900); snap('3plea')
                 pg.keyboard.press('Enter'); pg.wait_for_timeout(60); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
             pg.evaluate("window.__pick=0")
             pg.evaluate(BOT)
@@ -174,8 +182,9 @@ def run_one(cfg, base, out, fps_min, dev, timeout_s=220):
                     if 'd' not in seen:
                         seen.add('d'); snap('8down')
                     pg.click('#jyv [data-jy="retry"]')
-                if k == 'end' and pg.locator('#jy-card').is_visible():
-                    pg.wait_for_timeout(700); snap('9end'); res['end_t'] = g.get('t'); break
+                at = P.get('at') or {}
+                if (k == 'end' and pg.locator('#jy-card').is_visible()) or (k == 'cut' and at.get('k') == 'cut' and at.get('id') == 'win' and 'w' not in seen):
+                    seen.add('w'); pg.wait_for_timeout(1500); snap('9end'); res['end_t'] = g.get('t'); break
             res['fps_idle'] = pg.evaluate(FPS)
             res['t'] = round(t, 1)
         except Exception as e:
