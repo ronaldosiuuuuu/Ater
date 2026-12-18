@@ -6,7 +6,7 @@
   'use strict';
   if(!window.UI) return;
   const URL_WS='wss://ater-lobby.ronaldosiuuuuu.workers.dev/ws';
-  const MAXLOG=100,MLEN=120,RATE=2,RWIN=1000,HIDE_MS=60000;
+  const MAXLOG=100,TTL=2*60*60*1000,MLEN=120,RATE=2,RWIN=1000,HIDE_MS=60000;
   const STN={menu:'메뉴',fight:'대전 중',tower:'등반 중',narak:'떨어지는 나락',tomb:'전사의 무덤',yuhui:'유희',room:'방에서 대기'};
   const $=id=>document.getElementById(id);
   const safe=(f,d)=>{ try{ return f(); }catch(x){ return d; } };
@@ -31,7 +31,7 @@
   const open=()=>{ if(ws||!allowed()||document.hidden) return; if(retry){ clearTimeout(retry); retry=0; }
     let w; try{ w=new WebSocket(URL_WS); }catch(x){ later(); return; } ws=w; draw();
     w.onopen=()=>{ back=2000; lastSt=stNow(); lastNm=nick(); lastH=hidden(); tx({t:'hi',n:lastNm,s:lastSt,h:lastH}); draw();
-      if(ping) clearInterval(ping); ping=setInterval(()=>{ tx({t:'ping'}); tick(); },45000); };
+      if(ping) clearInterval(ping); ping=setInterval(()=>{ tx({t:'ping'}); tick(); prune(); },45000); };
     w.onmessage=e=>{ if(typeof e.data!=='string'||e.data.length>20000) return; let m; try{ m=JSON.parse(e.data); }catch(x){ return; } if(m&&typeof m==='object') got(m); };
     w.onclose=()=>{ if(ws!==w) return; ws=null; if(ping){ clearInterval(ping); ping=0; } users.clear(); count=0; draw(); later(); };
     w.onerror=()=>{}; };
@@ -45,7 +45,7 @@
   const got=m=>{ const t=m.t;
     if(t==='you'){ myId=str(m.i,12); return; }
     if(t==='list'){ users.clear(); for(const u of Array.isArray(m.u)?m.u.slice(0,500):[]){ const x=user(u); if(x&&x.i) users.set(x.i,x); } count=Math.max(0,+m.c||0); drawList(); return; }
-    if(t==='hist'){ log.length=0; for(const e of Array.isArray(m.l)?m.l.slice(-MAXLOG):[]){ const x=entry(e); if(x&&x.m) log.push(x); } drawLog(true); return; }
+    if(t==='hist'){ log.length=0; for(const e of Array.isArray(m.l)?m.l.slice(-MAXLOG):[]){ const x=entry(e); if(x&&x.m&&!(x.ts&&x.ts<=Date.now()-TTL)) log.push(x); } drawLog(true); return; }
     if(t==='join'){ const x=user(m.u); if(x&&x.i) users.set(x.i,x); drawList(); return; }
     if(t==='st'){ const u=users.get(str(m.i,12)); if(u&&STN[m.s]) u.s=m.s; drawList(); return; }
     if(t==='nm'){ const u=users.get(str(m.i,12)); if(u) u.n=str(m.n,13)||u.n; drawList(); return; }
@@ -55,6 +55,8 @@
     if(t==='err'){ if(m.c==='fast') say('너무 빠르다 · 1초에 두 번까지 보낼 수 있다'); } };
 
   /* ━━ 상태가 바뀌면 알린다(3초에 한 번까지) ━━ */
+  /* 두 시간이 지난 말은 화면에서도 지운다(서버도 지운다) */
+  const prune=()=>{ const cut=Date.now()-TTL; let k=0; while(k<log.length&&log[k].ts&&log[k].ts<=cut) k++; if(k){ log.splice(0,k); drawLog(true); } };
   const tick=()=>{ if(!ws||ws.readyState!==1) return; const now=Date.now(); if(now-stAt<3000) return;
     const s=stNow(),n=nick(),h=hidden();
     if(n!==lastNm){ lastNm=n; tx({t:'nm',n}); stAt=now; }
