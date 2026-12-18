@@ -205,7 +205,7 @@
   const R=UI.rand?()=>UI.rand():(()=>{ let z=7; return ()=>(z=(z*1103515245+12345)>>>0)/4294967296; })();
 
   /* ── 크기 ── 정수 배를 먼저 고르고, 그 배수에 맞게 보이는 폭(VW)과 높이(VH)를 늘인다. 정수 배가 안 들어가는 아주 작은 화면만 소수 배 */
-  const size=()=>{ const v=V(),st=$('jy-stage'); if(!cv||!st||!v||v.hidden) return; const dpr=Math.min(3,window.devicePixelRatio||1),port=v.clientHeight>v.clientWidth*1.05;
+  const size=()=>{ const v=V(),st=$('jy-stage'); if(!cv||!st||!v||v.hidden) return; rotChk(); const dpr=Math.min(3,window.devicePixelRatio||1),port=v.clientHeight>v.clientWidth*1.05;
     v.classList.toggle('port',port); if(!port) st.style.height='';
     const W=Math.max(2,Math.round(v.clientWidth*dpr)); let Hd,s,vw,vh;
     if(port){ Hd=Math.floor(v.clientHeight*.5*dpr); s=Math.max(1,Math.floor(W/192)); while(s>1&&168*s>Hd) s--; vw=clamp(Math.floor(W/s),192,320); vh=clamp(Math.floor(Hd/s),168,216); }
@@ -734,6 +734,22 @@
   /* 전체 화면 · 가로: 게임의 화면 방향 도우미(goOri)를 먼저 부르고, 설정이 「자동」이라 아무 일도 없었으면 여기서 전체 화면 · 가로 고정을 해 본다 */
   const goFull=async()=>{ try{ if(typeof goOri==='function') await goOri(); }catch(e){} try{ if(!document.fullscreenElement&&document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen({navigationUI:'hide'}); }catch(e){}
     try{ if(screen.orientation&&screen.orientation.lock&&dev==='touch') await screen.orientation.lock('landscape'); }catch(e){} setTimeout(()=>{ size(); if(cardK) card(cardK); },300); };
+  /* 휴대폰은 가로로만 한다: 창을 열 때 전체 화면 · 가로 고정을 걸고, 세로로 들면 안내판을 덮고 일시정지한다(고정을 못 거는 기기 · 아이폰은 안내판만) */
+  let landMine=0,landT=0,rotPaused=0;
+  /* 휴대폰 · 태블릿인지는 기기로 본다(키보드를 잠깐 눌러도 바뀌지 않는다) */
+  const mob=()=>!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+  const landLock=async()=>{ if(!mob()) return; landT=performance.now();
+    try{ if(!document.fullscreenElement&&document.documentElement.requestFullscreen){ await document.documentElement.requestFullscreen({navigationUI:'hide'}); landMine=1; } }catch(e){}
+    try{ if(screen.orientation&&screen.orientation.lock){ await screen.orientation.lock('landscape'); landMine=landMine||2; } }catch(e){} setTimeout(()=>{ size(); if(cardK&&!rotOn()) card(cardK); },300); };
+  const landFree=()=>{ if(!landMine) return; try{ if(screen.orientation&&screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
+    try{ if(landMine===1&&document.fullscreenElement&&!(typeof OPT==='object'&&(OPT.full||OPT.ori))) document.exitFullscreen(); }catch(e){} landMine=0; try{ if(typeof goOri==='function'&&typeof OPT==='object'&&OPT.ori) goOri(); }catch(e){} };
+  const rotOn=()=>{ const r=$('jy-rot'); return !!(r&&!r.hidden); };
+  const rotChk=()=>{ const v=V(); if(!v||v.hidden) return; let r=$('jy-rot'); const need=mob()&&v.clientHeight>v.clientWidth;
+    if(need&&!r){ r=document.createElement('div'); r.id='jy-rot'; r.className='jy-rot'; r.setAttribute('role','dialog'); r.setAttribute('aria-modal','true'); r.hidden=true;
+      r.innerHTML=UI.h`<div class="jy-rotc"><div class="jy-roti" aria-hidden="true"></div><b>휴대폰을 가로로 돌려 주세요</b><p>잔열은 가로 화면에서만 플레이할 수 있다.</p><div class="jy-rotb"><button type="button" class="go" data-jy="rot">가로로 고정</button><button type="button" class="ghost" data-jy="close">닫기</button></div></div>`; v.appendChild(r); }
+    if(!r) return; if(need===!r.hidden) return; r.hidden=!need;
+    if(need){ if(!paused&&!cardK&&['fight','cho','cut','scene','credits'].includes(mode)){ pause(true); rotPaused=1; } }
+    else if(rotPaused){ rotPaused=0; } };
   const optRow=(k,lab,list,v)=>h`<button type="button" class="jy-or" data-jy="opt" data-k="${k}"><span>${lab}</span><b>◀ ${list[v]} ▶</b></button>`;
   const ctlH=()=>{ const rows=dev==='touch'?[['이동','◀ ▶'],['공격','공격'],['구르기','구르기'],['말하기','말하기'],['대사 넘기기','화면 탭 · 다음'],['건너뛰기','건너뛰기 길게']]
       :dev==='kb'?[['이동','← → · A D'],['공격','J · Z'],['구르기','K · X · Space'],['말하기','E'],['대사 넘기기','Enter · Space'],['로그 · 자동','L · A'],['건너뛰기','Esc 길게'],['일시정지','Esc · P']]
@@ -941,6 +957,8 @@
   document.addEventListener('visibilitychange',()=>{ if(document.hidden) hidePause(); });
   addEventListener('pagehide',hidePause);
   /* 터치 버튼: ◀ ▶는 누르는 동안 · 나머지는 누른 걸음에 · 건너뛰기는 길게 */
+  /* 전체 화면이 풀리면(뒤로 · 알림 창) 가로 고정도 풀린다: 화면을 누를 때 다시 건다 */
+  document.addEventListener('pointerup',e=>{ if(!mob()||e.pointerType==='mouse'||!ours()||!landMine||document.fullscreenElement) return; if(performance.now()-landT<2000) return; landLock(); },true);
   document.addEventListener('pointerdown',e=>{ if(!ours()) return; const inJ=e.target&&e.target.closest&&e.target.closest('#jyv'); if(inJ){ if(e.pointerType==='touch'){ setDev('touch'); lastTouch=performance.now(); } else if(e.pointerType==='mouse'&&dev==='touch') setDev('kb'); }
     const sk=e.target&&e.target.closest?e.target.closest('#jy-skip'):null; if(sk){ btnHeld=1; holdT=0; return; }
     const b=e.target&&e.target.closest?e.target.closest('#jyv [data-jyb]'):null; if(!b) return; const k=b.dataset.jyb; e.preventDefault(); try{ b.setPointerCapture(e.pointerId); }catch(x){} b.classList.add('dn');
@@ -981,7 +999,7 @@
       else if(A==='chap'||A==='opts'||A==='assist'||A==='ctl'||A==='book') sub(A); else if(A==='bk') back1();
       else if(A==='ctab'){ const q=t.dataset.k; if(['book','keep','tro'].includes(q)&&q!==cardK){ card(q); const b=$('jy-card').querySelector('[data-jy="ctab"].on'); if(b) try{ b.focus({preventScroll:true}); }catch(x){} } }
       else if(A==='memc') memDetail(t.dataset.m);
-      else if(A==='opt') optCycle(t.dataset.k,1); else if(A==='full') goFull();
+      else if(A==='opt') optCycle(t.dataset.k,1); else if(A==='full') goFull(); else if(A==='rot') landLock();
       else if(A==='skip'){ if(e.detail===0){ if(CS&&!CS.noSkip) skip(); } } else if(A==='adv') adv(); else if(A==='log') logShow(true); else if(A==='logx') logShow(false); else if(A==='auto') toggleAuto();
       else if(A==='say') pick(+t.dataset.i); else if(A==='talk'){ if(mode==='fight') inp.talk=1; } }catch(x){ later(x); } });
   addEventListener('resize',()=>{ if(!V().hidden) size(); });
@@ -989,12 +1007,12 @@
 
   /* ── 열기 · 닫기 ── */
   const open=()=>{ const v=V(); if(!v) return; M=load(); v.hidden=false; cv=$('jy-cv'); bx=cv.getContext('2d'); applyOpt();
-    const coarse=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches); v.classList.toggle('touch',coarse); dev=coarse?'touch':'kb'; v.dataset.dev=dev;
+    const coarse=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches); v.classList.toggle('touch',coarse); dev=coarse?'touch':'kb'; v.dataset.dev=dev; if(coarse) landLock();
     stopScene(); S=null; SC=null; bgId='cave'; camW=N.W; curMusic=''; tries={}; padSet(FPAD);
     G=null; rp=null; mode='title'; paused=false; CS=null; FX=[]; stars=M.stars?starsOf():[]; logOpen=false; cardStack=[]; downs=0; lastBurn=0; v.classList.remove('fight','cine','cs','choing','carding','endc','reply'); BEAT.cave(); cut.thr=1; cut.prayer=1; cut.pf=now-9; cut.ember=1; camX=camT=clamp((P.boss-150)/BP,0,N.W-VW); camY=camYT=0;
     ['jy-hud','jy-sub','jy-cho','jy-line','jy-bub','jy-think','jy-thk','jy-tp','jy-cbar','jy-hint','jy-chap','jy-bt','jy-log','jy-iedge','jy-sh'].forEach(id=>{ $(id).hidden=true; }); size();
     if(!unlocked()){ card('lock'); setTimeout(()=>{ const i=$('jy-code'); if(i) try{ i.focus({preventScroll:true}); }catch(e){} },60); } else card('title'); music('jycave'); last=0; if(!raf) raf=requestAnimationFrame(loop); requestAnimationFrame(size); };
-  const close=()=>{ const v=V(); if(!v||v.hidden) return; v.hidden=true; if(raf) cancelAnimationFrame(raf); raf=0; if(CR){ CR.el.hidden=true; CR=null; } stopScene(); if(S) save(); S=null; SC=null; G=null; CS=null; rp=null; mode='title'; paused=false; logOpen=false; cardK='';
+  const close=()=>{ const v=V(); if(!v||v.hidden) return; v.hidden=true; { const r=$('jy-rot'); if(r) r.hidden=true; } rotPaused=0; landFree(); if(raf) cancelAnimationFrame(raf); raf=0; if(CR){ CR.el.hidden=true; CR=null; } stopScene(); if(S) save(); S=null; SC=null; G=null; CS=null; rp=null; mode='title'; paused=false; logOpen=false; cardK='';
     curMusic=''; earNow=0; earSet(1,.1); try{ if(typeof bgmBack==='function'){ const L=['jycave','jyfight']; for(const c of JY.CH||[]){ if(c.music) L.push(c.music); for(const x of c.sc) if(x.music) L.push(x.music); } for(const b in JY.BOSS) if(JY.BOSS[b].music) L.push(JY.BOSS[b].music); bgmBack(Array.from(new Set(L))); } }catch(e){} if(UI.emit) UI.emit('tower'); };
 
   /* ── 개발 훅(ui/screens/janyeol-dev.js · 개발 칸 jy:1 · ?jydev일 때만 돈다) ── */

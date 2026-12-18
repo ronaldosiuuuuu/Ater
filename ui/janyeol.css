@@ -372,3 +372,15 @@ body.rm .jy-mg li.thaw canvas{animation:none}
 /* 가로 휴대폰: 기억 칸을 아홉 줄로 넓게 펴서 세 줄에 담는다(방향 옮기기는 화면에 보이는 줄 수를 읽는다) */
 @media (max-height:500px) and (orientation:landscape){ .jy-cb{grid-template-columns:minmax(0,2fr) minmax(0,1fr)} .jy-mg{grid-template-columns:repeat(9,minmax(0,1fr));max-width:none;gap:3px} #jyv .jy-mg button{padding:2px} .jy-tc.jy-coll h2{display:none} .jy-coll .jy-btns{margin:6px 0 0} .jy-cs{margin:0 0 4px!important} .jy-ctab{margin:0 0 4px} .jy-tc.jy-coll{padding-top:6px;padding-bottom:6px} }
 @media (max-width:430px){ .jy-tc.jy-coll h2{margin:0 0 4px} .jy-cs{margin:0 0 6px!important} }
+
+/* 휴대폰은 가로로만 한다: 세로로 들면 덮는 안내판(일시정지 · 가로로 고정 · 닫기) */
+.jy-rot{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:max(20px,var(--st)) max(20px,var(--sr)) max(20px,var(--sbt)) max(20px,var(--sl));background:#07050a;color:#f4e6d6;text-align:center}
+.jy-rotc{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:22em}
+.jy-rotc b{font-size:20px;color:var(--ember-hi)}
+.jy-rotc p{margin:0;font-size:14px;color:#c9b8a6;line-height:1.5}
+.jy-rotb{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:6px}
+.jy-rotb button{min-height:48px;min-width:8em}
+.jy-roti{width:36px;height:60px;border:3px solid var(--ember);box-shadow:0 0 0 2px #000;position:relative;animation:jyRot 2.4s steps(1) infinite}
+.jy-roti::after{content:'';position:absolute;left:50%;bottom:4px;width:8px;height:3px;margin-left:-4px;background:var(--ember)}
+@keyframes jyRot{0%,45%{transform:rotate(0)}50%,95%{transform:rotate(-90deg)}}
+body.rm .jy-roti{animation:none;transform:rotate(-90deg)}

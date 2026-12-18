@@ -136,6 +136,13 @@ def run_one(cfg, base, out, fps_min, dev, timeout_s=220):
                 res['states'][st] = pg.evaluate(MEASURE)
 
             snap('1title')
+            if touch and H > W:
+                # 휴대폰 세로: 잔열은 가로로만 한다 → 「가로로 돌려 주세요」 안내판이 덮여 있어야 한다(그 아래는 하지 않는다)
+                if not pg.evaluate("(()=>{ const r=document.getElementById('jy-rot'); return !!(r&&!r.hidden&&r.getBoundingClientRect().height>=innerHeight-2); })()"):
+                    res['errors'].append('세로 안내판이 보이지 않는다')
+                res['keys'] = ['error'] if res['errors'] else []
+                res['rot'] = True
+                return res
             # 이야기 안에서 연다: 3장 이벨의 부탁(intro plea~ember) → 3장 끝 → 4장 → 요르(story:1) → 끝 컷신(win)
             Y = pg.evaluate("(()=>{ const C=JY.CH; for(let c=0;c<C.length;c++){ const s=C[c].sc.findIndex(x=>x.k==='cut'&&x.key==='intro'&&x.from==='plea'); if(s>=0) return [c,s]; } return null; })()")
             if Y:
