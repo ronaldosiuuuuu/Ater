@@ -6,7 +6,7 @@
    소설 줄(725–777)은 그대로 두었다. 싸움 중에 흘리는 줄(w_cut · w_hit · w_ow · w_down)은 소설의 말 토막만 쓴다. 조작 안내는 화면 힌트다. */
 (function(J){ 'use strict';
   const wL=(s,t)=>({s,t}), wNr=t=>({s:'',t}), wU=t=>({s:'울란*',t}), wC=cut=>({cut});
-  const wLK=(at,z)=>({cut:'look',at:'w_'+at,z:z||1}), wB=ms=>({cut:'beat',ms}), wSF=k=>({cut:'sfx',k}), wTI=k=>({cut:'tint',k});
+  const wLK=(at,z)=>({cut:'look',at:'w_'+at,z:z||1}), wB=ms=>({cut:'beat',ms}), wSF=k=>({cut:'sfx',k}), wTI=k=>({cut:'tint',k}), wCAM=(at,z,t)=>({cut:'cam',at:'w_'+at,z,t:t||1.2}), wX=o=>o;
   const wD=t=>({s:'울란*',t,voice:'desp'}), wMEM=id=>({cut:'mem',id}), wFL=k=>({cut:'flag',k}), wCU=(k,f)=>({cut:'cu',k:k||'',f:f||''}), wMU=k=>({cut:'music',k});
 
   /* 글자 덩이: 차례마다 그 말의 가장 아픈 토막(자막에는 온 줄) */
@@ -19,13 +19,14 @@
       wL('울란','너는 물러나 있어.'),
       wLK('ibel',2),
       wL('이벨','싫어. 아저씨의 단장은 우리 아빠잖아. 나도 봐야 돼.'),
+      wCAM('pair',1,1.4),
       wNr('이벨의 어깨에 매달려서, 후들후들 떨리는 다리로 겨우 섰다.'),
-      wLK('boss',2),
+      wCAM('boss',2,1.6), wX({cut:'music',k:'duck',t:3}),
       wNr('단장은 처음 서 있던 자리에서 한 걸음도 움직이지 않았다.'),
-      wLK('chest',3),
+      wCAM('rift',2,2.2),
       wNr('검은 실은 단장의 가슴 한복판에, 대검이 꽂혀 있던 바로 그 자리에 겹겹이 묶여 있었다.'),
       wB(900),
-      wLK('pair',1)
+      wCAM('mid',1,1)
     ],
 
     /* 보낼 말(차례 고정) — 보내는 순간 자막으로 흘린다 */
@@ -63,28 +64,32 @@
       wL('이벨','나한테 기대. 일으켜 줄게.')
     ],
     w_silence:[
-      wLK('boss',2),
+      wX({cut:'lb',k:'wide'}), wX({cut:'music',k:'silence',t:6}),
+      wCAM('boss',2,2),
       wB(1500),
       wNr('단장은 대답하지 않았다.'),
-      wLK('ibel',3),
+      wLK('ibel',2),
       wNr('이벨은 말없이, 무언가를 참는 듯한 표정으로 나를 바라보았다.'),
-      wLK('pair',2),
+      wCAM('pair',2,1.2),
       wU('끝맺음을 지어야겠지.')
     ],
     w_flame:[
-      wLK('pair',3),
-      wSF('jyTrueFlame'),
-      wNr('화르륵ㅡ'),
-      wC('true_flame'),
+      wX({cut:'lb',k:'wide'}),
+      wCAM('pair',2,.6),
+      /* 근접: 식은 날을 함께 쥔 둘(cu_pair_flame ember) → 불이 붙으며 red → 하얗게 white. 그림자 줄에서 세상으로 돌아온다 */
+      wCU('cu_pair_flame','ember'), wB(900),
+      wSF('jyTrueFlame'), wC('true_flame'), wCU('cu_pair_flame','red'), wX({cut:'light',c:'ember',a:.6,in:.1,hold:1.4,out:2,rays:1}), wX({cut:'slow',k:.45,t:1.6}),
+      {s:'',t:'화르륵ㅡ',w:1},
       wNr('검에서 불꽃이 일었다.'),
       wNr('잔불 따위가 아닌, 진짜 불꽃이었다.'),
-      wLK('wall',1),
+      wC('blade_white'), wCU('cu_pair_flame','white'), wX({cut:'light',c:'white',a:.55,in:.4,hold:.6,out:1.6}),
       wNr('사람 키만 한 검날이 붉은빛으로ㅡ 이내 하얗게 달아올랐고,'),
+      wCU(''), wCAM('wall',1,2.2),
       wNr('갱도의 넓은 벽에는 우리 둘의 그림자가 길게 드리워졌다.'),
       wU('값도 안 나가는 낡은 쇳덩이가, 다시금 타고 있었다.'),
-      wLK('ibel',2),
+      wCAM('ibel',2,1.2),
       wL('이벨','..아저씨. 검이, 검이 타오르고 있어.'),
-      wLK('pair',1)
+      wX({cut:'music',k:'swell',t:3})
     ],
     /* 실 한 겹이 탈 때마다(흘림) */
     w_layer:[
@@ -95,8 +100,8 @@
 
     /* 「..많이 컸구나.」: 단장 얼굴 근접(cu_danjang) · 검빛만 · 눈이 울란 → 대검 → 이벨로. 소설 767~777줄. 문장은 그대로, 눈이 옮겨 가는 자리에서만 끊었다 */
     c5_flame:[
-      wC('eyes'),
-      wLK('boss',3), wCU('cu_danjang','still'), wMU('duck'),
+      wC('eyes'), wX({cut:'lb',k:'wide'}),
+      wLK('boss',2), wCU('cu_danjang','still'), wMU('duck'),
       wB(1200),
       wNr('단장의 눈이 처음으로 움직였다.'),
       wCU('cu_danjang','eyes_ulan'), wB(700),
@@ -105,17 +110,19 @@
       wNr('내 손의 대검을 보고,'),
       wCU('cu_danjang','eyes_ibel'), wB(1000),
       wNr('나를 받치고 선 이벨을 오래 보았다.'),
-      wB(2000),
+      wX({cut:'music',k:'silence',t:5}),
+      wB(1600),
       wCU('cu_danjang','smile'),
+      wB(900),
       wL('단장','..많이 컸구나.'),
       wMEM('m_grown'), wFL('debt_free'),
-      wB(1600), wCU(''),
-      wC('reach'),
-      wLK('ibel',2),
+      wB(1800),
+      /* 근접: 이벨의 손 쪽에서 단장이 불티로 흩어진다(cu_ibel_reach reach → ember). 세상 쪽 상태는 근접 뒤에서 맞춰 둔다 */
+      wCU('cu_ibel_reach','reach'), wC('reach'), wC('danjang_ember'), wB(1600),
+      wCU('cu_ibel_reach','ember'), wX({cut:'light',c:'ember',a:.4,in:.3,hold:1.2,out:2}),
       wNr('이벨이 손을 뻗었지만, 손끝에 닿은 것은 따뜻한 불티뿐이었다.'),
-      wC('danjang_ember'),
       wL('이벨','아빠.'),
-      wB(1200),
+      wB(1200), wCU(''), wCAM('reach',2,1.4),
       wNr('대답은 없었다.'),
       wB(900), {cut:'music',k:'stop'}
     ]

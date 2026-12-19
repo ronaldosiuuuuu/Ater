@@ -60,6 +60,19 @@ const RAMPS = {
   tblueA: ['#2a3a5a88','#5a7aa899','#a8c4ec99','#e4f0ffaa','#ffffffaa'],
   bark:   ['#0e0a08','#1c1410','#2e2218','#443222','#5c4630'],
   riftA:  ['#00000099','#2a0c4e99','#6a2cc099','#a874ffaa','#f2eaffaa'],
+  // 고해상 근접 판(hr.js): 그늘은 보랏빛 어둠 → 빛은 불빛 주황으로 이어지는 한 줄 램프(빛 하나 = 화혼제 불)
+  skinX:  ['#100912','#24131c','#421e20','#6e2e24','#a24c2e','#d27840','#f4a862','#ffd8a0'],
+  hairX:  ['#060408','#0f0a10','#1a1216','#2c1a18','#4a2a1c','#73401f'],
+  coatX:  ['#07060b','#0e0b13','#18121c','#251a20','#3a2420','#5a3422','#84502c'],
+  ashX:   ['#0e0b12','#221c22','#3a3234','#5a5050','#82766e','#aa9c8e'],
+  clothX: ['#0c0a0e','#1c1618','#33282a','#54403a','#7e6250','#a88a6c'],
+  leathX: ['#0a0608','#1a0e0c','#2e1a12','#4a2a18','#70401e','#9a5e2a'],
+  steelX: ['#0c0c14','#1c1c28','#34343e','#585660','#8a8282','#c4b6a6'],
+  violX:  ['#12061e','#2a0c4e','#4a1a86','#7a3cd0','#b088ff','#e8dcff'],
+  // 밤빛(굴 틈의 찬 빛 · cu_tear): 살 · 이벨 머리 · 옷
+  skinN:  ['#0b0912','#181220','#2a1e2c','#43303a','#634448','#86605c','#ab8378','#d4ad9c'],
+  hairIX: ['#0c0608','#1c0d0d','#351814','#56271e','#7a3a28','#9c5434'],
+  dressX: ['#080c0e','#101818','#1a2826','#283c38','#3a5450','#56726a'],
 };
 const OUT = '#07050a';
 // shared ramps (same colours, fewer palette chars)
@@ -179,7 +192,7 @@ function shade(cv, opt = {}) {
       if (opt.lamps && c.px != null) for (const lp of opt.lamps) { const dx = lp.x - c.px, dy = lp.y - c.py, d = Math.hypot(dx, dy) || 1; if (d > lp.r) continue; const nd = Math.max(0, (c.n[0] * dx + c.n[1] * dy) / d * 0.8 + c.n[2] * 0.35); I += (lp.s || 1) * nd * Math.pow(1 - d / lp.r, lp.p || 1.5); }
       if (opt.amb) I += opt.amb;
       const v = Math.max(0, Math.min(0.999, (I + (P.amb != null ? P.amb : 0.32)) / (P.k || 1.3)));
-      s = Math.floor(v * N) + (P.lift || 0);
+      s = P.hard ? (v < P.hard[3] ? P.hard[0] : v < P.hard[4] ? P.hard[1] : P.hard[2]) : Math.floor(v * N) + (P.lift || 0); // hard = [어둠, 중간, 밝음, 문턱1, 문턱2]: 빛을 세 단으로 끊는다(굳은 그늘)
       if (P.pat) s += P.pat(c);
       s -= P.dim;
       if (c.dd) s -= c.dd;

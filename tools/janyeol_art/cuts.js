@@ -3,19 +3,28 @@
 // 방법(pixelcore): 판 = 뒤 벽(어둠) · 인물 · 앞 소품 세 겹. 모양마다 꼴(form)을 주고 빛은 계산한다 — 빛은 판마다 하나의 등불(횃불 · 검빛)이
 // 낮게 비추고 나머지는 거의 검다(흰 안개 없음). 얼굴의 눈 · 입 · 눈물만 빛을 받은 뒤 손으로 찍는다(stamp).
 // 장 이름은 fn 목록(화면이 이름으로 고른다). 모든 판의 발 자리 = 아래 가운데(ax 60 · ay 90).
-const { V, Cv, shade, CH, RAMPS } = require('./core');
+const core = require('./core'); const { V, Cv, CH, RAMPS } = core;
 const B = require('./busts');
-const { head, paintHair, grid, isOn, hsh, isSkin, stepOf, blotch } = B;
+const { head, paintHair, isOn, hsh, isSkin, stepOf, blotch } = B;
 const P = (g, x, y, m, s) => B.P(g, Math.round(x), Math.round(y), m, s);
 const stamp = (g, x, y, r, map) => B.stamp(g, Math.round(x), Math.round(y), r, map);
 
-const W = 120, H = 90;
-const rows = g => g.map(r => r.join(''));
+// 3차: 판을 160×90(16:9)으로 넓혔다 — 화면은 2배로 320×180을 꽉 채운다. 그림은 예전처럼 120 너비의 자리(W0)에 적고,
+// 넓은 판으로 옮길 때 가운데(30~90)는 그대로 20칸 밀고 양옆 30칸 띠(벽 · 바닥 · 어깨 끝)만 가로로 늘인다(MX). 얼굴 · 손은 늘어나지 않는다.
+const W0 = 120, W = 160, H = 90, EZ = 30, SL = (EZ + (W - W0) / 2) / EZ;
+const MX = x => x <= EZ ? x * SL : x >= W0 - EZ ? (W0 - EZ + (W - W0) / 2) + (x - (W0 - EZ)) * SL : x + (W - W0) / 2;
+const IMX = x => x <= EZ * SL ? x / SL : x >= W - EZ * SL ? (W0 - EZ) + (x - (W - EZ * SL)) / SL : x - (W - W0) / 2;
+class WCv extends Cv { constructor() { super(W, H, 0, 0); this.xf = p => [MX(p[0]), p[1]]; } paint(fn) { return super.paint((c, x, y) => fn(c, IMX(x + 0.5) - 0.5, y)); } }
+const cellX = i => Math.floor(MX(+i + 0.5));
+const RH = { get: (t, k) => k === 'length' ? W0 : (typeof k === 'string' && /^-?\d+$/.test(k)) ? t[cellX(k)] : t[k], set: (t, k, v) => { if (typeof k === 'string' && /^-?\d+$/.test(k)) { const a = Math.round(MX(+k)), b = Math.max(a + 1, Math.round(MX(+k + 1))); for (let i = a; i < b; i++) if (i >= 0 && i < W) t[i] = v; } else t[k] = v; return true; } }; // 늘인 띠에서는 한 칸을 그 폭만큼 채운다(빈틈 없이)
+const grid = rs => { const real = B.grid(rs), w = real.map(r => new Proxy(r, RH)); w.__real = real; return w; };
+const shade = (cv, o) => core.shade(cv, o && o.lamps ? Object.assign({}, o, { lamps: o.lamps.map(l => Object.assign({}, l, { x: MX(l.x) })) }) : o);
+const rows = g => (g.__real || g).map(r => r.join(''));
 const panel = (frames, fn, fps) => ({ w: W, h: H, ax: W >> 1, ay: H, fps: fps || 4, f: frames, fn });
 
 // 뒤 벽: 판 전체를 덮는 거친 바위(어둠 속에서 등불 쪽만 조금 드러난다)
 function wall(cv, mat, seed) {
-  cv.poly([[0, 0], [W, 0], [W, H], [0, H]], mat || 'rock', { form: 'flat', noOutline: 1, noLine: 1, amb: 0.05, k: 1.6,
+  cv.poly([[-4, 0], [W0 + 4, 0], [W0 + 4, H], [-4, H]], mat || 'rock', { form: 'flat', noOutline: 1, noLine: 1, amb: 0.05, k: 1.6,
     pat: c => { const x = c.px | 0, y = c.py | 0, f = Math.floor(x / 9) + Math.floor((y + (Math.floor(x / 9) & 1) * 4) / 7) * 17; return (hsh(f, 3, seed || 1) > 0.5 ? 0 : -1) + ((y + (Math.floor(x / 9) & 1) * 4) % 7 === 0 ? -1 : 0); } });
 }
 // 빛 단계 아래로(그림자): 마스크 안의 칸을 같은 재질 n단계 어둡게
@@ -38,7 +47,7 @@ function zoom(cv, k, f, off) {
 // 광차 옆판에 등을 기대고 무릎을 세워 앉았다(끝까지 일어서지 않는다). 등에는 대검(자루가 어깨 위로) · 오른쪽 아래 바닥에 떨어진 횃불이 유일한 빛.
 // sit = 이마를 팔에 묻는다 · tremble = 어깨가 들썩인다 · tear = 고개를 조금 들고 턱 끝에 눈물 · wipe = 소매로 눈을 훔친다 · look = 젖은 눈으로 오른쪽(울란)을 똑바로 본다
 function ibelPlea(mode) {
-  const cv = new Cv(W, H, 0, 0);
+  const cv = new WCv();
   const sh = mode === 'tremble' ? -1.4 : 0; // 들썩임
   wall(cv, 'rock', 4);
   const Z = zoom(cv, 1.32, [70, 58]);
@@ -123,12 +132,12 @@ function ibelPlea(mode) {
 // still = 이십 년 굳은 얼굴(빈 눈 · 검은 실) · mouth = 이름을 부르려는 입 모양 · eyes_ulan / eyes_sword / eyes_ibel = 눈동자만 왼쪽 → 아래 → 오른쪽
 // smile = 이벨을 본 채 입가만 아주 조금. 5장 장들은 실이 불타 끊겼다(가슴의 매듭 자리에 불티).
 function danjang(mode) {
-  const cv = new Cv(W, H, 0, 0);
+  const cv = new WCv();
   const late = /^eyes|smile/.test(mode);
   wall(cv, 'rock', 9);
   const cx = 60, cy = 41, SK = late ? 'skin' : 'skinD'; // 5장: 잿빛 살이 잠깐 산 사람의 빛을 되찾는다
   // 어깨 · 외투 · 쇠 견갑(판 아래로 잘린다)
-  cv.poly([[0, 90], [4, 80], [24, 74], [46, 70], [74, 70], [96, 74], [116, 80], [120, 90]], 'coatD', { form: 'round', amb: 0.2, k: 1.35, tilt: [0, 0.1] });
+  cv.poly([[-4, 90], [-4, 82], [4, 80], [24, 74], [46, 70], [74, 70], [96, 74], [116, 80], [124, 82], [124, 90]], 'coatD', { form: 'round', amb: 0.2, k: 1.35, tilt: [0, 0.1] });
   cv.ell([14, 86], 18, 9, 'iron', { ang: -0.3, amb: 0.2, k: 1.35, pat: c => (c.ly > 4 ? -1 : 0) });
   cv.ell([106, 86], 18, 9, 'iron', { ang: 0.3, amb: 0.2, k: 1.35, pat: c => (c.ly > 4 ? -1 : 0) });
   cv.cap([cx, 60], [cx, 74], 11, 12, SK, { amb: -0.1, k: 1.6, dim: 2 }); // 목(수염 그늘)
@@ -192,7 +201,7 @@ function place(cv, T, k, r) {
 // rise = 엎드렸다 고개를 든다 · talk = 턱으로 가리키며 비웃는다 · pray = 균열을 향해 두 팔을 벌린다 · fall = 기도가 끊기고 옆으로 픽 쓰러진다
 // 빛: 오른쪽 위의 균열(보랏빛)과 아래 횃불 — 두건 속 얼굴은 반쯤 그늘
 function noinCu(mode) {
-  const cv = new Cv(W, H, 0, 0);
+  const cv = new WCv();
   wall(cv, 'rock', 13);
   const k = mode === 'pray' ? 1.5 : 1.75, rot = mode === 'fall' ? 1.05 : mode === 'rise' ? 0.18 : mode === 'talk' ? -0.16 : 0;
   const O = mode === 'pray' ? [60, 46] : mode === 'fall' ? [52, 58] : [58, 50], piv = [24, 30];
@@ -232,13 +241,13 @@ function noinCu(mode) {
 // prop_gs_melt와 같은 꼴(물결 · 이 빠진 자리 둘 · 처진 끝 덩이 · 굳은 방울 · 휜 코등이)을 근접 크기로. 새 쇠처럼 빛나지 않는다: 그을음과 패인 자리,
 // 빛은 아래 숯의 붉은 틈 몇 개뿐. 장 둘(숯의 붉은 틈이 숨 쉬듯 바뀐다).
 function hwahon(f) {
-  const cv = new Cv(W, H, 0, 0);
+  const cv = new WCv();
   wall(cv, 'rock', 21);
   const k = 2.55, O = [14, 64], a = -0.08;
   const T = q => { const c = Math.cos(a), s2 = Math.sin(a); return [O[0] + (q[0] * c - q[1] * s2) * k, O[1] + (q[0] * s2 + q[1] * c) * k]; };
   // 숯 바닥
   for (let i = 0; i < 16; i++) { const x = 4 + i * 7.4 + hsh(i, 1, 41) * 3, y = 76 + hsh(i, 2, 41) * 6; cv.ell([x, y], 6 + hsh(i, 3, 41) * 3, 4 + hsh(i, 4, 41) * 2, 'iron', { amb: 0.1, k: 1.3 }); }
-  cv.poly([[0, 84], [W, 82], [W, H], [0, H]], 'iron', { form: 'flat', noOutline: 1, noLine: 1, amb: 0.02, pat: c => (hsh((c.px | 0) >> 1, (c.py | 0) >> 1, 43) > 0.8 ? -1 : 0) });
+  cv.poly([[-4, 84], [W0 + 4, 82], [W0 + 4, H], [-4, H]], 'iron', { form: 'flat', noOutline: 1, noLine: 1, amb: 0.02, pat: c => (hsh((c.px | 0) >> 1, (c.py | 0) >> 1, 43) > 0.8 ? -1 : 0) });
   // 자루 · 코등이
   cv.ell(T([-3.8, 0]), 1.3 * k, 1.3 * k, 'iron', {});
   cv.cap(T([-3.2, 0]), T([1.4, 0]), 1.05 * k, 1.05 * k, 'grip', { pat: c => ((Math.round(c.lx * 0.3 + c.ly * 0.3)) & 1) ? 1 : -1 });
@@ -272,7 +281,7 @@ function hwahon(f) {
 // 시위를 끝까지 당긴 손: 세 손가락이 시위에 걸리고 화살 오늬가 검지와 중지 사이. 마디마다 굳은살(누런 두 칸 덩이), 손목에 검은 매듭 끈.
 // 빛은 왼쪽 아래 횃불 하나. 장 둘: draw(당김) · shake(한 칸 떨림)
 function yorHand(f) {
-  const cv = new Cv(W, H, 0, 0);
+  const cv = new WCv();
   wall(cv, 'rock', 33);
   const d = f ? 0.7 : 0; const Z = zoom(cv, 1.45, [86, 48], [-16, 0]);
   // 시위: 손에서 꺾인다
@@ -345,7 +354,7 @@ function sobFrames() {
 // 오른쪽에 울란의 다리(바지 · 장화)가 세로로 서 있고, 왼쪽 아래에서 열여섯 페이가 매달린다. 빛은 왼쪽 아래 횃불 하나.
 // grab = 입을 다물고 올려다봄 · sob = 입이 벌어지고 어깨가 들썩, 눈물이 한 칸 더 흐른다
 function feiGrab(f) {
-  const cv = new Cv(W, H, 0, 0);
+  const cv = new WCv();
   wall(cv, 'rock', 57);
   const sh = f ? -1 : 0;
   // 울란의 다리
@@ -384,11 +393,11 @@ function feiGrab(f) {
 function stampOv(rows, map) { return rows.map(r => [...r].map(c => c === ' ' ? '.' : c === 'k' ? 'k' : CH[map[c][0]][map[c][1]]).join('')); }
 function ovEar() {
   const m = { k: ['k', 0], W: ['ashc', 2], w: ['ashc', 1], R: ['redeye', 0] };
-  return { w: 4, h: 6, ax: 1, ay: 3, fps: 1, f: [[' kk ', 'kWwk', 'kRWk', 'kRRk', 'kWwk', ' kk ']].map(f => stampOv(f, m)) };
+  void m; return { w: 4, h: 6, ax: 1, ay: 3, fps: 1, f: [['....', '....', '....', '....', '....', '....']] }; // 설정 바로잡기: 귀는 잘리지 않는다 — 덧그림 없음(빈칸)
 }
 function ovLeg() {
   const m = { k: ['k', 0], W: ['ashc', 2], w: ['ashc', 1], R: ['redeye', 0] };
-  return { w: 6, h: 4, ax: 3, ay: 2, fps: 1, f: [[' kkkk ', 'kWWRwk', 'kwRRWk', ' kkkk ']].map(f => stampOv(f, m)) };
+  void m; return { w: 6, h: 4, ax: 3, ay: 2, fps: 1, f: [['......', '......', '......', '......']] }; // 설정 바로잡기: 무릎 감개 없음(빈칸)
 }
 // fx_sob_big: 어둠 속 페이 자리(발 자리 = 바닥) — 웅크린 어깨의 윤곽이 희미하게 떠올라 두 번 들썩이고, 눈물 줄기가 반짝이며 떨어진다(4장 fps 6 · 한 번)
 function sobBig() {
@@ -423,4 +432,4 @@ module.exports = { build() {
   S.fx_tell = tellFrames(); S.fx_sob = sobFrames(); S.fx_sob_big = sobBig(); S.ov_ear = ovEar(); S.ov_leg = ovLeg();
   S.cu_fei_grab = panel([0, 1].map(feiGrab), ['grab', 'sob'], 3);
   return S;
-}, W, H, panel, wall, darkenAll };
+}, W, H, W0, panel, wall, darkenAll, WCv, grid, shade, rows, zoom, MX };

@@ -18,7 +18,7 @@
   const star=(X,x,y,s,col)=>{ x=Math.round(x); y=Math.round(y); X.fillStyle=col||'#fff6d8'; X.fillRect(x-s,y,s*2+1,1); X.fillRect(x,y-s,1,s*2+1); if(s>2){ X.fillRect(x-1,y-1,3,3); } };
   const sparks=(wx,y,n,col,sp,up)=>{ for(let i=0;i<n;i++) kit.part(wx,y,(R()-.5)*(sp||60),-(up||10)-R()*(sp||60)*.5,.3+R()*.4,col||'#ffe0a0',R()<.5?2:1); };
   /* 어둠 속 큰 공격 예고(D11): 무기 끝 · 머리 자리에 fx_tell 한 번(짙은 테 · 어둠 위) */
-  const TELLP={lunge:1,dbl:1,sure:1,slam:1,charge:1,first:1};
+  const TELLP={lunge:1,dbl:1,sure:1,slam:1,charge:1,first:1,flurry:1,jerk:1};
   let tellT=-9;
   const tellOn=(e,c)=>{ if(e&&TELLP[e.pat]) tellT=c.now; };
   const tellDraw=(X,c,x,y)=>{ const d=c.now-tellT; if(d<0||d>.5||x==null) return; const s=kit.spr('fx_tell'); if(!s) return; const fi=Math.min(s.fr.length-1,Math.floor(d*14)); kit.put('fx_tell',x,y,1,fi); };
@@ -26,7 +26,7 @@
   /* 이벨이 외치는 줄 하나 · 대본 줄 하나 */
   const one=(key,i)=>{ const L=JY.txt(key); if(!L.length) return; const l=L[(i|0)%L.length]; if(l) kit.say([l],key); };
   /* 보스마다 이 판에서 센 것(화면만) */
-  let V=null, cnt={}, earDone=null, sfT=-9, lastG=null, sobL=-9, sobR=-9, sobD=0, inhaleT=-9, glintT=-9, rapT=-9, shieldFallT=-9, liftT=-9, wonFei=-9;
+  let jerkT=-9, V=null, cnt={}, earDone=null, sfT=-9, lastG=null, sobL=-9, sobR=-9, sobD=0, inhaleT=-9, glintT=-9, rapT=-9, shieldFallT=-9, liftT=-9, wonFei=-9;
   const fresh=G=>{ if(G!==lastG){ lastG=G; V=null; cnt={}; FXL=[]; inhaleT=glintT=rapT=sobL=sobR=tellT=-9; } };
   const earKeep=G=>{ if(G&&!G.u.ear&&earDone!==G&&kit.S){ earDone=G; kit.ear(.2,.4); } };
 
@@ -107,9 +107,11 @@
       if(k==='tele') tellOn(e,c);
       if(k==='tele'){ if(e.pat==='sweep'){ kit.sfx('jySweep'); for(let i=0;i<6;i++) kit.part(y.x+y.face*6,c.FL-1,y.face*(10+R()*30),-R()*10,.5,'#6a5a60',2); }
         else if(e.pat==='rap'){ rapT=kit.now; }
-        else if(e.pat==='sure'){ kit.hitstop(4,.5,.45); glintT=kit.now; kit.sfx('jyLunge'); } }
+        else if(e.pat==='sure'){ kit.hitstop(4,.5,.45); glintT=kit.now; kit.sfx('jyLunge'); }
+        else if(e.pat==='flurry'){ glintT=kit.now; kit.sfx('jyLunge'); kit.shake(.8,.2,0,1); } }
+      else if(k==='lesson'){ /* 절정 뒤 마지막 수업: 세 번 찌르기를 처음 꺼낸다 — 느리게 · 화면을 붉게 한 번 */ kit.cut({cut:'slow',k:.35,t:1.1}); kit.cut({cut:'light',c:'blood',a:.35,in:.08,hold:.2,out:.8}); kit.sfx('jyHeavy'); if(kit.tip) kit.tip('세 번 찌른다 · 돌아서지 않으니 몸을 굴려 등 뒤로 지난다',5,'mira_flurry'); }
       else if(k==='glint'){ glintT=kit.now; kit.sfx('jyLunge'); }
-      else if(k==='lunge'){ const tp=y.x+y.face*44; fxPut('fx_thrust',tp,c.FL-24,y.face,16,.9); kit.shake(.6,.08,y.face,0); }
+      else if(k==='lunge'){ const tp=y.x+y.face*44; fxPut('fx_thrust',tp,c.FL-24,y.face,16,.9); kit.shake(e.n?1:.6,.08,y.face,0); if(e.n){ kit.sfx('jyLunge'); sparks(tp,c.FL-24,4,'#fff2b0',30,4); } }
       else if(k==='sweep'){ fxPut('fx_thrust',y.x+y.face*36,c.FL-6,y.face,18,.8); kit.shake(.8,.1,y.face,0); for(let i=0;i<10;i++) kit.part(y.x+y.face*(20+R()*50),c.FL-1,y.face*20,-R()*18,.5,'#7a6a70',2); }
       else if(k==='ankle'&&e.on){ cnt.ank=(cnt.ank|0)+1; if(cnt.ank===1||(cnt.ank===4&&!G.burns)||(G.stage>=1&&!cnt.ankS)){ if(G.stage>=1) cnt.ankS=1; one('mira_ankle',cnt.ank===1?0:cnt.ankS?2:1); } }
       else if(k==='reset'){ if(e.on){ kit.layer('band',0,.4); cnt.rs=(cnt.rs|0)+1; if(cnt.rs===1&&kit.tip) kit.tip('미라가 창을 세워 짚을 때 가까이 가서 말할 수 있다',5,'mira_talk'); } else kit.layer('band',1,.6); }
@@ -134,7 +136,7 @@
     if(st==='inhale'||st==='first') return ['dorn_inhale',null];
     if(st==='charge') return ['dorn_charge',null]; if(st==='skid') return ['dorn_charge',3]; if(st==='crec') return ['dorn_idle',null];
     if(st==='stuck') return ['dorn_stuck',null]; if(st==='turn'||st==='reel') return ['dorn_turn',fr('dorn_turn',st==='reel'?(kit.now*3)%1:1-y.sT/Math.max(.1,(G.k&&G.k.turn?G.k.turn[Math.min(G.round,2)]:.6)))];
-    if(st==='raise') return ['dorn_slam',0]; if(st==='srec') return ['dorn_slam',2]; if(st==='pin') return ['dorn_bash',2];
+    if(st==='rebound') return ['dorn_inhale',null]; if(st==='raise') return ['dorn_slam',0]; if(st==='srec') return ['dorn_slam',2]; if(st==='pin') return ['dorn_bash',2];
     return ['dorn_idle',null]; };
   UI.jy.boss('dorn',{
     pose:G=>ulanPose(G),
@@ -175,14 +177,14 @@
       else if(k==='tele'&&e.pat==='first'){ tellOn(e,c); kit.sfx('jyShield'); }
       else if(k==='tele'&&e.pat==='slam'){ tellOn(e,c); kit.sfx('jyShield'); }
       else if(k==='tele'&&e.pat==='charge') tellOn(e,c);
-      else if(k==='charge'){ kit.sfx('jyHeavy'); kit.shake(1,.15,y.face,0); fxPut('fx_charge',y.x,c.FL,y.face,20,.7); }
+      else if(k==='charge'){ kit.sfx('jyHeavy'); kit.shake(e.reb?1.8:1,.15,y.face,0); fxPut('fx_charge',y.x,c.FL,y.face,20,.7); if(e.reb){ tellT=kit.now; if(!cnt.reb){ cnt.reb=1; kit.cut({cut:'slow',k:.4,t:.7}); if(kit.tip) kit.tip('벽을 차고 곧장 다시 돈다 · 한 번 더 구른다',4,'dorn_reb'); } } }
       else if(k==='skid'){ for(let i=0;i<10;i++) kit.part(y.x+y.face*8,c.FL-1,y.face*(10+R()*30),-R()*14,.5,'#6a5a60',2); kit.sfx('jyStepStone'); if((cnt.op=(cnt.op|0)+1)<=2&&G.stage<2) one('dorn_open',0); }
       else if(k==='stuck'){ kit.sfx('jyHeavy'); kit.shake(2.5,.25,y.face,0); kit.vib(.5,.4,200); fxPut('fx_blunt',y.x+y.face*12,c.FL-10,y.face,14,1); sparks(y.x+y.face*12,c.FL-20,12,'#d8d0c0',60,10); if((cnt.st=(cnt.st|0)+1)<=2) one('dorn_open',2); }
       else if(k==='turn'){ kit.layer('breath',.5,.6); }
       else if(k==='free'){ if(e.fail){ kit.sfx('jyHeavy'); } else { kit.sfx('dash'); kit.hitstop(3); if(!cnt.fr){ cnt.fr=1; one('dorn_wriggle',0); } else if((cnt.fr2=(cnt.fr2|0)+1)<=2) one('dorn_open',1); } }
       else if(k==='pin'){ kit.sfx('jyPin'); kit.shake(3,.3,0,1); kit.vib(.8,.6,300); for(let i=0;i<14;i++) kit.part(u.x+(R()-.5)*30,c.FL-2,(R()-.5)*50,-R()*20,.6,'#5a4a50',2); }
       else if(k==='wriggle'){ if(!e.miss){ kit.sfx('jyStepStone'); kit.shake(.6,.06,e.n%2?-1:1,0); } }
-      else if(k==='slam'){ kit.sfx('jyHeavy'); kit.sfx('jyThreadDrop'); kit.shake(2,.2,0,1); kit.vib(.4,.4,150); fxPut('fx_blunt',y.x+y.face*10,c.FL-2,y.face,14,.9); }
+      else if(k==='slam'){ kit.sfx('jyHeavy'); kit.sfx('jyThreadDrop'); kit.shake(e.n===2?3:2,.2,0,1); if(e.n===2&&!cnt.s2){ cnt.s2=1; kit.cut({cut:'light',c:'violet',a:.3,in:.05,hold:.1,out:.6}); if(kit.tip) kit.tip('방패를 두 번 내려친다 · 첫 물결 뒤에 바로 한 번 더',4,'dorn_s2'); } kit.vib(.4,.4,150); fxPut('fx_blunt',y.x+y.face*10,c.FL-2,y.face,14,.9); }
       else if(k==='shield'){ kit.sfx('jyShield'); fxPut('fx_parry',e.x,c.FL-30,-u.face,18,e.rim?1:.8); sparks(e.x,c.FL-28,e.rim?14:6,e.rim?'#c8a0ff':'#e8e0d0',50,4); if(!e.rim&&(cnt.sh=(cnt.sh|0)+1)===2&&G.stage<1) one('dorn_open',0); }
       else if(k==='burn'){ kit.layer('rift',clamp(1-G.burn/100,0,1),1); }
       else if(k==='sever'&&e.p==='ear'){ if(kit.S) kit.ear(.2,.6); earDone=G; }
@@ -227,6 +229,8 @@
           for(let j=0;j<3;j++){ const r=4+j*4+e*10; for(let q=-r;q<=r;q+=2) X.fillRect(Math.round(x0+dir*(r-Math.abs(q)*.6)),Math.round(cy+q),1,1); } }; ed(sobR,0); ed(sobL,1);
         /* 가까이(빛 안)에서 울면 그 자리에 눈물 반짝 */
         const sl=c.now-Math.max(sobR,sobL); if(sl<.8&&Math.abs(G.y.x-u.x)<70) c.put(kit.has('fx_sob_big')?'fx_sob_big':'fx_sob',c.sx(G.y.x),c.FL-30,1,Math.min(5,Math.floor(sl*8))); }
+      /* 몸부림 예고: 아이 머리 위에 예고 반짝 · 붉은 테가 좁혀진다 */
+      if(G.ph==='held'&&G.jerkT>0&&!G.done){ const fx2=c.sx(G.y.x),T=(k.jerk&&k.jerk.tell)||.9,p=1-clamp(G.jerkT/T,0,1); tellDraw(X,c,fx2,c.FL-30); ring(X,fx2,c.FL-18,22-p*12,'#ff5a40',.5+.5*p); }
       /* 붙들린 동안의 막대: 실 조임(보라) · 손(주황, 손잡이까지일 때) */
       if(G.ph==='held'&&!G.done){ const bx=Math.round(ux-15),by=c.FL-62,bar=(v,yo,col,bg)=>{ X.fillStyle=bg; X.fillRect(bx-1,by+yo-1,32,4); X.fillStyle=col; X.fillRect(bx,by+yo,Math.round(30*clamp(v/100,0,1)),2); };
         if((G.sq||0)>0) bar(G.sq,0,'#b080ff','rgba(10,4,20,.8)');
@@ -239,6 +243,8 @@
       else if(k==='grab'){ cnt.grab=1; kit.play('c4_fei_grab',{then:()=>{}}); }
       else if(k==='knot'){ kit.sfx('jyHeart'); }
       else if(k==='turn'){ kit.sfx('jyCry'); kit.flash(.25); kit.duck(.4,.8); cnt.turned=1; }
+      else if(k==='jerk'){ if(e.on){ tellT=kit.now; jerkT=kit.now; kit.sfx('jyCry'); if(!cnt.jk){ cnt.jk=1; if(kit.tip) kit.tip('아이가 몸을 비튼다 · 그 순간만 놓았다가 다시 끌어안는다',5,'fei_jerk'); } }
+        else if(e.hit){ kit.sfx('jyHand'); kit.shake(2.5,.3,0,1); kit.vib(.5,.5,200); kit.cut({cut:'flash',a:.35,c:'blood'}); sparks(u.x+u.face*10,c.FL-24,12,'#ff9a40',50,8); } else { kit.sfx('jyStepStone'); } }
       else if(k==='squeeze'){ if(e.snap){ kit.sfx('jyThreadDrop'); kit.shake(2,.2,0,1); } else kit.sfx('jyPin'); }
       else if(k==='hand'){ if(e.on){ kit.sfx('jyHand'); kit.vib(.2,.2,120); } }
       else if(k==='drop'){ kit.sfx('jyHeavy'); kit.shake(2,.2,0,1); sparks(u.x+u.face*10,c.FL-20,10,'#ff9a40',40,8); }

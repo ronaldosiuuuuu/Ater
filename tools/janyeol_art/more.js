@@ -12,15 +12,27 @@ const C2 = require('./cast');
 const TAU = Math.PI * 2;
 const M = (...a) => Object.assign({}, ...a);
 const lum = c => { const h = PAL[c]; if (!h) return 0; const r = parseInt(h.slice(1, 3), 16), g = parseInt(h.slice(3, 5), 16), b = parseInt(h.slice(5, 7), 16); return (0.3 * r + 0.55 * g + 0.15 * b) / 255; };
-// recolour a shaded grid toward fire inside a radius (canvas px); k 0..1 how far it has gone; white = the hottest core
-function emberize(g, cx, cy, r, k, white) {
+// 불이 붙은 몸(3차): 몸을 불덩이로 칠하지 않는다 — 모양(윤곽 · 명암 · 얼굴)은 남기고, 반지름 안의 몸은 숯빛으로 식히고
+// 윤곽 안쪽 테 · 재질이 갈리는 금(옷 주름 · 팔 · 띠)에 불씨 빛을 넣는다. 얼굴 · 손(살갗)은 아래에서 불빛을 받은 살로.
+// k 0..1 불이 얼마나 올랐나 · white = 가슴 한가운데 하얀 심(작게)
+const MATOF = (() => { const m = {}; for (const n in RAMPS) RAMPS[n].forEach((_, i) => { const c = CH[n][i]; if (!m[c]) m[c] = [n, i]; }); return m; })();
+function emberize(g, cx, cy, r, k, white, seed) {
+  const jit = (x, y) => seed == null ? 0 : (((x * 73856093) ^ (y * 19349663) ^ (seed * 83492791)) >>> 0) % 5 === 0 ? 1 : 0; // 테가 장마다 다르게 일렁인다
+  const H = g.length, W = g[0].length, at = (x, y) => (y >= 0 && y < H && x >= 0 && x < W) ? g[y][x] : '.';
   return g.map((row, y) => [...row].map((c, x) => {
-    if (c === '.' ) return c;
+    if (c === '.' || c === 'k') return c;
     const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / r; if (d > 1) return c;
-    const l = lum(c);
-    if (c === 'k') return d < 0.55 && white ? CH.ember[2] : CH.ember[0];
-    let s = Math.min(5, Math.floor(l * 4.2 + (1 - d) * 3.2 * k + (white ? 1.4 : 0)));
-    return CH.ember[Math.max(1, s)];
+    const l = lum(c), mo = MATOF[c], mat = mo ? mo[0] : '';
+    const heat = k * (1 - d * 0.7);                                   // 0..1
+    const dp = d * r; if (white && dp < 3.6) return CH.ember[dp < 1.6 ? 5 : dp < 2.6 ? 4 : 3];
+    const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => at(x + a, y + b));
+    const rim = nb.some(q => q === 'k' || q === '.');
+    const seam = !rim && nb.some(q => q !== 'k' && q !== '.' && q !== c && Math.abs(lum(q) - l) > 0.09 && (MATOF[q] || [''])[0] !== mat);
+    if (mat === 'skin' || mat === 'skinD' || mat === 'eyeU' || mat === 'scar') return CH.ember[Math.min(4, Math.max(2, Math.round(1.6 + l * 2.6 + heat)))];
+    if (rim) return CH.ember[Math.min(4, Math.max(1, Math.round(1 + heat * 3) + jit(x, y)))];
+    if (seam) return CH.ember[Math.min(3, Math.max(1, Math.round(0.6 + heat * 2.6)))];
+    // 숯: 원래의 밝기 차례를 따뜻한 잿빛 다섯 칸에 그대로 옮긴다(모양이 남는다)
+    return CH.coatD[Math.min(4, Math.max(0, Math.round(l * 7 + heat * 0.8)))];
   }).join(''));
 }
 function shiftCanvas(cvx) { return cvx; }
@@ -118,18 +130,22 @@ function build() {
   // (pair_lean_idle = pair_lean in ibel2) · duck · say
   S.pair_lean_duck = pack([0, 1].map(k => leanPair({ duck: 1, k })), 2);
   S.pair_lean_say = pack([0, 1].map(k => leanPair({ say: 1, k })), 4);
+  S.pair_lean_thrust = pack([0, 1, 2].map(t => leanPair({ thrust: [0, 0.6, 1][t] })), 6); S.pair_lean_thrust.fn = ['ready', 'push', 'in'];
   // 6장
   const kO = { hip: [-0.6, -9.8], nF: [5.0, -1.6], fF: [-6.4, -1.6], fFa: 1.3, limp: 1, limpA: 0.0 };
   put('ulan_kneel_sword', [
-    gI(M(kO, { lean: 0.02, tilt: -0.04, layer: 'front' }), [4.0, -24.6], 3.14, false),
-    gI(M(kO, { lean: 0.0, tilt: -0.12, tl: 12.0, mouth: 'grit', layer: 'front' }), [4.0, -25.0], 3.14, false),
-    gI(M(kO, { lean: -0.04, tilt: -0.2, tl: 12.2, mouth: 'open', layer: 'front' }), [3.6, -25.4], 3.1, false),
+    // 손은 가슴 높이: 코등이가 얼굴을 가로지르지 않게(「얼굴에 붙은 것」으로 읽혔다)
+    gI(M(kO, { lean: 0.02, tilt: -0.04, layer: 'front' }), [8.6, -18.2], 3.14, false),
+    gI(M(kO, { lean: 0.0, tilt: -0.12, tl: 12.0, mouth: 'grit', layer: 'front' }), [8.6, -18.6], 3.14, false),
+    gI(M(kO, { lean: -0.04, tilt: -0.2, tl: 12.2, mouth: 'open', layer: 'front' }), [8.2, -19.0], 3.1, false),
   ], 2);
   // burning: the fire runs from the blade into the chest and over the whole body (0 → 5)
-  { const base = gI(M(kO, { hip: [-0.6, -12.4], nF: [5.0, -1.6], fF: [-6.4, -1.6], lean: -0.02, tilt: -0.16, tl: 12.2, mouth: 'grit', layer: 'front' }), [4.0, -26.4], 3.14, false);
+  { const base = gI(M(kO, { hip: [-0.6, -12.4], nF: [5.0, -1.6], fF: [-6.4, -1.6], lean: -0.02, tilt: -0.16, tl: 12.2, mouth: 'grit', layer: 'front' }), [8.6, -19.4], 3.14, false);
     const hx = 1.6 + OX, hy = -22 + OY;
-    const frames = [0, 1, 2, 3, 4, 5].map(i => ({ g: i === 0 ? base.g : emberize(base.g, hx, hy, 4 + i * 5.2, 0.4 + i * 0.12, i >= 4), pts: { heart: [1.6, -22], tip: base.pts.tip, hilt: base.pts.hilt } }));
-    put('ulan_burning', frames, 6); }
+    const pts = { heart: [1.6, -22], tip: base.pts.tip, hilt: base.pts.hilt };
+    // ulan_ignite = 불이 가슴에서 온몸으로 번지는 한 번(0 → 5, 장 번호로 고른다) · ulan_burning = 다 붙은 뒤 숨 쉬듯 일렁이는 되풀이(장 없이 그려도 깜빡이지 않는다)
+    put('ulan_ignite', [0, 1, 2, 3, 4, 5].map(i => ({ g: i === 0 ? base.g : emberize(base.g, hx, hy, 4 + i * 5.2, 0.4 + i * 0.12, i >= 3), pts })), 6);
+    put('ulan_burning', [0.86, 0.94, 1.0, 0.92].map((k, i) => ({ g: emberize(base.g, hx, hy, 30, k, true, i + 1), pts })), 6); }
   // push: heaving the melting sword up through the fire (4)
   { const fs = [
       gI({ hip: [-1.0, -15.8], lean: -0.04, nF: [4.6, -1.6], fF: [-6.4, -0.8], fFa: 1.0, limp: 1, limpA: -0.2, mouth: 'grit' }, [-4.4, -20.6], -0.6, false),
@@ -142,6 +158,48 @@ function build() {
   const rO = (i) => ({ hip: [1.0 + i * 0.6, -15.6 + i * 0.4], lean: 0.34 + i * 0.08, tilt: 0.2 + i * 0.06, nF: [6.4 + i * 0.6, -1.6], fF: [-5.6, -0.8], fFa: 1.1, limp: 1, limpA: 0.6, nH: [10.6 - i * 0.6, -30.6 + i * 1.4], nPref: 'up', mouth: i === 1 ? 'open' : 'grit' });
   put('ulan_reach', [0, 1, 2].map(i => { const f = fr(rO(i)); return { g: emberize(f.g, OX + 2, OY - 24, 30, 0.8, true), pts: f.pts }; }), 3);
   put('ulan_reach_cold', [0, 1, 2].map(i => fr(rO(i))), 3);
+  // ---------------- 6장 울란(3차 · FINAL 요청): 한 팔 · 녹아 가는 대검 · 원래 옷빛 그대로 ----------------
+  // 불은 몸을 칠하지 않는다: 가슴의 갈라진 틈 · 끊긴 팔 자리(먼 어깨)에서만 새어 나오고, 윤곽에 테빛 — 앞(오른쪽 = 균열 쪽)은 보랏빛, 등(왼쪽)은 주황.
+  // 대검은 손잡이에서 멀수록 달아오른다(검 끝은 녹아 붉다).
+  const heatLight = (f, k) => { const g = f.g.map(r => [...r]), H = g.length, W = g[0].length, on = (x, y) => y >= 0 && y < H && x >= 0 && x < W && g[y][x] !== '.';
+    const src = f.g, steel = new Set([0, 1, 2, 3, 4].map(i => CH.steel[i])), skinS = new Set([0, 1, 2, 3, 4].map(i => CH.skin[i]));
+    const hd = f.pts.head ? [f.pts.head[0] + OX, f.pts.head[1] + OY] : null, ch = hd ? [hd[0] - 0.4, hd[1] + 8.6] : null;
+    const hi = f.pts.hilt ? [f.pts.hilt[0] + OX, f.pts.hilt[1] + OY] : null, tp = f.pts.tip ? [f.pts.tip[0] + OX, f.pts.tip[1] + OY] : null;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = src[y][x]; if (c === '.' || c === 'k') continue;
+      if (steel.has(c) && hi && tp) { const L = Math.hypot(tp[0] - hi[0], tp[1] - hi[1]) || 1, t = ((x + 0.5 - hi[0]) * (tp[0] - hi[0]) + (y + 0.5 - hi[1]) * (tp[1] - hi[1])) / (L * L);
+        const h = Math.max(0, Math.min(1, (t - 0.35) / 0.65)) * k; if (h > 0.08) { const l = lum(c); g[y][x] = CH.ember[Math.max(1, Math.min(4, Math.round(1 + h * 2.6 + l * 1.2)))]; } continue; }
+      const outR = !on(x + 1, y) || src[y][x + 1] === 'k', outL = !on(x - 1, y) || src[y][x - 1] === 'k';
+      if (skinS.has(c)) { if (outL) g[y][x] = CH.ember[3]; continue; }               // 얼굴 · 손: 등 쪽 테만 주황(얼굴 앞은 균열빛을 받지 않는다 — 눈 · 코가 남게)
+      if (outR) g[y][x] = CH.rift[lum(c) > 0.25 ? 3 : 2];
+      else if (outL) g[y][x] = CH.ember[lum(c) > 0.22 ? 3 : 2];
+      if (ch) { const dx = x + 0.5 - ch[0], dy = y + 0.5 - ch[1], d = Math.hypot(dx, dy);
+        const crack = d < 4.2 * k && (Math.abs(dx * 0.8 - dy) < 0.7 || Math.abs(dx + dy * 0.5) < 0.6 || d < 1.2);
+        if (crack) g[y][x] = CH.ember[d < 1.2 ? 5 : d < 2.4 ? 4 : 3]; }
+    }
+    // 끊긴 팔 자리: 먼 어깨에서 새어 나오는 불(세 칸 덩이 + 위로 한 점)
+    if (hd) { const sx = Math.round(hd[0] - 2.6), sy = Math.round(hd[1] + 6.4); for (const [dx, dy, v] of [[0, 0, 4], [1, 0, 3], [0, 1, 3], [0, -1, 2]]) if (on(sx + dx, sy + dy) && src[sy + dy][sx + dx] !== 'k') g[sy + dy][sx + dx] = CH.ember[v]; }
+    return { g: g.map(r => r.join('')), pts: f.pts }; };
+  // 맨 판(FINAL 요청): 테빛 · 칼 열기 · 가슴 불덩이 없이 원래 옷빛만. 가슴 틈 두 칸만 어둡게 — 열기는 화면이 코드로 얹는다.
+  const plainF = (f) => { const g = f.g.map(r => [...r]), hd = f.pts.head;
+    if (hd) { const cx = Math.round(hd[0] - 0.4 + OX), cy = Math.round(hd[1] + 8.6 + OY);
+      for (const [dx, dy] of [[0, 0], [0, 1]]) { const y = cy + dy, x = cx + dx; if (g[y] && g[y][x] && g[y][x] !== '.' && g[y][x] !== 'k') g[y][x] = CH.coat[0]; } }
+    return { g: g.map(r => r.join('')), pts: f.pts }; };
+  const fO = { nF: [5.4, -1.6], fF: [-6.2, -0.8], fFa: 1.0, limp: 1, mouth: 'grit' };
+  put('ulan_f_stand', [
+    plainF(gI(M(fO, { hip: [0.2, -16.0], lean: 0.12, limpA: 0.2 }), [8.6, -20.6], 0.9, false)),
+    plainF(gI(M(fO, { hip: [0.2, -15.7], lean: 0.14, limpA: 0.24, tl: 11.6 }), [8.6, -20.2], 0.92, false)),
+  ], 3);
+  put('ulan_f_swing', [
+    plainF(gI(M(fO, { hip: [-1.0, -15.8], lean: -0.06, nF: [4.6, -1.6], limpA: -0.2 }), [-4.6, -24.0], -1.1, false)), // 들어
+    plainF(gI(M(fO, { hip: [2.4, -15.4], lean: 0.3, nF: [8.4, -1.6], limpA: 0.6, mouth: 'open', sway: -1.8 }), [12.0, -27.0], 1.5, false)), // 내리
+    plainF(gI(M(fO, { hip: [3.0, -15.0], lean: 0.38, nF: [9.0, -1.6], limpA: 0.5, sway: -2.2 }), [11.6, -18.6], 0.55, false)), // 맞음
+    plainF(gI(M(fO, { hip: [1.0, -15.8], lean: 0.18, nF: [6.4, -1.6], limpA: 0.3 }), [8.8, -20.6], 0.95, false)), // 돌아옴
+  ], 10);
+  put('ulan_f_brace', [
+    plainF(gI(M(fO, { hip: [0.4, -15.6], lean: 0.22, nF: [6.0, -1.6], limpA: 0.1, layer: 'front' }), [10.0, -18.6], 3.14, false)),
+    plainF(gI(M(fO, { hip: [0.8, -15.4], lean: 0.26, nF: [6.4, -1.6], limpA: 0.14, sway: -0.6, layer: 'front' }), [10.4, -18.2], 3.12, false)),
+  ], 8);
+  put('ulan_f_bare', [0, 1].map(i => plainF(fr(rO(i)))), 3);
   // the severed places filling with fire (finger → wrist → elbow), 8×8 each, 3 frames flicker
   for (const [nm, sz] of [['ulan_sever_finger', 2.2], ['ulan_sever_wrist', 3.0], ['ulan_sever_elbow', 3.6]]) {
     S[nm] = { w: 8, h: 8, ax: 4, ay: 4, fps: 10, f: [0, 1, 2].map(f => { const cv = new Cv(8, 8, 4, 4);
@@ -246,6 +304,14 @@ const cryFace = function (cv, hp, o) {
 function leanPair(o) {
   const cv = newCv(); const pts = {}; const k = o.k || 0;
   const dk = o.duck ? 1 : 0;
+  if (o.thrust != null) { // 찌르기(5장): 둘이 한 자루를 앞으로 곧게 밀어 넣는다 — 이벨은 울란 겨드랑이 밑에서 자루 끝을 두 손으로 민다
+    const t = o.thrust, G = [8 + t * 4, -19.4 + t * 0.4];
+    human(cv, IBEL, { hip: [-3.6 + t * 2.4, -12.4], lean: 0.3 + t * 0.14, tilt: 0.1, nF: [1.4 + t * 2, -1.2], fF: [-6.4, -1.2], nH: [G[0] - 3.6, G[1] + 1.4], fH: [G[0] - 4.8, G[1] + 0.6], nPref: 'down', fPref: 'down', blink: 0 });
+    const uP = { hip: [1.6 + t * 2.4, -16.0], lean: 0.24 + t * 0.12, tilt: 0.18, nF: [5.2 + t * 2.6, -1.6], fF: [-4.4, -0.6], fFa: 1.2, limp: 1, limpA: -0.4, limpB: -0.3, mouth: 'grit', tl: 12 };
+    uP.nH = G; uP.mid = cv2 => { const r = sword(cv2, G, V.nrm([1, 0.03])); pts.tip = r.tip; pts.hilt = G; };
+    const J = human(cv, ULAN, uP); pts.head = J.Hc;
+    return { g: shade(cv), pts };
+  }
   human(cv, IBEL, { hip: [-3.4, -12.2 + dk * 3.4], lean: 0.16 + dk * 0.5, tilt: dk * 0.3, nF: [-1.2, -1.2], fF: [-5.8, -1.2], nH: [2.6, -15.6 + dk * 4], fH: [-0.6, -18.4 + dk * 4], nPref: 'down', fPref: 'down', blink: k });
   const uP = { hip: [1.4, -16.2 + dk * 3.6], lean: 0.14 + dk * 0.55, tilt: o.say ? -0.24 : 0.16 + dk * 0.3, nF: [4.4, -1.6], fF: [-4.6, -0.6], fFa: 1.2, limp: 1, limpA: -0.4, limpB: -0.3, mouth: o.say && !k ? 'open' : 'grit', tl: 12 };
   const G = [9.0, -14.6 + dk * 3]; uP.nH = G; uP.mid = cv => { const r = sword(cv, G, V.nrm([0.5 + dk, 1])); pts.tip = r.tip; pts.hilt = G; };

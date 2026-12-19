@@ -45,7 +45,7 @@
   const freshBeats=()=>{ const k=keyNow(); if(k!==BK){ BK=k; for(const b in B0) delete B0[b]; } };
   /* 카메라 자리: 지금 장면(또는 컷신)이 정한 것만 돌려준다 */
   let AT={};
-  for(const a of ['coal','forge','sword','pouch','wall','road','star','lap','guest']) kit.at(a,()=>{ const f=AT[a]; return typeof f==='function'?f():Array.isArray(f)?f:null; });
+  for(const a of ['coal','forge','sword','pouch','wall','road','star','lap','guest','ibel','ulan']) kit.at(a,()=>{ const f=AT[a]; return typeof f==='function'?f():Array.isArray(f)?f:null; });
 
   /* ════ 장면 하나 ════ */
   let G=null, BOT=null, Q=[], busy=0, fin=0, PV={}, scn='', hintK='', padK='', prints=[], fx={}, enterT=0;
@@ -400,7 +400,7 @@
     const sp=bt('spark_fly'); if(sp>=0){ const k=Math.min(1,sp/1.4), x=c.sx(196+(266-196)*k), y=128-(128-WSY)*k-Math.sin(k*Math.PI)*18; X.fillStyle='#fff4d8'; X.fillRect(Math.round(x),Math.round(y),1,1); glowA(X,c,'255,160,60',x,y,6,.6);
       if(k>=1) glowA(X,c,'255,122,26',c.sx(270),WSY,10+Math.sin(c.now*3)*2,.5); } };
   cutOn('f_open',smith); cutOn('f_end',smith);
-  cutOn('f_star',(X,c,t)=>{ AT={star:[232,38,0]}; const s=bt('star_lit'); if(s>=0) glowA(X,c,'220,235,255',c.sx(232,0),38,4+Math.min(1,s/1.5)*14,.25+Math.min(1,s/1.5)*.4);
+  cutOn('f_star',(X,c,t)=>{ const sX=(window.innerHeight||800)<520?Math.round(c.VW*.5):232; AT={star:[sX,38,0]}; const s=bt('star_lit'); if(s>=0) glowA(X,c,'220,235,255',c.sx(sX,0),38,   /* 좁은 화면(휴대폰)에서는 별을 가운데 쪽으로: 오른쪽 위 버튼 줄 밑에 숨지 않게 */4+Math.min(1,s/1.5)*14,.25+Math.min(1,s/1.5)*.4);
     const tl=bt('title'); if(tl>=0){ const a=Math.min(1,tl/1.2); X.save(); X.setTransform(1,0,0,1,0,0); X.globalAlpha=a; X.font='bold 22px "Galmuri11",monospace'; X.textAlign='center'; X.fillStyle='#000'; X.fillText('잔열',Math.round(c.VW/2)+1,Math.round(c.VH*.62)+1); X.fillStyle='#ffe2c0'; X.fillText('잔열',Math.round(c.VW/2),Math.round(c.VH*.62)); X.restore(); } });
   /* 서장 · 문간: 울란이 들어온다 · 이벨은 모루 앞 */
   cutOn('c0_door',(X,c,t)=>{ AT={coal:[196,134,1],forge:[200,110,1]}; const ux=Math.min(120,30+t*45); c.cut.ux=ux; kit.ibel(250);
@@ -408,7 +408,7 @@
     if(!warmed&&t>1) warm(c); });
   cutOn('c0_end',(X,c,t)=>{ c.cut.ux=140; kit.ibel(230); c.put('ulan_s_idle',c.sx(140),FL,1); c.put('ibel_idle0',c.sx(230),FL,-1); c.put('prop_gs',c.sx(345),126,-1,0); });
   /* 1장 · 새벽 · 해 질 녘: 둘이 걷는다 */
-  const walkPair=x0=>(X,c,t)=>{ const fr=bt('freeze'), ss=bt('sunset'), frozen=fr>=0?(ss>=0?fr-ss:fr):0, ix=x0+40+26*Math.max(0,t-frozen), ux=ix-36; AT={road:()=>[ix+40,110,1]}; c.cut.ux=ux; kit.ibel(ix); kit.cam.to(ix-20);
+  const walkPair=x0=>(X,c,t)=>{ const fr=bt('freeze'), ss=bt('sunset'), frozen=fr>=0?(ss>=0?fr-ss:fr):0, ix=x0+40+26*Math.max(0,t-frozen), ux=ix-36; AT={road:()=>[ix+40,110,1],ibel:()=>[ix,121,1],ulan:()=>[ux,119,1]}; c.cut.ux=ux; kit.ibel(ix); kit.cam.to(ix-20);
     const iw=fr>=0&&ss<0?'ibel_gs_idle':'ibel_gs_walk'; c.put(kit.has(iw)?iw:'ibel_walk_sword',c.sx(ix),FL,1); c.put(fr>=0&&ss<0?'ulan_s_idle':'ulan_s_walk',c.sx(ux),FL,1);
     if(ss>=0) glowA(X,c,'255,150,80',c.VW*.8,70,60,Math.min(.35,ss*.2)); };
   cutOn('c1_open',walkPair(40)); cutOn('c1_dusk',walkPair(2300));

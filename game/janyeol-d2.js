@@ -60,10 +60,12 @@
       d2L('보초','너, 너는 대체 뭐야.')
     ],
     c2_hoe:[
-      d2LK('sc_rock',2),
+      {cut:'music',k:'silence',t:3.2},
+      {cut:'cam',at:'sc_rock',z:2,t:.9},
       d2Nr('잠시 뒤를 돌아 바위 뒤에서 여길 몰래 보고 있는 이벨 쪽을 보았다.'),
-      d2LK('sc_ulan',3),
-      d2L('울란','호위.')
+      {cut:'lb',k:'wide'},
+      {cut:'cam',at:'sc_ulan',z:3,t:.5,w:1},
+      Object.assign(d2L('울란','호위.'),{w:'jyHeat'})
     ],
     c2_down:[
       d2L('이벨','아저씨!')

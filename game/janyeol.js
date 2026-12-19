@@ -41,11 +41,11 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
   const N={hz:60, W:400, view:320, floor:152, tmax:900,
     u:{x0:96, spd:80, w:9, roll:{t:.42,inv:[.03,.38],d:76,cd:.18}, atk:{t:.46,hit:[.16,.3],reach:44,lunge:5}, atk1:{t:.62,hit:[.24,.4],reach:38,lunge:4}, stun:.7, inv:1.7},
     inp:{buf:8, talkGrace:9, late:.2},   /* late: 맞아 비틀거리는(hit) 마지막 0.2초에 누른 것은 버리지 않고 풀리는 첫 걸음에 쓴다 */
-    yor:{x0:300, far:[110,150], near:64, spd:46, idle:[.55,.95], draw:.95, draw1:.95, shoot:.28, volley:[2,3,3], reload:2.3, talkExt:1.0, gap:18,
+    yor:{x0:300, far:[110,150], near:64, spd:46, idle:[.55,.95], draw:.85, draw1:.85, burnK:2, late:1, desp:{gap:[6,9],dropK:1.4}, shoot:.28, volley:[2,3,3], reload:2.3, talkExt:1.0, gap:18,
          back:{d:58,t:.36,cd:2.2,open:.1}, vault:{d:96,t:.62,cd:3,shot:.85,p:.6,min:50}, flinch:.2,
          keep:48, cue:16/60, feint:[.3,.5], dbl:8/60, jump:{d:52,h:20},
          pats:[['aim'],['aim','feint'],['aim','feint','dbl'],['aim','feint','dbl','jump']]},
-    arrow:{v:255, h:22, hb:8},
+    arrow:{v:270, h:22, hb:8},   /* 3차: 255 → 270 · 태움 두 배(burnK)로 판이 짧아진 만큼 화살이 조금 빠르다(310은 빈틈없는 봇도 맞았다) */
     heat:{st:[0,30,62,90,100], names:['미지근함','검 끝 한 뼘','날 절반','손잡이까지','진짜 불꽃'], cap:89, drain:.9, start:6, hold:3, hys:4},
     desp:{gap:[10,15], drop:6, droop:1.4, resist:.6, keep:.5},
     talk:{range:70, rounds:['yor1','yor2','yor3'], rep:.5},
@@ -121,6 +121,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
     if(Number.isFinite(+o.heat0)&&o.heat0!=null){ G.heat=clamp(+o.heat0,0,G.cap); G.o.heat0=G.heat; }
     if(!('leg' in G.u)) G.u.leg=1; if(!('breath' in G.u)) G.u.breath=1; if(o.story){ G.o.story=1; G.story=1; G.pip=G.pip0=em?N.story.pipE:N.story.pip; if(G.boss==='yor'&&!em) G.teach=1; }   /* teach: 요르 이야기 판의 첫 말이 닿기 전(0단계)에는 칸을 잃지 않는다(배우는 동안) */
     const b0=+o.burn0||0; if(b0>=N.burn.half){ G.o.burn0=b0; G.burn0=N.burn.half; G.burn=N.burn.half; G.half=1; G.knot=1; G.pend.push(['knot'],['burnHalf'],['line','retry_half']); }
+    if(boss==='yor'&&N.yor.desp&&!as){ const D=N.yor.desp; G.n.desp.gap=D.gap.slice(); G.n.desp.drop*=D.dropK||1; }   /* 3차: 요르 판은 절망이 더 자주 · 세게(짧아진 판의 압박) */
     G.despT=rr(G,G.n.desp.gap); G.stage=stageOf(G.heat); if(typeof B.init==='function') B.init(G); hud(G); return G; };
 
   /* 막대용 예상 */
@@ -167,7 +168,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
       if(wallB&&y.vaultCd<=0){ y.st='vault'; y.sT=Y.vault.t; y.from=y.x; y.to=clamp(u.x+y.face*Y.vault.d,18,N.W-18); y.vaultCd=Y.vault.cd; y.cued=0; y.vs=G.round>=3&&rnd(G)<Y.vault.p?1:0; ev(G,'vault',[],{shot:y.vs}); return; } }
     if(y.st==='idle'){ /* 알맞은 거리로 걸어간다 */
       if(ad<Y.far[0]&&!wallB) y.x-=y.face*Y.spd*dt; else if(ad>Y.far[1]) y.x+=y.face*Y.spd*dt; y.x=clamp(y.x,18,N.W-18);
-      if(y.sT<=0){ if(y.left<=0){ y.left=Y.volley[Math.min(y.vol,Y.volley.length-1)]; }
+      if(y.sT<=0){ if(y.left<=0){ y.left=Y.volley[Math.min(y.vol,Y.volley.length-1)]+(G.half?(Y.late|0):0); if(G.half&&Y.late&&!G.rage){ G.rage=1; ev(G,'rage',[],{}); } }
         const P=Y.pats[Math.min(G.round,Y.pats.length-1)]; let pat=G.newPat||P[Math.floor(rnd(G)*P.length)];
         const room=y.face>0?y.x-Y.jump.d>18:y.x+Y.jump.d<N.W-18; if(pat==='jump'&&!room) pat=G.newPat?'jump_':'aim';
         if(pat==='jump_') pat='aim'; else if(G.newPat){ const r=['','feint','dbl','jump'].indexOf(G.newPat); ev(G,'round',[r],{n:r,pat:G.newPat}); G.newPat=null; }
@@ -232,7 +233,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
           const hx=y.x+y.face*B(G).knot.dx, hy=N.floor+B(G).knot.dy;
           if(!G.knot){ ev(G,'clang',[y.x],{x:y.x}); ev(G,'hit',[],{x:hx,y:hy,dir:u.face,big:0,on:'y'}); }
           else if(G.stage<1){ ev(G,'cold',[y.x],{x:y.x}); ev(G,'hit',[],{x:hx,y:hy,dir:u.face,big:0,on:'y'}); }
-          else { const b=N.burn.per[G.stage]; G.burn=Math.min(N.burn.max,G.burn+b); G.burns++; ev(G,'burn',[b,G.stage,y.x],{amt:b,s:G.stage,x:y.x}); ev(G,'hit',[],{x:hx,y:hy,dir:u.face,big:G.burn>=N.burn.max?3:G.stage,on:'y'}); if(G.burns%4===1) line(G,'burn_hit',G.burns>>2);
+          else { const b=N.burn.per[G.stage]*(B(G).id==='yor'?(Nn.yor.burnK||1):1); G.burn=Math.min(N.burn.max,G.burn+b); G.burns++; ev(G,'burn',[b,G.stage,y.x],{amt:b,s:G.stage,x:y.x}); ev(G,'hit',[],{x:hx,y:hy,dir:u.face,big:G.burn>=N.burn.max?3:G.stage,on:'y'}); if(G.burns%4===1) line(G,'burn_hit',G.burns>>2);
             if(!G.half&&G.burn>=N.burn.half){ G.half=1; line(G,'burn_half',0); ev(G,'burnHalf'); }
             if(G.burn>=N.burn.max){ G.win=1; G.done=1; ev(G,'shatter'); ev(G,'win'); } } } }
       if(u.buf&&u.buf.k==='roll'&&e>A.hit[1]&&u.rollCd<=0){ G.cancels++; ev(G,'cancel'); startRoll(G,mx); }   /* 후딜은 구르기로 끊는다 */

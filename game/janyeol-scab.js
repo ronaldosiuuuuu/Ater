@@ -26,8 +26,10 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
        spear:{near:56,tele:.50,flash:.35,act:.10,reach:56,rec:.45},
        sword:{near:34,tele:.40,flash:.28,act:.08,reach:34,rec:.40},
        pair:{near:64,tele:.55,flash:.38,act:.12,reach:60,rec:.50,back:30},
-       lunge:190, shield:24, stuck:.5, back:20, lastNear:50, xmax:384},
-    ember:{tele:.85, perfect:.11, clampWin:.30}};
+       lunge:190, shield:24, stuck:.5, back:20, lastNear:50, xmax:384,
+       /* 3차: 합마다 가락이 붙는다 — 첫 놈은 겨누는 찌르기 한 번 뒤에 진짜 찌르기 · 둘째는 흘리면 곧장 한 번 더(되베기) · 셋째 넷째는 한 자루씩 두 번 찌른 뒤 함께 · 마지막 놈은 겁에 질려 한 번 휘두른다 */
+       jab:{n:1, reel:16, gap:.55, tk:.95}, combo:{tele:.34, flash:.24}, beats:2, pjab:{tele:.42, flash:.3, reach:60}, panic:.35},
+    ember:{tele:.85, perfect:.11, clampWin:.30, beats:1}};
   const clamp=(v,a,b)=>v<a?a:v>b?b:v;
   const rnd=G=>{ let t=(G.rs=(G.rs+0x6D2B79F5)>>>0); t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; };
   const ev=(G,k,o)=>{ G.ev.push(Object.assign({k},o||{})); };
@@ -42,8 +44,9 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
     for(const g of G.g) g.spd=SN.g.spd*(.9+rnd(G)*.2);
     G.g[0].st='walk'; G.g[0].wait=SN.g.gap[0]+(SN.g.gap[1]-SN.g.gap[0])*rnd(G);
     return G; };
-  const mkG=(id,kind,x)=>({id,kind,x,x0:x,face:-1,st:'idle',sT:0,T:0,hits:0,wait:0,flash:0,dodge:0,said:0,spd:SN.g.spd});
+  const mkG=(id,kind,x)=>({id,kind,x,x0:x,face:-1,st:'idle',sT:0,T:0,hits:0,wait:0,flash:0,dodge:0,said:0,spd:SN.g.spd,tn:0,jab:0,c2:0,beat:0});
   const KD=g=>SN.g[g.kind];
+  const beats=G=>G.em?SN.ember.beats:SN.g.beats;   /* 셋째 넷째가 한 자루씩 찌르는 박자 수(잔불은 하나) */
   const upright=g=>!['fall','down','bonk','sit','up'].includes(g.st);
   const gOf=(G,id)=>G.g.find(g=>g.id===id);
 
@@ -62,7 +65,12 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
     if(G.pip<=0){ u.st='down'; u.sT=9; G.endT=1.1; ev(G,'down',{x:u.x}); } };
   /* 보초의 공격이 닿는 걸음 */
   const land=(G,g)=>{ const u=G.u,K=KD(g),d=(g.x-u.x)*(g.face<0?1:-1);
-    if(g.kind==='pair'){ /* 두 자루가 [끝 · 손] 사이를 한꺼번에 쓴다 */
+    if(g.kind==='pair'&&g.beat<beats(G)){ /* 한 자루씩 찌르는 박자: 흘리면(막아도) 넘긴다 · 구르기로 지나도 된다 */ g.beat++;
+      if(d<=0||d>SN.g.pjab.reach+SN.u.w){ ev(G,'whiff',{g:g.id,x:g.x}); return; }
+      if(u.st==='roll'&&rollInv(u)){ ev(G,'dodge',{g:g.id,x:u.x}); return; }
+      if(u.st==='parry'){ const pf=G.em?SN.ember.perfect:SN.u.parry.perfect; if(u.age<=pf+1e-9){ G.parries++; ev(G,'parry',{g:g.id,x:(u.x+g.x)/2,kind:'spear',beat:g.beat}); u.sT=Math.max(u.sT,.16); } else { G.blocks++; ev(G,'block',{g:g.id,x:(u.x+g.x)/2}); u.st='block'; u.sT=SN.u.block.t; } return; }
+      hurt(G,g); return; }
+    if(g.kind==='pair'){ /* 두 자루가 [끝 · 손] 사이를 한꺼번에 쓴다 */ g.tog=1;
       const inZone=d>2&&d<=K.reach+SN.u.w;
       if(!inZone){ ev(G,'whiff',{g:g.id,x:g.x}); return; }
       if(u.st==='roll'&&rollInv(u)){ g.dodge=1; G.rolls++; ev(G,'dodge',{g:g.id,x:u.x}); return; }
@@ -75,11 +83,14 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
     if(u.st==='roll'&&rollInv(u)){ ev(G,'dodge',{g:g.id,x:u.x}); return; }
     if(u.st==='parry'){ const pf=G.em?SN.ember.perfect:SN.u.parry.perfect;
       if(u.age<=pf+1e-9){ G.parries++; ev(G,'parry',{g:g.id,x:(u.x+g.x)/2,kind:g.kind});
-        if(g.kind==='spear'){ g.st='caught'; g.sT=SN.u.pull.win*G.tk; ev(G,'caught',{g:g.id}); }
+        if(g.kind==='spear'&&g.jab<SN.g.jab.n){ /* 겨누는 찌르기: 흘려 내면 물러섰다가 더 빨리 다시 찌른다 */ g.jab++; g.st='retreat'; g.sT=.3; g.x=Math.min(SN.g.xmax,g.x+(g.x>u.x?1:-1)*SN.g.jab.reel*.5); ev(G,'deflect',{g:g.id,x:g.x}); }
+        else if(g.kind==='spear'){ g.st='caught'; g.sT=SN.u.pull.win*G.tk; ev(G,'caught',{g:g.id}); }
         else if(g.id==='E'){ g.st='back'; g.sT=0; G.lookOk=1; }
-        else { g.st='stagger'; g.sT=SN.g.stag*G.tk; }
+        else if(g.id==='B'&&!g.c2){ /* 되베기: 흘리면 곧장 한 번 더 · 둘째도 흘리면 휘청 */ g.c2=1; g.st='tele'; g.T=SN.g.combo.tele*G.tk; g.sT=g.T; g.fl=0; g.flash=0; g.tn++; ev(G,'combo',{g:g.id,x:g.x,T:g.T}); }
+        else { g.c2=0; g.st='stagger'; g.sT=SN.g.stag*G.tk; }
         u.st='parry'; u.sT=Math.max(u.sT,.16); return; }
       G.blocks++; ev(G,'block',{g:g.id,x:(u.x+g.x)/2}); u.st='block'; u.sT=SN.u.block.t; u.x=clamp(u.x-(g.x>u.x?1:-1)*SN.u.block.push,14,SN.W-14);
+      if(g.kind==='spear'&&g.jab<SN.g.jab.n){ g.jab++; g.st='retreat'; g.sT=.3; ev(G,'deflect',{g:g.id,x:g.x}); return; }
       if(g.id==='E'){ G.lookOk=1; g.st='back'; } return; }
     hurt(G,g); if(g.id==='E'){ G.lookOk=1; g.st='back'; } };
   const rollInv=u=>J.ulan.rollInv(u,SN.u.roll);
@@ -93,13 +104,13 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
       case 'walk': { if(g.id==='A'&&!G.said.halt&&dist<70){ G.said.halt=1; ev(G,'line',{key:'c2_halt'}); }
         if(dist>K.near+1) g.x+=toward*g.spd*dt; else if(dist<K.near-SN.g.keep&&!(g.kind==='sword')) g.x-=toward*g.spd*.8*dt; else { g.st='wait'; g.sT=g.wait||SN.g.gap2; g.wait=0; } return; }
       case 'wait': { if(dist>K.near+4){ g.st='walk'; return; } if(dist<K.near-SN.g.keep&&g.kind!=='sword'){ g.x-=toward*g.spd*dt; g.x=Math.min(g.x,SN.g.xmax); }
-        if(g.sT<=0){ g.st='tele'; g.T=K.tele*G.tk; g.sT=g.T; g.flash=0; g.fl=0; ev(G,'tele',{g:g.id,kind:g.kind,x:g.x,T:g.T}); } return; }
+        if(g.sT<=0){ const pj=g.kind==='pair'&&g.beat<beats(G), jk=g.id==='A'&&g.jab>=SN.g.jab.n?SN.g.jab.tk:1; g.st='tele'; g.T=(pj?SN.g.pjab.tele:K.tele)*jk*G.tk; g.sT=g.T; g.flash=0; g.fl=0; g.tn++; ev(G,'tele',{g:g.id,kind:g.kind,x:g.x,T:g.T,beat:pj?g.beat+1:0,jab:g.id==='A'&&g.jab<SN.g.jab.n?1:0}); } return; }
       case 'tele': { if(g.id==='B'&&G.ph===2){ const want=u.x+(g.x>u.x?1:-1)*K.near; const dx=want-g.x; g.x+=Math.sign(dx)*Math.min(Math.abs(dx),SN.g.lunge*dt); }
-        if(!g.fl&&g.sT<=g.T-K.flash*G.tk){ g.fl=1; g.flash=.18; ev(G,'flash',{g:g.id,kind:g.kind,x:g.x,left:g.sT}); }
+        if(!g.fl&&g.sT<=g.T-(g.c2?SN.g.combo.flash:g.kind==='pair'&&g.beat<beats(G)?SN.g.pjab.flash:K.flash)*G.tk){ g.fl=1; g.flash=.18; ev(G,'flash',{g:g.id,kind:g.kind,x:g.x,left:g.sT}); }
         if(g.sT<=0){ g.st='act'; g.sT=K.act; ev(G,'strike',{g:g.id,kind:g.kind,x:g.x}); land(G,g); } return; }
-      case 'act': if(g.sT<=0){ if(g.id==='E'){ g.st='back'; G.lookOk=1; return; } g.st='rec'; g.sT=K.rec; } return;
-      case 'rec': if(g.sT<=0){ if(g.kind==='pair'&&g.dodge&&G.clampT<=0&&u.st!=='clamp'){ g.dodge=0; g.st='retreat'; g.sT=.4; return; } g.dodge=0; g.st='wait'; g.sT=SN.g.gap2; } return;
-      case 'retreat': g.x=Math.min(SN.g.xmax,g.x-toward*(K.back||30)/.4*dt); if(g.sT<=0){ g.st='wait'; g.sT=SN.g.gap2*.8; } return;
+      case 'act': if(g.sT<=0){ if(g.id==='E'){ g.st='back'; G.lookOk=1; return; } g.c2=0; g.st='rec'; g.sT=K.rec; } return;
+      case 'rec': if(g.sT<=0){ if(g.kind==='pair'&&g.dodge&&G.clampT<=0&&u.st!=='clamp'){ g.dodge=0; g.tog=0; g.beat=beats(G)-1; g.st='retreat'; g.sT=.4; return; } if(g.tog){ g.tog=0; g.beat=beats(G)-1; } g.dodge=0; g.st='wait'; g.sT=SN.g.gap2; } return;
+      case 'retreat': g.x=Math.min(SN.g.xmax,g.x-toward*(K.back||30)/.4*dt); if(g.sT<=0){ g.st='wait'; g.sT=g.kind==='spear'?SN.g.jab.gap:SN.g.gap2*.8; } return;
       case 'caught': if(g.sT<=0){ g.st='rec'; g.sT=K.rec; ev(G,'free',{g:g.id}); } return;
       case 'pulled': { const want=u.x+(g.x>u.x?1:-1)*14; g.x+=(want-g.x)*Math.min(1,dt*14); return; }
       case 'stagger': if(g.sT<=0){ g.st='rec'; g.sT=.3; g.hits=0; } return;
@@ -109,7 +120,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
       case 'clamped': return;
       case 'bonk': if(g.sT<=0){ g.st='sit'; } return;
       case 'back': { if(G.ph!==4) return; if(!G.upOk&&!G.looking) g.x=Math.min(SN.g.xmax,g.x+SN.g.back*dt*(dist<120?1:.3));
-        if(dist<SN.g.lastNear+6&&!G.said.last){ G.said.last=1; ev(G,'line',{key:'c2_last'}); if(G.em&&!g.slashed){ g.slashed=1; g.st='wait'; g.sT=.35; } else G.lookOk=1; } return; }
+        if(dist<SN.g.lastNear+6&&!G.said.last){ G.said.last=1; ev(G,'line',{key:'c2_last'}); if(!g.slashed){ g.slashed=1; g.st='wait'; g.sT=SN.g.panic; ev(G,'panic',{g:g.id,x:g.x}); } else G.lookOk=1; } return; }
     } };
 
   /* 보초를 쓰러뜨린다(다음 합으로) */
@@ -203,7 +214,8 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
       const u=G.u, F=foe(G); if(!F) return I; const K=KD(F), d=F.x-u.x, ad=Math.abs(d), toward=d>0?'r':'l', away=d>0?'l':'r';
       if(u.st==='down') return I;
       /* 예고마다 한 번 계획: 닿는 걸음 앞 몇 초에 누를까 */
-      if(F.st==='tele'&&plan==null){ plan={g:F.id,at:G.t+F.sT-(F.kind==='pair'?.12:.07)+jit()+(hu&&r()<.08?.2:0)}; }
+      const both=F.kind==='pair'&&F.beat>=beats(G);
+      if(F.st==='tele'&&(plan==null||plan.tn!==F.tn)){ plan={g:F.id,tn:F.tn,at:G.t+F.sT-(both?.12:.07)+jit()+(hu&&r()<.08?.2:0)}; }
       if(F.st!=='tele'&&F.st!=='act') plan=null;
       if(G.ph===1){ if(F.st==='caught'){ I[away]=1; return I; }
         if(plan&&G.t>=plan.at&&!plan.done){ plan.done=1; I.actP=1; return I; }
@@ -213,6 +225,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
         if((F.st==='wait'||F.st==='walk')&&ad>K.near+4) I[toward]=1; return I; }
       if(G.ph===3){ if(F.st==='bonk'||F.st==='clamped'||F.st==='sit') return I;
         if(G.clampT>0){ I.actP=1; return I; }
+        if(F.st==='tele'&&!both){ if(plan&&G.t>=plan.at&&!plan.done){ plan.done=1; I.actP=1; } return I; }
         if(F.st==='tele'){ /* 구르기 무적 한가운데에 닿는 걸음이 오도록 */ const want=F.sT-.17+jit(); if(want<=0&&!plan.done&&ad>36&&ad<100){ plan.done=1; I.rollP=1; I[toward]=1; } return I; }
         if(F.st==='wait'||F.st==='walk'){ if(ad>K.near+14) I[toward]=1; else if(ad<K.near-10) I[away]=1; } return I; }
       if(G.ph===4){ if(G.upOk){ if(ad>SN.u.upper.reach-6) I[toward]=1; else if(G.t-last>.2){ last=G.t; I.atkP=1; } return I; }

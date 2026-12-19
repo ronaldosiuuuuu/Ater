@@ -26,19 +26,23 @@
     shield:()=>h`칼이 첫 놈의 몸에 박혔다 · ${kit.gk('atk')} 어깨 너머로 찌르기`,
     stagger:()=>h`휘청인다 · ${kit.gk('atk')} 찌르기`,
     roll:()=>h`두 자루가 함께 온다 · ${kit.gk('roll')} 사이로 파고들기`,
+    jab2:()=>h`한 자루씩 찌른다 · ${kit.gk('act')} 흘리기`,
+    combo:()=>h`되벤다 · 한 번 더 ${kit.gk('act')} 흘리기`,
+    panic:()=>h`겁에 질려 휘두른다 · ${kit.gk('act')} 흘리기`,
     clamp:()=>h`${kit.gk('act')} 두 자루를 끼고 돌기`,
     look:()=>h`${kit.gk('talk')} 뒤를 돌아보기`,
     upper:()=>h`${kit.gk('atk')} 턱을 올려치기`};
   const hint=k=>{ const g=glyphOf(); if(k===hintK&&g===hintG) return; hintK=k; hintG=g; kit.hint(k&&HINT[k]?HINT[k]():''); };
   const teach=()=>G&&!G.em;
+  const beatsN=()=>G&&G.em?SN.ember.beats:SN.g.beats;
   /* 지금 띄울 버튼 글: 처음 판에서 아직 해내지 못한 풀이만 */
   const hintNow=()=>{ if(!G||!teach()||ended) return '';
     const u=G.u, F=G.g.find(g=>g.id===(['A','B','P','E'][G.ph-1]));
     if(G.ph===1){ if(F.st==='caught'&&!TAUGHT.pull) return 'pull'; if(!TAUGHT.parry&&['tele','wait','walk','act'].includes(F.st)&&Math.abs(F.x-u.x)<110) return 'parry'; return ''; }
-    if(G.ph===2){ const B2=G.g.find(g=>g.id==='B'); if(B2.st==='stuck'&&!TAUGHT.shield) return 'shield'; if(B2.st==='stagger'&&!TAUGHT.thrust) return 'stagger';
+    if(G.ph===2){ const B2=G.g.find(g=>g.id==='B'); if(B2.c2&&B2.st==='tele'&&!TAUGHT.combo) return 'combo'; if(B2.st==='stuck'&&!TAUGHT.shield) return 'shield'; if(B2.st==='stagger'&&!TAUGHT.thrust) return 'stagger';
       const A=G.g.find(g=>g.id==='A'); if(A.st==='stagger'&&!TAUGHT.thrust) return 'stagger'; return ''; }
-    if(G.ph===3){ if(G.clampT>0&&!TAUGHT.clamp) return 'clamp'; if(!TAUGHT.roll&&['tele','wait','walk'].includes(F.st)&&Math.abs(F.x-u.x)<120) return 'roll'; return ''; }
-    if(G.ph===4){ if(G.upOk&&G.endT<=0&&G.u.st!=='upper') return 'upper'; if(G.lookOk&&!G.looked&&!G.looking) return 'look'; }
+    if(G.ph===3){ if(G.clampT>0&&!TAUGHT.clamp) return 'clamp'; if(F.beat<beatsN()&&Math.abs(F.x-u.x)<120) return TAUGHT.jab2?'':'jab2'; if(!TAUGHT.roll&&['tele','wait','walk'].includes(F.st)&&Math.abs(F.x-u.x)<120) return 'roll'; return ''; }
+    if(G.ph===4){ const E2=G.g.find(g=>g.id==='E'); if(E2.slashed&&!G.lookOk&&['wait','tele'].includes(E2.st)&&!TAUGHT.panic) return 'panic'; if(G.upOk&&G.endT<=0&&G.u.st!=='upper') return 'upper'; if(G.lookOk&&!G.looked&&!G.looking) return 'look'; }
     return ''; };
 
   /* 한 번 도는 그림 */
@@ -47,6 +51,11 @@
   const dust=(x,n)=>{ for(let i=0;i<n;i++) kit.part(x+(kit.rand()-.5)*20,SN.floor-2,(kit.rand()-.5)*30,-kit.rand()*14,.5+kit.rand()*.4,'#8a8580',1); };
   const gx=g=>{ const p=pv&&pv.g[g.id]; return p==null?g.x:p+(g.x-p)*(G._al||1); };
   const pan=x=>clamp((x-G.u.x)/120,-1,1);
+  /* 결정타 카메라(3차): 쓰러뜨리는 순간 그 자리로 다가가 느려졌다가 돌아온다(그림만 · 셈은 그대로) */
+  let hitP=null, backT=0;
+  kit.at('scab_hit',()=>hitP?[hitP[0],hitP[1],1]:null);
+  const blow=(x,y,z,k,T,hold)=>{ if(kit.rm()) return; hitP=[x,y]; kit.cut({cut:'cam',at:'scab_hit',z,t:.12}); kit.cut({cut:'slow',k,t:T}); backT=kit.rnow+hold; };
+  const blowBack=()=>{ if(backT&&kit.rnow>=backT){ backT=0; kit.cut({cut:'cam',z:1,t:.4}); } };
   const play=(key,then)=>{ kit.hint(''); hintK='-'; kit.play(key,{then:()=>{ kit.cam.look('',1); if(G) kit.cam.set(camAt()); if(then) then(); }}); };
   const camAt=()=>{ if(!G) return 200; const F=G.g.find(g=>g.id===(['A','B','P','E'][G.ph-1])); const fx2=F?F.x:G.u.x+80; return clamp(G.looking||(G.ph===4&&G.looked&&!G.upOk)?(G.u.x+ROCK)/2:(G.u.x+fx2)/2,0,SN.W); };
   const assist=()=>{ try{ const o=JSON.parse(localStorage.getItem('aetherJanyeol')||'null'); const a=o&&o.o&&o.o.as||{}; return {tele:[1,1.25,1.5][a.te|0]||1,nd:a.nd===1?1:0}; }catch(e){ return {tele:1,nd:0}; } };
@@ -62,32 +71,36 @@
       case 'tele': kit.sfx(e.kind==='sword'?'jyStep':'jyStepStone'); break;
       case 'flash': { gl[e.g]=kit.now; kit.sfxPan('jyWarn',pan(e.x));
         /* 가르치기: 번쩍임부터 닿을 때까지 느리게 */
-        if(teach()&&((e.g==='A'&&!TAUGHT.parry)||(e.g==='P'&&!TAUGHT.roll))) kit.hitstop(0,e.left/.35+.12,.35);
+        const Pg=G.g.find(g=>g.id==='P'); if(teach()&&((e.g==='A'&&!TAUGHT.parry)||(e.g==='P'&&!TAUGHT.roll&&Pg.beat>=beatsN()))) kit.hitstop(0,e.left/.35+.12,.35);
         break; }
       case 'strike': kit.sfxPan(e.kind==='sword'?'jySweep':'jyLunge',pan(e.x)); break;
       case 'whiff': break;
       case 'dodge': kit.sfx('jyRecoil'); if(e.g==='P') TAUGHT.roll=1; break;
-      case 'parry': { kit.sfx('jyParry'); kit.hitstop(3); kit.shake(1,.12,u.face,0); kit.vib(.3,.2,60); uDef=G.t;
+      case 'parry': { if(e.g==='B'&&G.g.find(g=>g.id==='B').st==='stagger') TAUGHT.combo=1; if(e.g==='P') TAUGHT.jab2=1; if(e.g==='E') TAUGHT.panic=1; kit.sfx('jyParry'); kit.hitstop(3); kit.shake(1,.12,u.face,0); kit.vib(.3,.2,60); uDef=G.t;
         fxAdd('fx_parry',e.x,F-16,u.face); sparks(e.x,F-24,9,'#fff4d8',70); TAUGHT.parry=1; break; }
+      /* 3차 새 박자: 겨누는 찌르기를 흘려 냄 · 되베기 · 한 자루씩 · 마지막 놈의 겁먹은 휘두름 */
+      case 'deflect': kit.sfx('jyGrunt',1); kit.shake(1,.12,u.face,0); sparks(e.x-6,F-26,5,'#ffe9a8',50); break;
+      case 'combo': gl[e.g]=kit.now; kit.sfxPan('jyWarn',pan(e.x)); kit.shake(1,.1,-u.face,0); if(teach()&&!TAUGHT.combo) kit.hitstop(0,e.T/.4+.05,.4); break;
+      case 'panic': kit.sfx('jyGrunt',3); kit.shake(1,.12,0,1); break;
       case 'parry1': kit.sfx('jyParry'); fxAdd('fx_hit_spark',e.x,F-20,u.face); break;
       case 'caught': kit.sfx('jyPull'); if(teach()&&!TAUGHT.pull) kit.hitstop(0,SN.u.pull.win*G.tk/.35+.05,.35); break;
       case 'free': kit.sfx('jyGrunt',1); break;
-      case 'block': kit.sfx('jyBlunt'); kit.shake(1,.1,-u.face,0); sparks(e.x,SN.floor-24,4,'#c7d2e0',40); break;
+      case 'block': if(e.g==='P') TAUGHT.jab2=1; if(e.g==='E') TAUGHT.panic=1; kit.sfx('jyBlunt'); kit.shake(1,.1,-u.face,0); sparks(e.x,SN.floor-24,4,'#c7d2e0',40); break;
       case 'shaft': kit.sfx('jyBlunt'); kit.hitstop(2); fxAdd('fx_hit_spark',e.x,F-22,u.face,18); break;
       case 'pull': kit.sfx('jyPull'); TAUGHT.pull=1; kit.shake(1,.1,-u.face,0); break;
-      case 'elbow': kit.sfx('jyBlunt'); kit.sfx('jyGrunt',0); kit.hitstop(5); kit.shake(2,.18,u.face,0); kit.vib(.5,.4,90); fxAdd('fx_blunt',e.x,F-26,u.face); actLine('elbow'); break;
+      case 'elbow': kit.sfx('jyBlunt'); kit.sfx('jyGrunt',0); kit.hitstop(5); blow(e.x,F-24,2,.3,.7,.6); kit.shake(2,.18,u.face,0); kit.vib(.5,.4,90); fxAdd('fx_blunt',e.x,F-26,u.face); actLine('elbow'); break;
       case 'bodyshield': kit.sfx('jyBlunt'); kit.sfx('jyGrunt',0); kit.hitstop(4); kit.shake(1,.12,1,0); fxAdd('fx_hit_spark',e.x+6,F-20,-1);
         if(teach()&&!TAUGHT.shield) kit.hitstop(0,G.shieldT/.5+.05,.5); break;
       case 'yank': kit.sfx('jyGrunt',1); break;
       case 'stagger': kit.sfx('jyGrunt',1); kit.shake(1,.1,u.face,0); break;
       case 'thrust0': kit.sfx('jyReach'); break;
-      case 'ko': { kit.sfx('jyGrunt',2); if(e.how==='thrust'){ kit.sfx('jyBlunt'); kit.hitstop(5); kit.shake(2,.18,u.face,0); kit.vib(.5,.4,90); fxAdd('fx_thrust',u.x+u.face*14,F-22,u.face); TAUGHT.thrust=1; if(G.shoulder||u.viaShield){ TAUGHT.shield=1; actLine('body'); } pukLine(); }
-        if(e.how==='upper'){ kit.sfx('jyBlunt'); kit.hitstop(6); kit.shake(3,.25,0,-1); kit.vib(.7,.6,140); kit.flash(.35); fxAdd('fx_uppercut',e.x-u.face*4,F-2,u.face); pukLine(); }
+      case 'ko': { kit.sfx('jyGrunt',2); if(e.how==='thrust'){ kit.sfx('jyBlunt'); kit.hitstop(5); blow(e.x,F-24,2,.3,.7,.6); kit.shake(2,.18,u.face,0); kit.vib(.5,.4,90); fxAdd('fx_thrust',u.x+u.face*14,F-22,u.face); TAUGHT.thrust=1; if(G.shoulder||u.viaShield){ TAUGHT.shield=1; actLine('body'); } pukLine(); }
+        if(e.how==='upper'){ kit.sfx('jyBlunt'); kit.hitstop(10); kit.shake(3,.35,0,-1); kit.vib(.7,.6,140); kit.flash(.35); blow(e.x,F-30,3,.2,1.3,1.2); kit.cut({cut:'light',c:'white',at:'scab_hit',a:.45,in:.05,hold:.25,out:1.1,r:56,rays:1}); kit.cut({cut:'music',k:'silence',t:1.6}); fxAdd('fx_uppercut',e.x-u.face*4,F-2,u.face); pukLine(); }
         break; }
       case 'roll': kit.sfx('jyStepStone'); break;
       case 'clampok': if(teach()&&!TAUGHT.clamp) kit.hitstop(0,G.clampT/.5+.05,.5); break;
       case 'clamp': kit.sfx('jyPull'); kit.sfx('jyGrunt',3); TAUGHT.clamp=1; break;
-      case 'bonk': actLine('trap'); kit.sfx('jyBonk'); kit.sfx('jyGrunt',2); kit.hitstop(5); kit.shake(2,.2,0,1); kit.vib(.5,.4,90); fxAdd('fx_blunt',e.x+4,F-30,1); sparks(e.x+4,F-32,6,'#ffe9a8',40); break;
+      case 'bonk': actLine('trap'); kit.sfx('jyBonk'); kit.sfx('jyGrunt',2); kit.hitstop(5); blow(e.x+4,F-28,2,.3,.8,.7); kit.shake(2,.2,0,1); kit.vib(.5,.4,90); fxAdd('fx_blunt',e.x+4,F-30,1); sparks(e.x+4,F-32,6,'#ffe9a8',40); break;
       case 'stance': kit.sfx('jyHilt',0); break;
       case 'look': kit.sfx('jyStep'); break;
       case 'nolook': kit.sfx('jyStepStone'); break;
@@ -178,7 +191,7 @@
       const d=JY.mdone(G);
       if(d==='down'){ ended=1; hint(''); LAST=null; const g=G; kit.play('c2_down',{then:()=>{ kit.cam.look('',1); kit.down({title:'쓰러졌다',line:'',note:'맞은 칸 '+g.pip0+'개를 다 잃었다 · 보초 다섯이 다시 선다'}); }}); }
       else if(d==='win'){ ended=1; hint(''); LAST={A:G.g[0].x,B:G.g[1].x,P:G.g[2].x,E:G.g[3].x,u:G.u.x}; POS.u=G.u.x; POS.i=ROCK; const r=M.result(G); kit.pips(null); kit.done(r); } },
-    draw(X,c){ if(!G) return; G._al=c.al;
+    draw(X,c){ if(!G) return; G._al=c.al; blowBack();
       drawIbelPeek(X,c,c.dt||0);
       /* 쓰러진 · 앉은 보초를 먼저(뒤에) */
       const order=G.g.slice().sort((a,b)=>(['down','fall','sit','bonk'].includes(a.st)?0:1)-(['down','fall','sit','bonk'].includes(b.st)?0:1)||b.x-a.x);

@@ -1,6 +1,6 @@
 ---
 name: pixel-art
-description: "Pixel-art craft for sprites drawn by hand or as character-grid tables in code: silhouettes at 1x, palettes and hue-shifted ramps, light direction and shading (no pillow shading), outlines and selout, clusters, dithering, anti-aliasing rules, tiles, walk/attack/idle frames and timing, sprite sheets, integer scaling, and art direction that keeps a set consistent. Use when drawing, fixing or reviewing characters, monsters, bosses, portraits, items, icons or tiles, or when sprites look flat, muddy, noisy or inconsistent. Not for skill and hit effects (pixelfx) or lit backgrounds, parallax and scenes (pixelcore)."
+description: "Pixel-art craft for sprites drawn by hand or as character-grid tables in code: silhouettes at 1x, palettes and hue-shifted ramps, light direction and shading (no pillow shading), outlines and selout, clusters, dithering, anti-aliasing rules, tiles, walk/attack/idle frames and timing, sprite sheets, integer scaling, and art direction that keeps a set consistent. Use when drawing, fixing or reviewing characters, monsters, bosses, portraits, items, icons or tiles, or when sprites look flat, muddy, noisy or inconsistent. Not for skill and hit effects (pixelfx) or lit backgrounds, parallax and scenes (pixelcore), or body proportion, pose, faces and expressions (figure-drawing)."
 ---
 
 <!-- Merged for this repository from three sources, each license in this folder:

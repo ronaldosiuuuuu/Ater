@@ -439,3 +439,26 @@ body.rm .jy-pip.hurt{animation:none}
 .jy-cho:not(.peak){top:50%;bottom:auto;transform:translateY(-50%);max-height:76%}
 #jyv.port .jy-cho:not(.peak){transform:none}
 .jy-bt{top:20%}
+
+/* 3차 연출: 넓은 띠(lbw) · 띠 없음(lbo) · 근접 그림이 떠 있는 동안(cu)은 띠를 얇게 하고 자막을 그림 위에 · 무게 있는 한 줄(heavy) */
+#jyv.cine.lbw .jy-lb{height:17%}
+#jyv.lbo .jy-lb,#jyv.cine.lbo .jy-lb{height:0}
+#jyv.cine.cu .jy-lb{height:2.5%}
+#jyv.cu .jy-sub{background:linear-gradient(#05030800,#050308c8 40%)}
+#jyv .jy-sub.heavy{top:0;bottom:0;background:none;justify-content:center;align-items:flex-start;padding-top:11%;pointer-events:auto}
+.jy-sub.heavy .jy-st{align-items:center;text-align:center}
+.jy-sub.heavy b{display:none}
+.jy-sub.heavy .jy-bust{display:none}
+.jy-sub.heavy p{font-size:1.75em;line-height:1.45;letter-spacing:.05em;color:#fff1dc;text-shadow:2px 2px 0 #000,-1px -1px 0 #000,0 0 14px #000;animation:jy-land .5s cubic-bezier(.2,1.5,.4,1) both}
+.jy-sub.heavy.in p{color:#ffe0c0;font-style:normal}
+@keyframes jy-land{0%{opacity:0;transform:scale(1.4);letter-spacing:.3em}55%{opacity:1}100%{opacity:1;transform:none;letter-spacing:.05em}}
+body.rm .jy-sub.heavy p{animation:none}
+#jyv.port .jy-sub.heavy{position:absolute;top:0;bottom:0;background:none;border:0}
+/* 가로 터치: 아래 버튼 줄이 캔버스 위에 겹치므로 전투 중 흘림 줄은 왼쪽 이동 버튼과 오른쪽 행동 버튼 사이 바닥 칸에 둔다(검집 전투에서 글이 구르기 · 흘리기 뒤에 숨었다 · 위로 올리면 인물을 가린다) */
+#jyv:not(.port):not(.f6row).touch.fight:not(.cs) .jy-line,#jyv:not(.port):not(.f6row).touch.scn:not(.cs) .jy-line{left:calc(150px + var(--sl,0px));right:calc(240px + var(--sr,0px));bottom:calc(8px + var(--sbt,0px))}
+/* 근접 그림 위의 무게 있는 한 줄: 그림 한가운데(주인공 · 불붙은 날)를 덮지 않게 아래 왼쪽 어두운 자리로 내리고 옅은 검은 받침을 깐다 */
+#jyv.cu .jy-sub.heavy{align-items:flex-end;justify-content:flex-start;padding:0 0 7% 6%}
+#jyv.cu .jy-sub.heavy .jy-st{align-items:flex-start;text-align:left}
+#jyv.cu .jy-sub.heavy p{font-size:1.5em;background:rgba(5,3,8,.55);padding:.1em .5em}
+/* 고해상도 근접 그림 겹(#jy-hi): 게임 캔버스 바로 위 · 누르기는 통과 */
+#jy-hi{position:absolute;display:block;pointer-events:none}

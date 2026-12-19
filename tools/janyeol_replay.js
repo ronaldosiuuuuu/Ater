@@ -65,7 +65,7 @@ const play=(seed,bot,o)=>{ const G=JY.newFight(seed,o),E={}; let n=0;
 const mkBot=(name,bseed,o)=>name==='human'?humanBot(bseed,o):bestBot(o);
 
 /* 기록 묶음: 이름 → 봇 · 씨앗 · 판 설정 */
-const FIX=[{f:'best-win.json',bot:'best',seed:7},{f:'human-win.json',bot:'human',seed:31,bseed:5},{f:'human-down.json',bot:'human',seed:4242,bseed:77,bo:{jit:.14,rhythm:.9}},
+const FIX=[{f:'best-win.json',bot:'best',seed:7},{f:'human-down.json',bot:'human',seed:31,bseed:5},{f:'human-win.json',bot:'human',seed:4242,bseed:77,bo:{jit:.14,rhythm:.9}},
   {f:'assist-retry.json',bot:'human',seed:99,bseed:3,o:{retry:1,burn0:64,assist:{speed:.8,tele:1.3,talk:1.4,earVis:1,noDown:1}}}];
 const recordFix=F=>{ const r=play(F.seed,mkBot(F.bot,F.bseed,F.bo),F.o); const rec=JY.record(r.G); rec.meta={bot:F.bot,bseed:F.bseed||0,bo:F.bo||null,o:F.o||null,win:r.G.win,t:+r.G.t.toFixed(2)}; return rec; };
 const fixtures=()=>fs.existsSync(DIR)?fs.readdirSync(DIR).filter(f=>/\.json$/.test(f)).sort().map(f=>({f,rec:JSON.parse(fs.readFileSync(path.join(DIR,f),'utf8'))})):[];

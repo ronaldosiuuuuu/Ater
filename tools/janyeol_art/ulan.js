@@ -104,6 +104,21 @@ function build() {
   mk('ulan_idle1', [frame({ limp: 1, limpA: 0.16 }, { G: [5.6, -19.4], a: 0.86 }), frame({ limp: 1, limpA: 0.12, tl: 11.2, hemY: 0.6 }, { G: [5.6, -18.4], a: 0.84 })], 3);
   const LA = [0.42, 0.18, -0.12, 0.1];
   mk('ulan_walk1', WK.map((w, i) => frame(Object.assign({ limp: 1, limpA: LA[i], limpB: LA[i] * 0.6 }, w), { G: [5.8, w.hip[1] - 2.2], a: 0.88 })), 8);
+  // 오른다리가 말을 듣지 않는 몸(단절 · 붕대 없음): 먼 다리(오른다리)는 무릎이 펴진 채 뒤에 끌리고 발끝이 바닥을 긁는다 · 무게는 왼다리에 · 몸은 조금 더 숙인다.
+  // <열쇠>_nl = _nel(귀는 몸에 보이지 않는다) · pose:1 = 화면이 이 몸짓 판을 쓴다
+  const DW = [ // 걷기: 왼다리만 내딛고 오른다리는 끌려 따라온다
+    { hip: [0, -16.0], nF: [5.6, -1.6], nFa: -0.35, fF: [-6.0, -0.8], fFa: 1.0, lean: 0.18, sway: 0.6 },
+    { hip: [0.6, -16.6], nF: [2.4, -1.6], fF: [-4.6, -0.8], fFa: 1.0, lean: 0.16, sway: -0.4 },
+    { hip: [1.2, -16.4], nF: [-0.6, -1.6], fF: [-2.6, -1.0], fFa: 0.9, lean: 0.2, sway: 0.2 },
+    { hip: [0.6, -16.2], nF: [1.6, -3.8], nFa: -0.2, fF: [-4.0, -0.8], fFa: 1.0, lean: 0.22, sway: -0.8 },
+  ];
+  const IDL = { hip: [0.4, -16.2], fF: [-5.4, -0.8], fFa: 1.0, lean: 0.14 };
+  for (const sfx of ['_nl', '_nel']) {
+    mk('ulan_idle' + sfx, [frame(Object.assign({}, IDL), { G: G0, a: A0 }), frame(Object.assign({ tl: 11.2, hemY: 0.6, blink: 0 }, IDL), { G: [6.2, -18.6], a: A0 })], 3, { pose: 1 });
+    mk('ulan_walk' + sfx, DW.map(w => frame(w, { G: [6.4, w.hip[1] - 2.4], a: 1.0 })), 8, { pose: 1 });
+    mk('ulan_idle1' + sfx, [frame(Object.assign({ limp: 1, limpA: 0.16 }, IDL), { G: [5.6, -19.4], a: 0.86 }), frame(Object.assign({ limp: 1, limpA: 0.12, tl: 11.2, hemY: 0.6 }, IDL), { G: [5.6, -18.4], a: 0.84 })], 3, { pose: 1 });
+    mk('ulan_walk1' + sfx, DW.map((w, i) => frame(Object.assign({ limp: 1, limpA: LA[i], limpB: LA[i] * 0.6 }, w), { G: [5.8, w.hip[1] - 2.2], a: 0.88 })), 8, { pose: 1 });
+  }
   // two-handed attack: windup overhead -> smear -> follow-through
   const wd = V.nrm([-0.55, -0.83]), sd = V.nrm([0.98, -0.18]), fd = V.nrm([0.78, 0.62]);
   const piv = [4, -28];

@@ -19,6 +19,7 @@
 .f6stn span.now{color:#fff}
 .f6stn span.now.tear{background:#2a1a48}
 .f6stn span.now.snip{background:#3a1a14}
+.f6stn span.now.stag{background:#4a3410;border-color:var(--gold);color:#fff0c8}
 .f6stn span.nx{animation:f6-blink .5s steps(2,end) infinite}
 .f6stn em{font-style:normal;color:var(--ink-3)}
 .f6stn small{color:var(--ink-3);margin-left:.4em}
@@ -31,12 +32,15 @@
 .f6cd.wide{width:min(14em,46vw)}
 .f6cd u{position:absolute;inset:0;background:linear-gradient(90deg,#6a3020,var(--ember),var(--ember-hi));transform:scaleX(0);transform-origin:left center}
 @keyframes f6-blink{50%{opacity:.35}}
-/* 가운데 큰 이름(불티가 건너올 때 · 마흔 번째) */
-.jy-view>.f6big{position:absolute;left:4%;right:4%;top:34%;z-index:5;margin:0;text-align:center;pointer-events:none;color:#fff0c8;font-size:max(20px,calc(var(--u,2)*14px));letter-spacing:.12em;
-  text-shadow:2px 2px 0 #000,0 0 14px var(--ember);opacity:0}
-.jy-view>.f6big.play{animation:f6-big 2.4s ease-out forwards}
-@keyframes f6-big{0%{opacity:0;transform:translateY(6px)}14%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0}}
-#jyv.port .jy-view>.f6big{top:30%;font-size:26px}
+/* 화면 가득 큰 글: 불티의 이름(name) · 「그리고...」(and) · 이벨(ibel) · 외침(roar). 내려앉는다(위에서 크게 → 제자리 · 흔들림 한 번) */
+.jy-view>.f6big{position:absolute;left:2%;right:2%;top:14%;z-index:5;margin:0;text-align:center;pointer-events:none;color:#fff0c8;font-size:max(28px,calc(var(--u,2)*22px));letter-spacing:.14em;line-height:1.1;
+  text-shadow:3px 3px 0 #000,0 0 18px var(--ember),0 0 40px rgba(255,140,50,.55);opacity:0}
+.jy-view>.f6big.play{animation:f6-big 2.6s cubic-bezier(.2,.9,.3,1) forwards}
+.jy-view>.f6big.and{color:var(--ink-2);font-size:max(22px,calc(var(--u,2)*15px));text-shadow:2px 2px 0 #000;animation-duration:1.8s}
+.jy-view>.f6big.ibel{color:#fff;font-size:max(32px,calc(var(--u,2)*26px));text-shadow:3px 3px 0 #000,0 0 22px #fff4d8,0 0 50px var(--ember)}
+.jy-view>.f6big.roar{top:22%;color:#fff4d8;font-size:max(30px,calc(var(--u,2)*24px));text-shadow:3px 3px 0 #000,0 0 20px var(--ember),0 0 60px #ff5a20}
+@keyframes f6-big{0%{opacity:0;transform:translateY(-18%) scale(1.6)}10%{opacity:1;transform:translateY(0) scale(.96)}14%{transform:translate(2px,1px) scale(1)}18%{transform:none}72%{opacity:1}100%{opacity:0;transform:translateY(-4%)}}
+#jyv.port .jy-view>.f6big{top:28%;font-size:30px}
 /* 아래에 카드 줄이 있을 때(가로 화면): 자막과 이벨의 말을 줄 위로 올린다 */
 #jyv.f6row:not(.port) .jy-line{bottom:34%}
 #jyv.f6row:not(.port) .jy-bub{bottom:48%}
