@@ -115,8 +115,7 @@ function sndBus(){ if(SB) return SB; if(!AC) return null; try{ const R=AC.sample
   const nb=AC.createBuffer(1,R,R),na=nb.getChannelData(0),r=sndLcg(20240607); for(let i=0;i<R;i++) na[i]=r();
   SB={C,fx,mu,rv,nb,no:0}; }catch(x){ SB=null; } return SB; }
 function audioOn(){ try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); sndBus(); }catch(x){ AC=null; } }
-let sndPanN=null;   /* sfxPan이 잠깐 끼우는 좌우 나누기(잔열: 귀가 끊기면 경고음이 오른쪽에서만) */
-const sndFx=()=>{ if(sndPanN) return sndPanN; const b=SB||sndBus(); return b?b.fx:AC.destination; };
+const sndFx=()=>{ const b=SB||sndBus(); return b?b.fx:AC.destination; };
 const sndVol=()=>{ const v=+OPT.vol; return Number.isFinite(v)?Math.max(0,Math.min(1,v)):1; };   /* 설정 「음량」. 옛 tone · noise는 game/v2.8.0.js가 따로 감싼다 */
 const mf=m=>440*Math.pow(2,(m-69)/12);
 function nsrc(t,d){ const s=AC.createBufferSource(); s.buffer=SB.nb; const off=SB.no; SB.no=(SB.no+.2371)%.48; if(d>.5) s.loop=true; s.start(t,off); s.stop(t+d+.03); return s; }
@@ -208,113 +207,11 @@ const SFX={
  wind:(a,m)=>nz(.3,{v:.08,f:1500*m,to:4500,q:.5}),
  earth:(a,m)=>{ nz(.25,{v:.14,f:200*m,to:90,q:.5}); vox(70*m,.25,{w:'triangle',v:.12,to:40}); },
  blood:(a,m)=>{ nz(.15,{v:.08,f:500*m,q:1}); vox(150*m,.2,{w:'sawtooth',v:.04,to:80,lp:700}); },
- /* 잔열(ui/screens/janyeol.js): 시위 예고(잔향 없이 · 좌우로 나눌 수 있게) · 실 화살 · 갈라지는 바닥 · 끊김 · 태움 · 식은 검 · 말하기 · 잔열 오름 · 절망 · 부서지는 실 · 불티 */
- jyWarn:(a,m)=>{ vox(1320*m,.07,{w:'triangle',v:.06}); vox(1760*m,.12,{w:'triangle',v:.05,dl:.09}); nz(.18,{v:.03,f:2400,to:900,q:6}); },
- jyShot:(a,m)=>{ nz(.11,{v:.12,f:5200*m,to:9000,q:2}); vox(880*m,.06,{w:'square',v:.02,to:1760,lp:5000}); },
- jyCrack:(a,m)=>{ vox(2400*m,.3,{v:.035,to:3400*m,rv:.25}); nz(.05,{v:.08,f:7000,q:4}); },
- jySever:(a,m)=>{ nz(.04,{v:.16,f:3200*m,q:3}); vox(92*m,.5,{w:'sawtooth',v:.07,to:38,lp:500}); vox(1046*m,.04,{w:'sine',v:.03}); },
- jyBurn:(a,m)=>{ nz(.42,{v:.1,f:4200*m,to:1800,q:.7,ft:'highpass'}); vox(220*m,.28,{w:'sawtooth',v:.03,to:160,lp:900}); },
- jyCold:(a,m)=>{ vox(330*m,.12,{w:'square',v:.03,lp:1400}); nz(.05,{v:.05,f:2600,q:2}); },
- jyTalk:(a,m)=>{ vox(196*m,.45,{w:'triangle',v:.05,rv:.3}); vox(294*m,.35,{v:.025,dl:.08,rv:.3}); },
- jyHeat:(a,m)=>{ nz(.55,{v:.09,f:500*m,to:2600,q:.6}); vox(110*m,.6,{w:'sawtooth',v:.04,to:220,lp:900}); vox(440*m,.5,{v:.02,dl:.2,rv:.3}); },
- jyDesp:(a,m)=>{ vox(58*m,1,{w:'sine',v:.08,to:44,rv:.5}); vox(466*m,.9,{v:.018,det:30,rv:.5,dl:.1}); },
- jyShatter:(a,m)=>{ [2093,2637,3136,4186].forEach((f,i)=>vox(f*m,.9,{v:.03,dl:i*.035,rv:.5,fm:[3.01,.3]})); nz(.35,{v:.09,f:6500,q:.7}); },
- jyEmber:(a,m)=>{ vox(1568*m,.6,{v:.018,rv:.6}); vox(2349*m,.5,{v:.012,dl:.12,rv:.6}); },
- jyReload:(a,m)=>{ vox(392*m,.3,{w:'triangle',v:.035,rv:.35}); vox(523*m,.35,{v:.025,dl:.12,rv:.35}); },
- jyResist:(a,m)=>{ vox(147*m,.5,{w:'sawtooth',v:.035,to:220,lp:1100}); vox(587*m,.4,{v:.02,dl:.1,rv:.4}); },
- /* 잔열 이야기(서장 ~ 종장). a = 갈래 · 세기. 사람 목소리는 말이 아닌 숨 · 신음 · 울음만 낸다. 소리가 비는 것(jyBreak · jyWordCut · jyTear 1 · jyRiftCut)은 bgmCut을 함께 부른다.
-    서장 · 종장 대장간: jyCoal 숯 · jyFizzle 붙다 꺼짐 · jyTouch 손끝 치익 · jyFlint 부싯돌 · jyCoin 은화 주머니 · jyAnvil 모루 · jyBellows 풀무 · jyCatch 숯에 불이 옮겨붙음 · jyChapter 장 카드 · jyGrey 잿빛이 걷힘
-    걷기: jyStep 눈(좌우 번갈아) · jyStepStone 돌 · jyIbelStep 이벨 · jyStepLast 마지막 무거운 걸음 · jyWind 바람 2초 · jyMem / jyMemVivid 기억 줍기(a = 단원: 0 요르 · 1 미라 · 2 도른 · 3 페이 · 4 단장 · 5 이벨 · 그 밖 = 종만)
-    2장 검집: jyParry 흘리기 · jyPull 당기기 · jyBlunt 퍽 · jyBonk 두 머리 · jyHilt 손잡이 · jyGrunt 보초 신음(a 0 맞음 · 1 밀림 · 2 쓰러짐 · 3 알아챔) · jyThud 쓰러짐 · jyTorch 횃불
-    3장 갱도: jyHum 노인의 기도 한 토막 · jyDrip 물방울 · jyHush 쉿 · jyTremble 가쁜 숨(a = 0~1 크기) · jyCart 광차 · jyThreadDrop 실이 내려옴 · jyReach 균열이 뻗음 · jyRiftCut 균열이 자름(a = 무음 초) · jyBreak 검이 잘림
-    4장 단원: jyRap · jyLunge · jySweep(미라) · jySnore · jyShield · jyShieldFall · jyPin(도른) · jyCry · jyHand · jyHeart(페이) · jyHeavy 대검 휘두름 · jyStage 잔열 단계(a 1~4)
-    5장 단장: jyWord(a = 줄 번호 → 음 높이) · jyWordCut · jyWordTrue · jyTrueFlame · jyLayer
-    6장 절망: jyIgnite(a 0 = 온전히 · 0~1 = 작게) · jyBurnGood · jyBurnLong · jyTear(a 0 예고 · 1 내림) · jySnip · jyRecoil · jyDrag · jyEmberFall(a = 단원 0~5) · jyStars 불티가 별로 · jyCall 「ㅡ용사여.」 · jyClose(곡도 끈다) · jyAsh · jyTear2(곡을 낮춘다) · 이어짐: jyMotif(a = 단원 0~5 · 그 사람 악기 세 음) · jyNorth(a 0 북극성 음 · 1 일그러짐 · 2 아주 작게) */
- jyCoal:(a,m)=>{ for(let i=0;i<7;i++) nz(.01+(i%3)*.006,{v:.05+(i*53%4)*.018,f:(2000+(i*1279)%4500)*m,q:2.2,dl:i*.07+(i*31%7)*.011}); nz(.5,{v:.03,f:220,q:.6,ft:'lowpass'}); },
- jyFizzle:(a,m)=>{ nz(.75,{v:.06,f:300*m,to:1500,q:.7,a:.6}); for(let i=0;i<8;i++) nz(.01,{v:.02+i*.007,f:2200+(i*977)%3500,q:2.5,dl:.1+i*.075}); vox(150*m,.7,{w:'sawtooth',v:.022,to:260,lp:600,lt:1400,a:.55}); vox(260*m,.35,{w:'triangle',v:.03,to:90,dl:.72,lp:900}); nz(.3,{v:.025,f:900,to:250,q:.7,dl:.72}); },
- jyTouch:(a,m)=>{ nz(.2,{v:.07,f:5200*m,to:3600,q:.9,ft:'highpass'}); nz(.05,{v:.04,f:2600,q:2}); },
- jyFlint:(a,m)=>{ nz(.018,{v:.3,f:5800*m,q:2}); vox(3300*m,.05,{v:.04,to:2600}); for(let i=0;i<3;i++) nz(.006,{v:.1,f:7000,q:4,dl:.02+i*.03}); },
- jyCoin:(a,m)=>{ [[3520,0],[4186,.05],[3136,.11],[3951,.16],[3322,.24]].forEach(([f,d],i)=>vox(f*m,.25-i*.02,{v:.022,fm:[2.37,.5],dl:d+(i%2)*.01})); nz(.3,{v:.03,f:6000,q:1.5}); nz(.06,{v:.04,f:900,q:1.2,dl:.02}); },
- jyStep:(a,m)=>{ const k=(sndN.jyStep|0)%2; nz(.09,{v:.14,f:(k?1500:1250)*m,to:700,q:1.2}); nz(.05,{v:.1,f:3600*m,q:2.5,dl:.02}); nz(.06,{v:.07,f:5200,q:3,dl:.045}); },
- jyStepStone:(a,m)=>{ nz(.04,{v:.108,f:900*m,q:2}); vox(140*m,.05,{w:'triangle',v:.072,to:90}); },
- jyIbelStep:(a,m)=>{ nz(.06,{v:.112,f:1900*m,to:900,q:1.5}); nz(.035,{v:.062,f:4800,q:3,dl:.03}); },
- jyStepLast:(a,m)=>{ nz(.3,{v:.16,f:240*m,to:90,q:.5,ft:'lowpass'}); vox(66*m,.3,{v:.16,to:40}); nz(.12,{v:.04,f:1300,q:1,dl:.03}); },
- jyWind:(a,m)=>{ nz(2,{v:.08,f:420*m,to:1300*m,q:.8,a:.8}); nz(1.7,{v:.035,f:1500*m,to:2500*m,q:6,a:.8,dl:.2}); },
- jyMem:(a,m)=>{ vox(659*m,1.1,{v:.035,fm:[3.5,.6],lp:1800,rv:.4}); jsMember(a,m,.18,.7); },
- jyMemVivid:(a,m)=>{ vox(659*m,1.1,{v:.035,fm:[3.5,.6],lp:1800,rv:.4}); jsMember(a,m,.18,.75); sndSeq([88,93,100],.07,.4,{v:.022,fm:[3.5,.4],rv:.5,dl:.32},m); nz(.5,{v:.03,f:7000,to:9500,q:.8,dl:.3}); },
- jyParry:(a,m)=>{ nz(.025,{v:.216,f:1100*m,q:2}); nz(.28,{v:.162,f:3200*m,to:1500,q:4,a:.01}); vox(2350*m,.32,{v:.036,fm:[1.73,.6],lp:5000}); nz(.04,{v:.072,f:600,q:1.5,dl:.22}); },
- jyPull:(a,m)=>nz(.16,{v:.18,f:600*m,to:2600,q:1.1}),
- jyBlunt:(a,m)=>{ nz(.035,{v:.17,f:900*m,q:1.4}); vox(170*m,.09,{w:'triangle',v:.12,to:80}); nz(.12,{v:.08,f:300,q:.7,ft:'lowpass',dl:.005}); },
- jyBonk:(a,m)=>{ nz(.035,{v:.15,f:1000*m,q:1.4}); vox(190*m,.08,{w:'triangle',v:.1,to:95}); nz(.035,{v:.15,f:780*m,q:1.4,dl:.045}); vox(150*m,.1,{w:'triangle',v:.11,to:70,dl:.045}); nz(.15,{v:.07,f:280,q:.7,ft:'lowpass',dl:.02}); },
- jyHilt:(a,m)=>{ for(let i=0;i<5;i++) nz(.025,{v:.045,f:(700+(i*173)%500)*m,q:7,dl:i*.035}); nz(.012,{v:.135,f:4200*m,q:3,dl:.24}); vox(1800*m,.03,{w:'square',v:.018,lp:5000,dl:.24}); },
- jyHush:(a,m)=>{ nz(.55,{v:.06,f:4600*m,to:4000,q:1.3,a:.06}); nz(.9,{v:.025,f:1300,to:800,q:1,a:.1,dl:.5}); },
- jyTremble:(a,m)=>{ const k=Math.max(.2,Math.min(1,a==null?.6:+a)); [[0,1500,.32],[.36,1100,.4]].forEach(([d,f,l])=>nz(l,{v:.125*k,f:f*m,to:f*.8,q:1.1,a:l*.4,dl:d})); vox(220*m,.22,{w:'sawtooth',v:.015*k,lp:900,dl:.38}); },
- jyCart:(a,m)=>jsDo((o,t)=>{ const s=AC.createOscillator(),b=AC.createBiquadFilter(),g=AC.createGain(); s.type='square'; s.frequency.setValueAtTime(22*m,t); s.frequency.linearRampToValueAtTime(36*m,t+.4); s.frequency.linearRampToValueAtTime(26*m,t+.8); b.type='bandpass'; b.frequency.setValueAtTime(1100,t); b.frequency.linearRampToValueAtTime(1500,t+.4); b.frequency.linearRampToValueAtTime(950,t+.8); b.Q.value=7; s.connect(b); b.connect(g); g.connect(o); jmEnv(g,t,.12,.06,.55,.25); s.start(t); s.stop(t+.9); nz(.6,{v:.025,f:180,q:.6,ft:'lowpass'}); }),
- jyThreadDrop:(a,m)=>{ nz(.82,{v:.06,f:2400*m,to:1800,q:3,a:.78}); vox(82*m,.82,{v:.06,a:.78,to:70}); },
- jyBreak:(a,m)=>{ nz(.02,{v:.2,f:4400*m,q:1.5}); vox(2960*m,.03,{v:.03}); bgmCut(.15,1,.02); [3520,4699,2960,5274,3951].forEach((f,i)=>vox(f*m,.22,{v:.03-i*.003,fm:[1.37+i*.2,.6],dl:.2+i*.13+(i%2)*.04,rv:.3})); [1,2,3].forEach(i=>nz(.03,{v:.05,f:5600,q:3,dl:.18+i*.15})); nz(.2,{v:.05,f:500,q:.8,ft:'lowpass',dl:.2}); },
- jyRap:(a,m)=>{ nz(.03,{v:.3,f:2300*m,q:3}); vox(620*m,.05,{w:'triangle',v:.12,to:420}); },
- jyLunge:(a,m)=>{ nz(.22,{v:.16,f:1400*m,to:5200,q:1.3}); vox(300*m,.12,{v:.048,to:700}); },
- jySweep:(a,m)=>{ nz(.5,{v:.1,f:260*m,to:900,q:.8,a:.12}); vox(110*m,.35,{w:'triangle',v:.04,to:180,a:.1}); },
- jySnore:(a,m)=>jsDo((o,t)=>jmBreath(o,t,.09*m,0)),
- jyShield:(a,m)=>{ nz(.3,{v:.18,f:230*m,to:80,q:.5,ft:'lowpass'}); vox(78*m,.3,{v:.18,to:45}); vox(410*m,.9,{v:.03,fm:[1.41,1.2],rv:.3,dl:.01}); },
- jyShieldFall:(a,m)=>{ [0,.16,.27,.34].forEach((d,i)=>{ vox((520-i*40)*m,.5,{v:.035-i*.006,fm:[1.41,1],dl:d}); nz(.05,{v:.09-i*.015,f:1500,q:1.2,dl:d}); }); nz(.35,{v:.15,f:200,to:80,q:.5,ft:'lowpass',dl:.42}); vox(70*m,.3,{v:.12,to:42,dl:.42}); },
- jyPin:(a,m)=>{ nz(.4,{v:.2,f:200*m,to:60,q:.5,ft:'lowpass'}); vox(55*m,.45,{v:.2,to:32}); jsVoice('choke',m,.12); },
- jyCry:(a,m)=>{ jsVoice('sob',m); jsVoice('sob2',m,.48); nz(.25,{v:.018,f:1800,q:1,dl:.42}); },
- jyHand:(a,m)=>{ nz(1.2,{v:.06,f:5200*m,to:4200,q:.8,ft:'highpass',a:.1}); for(let i=0;i<10;i++) nz(.008,{v:.04,f:3000+(i*1471)%4500,q:3,dl:.05+i*.1+(i*17%5)*.012}); },
- jyHeart:(a,m)=>{ vox(62*m,.18,{w:'sine',v:.22,to:42}); vox(56*m,.16,{w:'sine',v:.14,to:40,dl:.24}); },
- jyWord:(a,m)=>{ const f=mf([76,79,81,83,84,86,88,91][((a|0)%8+8)%8])*m; vox(f,.55,{v:.04,fm:[3.5,.5],lp:2600,rv:.3}); vox(f*2,.2,{v:.01,dl:.01}); },
- jyWordCut:(a,m)=>{ nz(.015,{v:.24,f:4400*m,q:1.6}); bgmCut(.08,1,.015); vox(1980*m,.06,{v:.032,dl:.1}); },
- jyWordTrue:(a,m)=>{ sndSeq([57,60,64],.16,.5,{w:'sawtooth',v:.04,lp:1600,lt:500,rv:.3},m); vox(110*m,1.4,{w:'sawtooth',v:.05,to:165,gt:1.1,lp:700,lt:1600,a:.3,dl:.45,det:12,rv:.3}); },
- jyTrueFlame:(a,m)=>{ nz(2.2,{v:.16,f:160*m,to:900,q:.5,a:.4,rv:.3}); nz(1.8,{v:.1,f:800*m,to:9000,q:.7,a:.9,dl:.15}); vox(49*m,2.2,{w:'sawtooth',v:.08,lp:220,lt:1200,a:.5,det:18}); vox(98*m,2,{w:'sawtooth',v:.04,lp:400,lt:1800,a:.6,det:-14,dl:.1}); for(let i=0;i<10;i++) nz(.015,{v:.06,f:2200+(i*877)%4800,q:2.5,dl:.3+i*.15+(i*29%7)*.02}); [57,64,69,73].forEach((x,i)=>vox(mf(x)*m,1.5,{w:'triangle',v:.025,dl:.6+i*.08,rv:.4,a:.1})); },
- jyLayer:(a,m)=>nz(.26,{v:.06,f:4800*m,to:3800,q:.9,ft:'highpass'}),
- jyIgnite:(a,m)=>{ const k=a==null||a===0?1:Math.max(.25,Math.min(1,+a)); nz(1.8*k,{v:.12*k,f:5200*m,to:320,q:.6,a:.9*k}); vox(55*m,1.8*k,{w:'sawtooth',v:.06*k,to:110,lp:300,lt:1400,a:.9*k,det:14}); for(let i=0;i<Math.round(8*k);i++) nz(.012,{v:.05*k,f:2400+(i*1301)%4200,q:2.5,dl:.15+i*.16}); vox(220*m,.9,{w:'triangle',v:.03*k,dl:1.5*k,a:.05,rv:.35}); },
- jyStage:(a,m)=>{ const g=Math.max(1,Math.min(4,a|0)),k=1+g*.45;
-  nz(.05,{v:.09*k,f:1800*m,q:1}); nz(.35+g*.15,{v:.07*k,f:380*m,to:1500+g*500,q:.6,a:.05}); vox(90*m,.4+g*.12,{w:'sawtooth',v:.03*k,to:140+g*20,lp:500+g*200,a:.05});
-  for(let i=0;i<2+g*2;i++) nz(.012,{v:.05+g*.01,f:2400+(i*1301)%4200,q:2.5,dl:.08+i*.06+(i*41%5)*.01});
-  if(g>=3) nz(.6,{v:.05,f:5200,to:3000,q:.9,ft:'highpass',dl:.1}); if(g>=2) vox(mf(52+g*5)*m,.7,{v:.018,dl:.15,rv:.35}); },
- jyBurnGood:(a,m)=>{ nz(.6,{v:.11,f:900*m,to:7000,q:.8,a:.04}); vox(mf(81)*m,.5,{v:.035,dl:.05,rv:.4,fm:[2,.4]}); vox(mf(85)*m,.5,{v:.03,dl:.12,rv:.4}); vox(mf(88)*m,.6,{v:.022,dl:.19,rv:.45}); for(let i=0;i<5;i++) nz(.01,{v:.05,f:5000+i*600,q:3,dl:.1+i*.08}); nz(.3,{v:.04,f:600,to:300,q:.7,ft:'lowpass',dl:.55}); },
- jyBurnLong:(a,m)=>{ nz(3.6,{v:.07,f:220*m,to:140,q:.6,ft:'lowpass',a:.8}); vox(73.4*m,3.4,{w:'triangle',v:.05,a:1,to:65}); vox(110*m,3,{w:'sawtooth',v:.012,lp:260,a:1.1,dl:.2}); for(let i=0;i<16;i++) nz(.014,{v:.03+(i%3)*.008,f:1500+(i*733)%2600,q:2.5,dl:.3+i*.2+(i*23%7)*.03}); },
- jyTear:(a,m)=>{ if(a){ bgmCut(.12,1); nz(.05,{v:.2,f:2500*m,q:.8,dl:.13}); vox(70*m,.4,{v:.18,to:38,dl:.13}); nz(.25,{v:.06,f:6000,to:2000,q:1.5,dl:.15}); vox(1760*m,.05,{w:'square',v:.02,lp:6000,dl:.13}); return; }
-  vox(1200*m,1.45,{w:'sawtooth',v:.022,to:2600*m,gt:1.4,lp:4000,a:1.2,det:30}); vox(1800*m,1.45,{v:.02,to:3900*m,gt:1.4,a:1.2,fm:[1.41,.4]}); nz(1.45,{v:.04,f:2000,to:7000,q:5,a:1.3}); },
- jySnip:(a,m)=>{ nz(.03,{v:.112,f:6200*m,q:2.5}); vox(3400*m,.03,{v:.024}); nz(.02,{v:.08,f:7400*m,q:3,dl:.05}); },
- jyRecoil:(a,m)=>{ vox(300*m,1.3,{v:.05,to:80,fm:[1.41,1.5],a:.02}); vox(150*m,1.3,{w:'sawtooth',v:.03,to:45,lp:500,lt:150}); nz(1,{v:.05,f:700,to:150,q:.8}); },
- jyDrag:(a,m)=>{ for(let i=0;i<18;i++) nz(.05+(i%3)*.02,{v:.064+(i*7%4)*.012,f:(1500+(i*389)%1100)*m,q:5,dl:i*.07+(i*13%5)*.01}); nz(1.4,{v:.064,f:180,q:.7,ft:'lowpass'}); vox(95*m,1.3,{w:'sawtooth',v:.019,lp:400,fm:[.13,.4]}); },
- jyEmberFall:(a,m)=>{ jsMember(a,m,0,1); nz(.5,{v:.02,f:6500,to:8500,q:.8}); },
- jyCall:(a,m)=>{ vox(mf(88)*m,4,{v:.06,a:.02,rv:.95,fm:[3.5,.25]}); vox(mf(76)*m,4,{v:.03,a:.3,rv:.95}); vox(mf(100)*m,3,{v:.01,dl:.2,a:.5,rv:.95}); },
- jyClose:(a,m)=>{ nz(.6,{v:.2,f:160*m,to:50,q:.5,ft:'lowpass'}); vox(44*m,1.2,{v:.22,to:30}); try{ bgmStop(); }catch(x){} },
- jyAsh:(a,m)=>{ nz(1.3,{v:.06,f:4200*m,to:2600,q:.7,a:.3}); for(let i=0;i<14;i++) nz(.008,{v:.03,f:3000+(i*1031)%5000,q:3,dl:.1+i*.08+(i*19%5)*.01}); nz(.4,{v:.04,f:500,q:.8,ft:'lowpass',dl:.9}); },
- jyTear2:(a,m)=>{ bgmDuck(.15,2.4); vox(1320*m,.14,{v:.18,to:2300*m,gt:.06,rv:1.2}); vox(2700*m,.06,{v:.04,dl:.012,rv:1.2}); nz(.03,{v:.06,f:5000,q:2}); },
- jyChapter:(a,m)=>{ vox(220*m,1.6,{w:'sawtooth',v:.045,lp:1700,lt:350,rv:.35}); vox(110*m,2.2,{v:.035,fm:[3.5,.5],rv:.4}); },
- jyGrey:(a,m)=>nz(.012,{v:.15,f:(2500+((sndN.jyGrey|0)*1171)%2500)*m,q:2.5}),
- /* 잔열 이야기에 더 쓰는 것: 대장간 · 굴 · 균열 · 끝 */
- jyAnvil:(a,m)=>{ nz(.025,{v:.2,f:3000*m,q:1.2}); vox(118*m,.08,{w:'triangle',v:.12,to:70}); vox(1320*m,1.1,{v:.06,fm:[2.76,1.6],rv:.25}); vox(2510*m,.7,{v:.035,fm:[1.41,.8]}); vox(3690*m,.35,{v:.02}); },
- jyBellows:(a,m)=>{ nz(.55,{v:.09,f:300*m,to:900,q:.7,a:.25}); nz(.45,{v:.05,f:1200*m,to:2400,q:.9,a:.2,dl:.05}); nz(.8,{v:.06,f:180,to:120,q:.6,ft:'lowpass',a:.3,dl:.3}); for(let i=0;i<5;i++) nz(.012,{v:.05+i%2*.03,f:2600+(i*977)%3000,q:2.5,dl:.35+i*.09+(i*37%5)*.012}); },
- jyTorch:(a,m)=>{ nz(.35,{v:.09,f:500*m,to:1600,q:.6,a:.04}); for(let i=0;i<6;i++) nz(.08,{v:.04,f:(320+(i*211)%400)*m,q:.8,ft:'lowpass',dl:.25+i*.11}); nz(.9,{v:.03,f:240,q:.5,ft:'lowpass',dl:.2}); },
- jyDrip:(a,m)=>{ const f=[1480,1760,1320,1975][(sndN.jyDrip|0)%4]*m; vox(f,.09,{v:.05,to:f*1.7,gt:.05,rv:.6}); vox(f*2.1,.05,{v:.012,dl:.01,rv:.6}); },
- jyHum:(a,m)=>jsChant(+a||0,m),
- jyGrunt:(a,m)=>jsVoice(['hit','push','fall','alert'][((a|0)%4+4)%4],m),
- jyThud:(a,m)=>{ nz(.28,{v:.2,f:260*m,to:90,q:.5,ft:'lowpass'}); vox(62*m,.3,{v:.2,to:38}); nz(.4,{v:.06,f:1800,to:600,q:.8,dl:.04}); },
- jyHeavy:(a,m)=>{ nz(.24,{v:.12,f:500*m,to:2200,q:.8}); vox(90*m,.22,{w:'triangle',v:.1,to:55,dl:.05}); },
- jyReach:(a,m)=>{ vox(65.4*m,1.2,{w:'sawtooth',v:.05,lp:300,lt:2400,a:.9,det:25}); vox(988*m,1.1,{v:.022,a:.8,det:40,fm:[1.06,.4]}); vox(1047*m,1.1,{v:.022,a:.8}); nz(1.15,{v:.07,f:400,to:7000,q:.7,a:1}); },
- jyRiftCut:(a,m)=>{ nz(.018,{v:.24,f:5200*m,q:1.4}); vox(1760*m,.03,{w:'square',v:.05,lp:6000}); vox(55,.12,{v:.18,to:30}); bgmCut(a>0?+a:.7,0,.01); },
- /* 단원의 짧은 가락(4장 마지막 · 6장 불티가 건너올 때 그 사람 차례로): 그 사람의 악기로 세 음 · 한 마디 안에 울리고 빠진다. a = 단원 0~5 */
- jyMotif:(a,m)=>{ const P=[[0,3,7],[0,0,0],[0,5],[0,-3,-5],[0,4,7],[0,2]][((a|0)%6+6)%6]; P.forEach((s,i)=>jsMember(a,m*Math.pow(2,s/12),i*.42,1-i*.18)); },
- /* 북극성의 음(E6) 하나: a 0 또렷이(서장 · 부름) · 1 반음 아래로 일그러짐(균열이 처음 보일 때) · 2 아주 작게(무릎 위에서 본 별 · 에필로그 끝) */
- jyNorth:(a,m)=>{ const k=(a|0)%3, f=mf(k===1?87:88)*m; vox(f,k===2?2.6:3.4,{v:k===2?.02:.045,a:.03,rv:.95,fm:[3.5,.25],det:k===1?24:0}); if(k===1) vox(mf(63)*m,2.4,{w:'sawtooth',v:.012,lp:500,a:.4,det:-18,rv:.6}); else vox(mf(76)*m,2.4,{v:k===2?.008:.018,a:.4,rv:.95}); },
- jyStars:(a,m)=>{ const n=4+((a|0)%3); for(let i=0;i<n;i++) vox(mf([81,85,88,90,93,97,100][i])*m,.9,{v:.024,dl:i*.12,rv:.6,fm:[3.5,.35]}); nz(.9,{v:.025,f:6500,to:9000,q:.7,a:.3,rv:.5}); },
- jyCatch:(a,m)=>{ nz(.45,{v:.12,f:200*m,to:700,q:.6,a:.12}); vox(55*m,.9,{w:'triangle',v:.06,a:.15,to:110}); for(let i=0;i<12;i++) nz(.012,{v:.03+i*.004,f:2000+(i*1543)%4500,q:2.4,dl:.25+i*.13+(i*29%5)*.02}); nz(1.6,{v:.04,f:300,to:600,q:.6,ft:'lowpass',a:.6,dl:.3}); [57,61,64].forEach((x,i)=>vox(mf(x)*m,1.6,{w:'triangle',v:.02,dl:.5+i*.1,a:.3,rv:.4})); }
 };
 function sfx(k,a){ if(benching||(typeof BOOTQ!=='undefined'&&BOOTQ.auto)) return; const t=performance.now(); if(lastS[k]&&t-lastS[k]<55) return; if((k==='toast'||k==='open'||k==='close')&&t-sndLast<150) return; lastS[k]=t; if(k!=='ui'&&k!=='tab') sndLast=t;
   const f=SFX[k]; if(!f||!AC||muted) return; try{ f(a,sndVar(k)); }catch(x){} }
-/* 효과음 하나를 왼쪽(-1) ~ 오른쪽(1)으로 나눠 낸다. 잔향은 가운데로 남으니 나눌 소리에는 잔향을 넣지 않는다 */
-function sfxPan(k,a,p){ if(!AC||muted||typeof AC.createStereoPanner!=='function'){ sfx(k,a); return; } const b=SB||sndBus(); if(!b){ sfx(k,a); return; } let n=null;
-  try{ n=AC.createStereoPanner(); n.pan.value=Math.max(-1,Math.min(1,+p||0)); n.connect(b.fx); sndPanN=n; sfx(k,a); }catch(x){} finally{ sndPanN=null; } if(n) setTimeout(()=>{ try{ n.disconnect(); }catch(x){} },2500); }
 /* 음악(r2 · r3): 곡 표 TRK. 곡마다 빠르기 · 화음 여덟 마디 · 가락 · 악기 꼴(st)이 다르다.
-   메뉴 = journey · dawn, 대전 = clash, 레이드 = dread, 등반 = ascent, 나락 = abyss(문지기가 나오면 abyssboss), 전사의 무덤 = tomb(전투 중 tombfight), 잔열 = jycave(이야기) · jyfight(요르와의 전투),
-   잔열 이야기 곡(마디 그리기 bar · 겹 lay · 아래 「잔열 음악 · 소리 장치」): jyForge 서장 · 액자 · 종장 끝(서장은 {base:0,pad:.35}) · jyStar 액자 북극성 · jySnow 1장 설원(겹 yor · mira · dorn · fei = 단원 이야기) ·
-     jyGate 2장 검집 전투(겹 beat를 0으로 = 박이 멈춤) · jyPrayer 2장 끝 · 3장 기도(bgmPan · bgmTone으로 자리와 거리) · jyCut 3장 도망 · 6장 첫 컷(빈 박에 효과음도 빈다) ·
-     jyMira · jyDorn · jyFei(오른쪽만) 4장 단원(jyYor = 피리가 이끄는 요르 판) · jyDanjang 5장(겹 yor → mira → dorn → fei → chief를 말이 닿을 때마다) · jyFlame 5장 진짜 불꽃 ·
-     jyFinal 6장(겹 desp · forge · company(yor · mira · dorn · fei · chief) · star) · jyEnd 종장 길 · jyCredits 크레디트(약 87초),
+   메뉴 = journey · dawn, 대전 = clash, 레이드 = dread, 등반 = ascent, 나락 = abyss(문지기가 나오면 abyssboss), 전사의 무덤 = tomb(전투 중 tombfight),
    뽑기 탭 = gacha, 함께 탭 = lobby, 유희 결투 = duel.
    st: pad 화음 크기(padw 'str'이면 두 겹 현악) · arp [악기, 크기, 한 마디 음 수] · bass [악기, 박 자리들](walk 1이면 화음을 걸어 다닌다) · lead [악기, 크기]
        악기 = 파형 이름 또는 'bell'(종) · 'pluck'(뜯는 줄) · 'fm'(금속 빛 리드) · drum 0 없음 · 1 가볍게 · 2 킥 · 스네어 · 하이햇 · 3 북 · 4 큰북 · 5 스윙 · 6 부드럽게
@@ -344,253 +241,8 @@ TRK.abyssboss={name:'나락의 문지기',bpm:150,st:{pad:.03,padw:'str',arp:['s
   mel:[[[0,76,.5],[.5,77,.5],[1,76,1],[2,71,1],[3,74,1]],[[0,77,1.5],[1.5,76,.5],[2,72,2]],[[0,76,.5],[.5,79,.5],[1,83,1],[2,81,.5],[2.5,79,.5],[3,77,1]],[[0,74,2],[2,77,1],[3,81,1]],[[0,88,1],[1,89,1],[2,88,.5],[2.5,86,.5],[3,83,1]],[[0,84,1.5],[1.5,83,.5],[2,81,2]],[[0,79,1],[1,76,1],[2,72,1],[3,76,1]],[[0,77,1],[1,74,1],[2,71,2]]]};
 TRK.tombfight={name:'무덤의 칼부림',bpm:124,st:{pad:.028,padw:'str',arp:['square',.016,8],bass:['sawtooth',[0,.75,1.5,2,2.75,3.5]],lead:['square',.04],drum:2,rv:.22},ch:[[50,53,57],[46,50,53],[48,52,55],[45,49,52],[50,53,57],[43,46,50],[45,49,52],[45,49,52]],
   mel:[[[0,74,.5],[.5,77,.5],[1,81,1],[2,79,.5],[2.5,77,.5],[3,74,1]],[[0,70,1],[1,74,1],[2,77,2]],[[0,76,.5],[.5,79,.5],[1,84,1],[2,82,1],[3,79,1]],[[0,81,3],[3,73,1]],[[0,74,.5],[.5,77,.5],[1,81,1],[2,86,1],[3,84,1]],[[0,82,1.5],[1.5,81,.5],[2,79,1],[3,77,1]],[[0,76,1],[1,73,1],[2,76,1],[3,79,1]],[[0,81,2],[2,73,2]]]};
-/* 잔열: 굴(이야기 · 첫 화면) = jycave · 요르와의 전투 = jyfight */
-TRK.jycave={name:'잔불이 남은 굴',bpm:60,st:{pad:.03,padw:'str',arp:['bell',.018,4],bass:['sine',[0]],lead:['triangle',.04],rv:.45},ch:[[50,53,57],[46,50,53],[48,51,55],[45,49,52],[50,53,57],[43,46,50],[46,50,53],[45,48,52]],
-  mel:[[[0,69,3]],[[1,70,1],[2,69,2]],[[0,67,2],[2,63,2]],[[0,64,4]],[[0,74,2],[2,72,1],[3,70,1]],[[0,69,4]],[[0,65,2],[2,62,2]],[[0,61,4]]]};
-TRK.jyfight={name:'실 끝의 활',bpm:118,st:{pad:.024,padw:'str',arp:['pluck',.03,8],bass:['sawtooth',[0,.75,1.5,2,2.75,3.5]],lead:['fm',.04],drum:3,rv:.25},ch:[[52,55,59],[53,57,60],[52,55,59],[50,53,57],[52,55,59],[53,57,60],[55,59,62],[53,56,59]],
-  mel:[[[0,76,1],[1,77,.5],[1.5,76,.5],[2,71,2]],[[0,72,1.5],[1.5,71,.5],[2,69,2]],[[0,76,.5],[.5,79,.5],[1,83,1],[2,81,1],[3,77,1]],[[0,76,3],[3,74,1]],[[0,83,1],[1,84,.5],[1.5,83,.5],[2,79,2]],[[0,77,1.5],[1.5,76,.5],[2,72,2]],[[0,74,1],[1,77,1],[2,79,1],[3,83,1]],[[0,80,2],[2,77,1],[3,76,1]]]};
 TRK.lobby={name:'함께 피운 모닥불',bpm:88,st:{pad:.022,arp:['pluck',.035,8],bass:['sine',[0,1.5,2,3]],walk:1,lead:['pluck',.065],drum:6,rv:.3},ch:[[55,59,62],[52,55,59],[48,52,55],[50,54,57],[55,59,62],[47,50,55],[48,52,55],[50,54,57]],
   mel:[[[0,71,1],[1,74,1],[2,79,2]],[[0,76,1.5],[1.5,74,.5],[2,71,2]],[[0,72,1],[1,76,1],[2,79,1],[3,76,1]],[[0,74,3],[3,78,1]],[[0,79,1],[1,81,1],[2,83,2]],[[0,81,1.5],[1.5,79,.5],[2,74,2]],[[0,76,1],[1,79,1],[2,84,1],[3,83,1]],[[0,81,2],[2,78,1],[3,74,1]]]};
-/* ───── 잔열 음악 · 소리 장치(이야기 전체) ─────
-   주제 셋(JYM · 모두 라 단조 / 라장조): 화로 forge(A3–C4–E4 · D4–C4 · 쉼 · A3–G3–A3 · 뜯는 줄 + 낮은 종 + 바닥음 A2) ·
-   용병단 comp(E4–E4–G4–A4 · G4–E4–D4 · E4–A3 · 북 둘 · 단원마다 악기 하나: 요르 = 피리 jmPipe · 미라 = 북 jmFrame · 도른 = 낮은 현 jmBow · 페이 = 높은 종 jmBell · 단장 = 모두의 화음 · 이벨 = 망치의 쇠종 jmIron) ·
-   절망 desp(C2 바닥 + B5 · C6 반음 부딪힘 · 낮은 쇠 울림. 마디 안 몇 박이 통째로 빈다: 고정 표 JYM.desp.gap). 겹치는 자리(jyFlame · jyFinal의 북극성 · jyCredits)에서는
-   화로와 용병단이 라장조로 맞물린다(JYM.ns: 용병단이 쉬는 마디에 화로가, 화로가 쉬는 마디에 용병단이 노래한다).
-   곡은 TRK의 한 칸에 마디 그리기 bar(t,n,bt,a)를 단다(n = 곡 안의 마디 · a = 튼 뒤로 센 마디 · len 마디 수). 곡 안의 소리는 겹(layer)마다 따로 모인다:
-     bgmLayer(겹,크기 0~1.5,초) · bgmLayers({겹:크기},초) 또는 bgmLayers([겹…],[크기…],초): 곡을 다시 틀지 않고 겹을 더하거나 뺀다(곡의 lay = 처음 크기 · grp = 겹을 묶는 겹)
-     bgmPlayL(곡,{겹:크기}): 처음 크기를 정해 튼다(같은 곡이면 겹만 옮긴다) · bgmTempo(bpm): 다음 마디부터 빠르기 · bgmPan(-1~1,초): 곡 전체 소리 자리(기도가 들리는 쪽) ·
-     bgmTone(Hz,초): 곡을 먹먹하게(멀리서 들림 · 22000 = 그대로) · bgmCut(초,효과음도,늦춤): 칼로 자르듯 끊었다가 돌아온다(균열 · 「모든 소리가 비었다」) ·
-     sndEar(왼쪽 크기 0~1,초): 음악 버스의 왼쪽 채널(왼쪽 귀를 잃은 뒤 0.2 · 되돌리기 1). 곡의 ear = 그 곡만 왼쪽 크기(jyFei = 0).
-   악기: jmPipe 피리 · jmBell 종 · jmBox 오르골 · jmPluck 뜯는 줄 · jmBow 활 현 · jmIron 쇠종(망치 · 절망의 쇠 울림) · jmPad 따뜻한 화음 · jmStr 현 화음 · jmChoir 목소리(모음) · jmSub 낮은 울림 · jmGlass 맞울림 ·
-   jmFrame 틀북 · jmKick · jmHeart 심장 · jmShk · jmCrunch 눈 밟는 박 · jmBreath 코 고는 숨 · jmWind 바람 · jmBand 잡음 띠 · jmCrackle 화로.
-   잡음은 LCG 버퍼(jmNb), 흔들림은 정수 해시 jh: Math.random을 부르지 않는다. */
-const jh=(a,b)=>{ let z=(Math.imul((a|0)^0x9e3779b9,0x85ebca6b)^Math.imul((b|0)+0x632be5ab,0xc2b2ae35))>>>0; z^=z>>>15; z=Math.imul(z,0x27d4eb2d)>>>0; z^=z>>>13; return (z>>>0)/4294967296; };
-let jmNbB=null;
-function jmNb(){ if(jmNbB&&jmNbB.sampleRate===AC.sampleRate) return jmNbB; const R=AC.sampleRate,n=R*2,b=AC.createBuffer(1,n,R),a=b.getChannelData(0); let z=77031; for(let i=0;i<n;i++){ z=(z*1664525+1013904223)>>>0; a[i]=z/2147483648-1; } return jmNbB=b; }
-function jmNs(t,d,off){ const s=AC.createBufferSource(); s.buffer=jmNb(); s.loop=true; s.start(t,(off||0)%1.9); s.stop(t+d+.05); return s; }
-function jmEnv(g,t,v,a,h,r){ g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(v,t+a); if(h>0) g.gain.setValueAtTime(v,t+a+h); g.gain.exponentialRampToValueAtTime(0.0001,t+a+Math.max(0,h)+r); return t+a+Math.max(0,h)+r; }
-function jmOsc(ty,f,t,end,dst,det){ const o=AC.createOscillator(); o.type=ty; o.frequency.setValueAtTime(f,t); if(det) o.detune.value=det; o.connect(dst); o.start(t); o.stop(end+.05); return o; }
-function jmNf(dst,t,d,v,ft,f,q,off){ const s=jmNs(t,d,off),fl=AC.createBiquadFilter(),g=AC.createGain(); fl.type=ft; fl.frequency.value=f; fl.Q.value=q||1; s.connect(fl); fl.connect(g); g.connect(dst); return [g,fl]; }
-/* 피리(요르): 사인 + 숨소리, 늦게 걸리는 떨림 */
-function jmPipe(dst,m,t,d,v){ const f=mf(m),g=AC.createGain(),lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=Math.min(6000,f*5); lp.connect(g); g.connect(dst);
-  const end=jmEnv(g,t,v,.05,Math.max(0,d-.12),.18),o=jmOsc('sine',f,t,end,lp),o2=AC.createOscillator(),g2=AC.createGain(); o2.type='triangle'; o2.frequency.value=f*2; g2.gain.value=.12; o2.connect(g2); g2.connect(lp); o2.start(t); o2.stop(end+.05);
-  if(d>.35){ const l=AC.createOscillator(),lg=AC.createGain(); l.frequency.value=5.1; lg.gain.setValueAtTime(0,t); lg.gain.linearRampToValueAtTime(f*.007,t+Math.min(d,.6)); l.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency); l.start(t); l.stop(end+.05); }
-  const [ng]=jmNf(dst,t,.14,0,'bandpass',f*2.2,1.5,jh(m,t*7)*1.5); jmEnv(ng,t,v*.35,.01,0,.12); }
-/* 종(페이): 어긋난 FM 배음, 길게 남는다 */
-function jmBell(dst,m,t,d,v){ const f=mf(m),g=AC.createGain(); g.connect(dst); const L=Math.max(1.4,d+.6),end=jmEnv(g,t,v,.003,0,L),o=jmOsc('sine',f,t,end,g),mo=AC.createOscillator(),mg=AC.createGain(); mo.frequency.value=f*3.5; mg.gain.setValueAtTime(f*1.6,t); mg.gain.exponentialRampToValueAtTime(f*.03,t+L*.7); mo.connect(mg); mg.connect(o.frequency); mo.start(t); mo.stop(end+.05);
-  const g2=AC.createGain(); g2.connect(dst); jmEnv(g2,t,v*.3,.002,0,L*.5); jmOsc('sine',f*2.76,t,t+L*.5,g2); }
-/* 쇠종(이벨의 망치 · 절망의 쇠 울림): 1.41배 FM, 둔탁하게 시작해 오래 운다 */
-function jmIron(dst,m,t,d,v){ const f=mf(m),g=AC.createGain(),lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.setValueAtTime(Math.min(7000,f*9),t); lp.frequency.exponentialRampToValueAtTime(Math.max(200,f*2),t+Math.max(.8,d)); lp.connect(g); g.connect(dst);
-  const L=Math.max(1.2,d+.8),end=jmEnv(g,t,v,.002,0,L),o=jmOsc('sine',f,t,end,lp),mo=AC.createOscillator(),mg=AC.createGain(); mo.frequency.value=f*1.414; mg.gain.setValueAtTime(f*2.4,t); mg.gain.exponentialRampToValueAtTime(f*.1,t+L*.6); mo.connect(mg); mg.connect(o.frequency); mo.start(t); mo.stop(end+.05);
-  const [ng]=jmNf(dst,t,.03,0,'bandpass',f*4,2,jh(m,t*3)); jmEnv(ng,t,v*.5,.001,0,.025); }
-function jmBox(dst,m,t,d,v){ const f=mf(m),g=AC.createGain(); g.connect(dst); const end=jmEnv(g,t,v,.002,0,Math.max(.9,Math.min(2,d+.5))); jmOsc('sine',f,t,end,g); const g2=AC.createGain(); g2.connect(dst); jmEnv(g2,t,v*.22,.001,0,.25); jmOsc('sine',f*4,t,t+.26,g2); const g3=AC.createGain(); g3.connect(dst); jmEnv(g3,t,v*.12,.001,0,.5); jmOsc('triangle',f*2,t,t+.5,g3); }
-/* 뜯는 줄(울란 · 화로의 주제) */
-function jmPluck(dst,m,t,d,v){ const f=mf(m),g=AC.createGain(),fl=AC.createBiquadFilter(); fl.type='lowpass'; fl.Q.value=1.6; fl.frequency.setValueAtTime(Math.min(8000,f*7),t); fl.frequency.exponentialRampToValueAtTime(Math.max(120,f*1.3),t+.3); fl.connect(g); g.connect(dst);
-  const end=jmEnv(g,t,v,.003,0,Math.min(1.4,d+.35)); jmOsc('sawtooth',f,t,end,fl); jmOsc('triangle',f*.5,t,end,fl); }
-/* 활 현(도른): 두 겹 톱니, 천천히 올라온다 */
-function jmBow(dst,m,t,d,v,att){ const f=mf(m),g=AC.createGain(),fl=AC.createBiquadFilter(); fl.type='lowpass'; fl.Q.value=.8; fl.frequency.setValueAtTime(Math.min(2600,f*3),t); fl.frequency.linearRampToValueAtTime(Math.min(3200,f*4.5),t+Math.min(d,.8)); fl.connect(g); g.connect(dst);
-  const a=att||.09,end=jmEnv(g,t,v,a,Math.max(0,d-a-.05),.25),o1=jmOsc('sawtooth',f,t,end,fl,-6),o2=jmOsc('sawtooth',f,t,end,fl,6);
-  if(d>.5){ const l=AC.createOscillator(),lg=AC.createGain(); l.frequency.value=4.8; lg.gain.setValueAtTime(0,t); lg.gain.linearRampToValueAtTime(f*.004,t+.5); l.connect(lg); lg.connect(o1.frequency); lg.connect(o2.frequency); l.start(t); l.stop(end+.05); } }
-function jmBowA(a){ return (d,m,t,dd,v)=>jmBow(d,m,t,dd,v,a); }
-function jmPad(dst,ch,t,d,v){ for(const m of ch){ const g=AC.createGain(); g.connect(dst); const end=jmEnv(g,t,v,.6,Math.max(0,d-.6),.8); jmOsc('triangle',mf(m),t,end,g); const g2=AC.createGain(); g2.gain.value=.45; g2.connect(g); jmOsc('sine',mf(m+12)*1.002,t,end,g2); } }
-function jmStr(dst,ch,t,d,v){ const fl=AC.createBiquadFilter(); fl.type='lowpass'; fl.Q.value=.6; fl.frequency.setValueAtTime(800,t); fl.frequency.linearRampToValueAtTime(1500,t+d*.5); fl.frequency.linearRampToValueAtTime(900,t+d); fl.connect(dst);
-  for(const m of ch) for(const dt of [-9,9]){ const g=AC.createGain(); g.connect(fl); const end=jmEnv(g,t,v,.5,Math.max(0,d-.5),.6); jmOsc('sawtooth',mf(m),t,end,g,dt); } }
-/* 목소리: 톱니 두 겹 → 모음 포먼트 셋 */
-const JMV={a:[730,1090,2440],o:[500,850,2500],u:[330,700,2400],e:[530,1840,2480],m:[280,900,2200],i:[300,2200,2950]};
-function jmChoir(dst,m,t,d,v,vw,det){ const f=mf(m),g=AC.createGain(); g.connect(dst); const F=JMV[vw]||JMV.o,end=jmEnv(g,t,v,.07,Math.max(0,d-.1),.2),src=AC.createGain();
-  const o1=jmOsc('sawtooth',f,t,end,src,(det||0)-4),o2=jmOsc('sawtooth',f,t,end,src,(det||0)+5),l=AC.createOscillator(),lg=AC.createGain(); l.frequency.value=5.4; lg.gain.value=f*.006; l.connect(lg); lg.connect(o1.frequency); lg.connect(o2.frequency); l.start(t); l.stop(end+.05);
-  F.forEach((x,i)=>{ const b=AC.createBiquadFilter(),bg=AC.createGain(); b.type='bandpass'; b.frequency.value=x; b.Q.value=i?9:6; bg.gain.value=[1,.55,.22][i]; src.connect(b); b.connect(bg); bg.connect(g); }); }
-function jmSub(dst,m,t,d,v){ const g=AC.createGain(); g.connect(dst); const a=Math.min(1,d*.3),end=jmEnv(g,t,v,a,Math.max(0,d-a),Math.min(1.5,d*.4)); jmOsc('sine',mf(m),t,end,g); const g2=AC.createGain(); g2.gain.value=.25; g2.connect(g); jmOsc('triangle',mf(m+12),t,end,g2); }
-function jmGlass(dst,m,t,d,v){ const f=mf(m),g=AC.createGain(); g.connect(dst); const end=jmEnv(g,t,v,Math.min(.8,d*.3),Math.max(0,d*.4),Math.min(1.5,d*.4)); jmOsc('sine',f,t,end,g); jmOsc('sine',f+4.3,t,end,g); }
-function jmFrame(dst,t,v,p){ p=p||1; const g=AC.createGain(); g.connect(dst); jmEnv(g,t,v,.002,0,.32); const o=jmOsc('sine',170*p,t,t+.34,g); o.frequency.exponentialRampToValueAtTime(82*p,t+.14); const [ng]=jmNf(dst,t,.09,0,'bandpass',900*p,.9,jh(t*100,p*9)); jmEnv(ng,t,v*.45,.001,0,.08); }
-function jmKick(dst,t,v,f0){ const g=AC.createGain(); g.connect(dst); jmEnv(g,t,v,.002,0,.26); const o=jmOsc('sine',f0||115,t,t+.28,g); o.frequency.exponentialRampToValueAtTime(40,t+.13); }
-function jmHeart(dst,t,v){ for(const [dt,k] of [[0,1],[.24,.62]]){ const g=AC.createGain(),fl=AC.createBiquadFilter(); fl.type='lowpass'; fl.frequency.value=160; fl.connect(g); g.connect(dst); jmEnv(g,t+dt,v*k,.012,0,.22); jmOsc('sine',68,t+dt,t+dt+.26,fl).frequency.exponentialRampToValueAtTime(42,t+dt+.18); jmOsc('triangle',60,t+dt,t+dt+.24,fl).frequency.exponentialRampToValueAtTime(40,t+dt+.18); } }
-function jmShk(dst,t,v){ const [g]=jmNf(dst,t,.07,0,'highpass',6500,.7,jh(t*31,3)); jmEnv(g,t,v,.008,0,.05); }
-function jmCrunch(dst,t,v,k){ const [g,f]=jmNf(dst,t,.12,0,'bandpass',k?1500:1250,1.2,jh(t*13,k)); f.frequency.exponentialRampToValueAtTime(700,t+.1); jmEnv(g,t,v,.004,0,.09); const [g2]=jmNf(dst,t+.02,.06,0,'bandpass',3600,2.5,jh(t*17,k+2)); jmEnv(g2,t+.02,v*.6,.003,0,.05); }
-/* 코 고는 숨(도른): 들숨은 0.9초 동안 걸걸하게 오르고, 날숨은 길게 빠진다 */
-function jmBreath(dst,t,v,out){ const d=out?1.3:.9,[g,f]=jmNf(dst,t,d,0,'bandpass',out?420:260,out?1.2:3,jh(t*7,out?1:0)); f.frequency.linearRampToValueAtTime(out?220:520,t+d); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v,t+d*(out?.25:.85)); g.gain.linearRampToValueAtTime(0.0001,t+d);
-  if(!out){ const o=AC.createGain(),lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=300; lp.connect(o); o.gain.setValueAtTime(0,t); o.gain.linearRampToValueAtTime(v*.5,t+d*.85); o.gain.linearRampToValueAtTime(0,t+d); o.connect(dst); jmOsc('sawtooth',38,t,t+d,lp); } }
-/* 바람 바닥: 고리 잡음을 거르개 자리를 천천히 옮기며 한 마디(+겹침)를 깐다 */
-function jmWind(dst,t,d,v,sd,hi){ const s=jmNs(t,d+.9,jh(sd,1)*1.8),bp=AC.createBiquadFilter(),g=AC.createGain(); bp.type='bandpass'; bp.Q.value=.9; s.connect(bp); bp.connect(g); g.connect(dst);
-  const base=hi||520; bp.frequency.setValueAtTime(base*(.7+jh(sd,2)*.6),t); for(let i=1;i<=4;i++) bp.frequency.linearRampToValueAtTime(base*(.55+jh(sd,i+3)*1.3),t+d*i/4);
-  g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v*(.6+jh(sd,9)*.4),t+.9); g.gain.linearRampToValueAtTime(v*(.5+jh(sd,10)*.7),t+d*.55); g.gain.linearRampToValueAtTime(v*(.6+jh(sd+1,9)*.4),t+d); g.gain.linearRampToValueAtTime(0.0001,t+d+.9);
-  const s2=jmNs(t,d+.9,jh(sd,11)*1.8),b2=AC.createBiquadFilter(),g2=AC.createGain(); b2.type='bandpass'; b2.Q.value=7; b2.frequency.setValueAtTime(base*1.8,t); b2.frequency.linearRampToValueAtTime(base*(1.5+jh(sd,12)),t+d*.5); b2.frequency.linearRampToValueAtTime(base*1.8,t+d+.9); s2.connect(b2); b2.connect(g2); g2.connect(dst);
-  g2.gain.setValueAtTime(0.0001,t); g2.gain.linearRampToValueAtTime(v*.25*jh(sd,13),t+d*.5); g2.gain.linearRampToValueAtTime(0.0001,t+d+.9); }
-/* 잡음 띠: 좁은 거르개를 한 마디 동안 쓸어 간다(절망 · 문 앞 전투의 바람 가르기) */
-function jmBand(dst,t,d,v,f0,f1,q){ const [g,f]=jmNf(dst,t,d,0,'bandpass',f0,q||6,jh(t*11,f0|0)); f.frequency.exponentialRampToValueAtTime(f1,t+d); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v,t+d*.6); g.gain.linearRampToValueAtTime(0.0001,t+d); }
-function jmCrackle(dst,t,d,v,sd,k){ const s=jmNs(t,d+.6,jh(sd,5)*1.8),lp=AC.createBiquadFilter(),g=AC.createGain(); lp.type='lowpass'; lp.frequency.value=260; s.connect(lp); lp.connect(g); g.connect(dst);
-  g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v*.9,t+.5); g.gain.linearRampToValueAtTime(v*(.6+jh(sd,6)*.5),t+d*.5); g.gain.linearRampToValueAtTime(0.0001,t+d+.6);
-  for(let i=0;i<(k||6);i++){ const tt=t+jh(sd,20+i)*d,[cg]=jmNf(dst,tt,.03,0,'bandpass',1800+jh(sd,60+i)*4200,2.5,jh(sd,40+i)*1.8); jmEnv(cg,tt,v*(1.2+jh(sd,80+i)*2.2),.0008,0,.012+jh(sd,90+i)*.02); } }
-/* 겹 · 곡의 길: 겹 → (묶음 겹) → 박 잘림 k → 먹먹함 lp → 소리 자리 pn → (곡의 왼쪽 크기 ear) → 곡 크기 vol → bgm.g */
-function jmLR(src,l){ src.channelCountMode='explicit'; src.channelCount=2; src.channelInterpretation='speakers'; const sp=AC.createChannelSplitter(2),mg=AC.createChannelMerger(2),gl=AC.createGain(),gr=AC.createGain(); gl.gain.value=l; src.connect(sp); sp.connect(gl,0); sp.connect(gr,1); gl.connect(mg,0,0); gr.connect(mg,0,1); return [mg,gl]; }
-function jmK(){ if(!bgm.k){ const k=AC.createGain(),lp=AC.createBiquadFilter(),o=AC.createGain(); k.gain.value=1; lp.type='lowpass'; lp.frequency.value=BG.lp||22000; lp.Q.value=.5; o.gain.value=BG.vol||1; k.connect(lp); let x=lp;
-    if(typeof AC.createStereoPanner==='function'){ const pn=AC.createStereoPanner(); pn.pan.value=bgm.pan0||0; x.connect(pn); x=pn; bgm.pn=pn; }
-    if(BG.ear!=null){ x=jmLR(x,BG.ear)[0]; } x.connect(o); o.connect(bgm.g); bgm.k=k; bgm.lp=lp; } return bgm.k; }
-function jmLv(k){ const b=bgm; if(b&&b.lv&&k in b.lv) return b.lv[k]; return (BG.lay&&k in BG.lay)?BG.lay[k]:1; }
-function jmOn(k){ if(jmLv(k)<=.01) return false; const p=BG.grp&&BG.grp[k]; return !p||jmLv(p)>.01; }
-function jmL(k){ const b=bgm; if(!b.L) b.L={}; if(b.L[k]) return b.L[k]; const g=AC.createGain(); g.gain.value=jmLv(k); let out=g;
-  if(BG.pan&&BG.pan[k]&&typeof AC.createStereoPanner==='function'){ const p=AC.createStereoPanner(); p.pan.value=BG.pan[k]; g.connect(p); out=p; } out.connect(BG.grp&&BG.grp[k]?jmL(BG.grp[k]):jmK()); return b.L[k]=g; }
-/* 박 잘림: t부터 d초 동안 곡을 비운다(앞뒤 4ms만 깎는다). 곡의 gapfx가 1이면 효과음 버스도 함께 */
-function jmChop(t,d){ const gs=[jmK().gain]; if(BG.gapfx&&SB) gs.push(SB.fx.gain); for(const g of gs){ g.setValueAtTime(1,t); g.linearRampToValueAtTime(0,t+.004); g.setValueAtTime(0,t+Math.max(.01,d-.004)); g.linearRampToValueAtTime(1,t+d); } }
-function jmGaps(t,i,bt,on){ if(!on) return; for(const b of JYM.desp.gap[i%8]) jmChop(t+b*bt,bt*(b%1?.5:1)); }
-function jmMel(dst,fn,mel,t,bt,v,tr,dk){ if(!mel) return; for(const [b,m,d] of mel) fn(dst,m+(tr||0),t+b*bt,d*bt*(dk||.92),v); }
-function jmBar(t,n){ BG.bar(t,n,60/(bgm.bpm||BG.bpm),bgm.bar|0); }
-function bgmLayer(k,lv,sec){ if(!bgm||!AC||!BG.bar) return false; try{ lv=Math.max(0,Math.min(1.5,+lv||0)); if(!bgm.lv) bgm.lv={}; bgm.lv[k]=lv; const g=jmL(k).gain,t=AC.currentTime,s=Math.max(.02,sec==null?1:+sec||0); g.cancelScheduledValues(t); g.setValueAtTime(g.value,t); g.linearRampToValueAtTime(lv,t+s); return true; }catch(x){ return false; } }
-function bgmLayers(o,v,sec){ let r=false; if(Array.isArray(o)){ o.forEach((k,i)=>{ r=bgmLayer(k,Array.isArray(v)?v[i]:v,sec)||r; }); return r; } for(const k in o) r=bgmLayer(k,o[k],v)||r; return r; }
-function bgmPlayL(id,o){ if(!TRK[id]) return; const same=bgm&&bgmCur===id; if(!same) bgmPlay(id); if(!bgm) return; if(same){ bgmLayers(o||{},1.5); return; } bgm.lv=Object.assign({},o||{}); if(bgm.L) for(const k in bgm.L) bgm.L[k].gain.setValueAtTime(jmLv(k),AC.currentTime); }
-function bgmTempo(bpm){ if(bgm&&BG.bar) bgm.bpm=Math.max(30,Math.min(200,+bpm||BG.bpm)); }
-function bgmPan(p,sec){ if(!bgm||!AC||!BG.bar) return; try{ p=Math.max(-1,Math.min(1,+p||0)); bgm.pan0=p; jmK(); if(!bgm.pn) return; const a=bgm.pn.pan,t=AC.currentTime; a.cancelScheduledValues(t); a.setValueAtTime(a.value,t); a.linearRampToValueAtTime(p,t+Math.max(.02,sec==null?.5:+sec||0)); }catch(x){} }
-function bgmTone(hz,sec){ if(!bgm||!AC||!BG.bar) return; try{ jmK(); const a=bgm.lp.frequency,t=AC.currentTime; a.cancelScheduledValues(t); a.setValueAtTime(a.value,t); a.exponentialRampToValueAtTime(Math.max(80,Math.min(22000,+hz||22000)),t+Math.max(.02,sec==null?.8:+sec||0)); }catch(x){} }
-function bgmCut(sec,fx,dl){ if(!AC||!SB) return; try{ const t=AC.currentTime+Math.max(0,+dl||0),s=Math.max(.05,+sec||.6); for(const g of fx?[SB.mu.gain,SB.fx.gain]:[SB.mu.gain]){ g.cancelScheduledValues(AC.currentTime); g.setValueAtTime(1,t); g.linearRampToValueAtTime(0,t+.005); g.setValueAtTime(0,t+s); g.linearRampToValueAtTime(1,t+s+.06); } }catch(x){} }
-function sndEar(l,sec){ if(!AC) return; const b=SB||sndBus(); if(!b) return; try{ if(!b.earL){ b.mu.disconnect(); const [m,gl]=jmLR(b.mu,1); m.connect(b.C); b.earL=gl; } const g=b.earL.gain,t=AC.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value,t); g.linearRampToValueAtTime(Math.max(0,Math.min(1,l==null?1:+l)),t+Math.max(.02,sec==null?.4:+sec||0)); }catch(x){} }
-/* 주제 표. 화음은 세 음(미디 번호), 가락은 [박, 음, 길이]. jmMaj = 라장조로 데운다(C → C# · F → F# · G → G#) */
-const jmMaj=m=>{ const p=((m%12)+12)%12; return m+(p===0||p===5||p===7?1:0); };
-const jmMajM=mel=>mel.map(([b,m,d])=>[b,jmMaj(m),d]);
-const JYM={
- /* 화로: Am | Dm | F(가락 쉼 · 줄이 대답 ans) | Am | Am | Dm | E | Am */
- forge:{ch:[[45,48,52],[50,53,57],[41,45,48],[45,48,52],[45,48,52],[50,53,57],[40,44,47],[45,48,52]],
-  mel:[[[0,57,1],[1,60,1],[2,64,2]],[[0,62,1.5],[1.5,60,2.5]],[],[[0,57,1],[1,55,1],[2,57,2]],[[0,57,1],[1,60,1],[2,64,1],[3,67,1]],[[0,65,1.5],[1.5,64,.5],[2,62,2]],[[0,64,1],[1,62,1],[2,59,2]],[[0,57,4]]],
-  ans:[[2,72],[2.5,69],[3,65],[3.5,64]]},
- /* 용병단: Am | G | Am | E(가락 쉼 · 북 둘) | Am | F | G | E */
- comp:{ch:[[45,48,52],[43,47,50],[45,48,52],[40,44,47],[45,48,52],[41,45,48],[43,47,50],[40,44,47]],
-  mel:[[[0,64,1],[1,64,.5],[1.5,67,.5],[2,69,2]],[[0,67,1],[1,64,1],[2,62,2]],[[0,64,2],[2,57,2]],[],[[0,64,1],[1,64,.5],[1.5,67,.5],[2,69,1],[3,72,1]],[[0,72,1],[1,69,1],[2,65,2]],[[0,67,1],[1,71,1],[2,74,1],[3,71,1]],[[0,68,2],[2,64,1],[3,59,1]]]},
- /* 절망: C2 바닥 · B5 / C6. 낮은 쇠 울림 가락(네 마디) · 비는 박(여덟 마디 고정 표: 박 자리, .5 자리는 반 박만) */
- desp:{ch:[[48,51,55],[49,53,56],[48,51,55],[47,50,53]],
-  mel:[[[0,48,2],[2,49,2]],[[0,53,1.5],[1.5,49,.5],[2,48,2]],[[0,46,2],[2,49,1],[3,53,1]],[[0,54,3],[3,48,1]]],
-  gap:[[],[3],[1.5],[2,3],[],[1,3],[.5,2.5],[2,3]]},
- /* 겹침(라장조): A | D | F#m | A | A | D | E | A. 용병단 가락은 화로가 쉬는 셋째 마디에 노래하고 넷째 마디를 화로에 비켜 준다 */
- ns:{ch:[[45,49,52],[50,54,57],[42,45,49],[45,49,52],[45,49,52],[50,54,57],[40,44,47],[45,49,52]],
-  comp:[[[0,64,1],[1,64,.5],[1.5,68,.5],[2,69,2]],[[0,66,1],[1,64,1],[2,69,2]],[[0,64,2],[2,61,2]],[],[[0,64,1],[1,64,.5],[1.5,68,.5],[2,69,1],[3,73,1]],[[0,74,1],[1,69,1],[2,66,2]],[[0,68,1],[1,71,1],[2,76,1],[3,71,1]],[[0,73,2],[2,69,2]]]},
- /* 최종전(균열이 이기는 동안): 화로의 화음(일곱째 마디는 E5)에 용병단 가락을 얹는다 */
- fin:{ch:[[45,48,52],[50,53,57],[41,45,48],[45,48,52],[45,48,52],[50,53,57],[40,47,52],[45,48,52]],
-  comp:[[[0,64,1],[1,64,.5],[1.5,67,.5],[2,69,2]],[[0,65,1],[1,64,1],[2,62,2]],[[0,64,2],[2,57,2]],[],[[0,64,1],[1,64,.5],[1.5,67,.5],[2,69,1],[3,72,1]],[[0,72,1],[1,69,1],[2,65,2]],[[0,67,1],[1,71,1],[2,74,1],[3,71,1]],[[0,64,2],[2,57,2]]]},
- star:88   /* 북극성의 음(E6): jyStar · jyCall · 최종전의 별 */
-};
-JYM.forge.maj=JYM.forge.mel.map(jmMajM);
-const jmT=(c,o)=>c.map(m=>m+o);
-/* 용병단 한 마디(단원 곡 · 크레디트): o.lead 'pipe' | 'drum' | 'bow' | 'bell' · ch · mel · hi(둘째 바퀴) · v · acc(미라: 세 박마다 창 강세, a = 마디 번호) */
-function jmCompBar(t,i,bt,o,a){ const c=o.ch[i],v=o.v||1,hi=o.hi,B=jmL('band'),D=jmL('drum');
-  jmStr(B,c,t,bt*4,.012*v);
-  for(let k=0;k<8;k++){ const m=c[0]-12+((k===3||k===7)?7:0); (o.lead==='bow'?jmBow:jmPluck)(B,m,t+k*bt*.5,bt*.42,(k%2?.05:.07)*v); }
-  { const N=o.lead==='bell'?16:8,pat=[0,1,2,1,2,1,0,2]; for(let k=0;k<N;k++) (o.lead==='bell'?jmBell:jmPluck)(B,c[pat[k%8]]+24+(k%8===6?12:0),t+k*bt*4/N,bt*.3,(o.lead==='bell'?.014:.02)*(k%2?.7:1)*v); }
-  { const hv=o.lead==='drum'?1.4:1; if(o.acc){ for(let k=0;k<4;k++){ const g=((a|0)*4+k)%3===0; jmFrame(D,t+k*bt,(g?.2:.09)*v,g?.8:1.1); if(g) jmBand(D,t+k*bt,.22,.05*v,700,2600,2); } jmKick(D,t,.16*v); }
-    else { jmKick(D,t,.2*v*hv); jmKick(D,t+2*bt,.16*v*hv); jmFrame(D,t+bt,.13*v*hv,1); jmFrame(D,t+3*bt,.13*v*hv,1); }
-    for(let k=0;k<8;k++) jmShk(D,t+(k+.5)*bt*.5,.02*v);
-    if(i===3||i===7){ jmFrame(D,t+2*bt,.2*v,.75); jmFrame(D,t+3*bt,.22*v,.7); } }
-  const L=o.lead==='drum'?D:jmL('lead'),mel=o.mel[i];
-  if(o.lead==='pipe') jmMel(L,jmPipe,mel,t,bt,.075*v,hi?24:12);
-  else if(o.lead==='bow') jmMel(L,jmBowA(.05),mel,t,bt,.075*v,hi?0:-12);
-  else if(o.lead==='bell') jmMel(L,jmBell,mel,t,bt,.06*v,hi?24:12);
-  else { for(const [b,m] of mel) jmFrame(D,t+b*bt,.15*v,.7+(m-57)*.04); jmMel(B,jmBowA(.06),mel,t,bt,.03*v,0); }
-  if(o.rift!==false&&jmOn('rift')){ const R=jmL('rift'); if(i===3||i===7) jmGlass(R,83,t,bt*4,.012); if(i===7||(hi&&i===3)) jmChop(t+3*bt,bt*(i===7?1:.5)); } }
-/* ── 곡: 잔열 이야기 ── */
-TRK.jyForge={name:'화로',vol:1.3,bpm:66,len:16,lay:{base:1,hearth:1,pad:1,mel:1,bell:1},pan:{mel:-.08,bell:.15},st:{rv:.3},bar(t,n,bt,a){ const i=n%8,c=JYM.forge.ch[i],F=JYM.forge;
-  jmCrackle(jmL('hearth'),t,bt*4,.028,a,7);
-  if(n%2===0) jmSub(jmL('base'),33,t,bt*8.2,.085);
-  jmPad(jmL('pad'),jmT(c,12),t,bt*4,.012);
-  jmMel(jmL('mel'),jmPluck,F.mel[i],t,bt,.075,0); if(n>=8) jmMel(jmL('mel'),jmBox,F.mel[i],t,bt,.035,12);
-  if(i===2) for(const [b,m] of F.ans) jmPluck(jmL('mel'),m-12,t+b*bt,bt*.5,.05);
-  if(i%4===0) jmBell(jmL('bell'),45,t,bt*4,.05); }};
-TRK.jyStar={name:'북극성',vol:1.8,bpm:50,len:8,lay:{bell:1,glow:1},pan:{bell:.1},st:{rv:.6},bar(t,n,bt){
-  jmBell(jmL('bell'),JYM.star,t,bt*4,.05); if(n%2) jmBell(jmL('bell'),81,t+bt*2.5,bt*2,.022); if(n%4===3) jmBell(jmL('bell'),76,t+bt*3.25,bt,.016);
-  if(n%2===0){ jmSub(jmL('glow'),33,t,bt*8,.05); jmGlass(jmL('glow'),100,t,bt*8,.005); } }};
-TRK.jySnow={name:'노스필 설원',vol:2.3,bpm:88,len:16,lay:{wind:1,step:1,pad:1,mel:1,yor:0,mira:0,dorn:0,fei:0},pan:{yor:-.25,fei:.3,mira:.1,dorn:-.1},st:{rv:.35},bar(t,n,bt,a){ const i=n%8,c=JYM.comp.ch[i],M=JYM.comp.mel[i];
-  jmWind(jmL('wind'),t,bt*4,.05,a);
-  for(let k=0;k<4;k++) jmCrunch(jmL('step'),t+k*bt,.045,k%2);
-  jmPad(jmL('pad'),c,t,bt*4,.01);
-  jmMel(jmL('mel'),jmPluck,M,t,bt,.055,0); if(i===3||i===7) jmMel(jmL('mel'),jmPluck,[[2,c[0]+12,1],[3,c[0]+12,1]],t,bt,.03,0);
-  if(jmOn('yor')) jmMel(jmL('yor'),jmPipe,M,t,bt,.06,12);
-  if(jmOn('mira')){ const D=jmL('mira'); jmFrame(D,t,.14,.8); jmFrame(D,t+2*bt,.1,.9); jmFrame(D,t+3.5*bt,.06,1.1); if(i===3||i===7){ jmFrame(D,t+2*bt,.16,.72); jmFrame(D,t+3*bt,.18,.7); } }
-  if(jmOn('dorn')){ const S=jmL('dorn'); jmBow(S,c[0]-12,t,bt*2,.05,.1); jmBow(S,c[0]-12+7,t+2*bt,bt*2,.04,.1); }
-  if(jmOn('fei')&&n%4===0){ const B=jmL('fei'); jmBell(B,c[2]+24,t,bt,.03); jmBell(B,c[0]+36,t+bt,bt,.026); } }};
-TRK.jyGate={name:'문 앞의 검집',vol:2.0,bpm:112,len:16,lay:{beat:1,band:1},pan:{band:-.05},st:{rv:.2},bar(t,n,bt,a){ const i=n%8,c=JYM.forge.ch[i],F=JYM.forge,B=jmL('band'),D=jmL('beat');
-  jmPad(B,jmT(c,12),t,bt*4,.008);
-  for(let k=0;k<8;k++) jmPluck(B,c[0]-12+(k%4===3?7:0),t+k*bt*.5,bt*.4,k%2?.04:.055);
-  jmMel(B,jmPluck,F.mel[i],t,bt,.06,12); if(n>=8) jmMel(B,jmBox,F.mel[i],t,bt,.03,24);
-  if(i===2) for(const [b,m] of F.ans) jmPluck(B,m,t+b*bt,bt*.5,.045);
-  jmKick(D,t,.17); jmKick(D,t+1.5*bt,.12); jmKick(D,t+2.5*bt,.12); jmFrame(D,t+bt,.12,1.2); jmFrame(D,t+3*bt,.12,1.2); for(let k=0;k<8;k++) jmShk(D,t+(k+.5)*bt*.5,.022);
-  if(i%2===1) jmBand(D,t+2*bt,bt*2,.03,900,4200,4); if(i===7) for(let k=0;k<4;k++) jmFrame(D,t+(3+k*.25)*bt,.07+k*.03,1.4-k*.1); }};
-TRK.jyPrayer={name:'기도 소리',vol:2.6,bpm:60,len:8,lay:{pray:1,hum:1},st:{rv:.55},bar(t,n,bt,a){ const P=jmL('pray'),V='aoueoaum';
-  for(let v=0;v<5;v++){ const dl=jh(v,7)*.09,dt=(jh(v,3)-.5)*18; for(let k=0;k<7;k++){ const cad=k===6&&n%2===1; jmChoir(P,(cad?43:45)+(v===4?-12:0),t+k*bt*.55+dl,bt*(k===6?1.1:.5),.018,V[(k+n+v)%8],dt); } }
-  jmChoir(jmL('hum'),33,t,bt*4.1,.03,'m'); if(n%2===0) jmSub(jmL('hum'),33,t,bt*8,.022); }};
-TRK.jyCut={name:'끊김',vol:1.05,bpm:90,len:8,gapfx:1,lay:{drone:1,clash:1,toll:1,band:1},pan:{clash:.15},st:{rv:.08},bar(t,n,bt){ const i=n%4,D=JYM.desp;
-  jmSub(jmL('drone'),36,t,bt*4.2,.1); jmBow(jmL('drone'),36,t,bt*4,.02,.4);
-  jmGlass(jmL('clash'),83,t,bt*4,.016); jmGlass(jmL('clash'),84,t+bt,bt*3,.016);
-  jmMel(jmL('toll'),jmIron,D.mel[i],t,bt,.05,0); jmMel(jmL('toll'),jmBowA(.2),D.mel[i],t,bt,.025,12);
-  jmBand(jmL('band'),t,bt*4,.035,1800+i*300,500,8);
-  jmGaps(t,n,bt,n>0); }};
-/* 단원 넷 · 단장: 용병단의 주제를 그 사람의 악기가 이끈다. 겹 rift = 균열의 손길(넷째 · 여덟째 마디 끝 박을 자른다). 요르는 지금의 jyfight를 쓰고, 피리가 이끄는 판 jyYor도 둔다 */
-TRK.jyYor={name:'요르의 피리',vol:1.15,bpm:118,len:16,lay:{band:1,drum:1,lead:1,rift:1},pan:{lead:-.15},st:{rv:.22},bar(t,n,bt,a){ jmCompBar(t,n%8,bt,{lead:'pipe',ch:JYM.comp.ch,mel:JYM.comp.mel,hi:n>=8},a); }};
-TRK.jyMira={name:'미라의 북',vol:1.5,bpm:100,len:16,lay:{band:1,drum:1,rift:1},pan:{drum:.05},st:{rv:.18},bar(t,n,bt,a){ jmCompBar(t,n%8,bt,{lead:'drum',ch:JYM.comp.ch,mel:JYM.comp.mel,hi:n>=8,acc:1},a); }};
-TRK.jyDorn={name:'도른의 현',vol:1.0,bpm:76,len:16,lay:{str:1,breath:1,rift:1},pan:{breath:-.1},st:{rv:.25},bar(t,n,bt,a){ const i=n%8,c=JYM.comp.ch[i],S=jmL('str'),hi=n>=8;
-  jmStr(S,jmT(c,-12),t,bt*4,.014); jmBow(S,c[0]-24,t,bt*4,.06,.3);
-  jmMel(S,jmBowA(.12),JYM.comp.mel[i],t,bt,.085,hi?0:-12); if(i===3||i===7){ jmBow(S,c[0]-12,t+2*bt,bt,.07,.05); jmBow(S,c[0]-12,t+3*bt,bt,.08,.05); }
-  jmBreath(jmL('breath'),t,.07,0); jmBreath(jmL('breath'),t+2*bt,.05,1);
-  if(jmOn('rift')&&(i===7||(hi&&i===3))){ jmGlass(jmL('rift'),83,t,bt*4,.012); jmChop(t+3*bt,bt*(i===7?1:.5)); } }};
-TRK.jyFei={name:'페이의 종',vol:3.2,bpm:60,len:8,ear:0,lay:{bell:1},st:{rv:.04},bar(t,n,bt){ const B=jmL('bell'),M=[76,72,69,71,74,69,67,64],Q=[[0,2.6],[1.3],[.4,3.1],[2.2],[0,1.1,3.4],[2.8],[.7],[1.9,3.6]][n%8];
-  Q.forEach((b,k)=>jmBell(B,M[(n+k*3)%8]+12,t+b*bt,bt,.045-k*.008)); }};
-TRK.jyDanjang={name:'단장',vol:1.4,bpm:72,len:16,lay:{heart:1,yor:0,mira:0,dorn:0,fei:0,chief:0},pan:{yor:-.25,fei:.3,mira:.1,dorn:-.1},st:{rv:.3},bar(t,n,bt){ const i=n%8,c=JYM.comp.ch[i],M=JYM.comp.mel[i];
-  jmHeart(jmL('heart'),t,.26); jmHeart(jmL('heart'),t+2*bt,.2);
-  if(jmOn('yor')) jmMel(jmL('yor'),jmPipe,M,t,bt,.05,12);
-  if(jmOn('mira')){ const D=jmL('mira'); jmFrame(D,t+bt,.11,.85); jmFrame(D,t+3*bt,.11,.85); if(i===3||i===7){ jmFrame(D,t+2*bt,.15,.72); jmFrame(D,t+3*bt,.17,.7); } }
-  if(jmOn('dorn')) jmBow(jmL('dorn'),c[0]-12,t,bt*4,.05,.3);
-  if(jmOn('fei')) jmBell(jmL('fei'),c[2]+24,t+bt*1.5,bt,.025);
-  if(jmOn('chief')){ const C=jmL('chief'); jmStr(C,jmT(c,12),t,bt*4,.011); for(const m of c) jmPluck(C,m+12,t,bt,.025); jmIron(C,c[0],t,bt*2,.03); } }};
-TRK.jyFlame={name:'진짜 불꽃',vol:1.3,bpm:72,len:8,lay:{forge:1,company:1,pad:1},pan:{company:-.2,forge:.1},st:{rv:.32},bar(t,n,bt,a){ const i=n%8,c=JYM.ns.ch[i];
-  jmStr(jmL('pad'),jmT(c,12),t,bt*4,.012); jmSub(jmL('pad'),c[0]-12,t,bt*4,.06);
-  { const F=jmL('forge'); jmMel(F,jmPluck,JYM.forge.maj[i],t,bt,.07,0); jmMel(F,jmBox,JYM.forge.maj[i],t,bt,.03,12); if(i===2) for(const [b,m] of JYM.forge.ans) jmPluck(F,jmMaj(m)-12,t+b*bt,bt*.5,.045); jmCrackle(F,t,bt*4,.02,a,5); }
-  { const C=jmL('company'); jmMel(C,jmPipe,JYM.ns.comp[i],t,bt,.055,12); jmFrame(C,t,.1,.8); jmFrame(C,t+2*bt,.08,.85); if(i===3||i===7){ jmFrame(C,t+2*bt,.14,.72); jmFrame(C,t+3*bt,.16,.7); } [0,1.5,3].forEach((b,k)=>jmBell(C,c[k]+24,t+b*bt,bt,.014)); } }};
-/* 최종전: desp(절망 · 처음부터 · 박이 빈다) · forge(울란의 불 = 화로 · 크기 = 불길 세기) · company(불티 = 용병단, 안에 yor · mira · dorn · fei · chief 묶음) · star(0.5를 넘으면 라장조로 바뀌어 세 주제가 겹치고 빈 박이 멎는다).
-   빠르기 84 → bgmTempo(96). 균열이 자를 때마다 bgmCut(.12) */
-TRK.jyFinal={name:'잔열',vol:1.15,bpm:84,len:16,grp:{yor:'company',mira:'company',dorn:'company',fei:'company',chief:'company'},lay:{desp:1,forge:0,company:0,star:0},pan:{yor:-.3,fei:.35,dorn:-.1,mira:.15},st:{rv:.15},bar(t,n,bt,a){ const i=n%8,st=jmLv('star')>.5,c=st?JYM.ns.ch[i]:JYM.fin.ch[i];
-  { const R=jmL('desp');
-    if(st){ jmSub(R,33,t,bt*4.2,.08); jmBow(R,40,t,bt*4,.018,.8); }
-    else { jmSub(R,36,t,bt*4.2,.085); jmGlass(R,83,t,bt*4,.014); if(i%2) jmGlass(R,84,t+bt,bt*3,.014); jmMel(R,jmIron,JYM.desp.mel[i%4],t,bt,.04,0); jmBand(R,t,bt*4,.02,1600,500,8); jmGaps(t,i,bt,jmLv('desp')>.05&&n>0); } }
-  if(jmOn('forge')){ const F=jmL('forge'),mel=st?JYM.forge.maj[i]:JYM.forge.mel[i]; jmMel(F,jmPluck,mel,t,bt,.06,12); jmMel(F,jmBox,mel,t,bt,.03,24); if(i===2) for(const [b,m] of JYM.forge.ans) jmPluck(F,st?jmMaj(m):m,t+b*bt,bt*.5,.04); jmCrackle(F,t,bt*4,.018,a,5); jmPad(F,jmT(c,12),t,bt*4,.008); }
-  if(jmOn('company')){ const M=st?JYM.ns.comp[i]:JYM.fin.comp[i];
-    if(jmOn('yor')) jmMel(jmL('yor'),jmPipe,M,t,bt,.06,12);
-    if(jmOn('mira')){ const D=jmL('mira'); jmFrame(D,t,.13,.8); jmFrame(D,t+2*bt,.1,.85); jmFrame(D,t+3.5*bt,.06,1.1); if(i===3||i===7){ jmFrame(D,t+2*bt,.16,.72); jmFrame(D,t+3*bt,.18,.7); } }
-    if(jmOn('dorn')){ const S=jmL('dorn'); jmBow(S,c[0]-12,t,bt*2,.05,.08); jmBow(S,c[0]-12+(i===6?-5:7),t+2*bt,bt*2,.045,.08); }
-    if(jmOn('fei')) [0,1.5,3].forEach((b,k)=>jmBell(jmL('fei'),c[[0,2,1][k]]+24,t+b*bt,bt,.022));
-    if(jmOn('chief')){ const C=jmL('chief'); jmStr(C,jmT(c,12),t,bt*4,.011); jmKick(C,t,.16,90); if(i%2) jmKick(C,t+2*bt,.11,80); } }
-  if(jmOn('star')){ const S=jmL('star'); jmBell(S,JYM.star,t,bt*4,.03); jmBell(S,JYM.star+5,t+2*bt,bt*2,.016); jmIron(S,57,t,bt*4,.025); } }};
-/* 종장: 이벨이 대검을 메고 걷는다. 화로의 주제를 용병단 걸음 박으로, 망치의 쇠종이 노래한다(아홉째 마디부터 라장조) */
-TRK.jyEnd={name:'돌아오는 길',vol:1.8,bpm:60,len:16,lay:{wind:1,step:1,pad:1,iron:1},pan:{iron:.1},st:{rv:.35},bar(t,n,bt,a){ const i=n%8,mj=n>=8,c=(mj?JYM.ns:JYM.forge).ch[i],mel=mj?JYM.forge.maj[i]:JYM.forge.mel[i];
-  jmWind(jmL('wind'),t,bt*4,.028,a+300,900);
-  for(let k=0;k<4;k++) jmCrunch(jmL('step'),t+k*bt,.03,k%2); jmFrame(jmL('step'),t,.06,.7); jmFrame(jmL('step'),t+2*bt,.045,.72);
-  jmPad(jmL('pad'),c,t,bt*4,.012); if(n%2===0) jmSub(jmL('pad'),33,t,bt*8,.045);
-  jmMel(jmL('iron'),jmIron,mel,t,bt,.045,0); if(i===2) for(const [b,m] of JYM.forge.ans) jmIron(jmL('iron'),(mj?jmMaj(m):m)-12,t+b*bt,bt*.5,.03); }};
-/* 크레디트: 화로 → 용병단(단원 모두) → 둘이 라장조로 겹친다 → 북극성 한 음 */
-TRK.jyCredits={name:'잔열 — 끝',vol:1.45,bpm:66,len:24,lay:{band:1,drum:1,lead:1,fire:1,pad:1,base:1,star:1,rift:0},pan:{lead:-.15},st:{rv:.32},bar(t,n,bt,a){ const p=Math.floor(n/8),i=n%8;
-  if(p===1){ jmCompBar(t,i,bt,{lead:'pipe',ch:JYM.comp.ch,mel:JYM.comp.mel,v:.85,rift:false},a); jmMel(jmL('lead'),jmBowA(.08),JYM.comp.mel[i],t,bt,.03,-12); return; }
-  const ns=p===2,c=(ns?JYM.ns:JYM.forge).ch[i],mel=ns?JYM.forge.maj[i]:JYM.forge.mel[i],F=jmL('fire');
-  jmPad(jmL('pad'),jmT(c,12),t,bt*4,.012); if(n%2===0) jmSub(jmL('base'),33,t,bt*8.2,.07);
-  jmMel(F,jmPluck,mel,t,bt,.07,0); jmMel(F,jmBox,mel,t,bt,.03,12); if(i===2) for(const [b,m] of JYM.forge.ans) jmPluck(F,(ns?jmMaj(m):m)-12,t+b*bt,bt*.5,.045); if(i%4===0) jmBell(F,45,t,bt*4,.04);
-  jmCrackle(F,t,bt*4,.02,a,5);
-  if(ns){ jmMel(jmL('lead'),jmPipe,JYM.ns.comp[i],t,bt,.055,12); const D=jmL('drum'); jmFrame(D,t,.11,.8); jmFrame(D,t+2*bt,.09,.85); if(i===3||i===7){ jmFrame(D,t+2*bt,.14,.72); jmFrame(D,t+3*bt,.16,.7); } jmBow(jmL('band'),c[0]-12,t,bt*4,.03,.2); [0,1.5,3].forEach((b,k)=>jmBell(jmL('band'),c[k]+24,t+b*bt,bt,.014));
-    if(i===7) jmBell(jmL('star'),JYM.star,t+2*bt,bt*2,.04); } }};
-/* 잔열의 곡 이름(돌아갈 때 bgmBack에 넘긴다) */
-const BGM_JY=['jycave','jyfight','jyForge','jyStar','jySnow','jyGate','jyPrayer','jyCut','jyYor','jyMira','jyDorn','jyFei','jyDanjang','jyFlame','jyFinal','jyEnd','jyCredits'];
-/* 효과음 쪽 목소리(말이 아닌 숨 · 신음 · 울음): 보초 · 페이 · 깔린 숨. sndFx로 간다(좌우 나누기 · 설정 음량을 따른다) */
-const JSV={hit:[150,98,.18,'u',.09],push:[112,128,.28,'m',.07],fall:[140,68,.55,'o',.08],alert:[126,162,.22,'m',.06],sob:[330,250,.42,'u',.05],sob2:[300,360,.3,'e',.04],choke:[190,120,.35,'a',.06]};
-function jsVoice(k,m,dl){ if(!AC||muted) return; const V=sndVol(); if(V<=0) return; try{ const P=JSV[k]||JSV.hit,t=AC.currentTime+(dl||0),v=(sndN.jyGrunt|0)%3,f=P[0]*(m||1)*(1+v*.04),d=P[2],o=AC.createGain(); o.gain.value=V; o.connect(sndFx());
-  const g=AC.createGain(); g.connect(o); jmEnv(g,t,P[4],.02,d*.4,d*.6); const src=AC.createGain(),s1=jmOsc('sawtooth',f,t,t+d+.1,src),s2=jmOsc('square',f*.5,t,t+d+.1,src); s1.frequency.exponentialRampToValueAtTime(P[1]*(m||1),t+d); s2.frequency.exponentialRampToValueAtTime(P[1]*(m||1)*.5,t+d);
-  (JMV[P[3]]||JMV.u).forEach((x,i)=>{ const b=AC.createBiquadFilter(),bg=AC.createGain(); b.type='bandpass'; b.frequency.value=x*(P[0]>250?1.25:1); b.Q.value=i?8:4; bg.gain.value=[.9,.4,.12][i]; src.connect(b); b.connect(bg); bg.connect(g); });
-  const [ng]=jmNf(o,t,d,0,'bandpass',1400,.8,(sndN.jyGrunt|0)*.37); jmEnv(ng,t,P[4]*.35,.01,0,d*.8); }catch(x){} }
-/* 노인의 기도 한 토막(효과음 · 소리 자리를 sfxPan으로 옮길 수 있다) */
-function jsChant(a,m){ if(!AC||muted) return; const V=sndVol(); if(V<=0) return; try{ const t=AC.currentTime,o=AC.createGain(); o.gain.value=V; o.connect(sndFx());
-  const L=[[45,'m',.5],[45,'o',.4],[45,'a',.35],[43,'o',.45],[45,'m',.9]],k=(a|0)%2; let tt=t; L.forEach(([x,vw,d],i)=>{ jmChoir(o,x+(k&&i===3?-2:0),tt,d*(m||1),.05,vw); tt+=d*.95; }); jmChoir(o,33,t,tt-t,.025,'m'); }catch(x){} }
-/* 효과음이 따로 만든 노드를 내보내는 곳(설정 음량 · 좌우 나누기를 따른다) */
-function jsOut(){ const o=AC.createGain(); o.gain.value=sndVol(); o.connect(sndFx()); return o; }
-function jsDo(f){ if(!AC||muted||sndVol()<=0) return; try{ f(jsOut(),AC.currentTime); }catch(x){} }
-/* 단원의 악기 한 음(효과음 · 기억 줍기 · 불티가 내려옴): 0 요르 피리 · 1 미라 북 · 2 도른 현 · 3 페이 종 · 4 단장 화음 · 5 이벨 망치 쇠종(그 밖은 소리 없음) */
-function jsMember(a,m,dl,k){ const d=dl||0,v=k||1; m=m||1; switch(a|0){
-  case 0: vox(mf(81)*m,.9,{v:.05*v,a:.06,dl:d,rv:.35}); vox(mf(93)*m,.6,{w:'triangle',v:.006*v,a:.06,dl:d}); nz(.14,{v:.025*v,f:2000,q:1.5,dl:d}); break;
-  case 1: vox(170*m,.32,{v:.16*v,to:82,dl:d}); nz(.08,{v:.07*v,f:900,q:.9,dl:d}); vox(150*m,.3,{v:.1*v,to:75,dl:d+.22}); break;
-  case 2: vox(mf(45)*m,1.3,{w:'sawtooth',v:.04*v,lp:900,det:10,a:.18,dl:d,rv:.3}); break;
-  case 3: vox(mf(88)*m,1.4,{v:.04*v,fm:[3.5,.6],dl:d,rv:.45}); break;
-  case 4: [57,61,64,69].forEach((x,i)=>vox(mf(x)*m,1.4,{w:'triangle',v:.022*v,a:.03,dl:d+i*.012,rv:.35})); vox(mf(45)*m,1.4,{w:'sawtooth',v:.02*v,lp:700,dl:d}); break;
-  case 5: vox(mf(69)*m,1.6,{v:.045*v,fm:[1.414,1.4],dl:d,rv:.35}); nz(.03,{v:.06*v,f:3000,q:2,dl:d}); break; } }
 let BG=TRK.journey,bgmNzB=null;
 function bgmNz(){ if(bgmNzB) return bgmNzB; const n=Math.floor(AC.sampleRate*.2),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0); let z=20240607; for(let i=0;i<n;i++){ z=(z*1664525+1013904223)>>>0; a[i]=z/2147483648-1; } return bgmNzB=b; }
 /* 악기 셋: 종(bell) · 뜯는 줄(pluck) · 금속 빛 리드(fm). 노드는 음 하나마다 만들고 끝나면 저절로 풀린다 */
@@ -605,7 +257,7 @@ function bhit(t,d,vol,hp,lp){ const src=AC.createBufferSource(),f=AC.createBiqua
 function bkick(t,vol,f0){ const o=AC.createOscillator(),g2=AC.createGain(); o.type='sine'; o.frequency.setValueAtTime(f0||130,t); o.frequency.exponentialRampToValueAtTime(42,t+.12); g2.gain.setValueAtTime(vol,t); g2.gain.exponentialRampToValueAtTime(0.0001,t+.2); o.connect(g2); g2.connect(bgm.g); o.start(t); o.stop(t+.24); }
 function bstr(c,t,len,vol){ const fl=AC.createBiquadFilter(); fl.type='lowpass'; fl.frequency.setValueAtTime(700,t); fl.frequency.linearRampToValueAtTime(1400,t+len*.5); fl.frequency.linearRampToValueAtTime(800,t+len); fl.Q.value=.6; fl.connect(bgm.g);
   for(const m of c) for(const dt of [-8,8]){ const o=AC.createOscillator(),g2=AC.createGain(); o.type='sawtooth'; o.frequency.value=mf(m); o.detune.value=dt; g2.gain.setValueAtTime(0.0001,t); g2.gain.exponentialRampToValueAtTime(vol,t+.5); g2.gain.setValueAtTime(vol,t+Math.max(.5,len-.3)); g2.gain.exponentialRampToValueAtTime(0.0001,t+len+.5); o.connect(g2); g2.connect(fl); o.start(t); o.stop(t+len+.6); } }
-function bgmBar(t,n){ if(BG.bar){ jmBar(t,n); return; } const S=BG.st,bt=60/BG.bpm,c=BG.ch[n%8],loud=n>=8,fill=n%8===7;
+function bgmBar(t,n){ const S=BG.st,bt=60/BG.bpm,c=BG.ch[n%8],loud=n>=8,fill=n%8===7;
   if(S.pad){ if(S.padw==='str') bstr(c,t,bt*4,S.pad*.45); else c.forEach(m=>{ bnote(mf(m),t,bt*4,'triangle',S.pad,.5,.6); bnote(mf(m+12)*1.003,t,bt*4,'sine',S.pad*.6,.8,.6); }); }
   { const B=S.bass[1],many=B.length>4,bv=S.bass[0]==='sine'?.16:S.bass[0]==='triangle'?.12:.05; B.forEach((b,i)=>{ const d=many?.42:(b?0.9:1.8),m=S.walk?[c[0],c[1],c[2],c[1]][i%4]-24:c[0]-24+(many&&(b*2)%2?12:0); bnote(mf(m),t+b*bt,bt*d,S.bass[0],bv,.02,.12); }); }
   if(loud&&S.pad) bnote(mf(c[0]-12),t,bt*4,'sawtooth',.012,.3,.5);
@@ -632,9 +284,6 @@ const BGM_MENU=['journey','dawn'];
 function bgmScene(id,fight){ if(benching||(typeof BOOTQ!=='undefined'&&BOOTQ.auto)||!TRK[id]||bgmOff||muted||running) return; if(fight?OPT.bgf===0:!bgm) return; bgmPlay(id); }
 function bgmBack(ids){ if(!bgm||running||BGM_MENU.includes(bgmCur)||(ids&&!ids.includes(bgmCur))) return; bgmStop(); bgmStart(); }
 function buzz(ms){ if(!OPT.vib||benching) return; try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(x){} }
-/* 잔열(ui/screens/janyeol.js): 음악을 잠깐 줄였다가(lv 0~1 · sec초) 되돌린다 · 게임패드 진동(세게 s · 약하게 w · ms). 난수를 쓰지 않는다 */
-function bgmDuck(lv,sec){ if(!AC||!SB||!SB.mu) return; try{ const g=SB.mu.gain,t=AC.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value,t); g.setTargetAtTime(Math.max(0.0001,+lv||0),t,.06); g.setTargetAtTime(1,t+Math.max(.1,+sec||1),.3); }catch(x){} }
-function rumble(s,w,ms){ if(benching) return; try{ const L=navigator.getGamepads?navigator.getGamepads():[]; for(const g of L){ const v=g&&g.connected&&g.vibrationActuator; if(v&&v.playEffect){ v.playEffect('dual-rumble',{duration:ms|0,strongMagnitude:Math.min(1,s||0),weakMagnitude:Math.min(1,w||0)}).catch(()=>{}); break; } } }catch(x){} }
 function burst(x,y,n,col,spd){ if(parts.length>(noGlow()?140:420)) return; if(noGlow()) n=Math.ceil(n/2); for(let i=0;i<n;i++){ const a=Math.random()*6.283,v=(spd||4)*(.3+Math.random()); parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t0:now,life:.35+Math.random()*.3,col}); } }
 /* ───── 상태·피해 ───── */
 const SNAME={stun:'기절',silence:'침묵',slow:'둔화',root:'속박',grab:'붙잡힘',gap:'빈틈',focus:'정신집중',nojump:'점프 불가',stealth:'은신',blind:'실명',glow:'발광',spot:'포착',sick:'병세',scorch:'멸화',freeze:'빙결',weak:'쇠약',vuln:'받는 피해↑',dealdown:'주는 피해↓',invuln:'강림',face:'대면',pmark:'표적',disarm:'무장 해제',spirit:'정령',rebel:'불령',hades:'명부',wound:'상처',noheal:'치유불가',pyre:'화형',nonormal:'일반 스킬 제한',ember:'화흔',paradox:'역설'};

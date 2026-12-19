@@ -25,7 +25,7 @@ function uniqName(n,p){ const used=new Set(NET.players.filter(x=>x!==p).map(x=>x
 const loadPeer=()=>new Promise((ok,no)=>{ if(window.Peer) return ok(); const s=document.createElement('script'); s.src='peerjs.min.js'; s.onload=()=>window.Peer?ok():no(new Error('PeerJS')); s.onerror=()=>no(new Error('연결 도구를 불러오지 못했다')); document.head.appendChild(s); });
 const ROOM=c=>'aether-room-'+c;
 /* 서로 같은 판이어야 화면이 맞는다. 파일을 고쳐 내보낼 때 sw.js의 V와 함께 올린다 */
-const APPV=20046;
+const APPV=20047;
 /* 길 찾기(STUN)는 여러 곳에 묻는다. 직접 길이 안 뚫리면 relay.json에 적힌 곳에서 중계 서버(TURN) 접속 정보를 받아 거친다. relay.json이 없으면 직접 연결만 쓴다 */
 let relayP=null;
 const relayGet=()=>relayP||(relayP=fetch('relay.json',{cache:'no-cache',credentials:'same-origin'}).then(q=>q.ok?q.json():null).then(r=>(r&&typeof r.url==='string'&&/^https:\/\/[A-Za-z0-9.-]+(\/[^\s]*)?$/.test(r.url)&&r.url.length<300)?{url:r.url}:null).catch(()=>null).then(r=>{ if(!r) relayP=null; return r; }));
@@ -208,6 +208,8 @@ function netLeave(quiet){ if(NET.tx){ if(!quiet){ try{ if(NET.host) sendAll({t:'
   const web=/^https?:$/.test(location.protocol),link=()=>location.origin+location.pathname+'?room='+NET.code;
   /* 예전 판에서 적어 둔 중계 서버 정보는 지운다(이제 사이트의 relay.json만 쓴다). 주소 뒤의 #r= · #t= 도 읽지 않고 지운다 */
   try{ localStorage.removeItem('aetherRelay'); localStorage.removeItem('aetherTurn'); }catch(x){}
+  /* 없앤 모드의 예전 저장 칸도 지운다 */
+  try{ localStorage.removeItem('aetherJanyeol'); }catch(x){}
   if(/[#&][rt]=/.test(location.hash)) try{ history.replaceState(null,'',location.pathname+location.search); }catch(x){}
   relayGet();
   $('n-share').onclick=async()=>{ if(!NET.code) return; const text=web?link():NET.code; try{ if(web&&navigator.share){ await navigator.share({title:'에테르',text:'에테르 방 '+NET.code,url:link()}); return; } }catch(x){ if(x&&x.name==='AbortError') return; } try{ await navigator.clipboard.writeText(text); toast(web?'초대 링크를 복사했다':'방 코드를 복사했다'); }catch(x){ toast('방 코드 '+NET.code+' · 직접 알려 준다'); } };

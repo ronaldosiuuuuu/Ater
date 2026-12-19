@@ -13404,6 +13404,13 @@
     "note": "예전 칸. 열 때 지운다"
    },
    {
+    "key": "aetherJanyeol",
+    "saved": "안 씀(열 때 지움)",
+    "format": "-",
+    "at": "net.js:212",
+    "note": "예전 칸(없앤 모드의 저장). 열 때 지운다"
+   },
+   {
     "key": "aetherUI",
     "saved": "SAVEKEYS에 있음",
     "format": "json",
