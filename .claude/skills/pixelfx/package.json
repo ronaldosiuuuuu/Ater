@@ -1,0 +1,9 @@
+{
+  "name": "pixelfx",
+  "version": "0.3.1",
+  "description": "Code-driven pixel art effects and animations (copied into a Claude Code skill; tools use only Node).",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=18" }
+}

@@ -1,10 +1,6 @@
 ---
 name: audio-design
-description: >
-  Engine-neutral game audio technique: bus layout, volume sliders in decibels, loudness, ducking
-  music under dialogue, adaptive music and SFX variation, with Godot, Unity and FMOD/Wwise
-  mappings. Use when mixing a game, making music react to combat, fixing repetitive footsteps or
-  beat sync, or a mix that clips or pumps. Not for the Godot audio API (`godot-audio`).
+description: "Game audio mixing and design, engine-neutral: bus layout, volume sliders in decibels, loudness, ducking music under dialogue or key sounds, adaptive music that reacts to play, varied repeated SFX, Web Audio checks. Use when sounds clash, clip, pump or repeat, music should react to combat or scenes, or the mix needs balancing. Not for screen shake or hit-stop timing (`game-feel`)."
 ---
 
 # Audio design

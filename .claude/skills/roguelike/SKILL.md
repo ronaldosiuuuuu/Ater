@@ -1,11 +1,6 @@
 ---
 name: roguelike
-description: >
-  Designs run-based roguelikes and roguelites in any engine: run structure, permadeath,
-  meta-progression, seeded and daily runs, turn order and symmetric field of view. Use for
-  NetHack- or Hades-style games, or runs that feel cheap. Pair with `procedural-gen` for dungeon
-  generation and `save-systems` for run vs meta saves. Not for roguelike deckbuilders
-  (`card-game`).
+description: "Run-based roguelikes and roguelites: run structure, permadeath, meta-progression, seeded and daily runs, reward choices, runs that feel cheap or samey. Use for the run-based modes (descending abyss, climbing tower, tomb). Not for card-driven runs (`card-game`) or stat formulas (`rpg`)."
 ---
 
 # Roguelike

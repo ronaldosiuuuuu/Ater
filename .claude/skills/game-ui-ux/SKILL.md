@@ -1,11 +1,6 @@
 ---
 name: game-ui-ux
-description: >
-  Designs a game's HUD and menu flow. Use for scaling between screens, readable
-  health bars, accessible controller navigation through submenus, event-driven HUDs
-  and safe areas across devices. For one engine's widgets, layout properties, styling
-  or focus APIs start with `godot-ui-control` or `roblox-ui`. Not for rebinding
-  (`input-systems`) or button feedback (`game-feel`).
+description: "Game HUD and menu UX: readable bars and numbers, safe areas and notches, layouts that survive rotation and screen sizes, touch target sizes, controller/keyboard navigation through menus, event-driven HUD updates. Use when HUD text is unreadable, cut off or covers play, or menus are hard to navigate. Not for input buffering or rebinding (`input-systems`) or button juice (`game-feel`)."
 ---
 
 # Game UI/UX

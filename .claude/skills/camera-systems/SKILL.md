@@ -1,11 +1,6 @@
 ---
 name: camera-systems
-description: >
-  Builds game camera rigs with engine-neutral math, Godot and Cinemachine 3 examples.
-  Use for 2D follow, deadzones, look-ahead, orbit, first-person look, split-screen,
-  jitter, bounds, clipping, or applying a shake offset on top of Camera2D follow.
-  Not for shake timing, intensity and hit-stop (`game-feel`) or physics timestep
-  jitter (`physics-tuning`).
+description: "2D/side-scroll game camera math: follow, deadzones, look-ahead, bounds, framing for cutscenes and bosses, smoothing without jitter, applying a shake offset on top of follow. Use when the camera lags, jitters, hides threats or frames a scene badly. Not for shake strength and hit-stop timing (`game-feel`)."
 ---
 
 # Camera systems

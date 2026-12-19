@@ -1,11 +1,6 @@
 ---
 name: level-design
-description: >
-  Engine-neutral level design with Godot checks: player metrics from the real controller, key and
-  ability gating with a soft-lock check, and pacing. Use when laying out a level or metroidvania
-  gates, or players get lost or a key sits behind its own door. Not for generation
-  (`procedural-gen`), painting tiles (`godot-tilemap`, `unity-tilemap-2d`) or jump tuning
-  (`platformer`).
+description: "Level and scene layout: player metrics from the real controller, teaching a mechanic before testing it, pacing as build-up and rest, gating with soft-lock checks, readable paths and choices. Use when laying out a stage or walking scene, players get lost or stuck, or chapters feel flat. Not for jump and dash tuning (`platformer`) or story structure (`narrative-design`)."
 ---
 
 # Level design

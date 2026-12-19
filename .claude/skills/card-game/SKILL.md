@@ -1,11 +1,6 @@
 ---
 name: card-game
-description: >
-  Designs card games and deckbuilders in any engine: cards as data with one effect interpreter,
-  deck zones, a trigger stack and seeded shuffles. Use for a Slay the Spire- or Balatro-like or a
-  TCG, or cards that duplicate or streaky shuffles. Pair with the engine skill for card data and
-  hand UI (`godot-resources`, `godot-ui-control`, `unity-scriptableobjects`). Not for grid
-  crawlers (`roguelike`).
+description: "Card games and deckbuilders: cards as data with one effect interpreter, deck zones, a trigger stack, seeded shuffles, keyword design. Use for the card duel mode, card effects that interact wrongly, or streaky shuffles. Not for run-based dungeon structure (`roguelike`)."
 ---
 
 # Card game

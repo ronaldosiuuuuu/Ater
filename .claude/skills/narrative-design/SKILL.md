@@ -1,6 +1,6 @@
 ---
 name: narrative-design
-description: "Game narrative design: plot causality (the 'and therefore' test), player agency and branching that matters, environmental storytelling, barks, cutscenes that respect agency, ludonarrative harmony. Use when designing or reviewing a game's story, dialogue flow, cutscene pacing or lore delivery."
+description: "Game narrative design: plot causality (the 'and therefore / but' test), player agency, cutscenes that respect the player, environmental storytelling, barks, ludonarrative harmony. Use when designing or reviewing a game's story, scene order or cutscene pacing. Not for dialogue data structures (`dialogue-systems`) or text box behavior (`visual-novel`); for Korean prose quality use fiction-writing."
 ---
 
 <!-- From omer-metin/skills-for-antigravity (Apache-2.0, see LICENSE). Modified: shortened description, rewrote the reference-usage section (removed the instruction to correct the user), dropped empty sharp_edges/regex validations files. -->

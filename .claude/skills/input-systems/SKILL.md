@@ -1,10 +1,6 @@
 ---
 name: input-systems
-description: >
-  Engine-neutral input architecture with Godot InputMap code: named actions, stick deadzones,
-  buffered presses and rebinding with conflict checks. Use for controller support or a rebind
-  menu, or a drifting stick, WASD on AZERTY, or a dropped press. Not for coyote time
-  (`platformer`) or Unity and Unreal input assets (`unity-input-system`, `unreal-enhanced-input`).
+description: "Input architecture: named actions, buffered presses, keyboard/touch/gamepad parity, stick deadzones, rebinding with conflict checks, device-correct button glyphs. Use when presses get dropped or eaten, touch or gamepad feels off, or controls need remapping. Not for coyote time and jump feel (`platformer`) or menu navigation layout (`game-ui-ux`)."
 ---
 
 # Input systems
