@@ -21,6 +21,8 @@ run "유희 카드"            node tools/yuhui_check.js
 run "나락"                 node tools/narak_check.js
 run "전사의 무덤"          node tools/mudeom_check.js
 run "잔열"                 node tools/janyeol_check.js
+run "잔열 흐름"            python3 tools/janyeol_flow.py --quick
+run "잔열 도트"            node tools/janyeol_art/build.js --check
 run "도트 표"              node tools/sprites.js "$LOG/sprites.png" --mobs
 run "겹 지도"              python3 tools/layers.py --check
 run "정적 점검"            python3 tools/ui_lint.py

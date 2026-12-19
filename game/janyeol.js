@@ -40,8 +40,8 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
 (J=>{ 'use strict';
   const N={hz:60, W:400, view:320, floor:152, tmax:900,
     u:{x0:96, spd:80, w:9, roll:{t:.42,inv:[.03,.38],d:76,cd:.18}, atk:{t:.46,hit:[.16,.3],reach:44,lunge:5}, atk1:{t:.62,hit:[.24,.4],reach:38,lunge:4}, stun:.7, inv:1.7},
-    inp:{buf:8, talkGrace:9},
-    yor:{x0:300, far:[110,150], near:64, spd:46, idle:[.55,.95], draw:.85, draw1:.85, shoot:.28, volley:[2,3,3], reload:2.3, talkExt:1.0, gap:18,
+    inp:{buf:8, talkGrace:9, late:.2},   /* late: 맞아 비틀거리는(hit) 마지막 0.2초에 누른 것은 버리지 않고 풀리는 첫 걸음에 쓴다 */
+    yor:{x0:300, far:[110,150], near:64, spd:46, idle:[.55,.95], draw:.95, draw1:.95, shoot:.28, volley:[2,3,3], reload:2.3, talkExt:1.0, gap:18,
          back:{d:58,t:.36,cd:2.2,open:.1}, vault:{d:96,t:.62,cd:3,shot:.85,p:.6,min:50}, flinch:.2,
          keep:48, cue:16/60, feint:[.3,.5], dbl:8/60, jump:{d:52,h:20},
          pats:[['aim'],['aim','feint'],['aim','feint','dbl'],['aim','feint','dbl','jump']]},
@@ -74,7 +74,9 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
     yor2:[{t:'수염이나 마저 깎고 가.',heat:30,reply:[{s:'울란',t:'그날 아침에 깎다 만 거잖아.'}]},{t:'미안하다.',heat:8,reply:[{s:'울란',t:'..미안하다.'}]},{t:'……',heat:0,reply:[{s:'울란*',t:'고개를 돌렸다.'}]}],
     yor3:[{t:'웃어. 너 원래 그렇게 웃잖아.',heat:30,reply:[{s:'울란',t:'웃으라고, 이 자식아.'}]},{t:'끝내 줄게.',heat:12,reply:[{s:'울란',t:'끝내 줄게.'}]},{t:'……',heat:0,reply:[{s:'울란*',t:'입이 말랐다.'}]}]};
   const txt=k=>(J.TXT&&Array.isArray(J.TXT[k])&&J.TXT[k].length?J.TXT[k]:TXT0[k])||[];
-  const cho=k=>(J.CHO&&Array.isArray(J.CHO[k])&&J.CHO[k].length?J.CHO[k]:CHO0[k])||[];
+  const cho=k=>{ if(J.CHO&&Array.isArray(J.CHO[k])&&J.CHO[k].length) return J.CHO[k]; if(CHO0[k]) return CHO0[k];
+    /* call_<보스>: 대본에 없으면 이름 한마디(「요르.」) */
+    const m=/^call_(\w+)$/.exec(k); if(m&&J.BOSS&&J.BOSS[m[1]]){ const nm=J.BOSS[m[1]].name||(m[1]==='yor'?'요르':m[1]); return [{t:nm+'.',heat:0,reply:[]}]; } return []; };
   /* 판의 난수(mulberry32) */
   const rnd=G=>{ let t=(G.rs=(G.rs+0x6D2B79F5)>>>0); t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; };
   const rr=(G,a)=>a[0]+(a[1]-a[0])*rnd(G);
@@ -117,7 +119,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
     const body=Array.isArray(o.body)?o.body.filter(p=>PART.includes(p)):[]; if(body.length){ G.o.body=body.slice(); for(const p of body){ G.u[p]=0; } G.u.cut=body.slice(); }
     G.cap=clamp(+o.cap||+B.cap||N.heat.cap,N.heat.st[1],100); if(o.cap) G.o.cap=G.cap;
     if(Number.isFinite(+o.heat0)&&o.heat0!=null){ G.heat=clamp(+o.heat0,0,G.cap); G.o.heat0=G.heat; }
-    if(!('leg' in G.u)) G.u.leg=1; if(!('breath' in G.u)) G.u.breath=1; if(o.story){ G.o.story=1; G.story=1; G.pip=G.pip0=em?N.story.pipE:N.story.pip; }
+    if(!('leg' in G.u)) G.u.leg=1; if(!('breath' in G.u)) G.u.breath=1; if(o.story){ G.o.story=1; G.story=1; G.pip=G.pip0=em?N.story.pipE:N.story.pip; if(G.boss==='yor'&&!em) G.teach=1; }   /* teach: 요르 이야기 판의 첫 말이 닿기 전(0단계)에는 칸을 잃지 않는다(배우는 동안) */
     const b0=+o.burn0||0; if(b0>=N.burn.half){ G.o.burn0=b0; G.burn0=N.burn.half; G.burn=N.burn.half; G.half=1; G.knot=1; G.pend.push(['knot'],['burnHalf'],['line','retry_half']); }
     G.despT=rr(G,G.n.desp.gap); G.stage=stageOf(G.heat); if(typeof B.init==='function') B.init(G); hud(G); return G; };
 
@@ -132,7 +134,8 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
     /* 이야기 판: 정해진 단절(B.storySev) 말고는 끊기지 않고 칸(G.pip)을 잃는다. 칸이 다 없어지면 쓰러짐 */
     if(G.story){ const L=B(G).storySev||['graze']; p=L[u.sev]||'graze'; if(p!=='down'&&p!=='graze'&&(u.cut||[]).includes(p)) p='graze';
       /* 정해진 단절(이야기가 정한 한 번)은 칸을 잃지 않는다(4장의 넷이 모두 같다 · c4-단원.md 1절) */
-      if(G.pip!=null&&(p==='graze'||p==='down')){ G.pip--; ev(G,'pip',[G.pip],{n:G.pip}); if(G.pip<=0) p='down'; else if(p==='down') p='graze'; }
+      if(G.teach&&G.stage<1&&!G.talks&&(p==='graze'||p==='down')){ p='graze'; G.taught=(G.taught|0)+1; }
+      else if(G.pip!=null&&(p==='graze'||p==='down')){ G.pip--; ev(G,'pip',[G.pip],{n:G.pip}); if(G.pip<=0) p='down'; else if(p==='down') p='graze'; }
       if(p==='down'&&G.as&&G.as.noDown){ G.pip=Math.max(1,G.pip|0); p='graze'; }
       if(p==='graze'){ u.sev++; ev(G,'sever',['graze',u.x],{p:'graze',x:u.x}); ev(G,'hit',[],{x:u.x,y:N.floor-N.arrow.h,dir:0,big:2,on:'u'}); u.st='hit'; u.sT=N.u.stun; u.inv=N.u.inv; u.hitOn=0; u.buf=null; G.y.left=0; line(G,'graze',0); return; } }
     if(p==='down'&&G.as&&G.as.noDown){ ev(G,'sever',['graze',u.x],{p:'graze',x:u.x}); ev(G,'hit',[],{x:u.x,y:N.floor-N.arrow.h,dir:0,big:2,on:'u'}); u.st='hit'; u.sT=N.u.stun; u.inv=N.u.inv; u.hitOn=0; u.buf=null; G.y.left=0; return; }
@@ -167,7 +170,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
       if(y.sT<=0){ if(y.left<=0){ y.left=Y.volley[Math.min(y.vol,Y.volley.length-1)]; }
         const P=Y.pats[Math.min(G.round,Y.pats.length-1)]; let pat=G.newPat||P[Math.floor(rnd(G)*P.length)];
         const room=y.face>0?y.x-Y.jump.d>18:y.x+Y.jump.d<N.W-18; if(pat==='jump'&&!room) pat=G.newPat?'jump_':'aim';
-        if(pat==='jump_') pat='aim'; else if(G.newPat){ const r=['','feint','dbl','jump'].indexOf(G.newPat); ev(G,'round',[r],{n:r,pat:G.newPat}); line(G,'round'+r,0); G.newPat=null; }
+        if(pat==='jump_') pat='aim'; else if(G.newPat){ const r=['','feint','dbl','jump'].indexOf(G.newPat); ev(G,'round',[r],{n:r,pat:G.newPat}); G.newPat=null; }
         G.pats[pat]=1; y.pat=pat; y.st='draw'; y.cued=0; y.T=Y.draw+(pat==='feint'?rr(G,Y.feint):0); y.sT=y.T;
         if(pat==='jump'){ y.from=y.x; y.to=clamp(y.x-y.face*Y.jump.d,18,N.W-18); }
         const vis=u.ear||(G.as&&G.as.earVis)?1:0;
@@ -192,7 +195,13 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
   const hittable0=G=>{ const y=G.y,backOpen=y.st==='back'&&(G.n.yor.back.t-y.sT)<G.n.yor.back.open; return y.st!=='vault'&&(y.st!=='back'||backOpen); };
   const onSay0=(G)=>{ const y=G.y; if(y.st!=='reload'){ y.st='reload'; y.sT=0; y.dbl=0; y.hop=0; } y.sT+=G.n.yor.talkExt; y.said=1;
     const P=B(G).pats||G.n.yor.pats, np=P[Math.min(G.round,P.length-1)].find(p=>!G.pats[p]); if(np) G.newPat=np; };
-  const roundKey=G=>{ const b=B(G),k=b.id+(G.round+1); if(J.CHO&&Array.isArray(J.CHO[k])&&J.CHO[k].length) return k; return b.rounds[Math.min(G.round,b.rounds.length-1)]; };
+  /* 말하기 차례: 묶음(yor1 · yor2 …)은 한 판에 한 번씩만 뜬다 · 마지막 묶음(한 줄 = 원작 줄)도 한 번 · 그 뒤로는 이름을 부르는 한마디(call_<보스>)만 */
+  /* 절정(peak) 칸: 그 말을 하기 전에는 잔열이 그 칸의 단계에 닿지 않는다(소설: 「한 뼘」은 술값 뒤에 한 번) */
+  const peakOf=G=>{ const b=B(G),R=b&&b.rounds,k=R&&R[R.length-1],c=k&&cho(k)[0]; return c&&c.peak&&!(G.usedK&&G.usedK[k])?c:null; };
+  const preCap=G=>{ const c=peakOf(G); return c?N.heat.st[Math.max(1,Math.min(4,c.stage|0))]-1:Infinity; };
+  const heatUp=(G,h)=>Math.min(G.cap,Math.min(G.heat+h,Math.max(G.heat,preCap(G))));
+  const roundKey=G=>{ const b=B(G); let k=b.id+(G.round+1); if(!(J.CHO&&Array.isArray(J.CHO[k])&&J.CHO[k].length)) k=b.rounds[Math.min(G.round,b.rounds.length-1)];
+    if(G.usedK&&G.usedK[k]) return 'call_'+b.id; return k; };
 
   /* 입력 → 6비트(0 l · 1 r · 2 공격 · 3 구르기 · 4 말하기) */
   const mask=inp=>{ inp=inp||{}; const hasP=('atkP' in inp)||('rollP' in inp)||('talkP' in inp);
@@ -211,7 +220,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
     u.rollCd=Math.max(0,u.rollCd-dt); u.inv=Math.max(0,u.inv-dt); u.droop=Math.max(0,u.droop-dt); u.sT-=dt;
     G.stT[Math.min(G.stage,3)]+=dt;
     /* 절망의 생각을 밀어낸다 */
-    if(G.think&&pT){ G.heat=Math.min(G.cap,G.heat+G.think.d*Nn.desp.keep); u.droop=0; const L=txt(lk(G,'think_resist')); ev(G,'resist',[G.resists%Math.max(1,L.length)],{i:G.resists%Math.max(1,L.length)}); G.resists++; G.think=null; pT=0; }
+    if(G.think&&pT){ G.heat=heatUp(G,G.think.d*Nn.desp.keep); u.droop=0; const L=txt(lk(G,'think_resist')); ev(G,'resist',[G.resists%Math.max(1,L.length)],{i:G.resists%Math.max(1,L.length)}); G.resists++; G.think=null; pT=0; }
     if(pR) u.buf={k:'roll',t:Nn.inp.buf}; else if(pA) u.buf={k:'atk',t:Nn.inp.buf}; else if(pT) u.buf={k:'talk',t:Nn.inp.buf};
     /* 울란 */
     const A=u.arm?U.atk:U.atk1;
@@ -229,13 +238,13 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
       if(u.buf&&u.buf.k==='roll'&&e>A.hit[1]&&u.rollCd<=0){ G.cancels++; ev(G,'cancel'); startRoll(G,mx); }   /* 후딜은 구르기로 끊는다 */
       else if(u.sT<=0) u.st='idle'; }
     if(G.done) return G;
-    if(u.st==='idle'||u.st==='walk'){ const b=u.buf&&u.buf.k, used=u.buf&&u.buf.t<Nn.inp.buf;
+    if(u.st==='idle'||u.st==='walk'){ const b=u.buf&&u.buf.k, used=u.buf&&(u.buf.t<Nn.inp.buf||u.buf.held);
       const canTalk=(G.talkOk||G.tg>0)&&!y.said&&u.st!=='down';   /* y.said: 보스 훅도 말한 뒤 이 칸을 1로 둔다 */
       if(b==='roll'&&u.rollCd<=0){ if(used) G.bufUsed++; startRoll(G,mx); }
       else if(b==='atk'){ if(used) G.bufUsed++; u.buf=null; u.st='atk'; u.sT=A.t; u.hitOn=0; u.face=y.x>=u.x?1:-1; G.swings++; ev(G,'swing',[u.arm],{arm:u.arm}); }
       else if(b==='talk'&&canTalk){ const k=roundKey(G); u.buf=null; G.cho=k; G.talkOk=0; G.tg=0; u.st='idle'; ev(G,'cho',[k],{key:k}); return G; }
       else { u.x+=mx*U.spd*(u.droop?.75:1)*(u.leg===0?N.leg.spd:1)*dt; u.st=mx?'walk':'idle'; u.face=y.x>=u.x?1:-1; } }
-    if(u.buf&&--u.buf.t<=0) u.buf=null;
+    if(u.buf){ if(J.ulan.keepBuf(u,Nn)) u.buf.held=1; else if(--u.buf.t<=0) u.buf=null; }
     u.x=clamp(u.x,14,N.W-14);
     B(G).ai(G,dt);
     /* 둘이 겹치지 않게 */
@@ -252,7 +261,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
     /* 절망: 말한 뒤 hold초는 쉬고, 그 뒤 조금씩 식히고, 가끔 생각이 끼어든다 */
     if(G.think){ G.think.t-=dt; if(G.think.t<=0) G.think=null; }
     if(G.hold>0) G.hold=Math.max(0,G.hold-dt);
-    else { G.heat=Math.max(0,G.heat-Nn.heat.drain*dt); G.despT-=dt;
+    else { G.heat=Math.max(0,G.heat-(peakOf(G)?0:Nn.heat.drain)*dt); G.despT-=dt;   /* 절정 앞에는 식지 않는다: 한 말이 쌓인다 */
       if(G.despT<=0){ G.despT=rr(G,Nn.desp.gap); const d=Math.min(G.heat,Nn.desp.drop); G.heat-=d; u.droop=Nn.desp.droop; const L=txt(lk(G,'despair')),i=L.length?Math.floor(rnd(G)*L.length):0;
         ev(G,'desp',[i],{i}); G.think={t:Nn.desp.resist,d}; ev(G,'thinkTalk',[],{t:Nn.desp.resist}); } }
     if(!G.knot&&G.t>=N.burn.knotT){ G.knot=1; ev(G,'knot'); line(G,'ibel_call',0); if(G.story) G.sureT=N.story.call; }
@@ -267,8 +276,10 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
   /* 말하기 선택(틈 하나에 한 번): i번째 말을 한다. 잔열이 그 말의 heat만큼 오르고(같은 말을 또 하면 절반 · 맛보기 상한 N.heat.cap), 요르는 화살을 챙기는 틈이 조금 길어진다.
      말한 뒤 hold초는 식지 않는다. 말한 횟수가 늘면 요르의 새 패턴이 열린다 */
   const say=(G,i)=>{ if(!G||!G.cho) return false; const L=cho(G.cho),c=L[i|0]; if(!c) return false; const k=G.cho; G.cho=null; G.ev=[]; if(G.rec) G.rec.push((B(G).step?CH0:32)+(i|0));
-    const id=k+':'+(i|0); let h=Math.max(0,+c.heat||0); if(G.said[id]) h*=N.talk.rep; G.said[id]=1;
-    G.heat=Math.min(G.cap,G.heat+h); G.round++; G.talks++; G.hold=G.n.heat.hold; G.u.buf=null; G.tg=0; G.think=null;
+    const id=k+':'+(i|0); let h=Math.max(0,+c.heat||0); if(G.said[id]) h*=N.talk.rep; G.said[id]=1; (G.usedK=G.usedK||{})[k]=1; if(!(+c.heat>0)&&!/^call_/.test(k)) G.swallow=(G.swallow|0)+1;
+    /* 이름 부르기: 원작 줄(마지막 묶음)을 다시 한 것과 같은 열(겹친 말은 rep배) */
+    if(/^call_/.test(k)){ const b=B(G), last=cho(b.rounds[b.rounds.length-1])[0]; h=Math.max(0,+(last&&last.heat)||0)*N.talk.rep; }
+    if(c.peak){ const st=Math.max(0,Math.min(3,c.stage|0)); G.heat=Math.min(G.cap,N.heat.st[st+1]-1,Math.max(G.heat+h,N.heat.st[st]+1)); } else G.heat=heatUp(G,h); G.round++; G.talks++; G.hold=G.n.heat.hold; G.u.buf=null; G.tg=0; G.think=null;
     (B(G).onSay||onSay0)(G,k,i|0); G.y.said=1;
     ev(G,'reply',[k,i|0,h],{key:k,i:i|0,heat:h}); const s=stageH(G.heat,G.stage); if(s!==G.stage){ ev(G,'stage',[s,s>G.stage?1:-1],{s,dir:s>G.stage?1:-1}); G.stage=s; } hud(G); return true; };
 
@@ -320,7 +331,12 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
   const botRun=(k,seed,bseed,o,S,max)=>{ const M=MODE[k]; if(!M||typeof M.bot!=='function') return null; const G=mnew(k,seed,o,S),b=M.bot(bseed>>>0,o||{}); let n=0; max=max||N.hz*600;
     while(!mdone(G)&&n++<max){ if(G.cho){ const i=b.pick?b.pick(G):0; if(!msay(G,i)) break; continue; } mstep(G,1/N.hz,b.inp(G)); } return {G,done:mdone(G),steps:n}; };
 
-  Object.assign(J,{N,TXT0,CHO0,txt,cho,newFight,step,say,stageOf,stageH,hash,rnd,mask,recEncode,recDecode,record:record2,replay:replay2,record1,replay1,roundKey,normAssist,lk,sevNext,
+  /* ── 울란의 몸(모든 장면이 함께 쓴다) ── 걷는 속도 · 구르기 표 · 공격 · 입력 쌓기는 N.u · N.inp 한 곳(요르 · 4장 단원 셋 · 2장 검집이 같은 값을 읽는다).
+     rollInv(u, R) 구르기의 무적 구간인가 · keepBuf(u, n) 비틀거리는 마지막 순간(n.inp.late)에 누른 것을 버리지 않는가 */
+  const ulan={get N(){ return N.u; }, get inp(){ return N.inp; },
+    rollInv:(u,R)=>{ if(u.st!=='roll') return false; const e=R.t-u.sT; return e>=R.inv[0]-1e-9&&e<=R.inv[1]+1e-9; },
+    keepBuf:(u,n)=>u.st==='hit'&&u.sT<=((n&&n.inp&&n.inp.late)||N.inp.late)};
+  Object.assign(J,{ulan,peakOf,preCap,heatUp,N,TXT0,CHO0,txt,cho,newFight,step,say,stageOf,stageH,hash,rnd,mask,recEncode,recDecode,record:record2,replay:replay2,record1,replay1,roundKey,normAssist,lk,sevNext,
     mask2,unmask2,mnew,mstep,msay,mdone,mhash,recEnc2,recDec2,botRun,fnv});
 })(JY);
 if(typeof module!=='undefined') module.exports=JY;

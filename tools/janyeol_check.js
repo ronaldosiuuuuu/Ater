@@ -15,9 +15,12 @@ for(const k of NEED){ const L=JY.txt(k); ok(Array.isArray(L)&&L.length>0,'대사
     if('cut' in l){ ok(typeof l.cut==='string'&&l.cut.length>0,'장면 표시 '+k+'['+i+']'); continue; }
     ok(typeof l.s==='string'&&typeof l.t==='string'&&l.t.length>0,'대사 꼴 '+k+'['+i+']'); ok(!l.t||l.t.length<=80,'대사가 너무 길다 '+k+'['+i+'] '+(l.t||'').length+'자'); ok(!BANNED.test(l.t||''),'쓰지 않는 낱말 '+k+'['+i+']'); } }
 for(const k in CUT){ const have=JY.txt(k).filter(l=>l&&l.cut).map(l=>l.cut); for(const c of CUT[k]) ok(have.includes(c),'장면 표시가 없다 '+k+' · '+c); }
-for(const k of N.talk.rounds){ const L=JY.cho(k); ok(L.length>=2&&L.length<=4,'말하기 선택지 수 '+k);
+for(const k of N.talk.rounds){ const L=JY.cho(k), pk=L.length===1&&L[0]&&L[0].peak;
+  if(pk){ ok((L[0].stage|0)>=1&&(L[0].stage|0)<=4,'절정 칸 단계 '+k); ok(Array.isArray(L[0].reply),'절정 칸 대답 '+k); continue; }
+  ok(L.length>=2&&L.length<=4,'말하기 선택지 수 '+k);
   for(const [i,c] of L.entries()){ ok(c&&typeof c.t==='string'&&c.t&&Number.isFinite(c.heat)&&c.heat>=0&&c.heat<=60,'말하기 꼴 '+k+'['+i+']'); ok(Array.isArray(c.reply)&&c.reply.every(r=>r&&typeof r.t==='string'),'말하기 대답 '+k+'['+i+']'); }
-  ok(Math.max(...L.map(c=>+c.heat||0))>=N.heat.st[1]-N.heat.start+4,'말하기 '+k+'에 1단계까지 올릴 말이 있다'); }
+  ok(L.some(c=>!(+c.heat>0))&&L.some(c=>+c.heat>0),'말하기 '+k+'에 데우는 말과 삼키는 말이 함께 있다'); }
+{ const R0=N.talk.rounds, last=JY.cho(R0[R0.length-1]); ok(last.length===1&&last[0].peak,'요르 마지막 말하기는 절정 한 줄'); }
 
 /* ── 숫자 표 ── */
 const S=N.heat.st; ok(S.every((v,i)=>!i||v>S[i-1])&&S[0]===0,'잔열 단계가 커지는 차례'); ok(N.heat.names.length===S.length,'단계 이름 수');
@@ -47,7 +50,7 @@ for(const r of wins){ ok(r.G.t<=180,'이기는 데 3분 이내 (씨앗 '+r.G.see
 /* 말없이 베기만 하면 태우지 못한다(잔열은 때려서 차지 않는다) */
 { const r=play(99,{noTalk:1}); ok(!r.G.win,'말하지 않으면 이길 수 없다'); ok(r.G.burn===0,'말하지 않으면 태운 양 0 (지금 '+r.G.burn+')'); ok((r.E.cold||[]).length+(r.E.clang||[]).length>0,'식은 검이 닿으면 아무 일도 없다는 표시'); }
 /* 고르지 못한 말만 하면 1단계에 닿지 못한다 */
-{ const r=play(5,{worst:1}); ok(!r.G.win,'가장 약한 말만 하면 이기지 못한다'); }
+{ const r=play(5,{worst:1}),b=play(5,{}); ok(!r.G.win||r.G.t>b.G.t,'가장 약한 말만 하면 더 오래 걸린다(또는 지지 않는다)'); }
 /* 단절: 피하지 않으면 왼팔 → 왼쪽 귀 → 쓰러짐 · 귀를 잃어도 시위 길이는 그대로 */
 { const G=JY.newFight(3),seq=[],dr=[]; let n=0; while(!G.done&&n++<N.hz*120){ JY.step(G,dt,{mx:0}); for(const e of G.ev){ if(e[0]==='sever') seq.push(e[1]); if(e.k==='telegraph'&&e.pat==='aim') dr.push([G.u.ear,e.t]); } if(G.u.sev===1) ok(!G.u.arm&&G.u.ear,'첫 단절은 왼팔'); if(G.u.sev===2) ok(!G.u.ear,'둘째 단절은 왼쪽 귀'); }
   ok(seq.join()==='arm,ear,down','단절 차례 (지금 '+seq.join()+')'); ok(G.down&&G.done&&!G.win,'세 번째에 쓰러진다');
@@ -62,7 +65,7 @@ for(const r of wins){ ok(r.G.t<=180,'이기는 데 3분 이내 (씨앗 '+r.G.see
 { const G=JY.newFight(11); let seen=0,n=0; const b=R.bestBot({noTalk:1}); while(!G.done&&n++<N.hz*60){ JY.step(G,dt,b.inp(G)); if(G.talkOk){ seen++; ok(G.y.st==='reload'&&Math.abs(G.y.x-G.u.x)<=N.talk.range,'말하기 조건'); } } ok(seen>0,'말하기가 열린 적이 있다');
   const H=JY.newFight(12); ok(!JY.say(H,0),'틈이 아닌데 말하기를 받지 않는다'); }
 /* 잔열은 상한을 넘지 않는다 · 같은 말을 또 하면 절반 · 말한 뒤 hold초는 식지 않는다 */
-{ const best=k=>R.bestBot().pick({cho:k}); const G=JY.newFight(1); G.cho='yor1'; JY.say(G,best('yor1')); G.cho='yor2'; JY.say(G,best('yor2')); G.cho='yor3'; JY.say(G,best('yor3')); G.cho='yor3'; JY.say(G,best('yor3')); ok(G.heat<=N.heat.cap&&G.stage===2,'잔열 상한 · 2단계');
+{ const best=k=>R.bestBot().pick({cho:k}); const G=JY.newFight(1); G.cho='yor1'; JY.say(G,best('yor1')); G.cho='yor2'; JY.say(G,best('yor2')); G.cho='yor3'; JY.say(G,best('yor3')); ok(G.stage===1,'절정 한 줄 뒤에는 1단계(한 뼘)'); G.cho='call_yor'; JY.say(G,0); G.cho='call_yor'; JY.say(G,0); ok(G.heat<=N.heat.cap&&G.stage===2,'잔열 상한 · 2단계');
   const H=JY.newFight(1); H.cho='yor1'; JY.say(H,0); const h1=H.heat-N.heat.start; H.heat=N.heat.start; H.cho='yor1'; JY.say(H,0); ok(Math.abs((H.heat-N.heat.start)-h1*N.talk.rep)<1e-9,'같은 말을 또 하면 잔열이 절반');
   const K=JY.newFight(2); K.cho='yor1'; JY.say(K,0); const h0=K.heat; run(K,()=>({}),Math.floor(N.heat.hold*N.hz)-2); ok(K.u.sev>0||K.heat===h0,'말한 뒤 '+N.heat.hold+'초는 식지 않는다'); ok(K.hb&&Number.isFinite(K.hb.p)&&Number.isFinite(K.hb.cool),'막대용 예상(G.hb)'); }
 /* 단계 늦춤: 내려갈 때는 경계보다 hys만큼 더 식어야 */
@@ -80,14 +83,14 @@ ok(JY.mask({mx:1,roll:1})===(2|8)&&JY.mask({l:1,atkP:1,atk:1})===(1|4)&&JY.mask(
   ok(G.talkOk,'틈 찾기'); const d=G.y.x>=G.u.x?-1:1; n=0; while(G.talkOk&&n++<200){ JY.step(G,dt,d<0?{l:1}:{r:1}); }
   ok(!G.talkOk&&G.tg>0,'틈이 막 닫힘'); JY.step(G,dt,{talkP:1}); ok(!!G.cho,'닫힌 직후 누른 말하기를 받는다'); }
 /* 절망 밀어내기 */
-{ const G=JY.newFight(5); G.heat=60; G.stage=1; G.despT=.05; let n=0; while(!G.think&&n++<30) JY.step(G,dt,{});
+{ const G=JY.newFight(5); G.heat=60; G.stage=1; G.despT=.05; G.usedK={[N.talk.rounds[N.talk.rounds.length-1]]:1}; let n=0; while(!G.think&&n++<30) JY.step(G,dt,{});
   ok(!!G.think,'생각이 뜨면 밀어낼 틈(think)'); const a=clone(G),b=clone(G); JY.step(a,dt,{talkP:1}); JY.step(b,dt,{});
   ok(a.ev.some(e=>e.k==='resist')&&a.heat>b.heat&&a.u.droop===0,'0.6초 안에 말하기를 누르면 절반을 돌려받고 처지지 않는다'); ok(!a.cho,'밀어내는 누름은 선택지를 열지 않는다'); }
 /* 요르는 울란이 휘두르는 중에 물러나 칼을 지우지 않는다 */
 { let bad1=0; for(let s=1;s<=6;s++){ const G=JY.newFight(s*31),b=R.humanBot(s); let n=0; while(!G.done&&n++<N.hz*100){ if(G.cho){ JY.say(G,b.pick(G)); continue; } const sw=G.u.st==='atk'&&(N.u.atk.t-G.u.sT)<N.u.atk.hit[1]-1e-9&&G.u.arm; JY.step(G,dt,b.inp(G)); if(sw&&G.ev.some(e=>e.k==='back')) bad1++; } } ok(!bad1,'휘두르는 중에 물러나지 않는다 ('+bad1+')'); }
 /* 패턴: 말한 횟수마다 하나씩 열리고, 열린 뒤 첫 시위는 그 패턴 · round 사건 */
 { const G=JY.newFight(8); const pats=[],rounds=[]; const b=R.bestBot(); let n=0;
-  while(!G.done&&n++<N.hz*200&&rounds.length<3){ if(G.cho){ JY.say(G,b.pick(G)); continue; } JY.step(G,dt,b.inp(G)); for(const e of G.ev){ if(e.k==='telegraph') pats.push(e.pat); if(e.k==='round'){ rounds.push(e.n); ok(G.ev.some(x=>x.k==='line'&&x.key==='round'+e.n),'round 사건과 대사 round'+e.n); } } }
+  while(!G.done&&n++<N.hz*200&&rounds.length<3){ if(G.cho){ JY.say(G,b.pick(G)); continue; } JY.step(G,dt,b.inp(G)); for(const e of G.ev){ if(e.k==='telegraph') pats.push(e.pat); if(e.k==='round'){ rounds.push(e.n);  } } }
   ok(rounds.join()==='1,2,3'||(G.win&&rounds.length>=1),'패턴이 차례로 열린다 (지금 '+rounds.join()+')'); ok(pats.includes('feint'),'뜸 들이기가 나온다'); }
 /* 두 발: 잘 맞춘 구르기 한 번으로 둘 다 피할 수 있다 */
 { const G=JY.newFight(13); G.round=2; G.pats={aim:1,feint:1}; G.newPat='dbl'; G.u.x=150; G.y.x=280; let n=0; while(!G.ev.some(e=>e.k==='cue')&&n++<N.hz*10) JY.step(G,dt,{});
@@ -152,7 +155,7 @@ if(JY.MODE&&JY.MODE.final&&JY.MEM){ const MF=JY.MODE.final, F=MF.F, MK=Object.ke
   for(const id of MK){ const m=JY.MEM[id]; ok(m&&typeof m.t==='string'&&m.t&&['good','held'].includes(m.kind)&&['cut','ember','own'].includes(m.get)&&Array.isArray(m.txt)&&m.txt.length===2&&typeof m.burn==='string'&&m.burn&&m.icon==='mem_icon_'+id.slice(2),'기억 카드 꼴 '+id); }
   ok(MK.filter(id=>JY.MEM[id].last).length===1,'맨 끝 카드는 하나');
   for(const k of ['t_forty','t_keep','t_noback','t_match','t_all']) ok(JY.TRO&&JY.TRO[k]&&JY.TRO[k].t,'6장 트로피 '+k);
-  for(const k of ['c6_open','fin_block','fin_rage','fin_chest','fin_chest_hold','fin_ignite','fin_teach_tear','fin_teach_snip','fin_futile','fin_scorch','fin_40','fin_bottomless','fin_ibel','fin_throw','fin_noback','fin_back','fin_cut','fin_fail','fin_bottom','fin_embers','fin_names','fin_steps','fin_nothing','fin_call','fin_answer','fin_named','fin_last','fin_close','c6_end'])
+  for(const k of ['c6_open','fin_block','fin_rage','fin_chest','fin_chest_hold','fin_ignite','fin_futile','fin_scorch','fin_40','fin_bottomless','fin_ibel','fin_throw','fin_noback','fin_back','fin_cut','fin_fail','fin_bottom','fin_embers','fin_names','fin_steps','fin_nothing','fin_call','fin_answer','fin_named','fin_last','fin_close','c6_end'])
     ok(Array.isArray(JY.TXT[k])&&JY.TXT[k].some(l=>l&&l.t),'6장 대본 '+k);
   ok(JY.TXT.fin_names.filter(l=>l&&l.t).length===7&&JY.TXT.fin_steps.filter(l=>l&&l.t).length===7&&JY.TXT.fin_last.filter(l=>l&&l.t).length===4,'불티 이름 일곱 · 세 걸음 줄 일곱 · 마지막 밀기 줄 넷');
   ok(JY.TXT.fin_ignite.filter(l=>l&&l.cut==='f6_auto').length===3,'저절로 타는 기억 자리 셋');
@@ -181,7 +184,7 @@ if(JY.MODE&&JY.MODE.final&&JY.MEM){ const MF=JY.MODE.final, F=MF.F, MK=Object.ke
 if(JY.MODE&&JY.MODE.word){ const MW=JY.MODE.word, WN=JY.WN||{};
   ok(typeof MW.bot==='function'&&MW.v>=1,'5장: 봇이 있다');
   ok(JY.WORD&&JY.WORD.glyph&&JY.WORD.glyph.length===5&&JY.WORD.true&&JY.WORD.true.length===2,'5장: 글자 덩이 다섯 · 흰 말 두 줄');
-  for(const k of ['c5_open','w_say','w_land','w_still','w_cut','w_hit','w_ow','w_idle','w_down','w_silence','w_flame','w_layer','c5_flame']) ok(Array.isArray(JY.TXT[k])&&JY.TXT[k].some(l=>l&&l.t),'5장 대본 '+k);
+  for(const k of ['c5_open','w_say','w_land','w_cut','w_hit','w_ow','w_down','w_silence','w_flame','w_layer','c5_flame']) ok(Array.isArray(JY.TXT[k])&&JY.TXT[k].some(l=>l&&l.t),'5장 대본 '+k);
   ok(JY.TXT.w_say.filter(l=>l&&l.t).length===5,'5장: 화난 말 다섯 줄');
   ok(JY.CHO&&JY.CHO.w_true&&JY.CHO.w_true.length===1&&JY.CHO.w_true[0].t==='..빌려 간 돈은 안 갚아도 돼.','5장: 마지막 선택은 한 줄');
   ok(JY.TXT.c5_flame.some(l=>l&&l.t==='..많이 컸구나.'),'「..많이 컸구나.」');

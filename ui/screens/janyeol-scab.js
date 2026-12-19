@@ -75,19 +75,19 @@
       case 'block': kit.sfx('jyBlunt'); kit.shake(1,.1,-u.face,0); sparks(e.x,SN.floor-24,4,'#c7d2e0',40); break;
       case 'shaft': kit.sfx('jyBlunt'); kit.hitstop(2); fxAdd('fx_hit_spark',e.x,F-22,u.face,18); break;
       case 'pull': kit.sfx('jyPull'); TAUGHT.pull=1; kit.shake(1,.1,-u.face,0); break;
-      case 'elbow': kit.sfx('jyBlunt'); kit.sfx('jyGrunt',0); kit.hitstop(5); kit.shake(2,.18,u.face,0); kit.vib(.5,.4,90); fxAdd('fx_blunt',e.x,F-26,u.face); pukLine(); break;
+      case 'elbow': kit.sfx('jyBlunt'); kit.sfx('jyGrunt',0); kit.hitstop(5); kit.shake(2,.18,u.face,0); kit.vib(.5,.4,90); fxAdd('fx_blunt',e.x,F-26,u.face); actLine('elbow'); break;
       case 'bodyshield': kit.sfx('jyBlunt'); kit.sfx('jyGrunt',0); kit.hitstop(4); kit.shake(1,.12,1,0); fxAdd('fx_hit_spark',e.x+6,F-20,-1);
         if(teach()&&!TAUGHT.shield) kit.hitstop(0,G.shieldT/.5+.05,.5); break;
       case 'yank': kit.sfx('jyGrunt',1); break;
       case 'stagger': kit.sfx('jyGrunt',1); kit.shake(1,.1,u.face,0); break;
       case 'thrust0': kit.sfx('jyReach'); break;
-      case 'ko': { kit.sfx('jyGrunt',2); if(e.how==='thrust'){ kit.sfx('jyBlunt'); kit.hitstop(5); kit.shake(2,.18,u.face,0); kit.vib(.5,.4,90); fxAdd('fx_thrust',u.x+u.face*14,F-22,u.face); TAUGHT.thrust=1; if(G.shoulder||u.viaShield) TAUGHT.shield=1; pukLine(); }
+      case 'ko': { kit.sfx('jyGrunt',2); if(e.how==='thrust'){ kit.sfx('jyBlunt'); kit.hitstop(5); kit.shake(2,.18,u.face,0); kit.vib(.5,.4,90); fxAdd('fx_thrust',u.x+u.face*14,F-22,u.face); TAUGHT.thrust=1; if(G.shoulder||u.viaShield){ TAUGHT.shield=1; actLine('body'); } pukLine(); }
         if(e.how==='upper'){ kit.sfx('jyBlunt'); kit.hitstop(6); kit.shake(3,.25,0,-1); kit.vib(.7,.6,140); kit.flash(.35); fxAdd('fx_uppercut',e.x-u.face*4,F-2,u.face); pukLine(); }
         break; }
       case 'roll': kit.sfx('jyStepStone'); break;
       case 'clampok': if(teach()&&!TAUGHT.clamp) kit.hitstop(0,G.clampT/.5+.05,.5); break;
       case 'clamp': kit.sfx('jyPull'); kit.sfx('jyGrunt',3); TAUGHT.clamp=1; break;
-      case 'bonk': kit.sfx('jyBonk'); kit.sfx('jyGrunt',2); kit.hitstop(5); kit.shake(2,.2,0,1); kit.vib(.5,.4,90); fxAdd('fx_blunt',e.x+4,F-30,1); sparks(e.x+4,F-32,6,'#ffe9a8',40); break;
+      case 'bonk': actLine('trap'); kit.sfx('jyBonk'); kit.sfx('jyGrunt',2); kit.hitstop(5); kit.shake(2,.2,0,1); kit.vib(.5,.4,90); fxAdd('fx_blunt',e.x+4,F-30,1); sparks(e.x+4,F-32,6,'#ffe9a8',40); break;
       case 'stance': kit.sfx('jyHilt',0); break;
       case 'look': kit.sfx('jyStep'); break;
       case 'nolook': kit.sfx('jyStepStone'); break;
@@ -102,6 +102,8 @@
       case 'win': ibUp=1; break;
       case 'phase': if(e.n===4) kit.sfx('jyGrunt',3); break;
     } };
+  /* 소설의 동작 줄: 그 동작이 처음 닿을 때 한 번씩(없으면 퍽 한 줄) */
+  const actLine=k=>{ if(said['act_'+k]) return; said['act_'+k]=1; const L=T('c2_act_'+k); if(L.length) kit.say(L); else pukLine(); };
   const pukLine=()=>{ if(puk>=3) return; puk++; const l=T('c2_puk')[0]; if(l) kit.line(l.s,l.t); };
 
   /* 울란의 자세: [그림, 장] */

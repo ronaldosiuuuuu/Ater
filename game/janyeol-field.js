@@ -18,7 +18,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
   const walk=(U,mx,sp,dt,lo,hi)=>{ U.mv=0; if(mx){ U.face=mx; const nx=clamp(U.x+mx*sp*dt,lo,hi); U.mv=Math.abs(nx-U.x)>1e-6?mx:0; U.x=nx; } };
 
   /* ════ 서장 · 대장간 ════ */
-  const C0={W:400,X0:64,SP:60,R:18,door:34,coal:196,blade:322,grip:354,pommel:372,touch:336,ib0:238,ib1:292,
+  const C0={W:400,X0:64,SP:60,R:26,door:34,coal:196,blade:322,grip:354,pommel:372,touch:336,ib0:238,ib1:292,
     palm:{rise:24,cap:18,fall:30,short:.6,max:2.4,idle:4},touchAuto:4};
   const c0={
     make(G,o){ G.W=C0.W; G.u={x:C0.X0,face:1,mv:0}; G.ib={x:C0.ib0,face:-1}; G.ph='coal'; G.seen={}; G.poke=0; G.g=0; G.p=null; G.recT=0; G.sw=0; G.auto=0;
@@ -58,7 +58,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
     bot(G,B){ if(G.ph==='palm'){ return {atk:G.p.t<1.2}; } const ps=c0.pts(G).filter(p=>p.id!=='ibel'&&p.id!=='door'); if(!ps.length) return {}; const p=ps[0],d=p.x-G.u.x; if(Math.abs(d)<6) return {actP:B.r()<.5}; return d>0?{r:1}:{l:1}; } };
 
   /* ════ 1장 · 설원 길 ════ */
-  const C1={W:2480,END:2380,U0:40,I0:80,usp:40,isp:34,zone:[26,46],lag:90,slow:30,gust:[8,12,2],gustE:[5,8,2.6],
+  const C1={W:2480,END:2380,U0:40,I0:80,usp:54,isp:46,zone:[26,46],lag:90,slow:30,gust:[8,12,2],gustE:[5,8,2.6],
     trig:[{x:60,k:'walk0'},{x:300,k:'pass'},{x:760,k:'dan'}],step:220,fei:260,
     em:{rise:.6,up:30,fall:18,sway:10,per:1.2,wind:30,y0:80,land:148,catchY:110,R:12,lost:120,lostE:80,gap:1.2},
     MEM:{pass:['m_pass'],dan:['m_eve','m_wood','m_debt'],yor:['m_drink'],mira:['m_hand'],dorn:['m_lots'],fei:['m_crybaby']},ALL:8,WHO:['yor','mira','dorn']};
@@ -73,7 +73,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
         G.embers.push({id,x:x+(k-(ids.length-1)/2)*14,y:C1.em.y0,st:'wait',t0:G.t+k*C1.em.gap+(dim?.8:0),ph:G.r()*6,dim:dim?1:0,dx:0}); k++; } },
     arrive(G){ const ib=G.ib, X=ib.x;
       if(G.ti<C1.trig.length){ const tg=C1.trig[G.ti++];
-        if(tg.k==='walk0'){ line(G,'c1_walk0',0); line(G,'c1_walk0',1); return; }
+        if(tg.k==='walk0') return;   /* 첫 멈춤: 줄 없이 지나간다(원작에 없는 줄은 뺐다) */
         if(tg.k==='pass'){ play(G,'c1_t_pass'); G.sp={st:'pass',x:X+120}; ev(G,{k:'story',s:'pass'}); return; }
         if(tg.k==='dan'){ play(G,'c1_t_dan'); G.sp={st:'dan',x:X+120}; G.cho='c1_who'; G.choL=[0,1,2]; ev(G,{k:'story',s:'dan'}); return; } }
       if(G.phase==='who2'){ const left=[0,1,2].filter(i=>!G.told.includes(C1.WHO[i])); if(left.length>=2){ play(G,'c1_who2'); G.cho='c1_who'; G.choL=left; return; }
@@ -92,7 +92,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
       /* 바람 */
       const gs=G.o.ember?C1.gustE:C1.gust;
       if(!G.gust&&G.t>=G.nextG-1&&!G.pre){ G.pre=1; ev(G,{k:'gustPre'}); }
-      if(!G.gust&&G.t>=G.nextG){ G.gust=1; G.gT=gs[2]; ev(G,{k:'gust'}); ev(G,{k:'sfx',n:'jyWind'}); if(!G.gustSaid){ G.gustSaid=1; line(G,'c1_gust',0); } }
+      if(!G.gust&&G.t>=G.nextG){ G.gust=1; G.gT=gs[2]; ev(G,{k:'gust'}); ev(G,{k:'sfx',n:'jyWind'}); if(!G.gustSaid){ G.gustSaid=1; ev(G,{k:'gustTip'}); } }
       if(G.gust){ G.gT-=dt; if(G.gT<=0){ G.gust=0; G.pre=0; G.nextG=c1.gNext(G); } }
       const wk=G.gust?.6:1;
       /* 이벨: 다음 자리까지 걷고, 처진 울란을 기다린다 */
@@ -148,7 +148,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
       G.ib.x+=clamp(U.x+28-G.ib.x,-70*dt,70*dt); G.ib.face=1;
       if(G.li<C3.lines.length&&U.x>=C3.lines[G.li]){ line(G,'c3_walk',G.li); G.li++; }
       if(G.passed===G.fi){ if(U.x>=fx+C3.dead-1){ if(G.ok[G.fi]===0){ G.passed=-1; G.fi++; ev(G,{k:'pass'}); } else { G.br={ph:'back',t:0,str:1}; G.passed=-1; G.atF=-1; G.deadN++; G.dead++; line(G,'c3_dead',G.deadN%3===1?0:G.deadN%3===2?1:2); ev(G,{k:'pillar',x:fx+C3.dead}); ev(G,{k:'sfx',n:'jyDrip'}); } } return; }
-      if(fx!=null&&U.x>=fx-1){ if(!G.lisSaid){ G.lisSaid=1; line(G,'c3_listen',0); }
+      if(fx!=null&&U.x>=fx-1){ if(!G.lisSaid){ G.lisSaid=1; line(G,'c3_listen',0); ev(G,{k:'listenTip'}); }
         /* 갈림길에 닿으면 한 번 멈춘다: →를 뗐다가 다시 눌러야 곧은 길 */
         if(G.atF!==G.fi){ G.atF=G.fi; G.rel=I.mx>0?0:1; G.atT=0; ev(G,{k:'fork',dir:sd}); }
         G.atT=(G.atT||0)+dt; if(I.mx<=0) G.rel=1; else if(G.atT>=C3.hold) G.rel=1; /* →를 계속 누르고 있어도 잠깐 멈춘 뒤에는 곧은 길로 */
@@ -236,7 +236,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
     bot(G){ if(G.ph==='pour') return {atk:1}; const p=c7a.pts(G)[0]; if(!p) return {}; const d=p.x-G.u.x; if(Math.abs(d)<=8||G.u.kneel) return {actP:1}; return d>0?{r:1}:{l:1}; } };
 
   /* ════ 종장 · 돌아오는 길(이벨 · 오른쪽 → 왼쪽) ════ */
-  const C7R={W:2480,X0:2420,END:50,sp:30,R:28,
+  const C7R={W:2480,X0:2420,END:50,sp:46,R:28,
     spots:[{id:'why',x:2300,m:['m_dusk']},{id:'fei',x:1580,m:['m_crybaby']},{id:'m3',x:1320},{id:'m2',x:1100},{id:'m1',x:940},{id:'dan',x:820,m:['m_eve','m_wood','m_debt']},{id:'pass',x:420,m:['m_pass']}],
     WHO:{1:['yor','m_drink'],2:['mira','m_hand'],3:['dorn','m_lots']},dusk:1000};
   const c7r={
@@ -249,7 +249,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
       if(!G.gust&&G.t>=G.nextG){ G.gust=1; G.gT=2; ev(G,{k:'gust'}); ev(G,{k:'sfx',n:'jyWind'}); } if(G.gust){ G.gT-=dt; if(G.gT<=0){ G.gust=0; G.nextG=G.t+8+G.r()*4; } }
       strap(G,I); walk(U,I.mx,C7R.sp*(G.gust?.7:1),dt,C7R.END-10,C7R.W-14);
       G.near=null; for(const s of G.sp) if(Math.abs(s.x-U.x)<=C7R.R) G.near=s;
-      if(I.actP&&G.near){ G.near.said++; line(G,'c7_recall_'+G.near.id,0); ev(G,{k:'recall',id:G.near.id,st:G.near.st}); }
+      if(I.actP&&G.near){ G.near.said++; ev(G,{k:'recall',id:G.near.id,st:G.near.st}); }   /* 소설은 말없이 걷는다: 그 자리의 그림과 소리만 */
       if(U.x<C7R.dusk&&!G.duskSaid){ G.duskSaid=1; line(G,'c7_road_dusk',0); }
       if(U.x<=C7R.END&&!G.fin){ G.fin=1; ev(G,{k:'door'}); } },
     result(){ return {}; },
@@ -258,9 +258,9 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
   /* ════ 종장 · 꺼진 화로 ════ */
   const C7F={sp:30,R:16,flint:330,coal:196,lay:1.5,flintT:1.2,still1:1,still2:3,keep:10};
   const c7f={
-    make(G){ G.W=400; G.u={x:44,face:1,mv:0}; G.ph='walk'; G.flint=0; G.ct=0; G.still=0; G.press=0; G.txt=0; },
+    make(G){ G.W=400; G.u={x:44,face:1,mv:0}; G.ph='walk'; G.flint=0; G.ct=0; G.still=0; G.press=0; G.txt=0; G.inSaid=0; },
     pts(G){ return G.ph==='walk'?[{id:'flint',x:C7F.flint,w:'부싯돌'},{id:'coal',x:C7F.coal,w:'화로'}]:[]; },
-    step(G,dt,I){ const U=G.u;
+    step(G,dt,I){ const U=G.u; if(!G.inSaid){ G.inSaid=1; line(G,'c7_forge_in',0); }
       if(G.ph==='flint'){ G.ct+=dt; if(G.ct>=C7F.flintT){ G.ph='walk'; line(G,'c7_flint',0); } return; }
       if(G.ph==='lay'){ G.ct+=dt; if(G.ct>=C7F.lay){ G.ph='look'; G.still=0; ev(G,{k:'look'}); } return; }
       if(G.ph==='look'){ const any=I.l||I.r||I.u||I.d||I.atk||I.roll||I.atkP||I.rollP||I.talkP||I.actP; U.mv=0;
@@ -274,7 +274,20 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
     result(){ return {}; },
     bot(G){ if(G.ph==='look'||G.ph==='lay'||G.ph==='flint') return {}; const d=C7F.coal-G.u.x; if(Math.abs(d)<=10) return {actP:1}; return d>0?{r:1}:{l:1}; } };
 
-  const SC={c0_forge:c0,c1_snow:c1,c3_tunnel:c3t,c3_escape:c3e,c7_ash:c7a,c7_road:c7r,c7_forge:c7f};
+  /* ════ 4장 · 단원 사이의 쉼(c4_rest1~3): 굴 안을 다음 단원 앞까지 절며 걷는다 · 이벨이 한 걸음 뒤를 따른다.
+     싸움 넷이 쉼 없이 잇따르지 않게 하는 숨 고르기(이기고 지는 것 없음). 대본 c4_rest1~3(있으면)의 줄은 걸어간 만큼 차례로 흐르고,
+     서 있으면 1.6초마다 다음 줄이 흐른다 · 끝 자리에 닿으면 끝 ════ */
+  const C4R={sp:32,isp:31,gap:30,still:1.6,P:{c4_rest1:[110,236],c4_rest2:[150,292],c4_rest3:[236,350]}};
+  const c4r={
+    make(G){ const p=C4R.P[G.id]||[110,260]; G.W=400; G.x0=p[0]; G.end=p[1]; G.u={x:p[0],face:1,mv:0}; G.ib={x:p[0]-C4R.gap,face:1,mv:0}; G.li=0; G.stand=0; G.n=(J.txt(G.id)||[]).filter(l=>l&&l.t).length; },
+    step(G,dt,I){ const U=G.u, ib=G.ib; walk(U,I.mx>0?1:I.mx<0?-1:0,C4R.sp,dt,Math.max(20,G.x0-40),G.end);
+      const tg=U.x-C4R.gap; ib.mv=0; if(Math.abs(tg-ib.x)>2){ const d=Math.sign(tg-ib.x); ib.x+=d*Math.min(Math.abs(tg-ib.x),C4R.isp*dt); ib.mv=d; ib.face=d; } else ib.face=U.face;
+      G.stand=U.mv?0:G.stand+dt; const k=clamp((U.x-G.x0)/Math.max(1,G.end-G.x0),0,1);
+      if(G.li<G.n&&(k>=(G.li+.5)/(G.n+1)||G.stand>=C4R.still)){ line(G,G.id,G.li); G.li++; G.stand=0; }
+      if(U.x>=G.end-1&&G.li>=G.n&&!G.fin){ G.fin=1; ev(G,{k:'door'}); } },
+    result(){ return {}; },
+    bot(G){ return {r:1}; } };
+  const SC={c0_forge:c0,c1_snow:c1,c3_tunnel:c3t,c3_escape:c3e,c7_ash:c7a,c7_road:c7r,c7_forge:c7f,c4_rest1:c4r,c4_rest2:c4r,c4_rest3:c4r};
   const ID=/^[A-Za-z0-9_]{1,24}$/;
   const make=(seed,o,S)=>{ o=Object.assign({},o||{}); const id=SC[o.id]?o.id:'c0_forge'; o.id=id;
     if(S){ if(!('mem' in o)) o.mem=(S.mem||[]).slice(0,60); if(!('burned' in o)) o.burned=(S.burned||[]).slice(0,60); if(!('ember' in o)) o.ember=S.ember?1:0;
@@ -293,6 +306,6 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
     done:G=>G.down?'down':G.fin?'next':null,
     bot:(bseed,o)=>{ const r=rngOf((bseed>>>0)||7), B={r,h:o&&o.bot==='human'?1:0}; return {inp:G=>{ const f=SC[G.id].bot; const I=f?f(G,B)||{}:{}; return I; }, pick:G=>(G.choL&&G.choL.length?G.choL[Math.floor(r()*G.choL.length)]:0)}; },
     /* 화면이 쓰는 표(그림 자리 · 살필 곳) */
-    T:{C0,C1,C3,C3E,C7,C7R,C7F}, pts:G=>{ const s=SC[G.id]; return typeof s.pts==='function'?s.pts(G):[]; }, IDS:Object.keys(SC)};
+    T:{C0,C1,C3,C3E,C7,C7R,C7F,C4R}, pts:G=>{ const s=SC[G.id]; return typeof s.pts==='function'?s.pts(G):[]; }, IDS:Object.keys(SC)};
 })(JY);
 if(typeof module!=='undefined') module.exports=JY;

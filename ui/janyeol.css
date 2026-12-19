@@ -384,3 +384,58 @@ body.rm .jy-mg li.thaw canvas{animation:none}
 .jy-roti::after{content:'';position:absolute;left:50%;bottom:4px;width:8px;height:3px;margin-left:-4px;background:var(--ember)}
 @keyframes jyRot{0%,45%{transform:rotate(0)}50%,95%{transform:rotate(-90deg)}}
 body.rm .jy-roti{animation:none;transform:rotate(-90deg)}
+
+/* 장면 · 크레디트의 일시정지 버튼(전투는 HUD 안의 것) · 위 띠는 그 자리를 비운다 */
+#jyv .jy-pz{position:absolute;top:calc(4px + var(--st));right:calc(6px + var(--sr));z-index:4;opacity:.8}
+#jyv .jy-pz:hover,#jyv .jy-pz:focus-visible{opacity:1}
+#jyv.scn .jy-shud{padding-right:calc(60px + var(--sr))}
+#jyv.port .jy-pz{position:fixed}
+
+/* 조작 안내 띠(kit.tip · 대본 {cut:'tip'}): 위 가운데 · 몇 초 뒤 사라진다 */
+.jy-view>.jy-tip{pointer-events:none}
+.jy-tip{position:absolute;left:50%;top:calc(14% + var(--st));transform:translateX(-50%);max-width:min(80%,34em);margin:0;padding:4px 12px;background:#0c0812e0;border:1px solid #5a4a3a;color:var(--ink-1);font-size:max(12px,.8em);line-height:1.4;text-align:center;text-shadow:1px 1px 0 #000;z-index:3}
+.jy-tip.play{animation:jy-tipin var(--d-base,.2s) steps(3) both}
+@keyframes jy-tipin{from{opacity:0;transform:translate(-50%,-4px)}to{opacity:1;transform:translate(-50%,0)}}
+body.rm .jy-tip.play{animation:none}
+#jyv.port .jy-tip{position:fixed;top:calc(var(--sb) + 48px)}
+/* 장 카드 아래: 지난 장에서 얻은 기억 · 트로피 */
+.jy-cnote{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.8em;text-shadow:1px 1px 0 #000}
+.jy-cnote li{color:#e8d8c8;animation:jy-tipin .4s steps(3) both}
+.jy-cnote li small{margin-right:.6em;color:var(--ember-hi);letter-spacing:.1em}
+.jy-cnote li.tro small{color:#c9b8ff}
+body.rm .jy-cnote li{animation:none}
+/* 균열의 말(단장의 입): 진짜 단장과 다른 이름표 · 글 색(A8) */
+.jy-sub.mouth b,.jy-line.mouth b{color:#b48cff}
+.jy-sub.mouth p,.jy-line.mouth span{color:#d6c4ff;text-shadow:0 0 8px #2a0a40,1px 1px 0 #000}
+/* 4장 절정: 상자 없이 소설의 한 줄만 가운데(C1) */
+.jy-cho.peak{left:50%;right:auto;top:auto;bottom:22%;transform:translateX(-50%);width:min(90%,30em);background:none;border:0;box-shadow:none;padding:0;overflow:visible}
+#jyv .jy-cho.peak button{justify-content:center;text-align:center;background:#0c0812cc;border:1px solid transparent;border-bottom:2px solid var(--ember);font-size:1.15em;color:#ffe0b8;text-shadow:1px 1px 0 #000;min-height:48px}
+#jyv .jy-cho.peak button.fo,#jyv .jy-cho.peak button:focus-visible{border-color:transparent;border-bottom-color:#ffb060;background:#1a0c10dd}
+#jyv.port .jy-cho.peak{position:absolute;left:50%;right:auto;top:auto;bottom:24%;width:90%}
+/* 몸(체력) 칸: 크게 · 이름표 · 다음에 끊길 곳 · 잃은 곳(Q-09 · Q-10) */
+.jy-body{align-items:center;gap:5px;font-size:1.08em}
+.jy-body .jy-bl{font-style:normal;color:var(--ink-3);margin-right:2px}
+.jy-body span{padding:3px 7px;min-height:1.6em;display:inline-flex;align-items:center}
+.jy-body span.next{border-color:var(--ember);color:var(--ink-1)}
+.jy-body span.next::before{content:'다음 ';color:var(--ember-hi);font-size:.8em;margin-right:3px}
+.jy-body span.cut{border-color:#b03040;box-shadow:inset 0 0 0 1px #5a1020;text-decoration:none;color:#8a7a90}
+.jy-body span.cut::after{content:' 잃음';color:#ff6a6a;font-size:.8em;margin-left:3px}
+body.rm .jy-body span.next{animation:none}
+/* 남은 칸(버틸 수 있는 횟수): 이름표 · 크게 · 잃을 때 흔들림 · 하나 남으면 붉게(Q-09) */
+.jy-pip{align-items:center;gap:7px;padding:4px 8px;background:#05030899;top:calc(var(--hudh,46px) + 6px)}
+.jy-pip b{font-weight:normal;font-size:max(11px,calc(var(--u,2)*4.4px));color:var(--ink-2);text-shadow:1px 1px 0 #000;margin-right:2px}
+.jy-pip i{width:14px;height:14px;background:#e8d8c0;border-color:#fff0d8}
+.jy-pip i.off{background:transparent}
+.jy-pip.low i.on{background:#ff6a5a;border-color:#ffd0c8}
+.jy-pip.hurt{animation:jy-hurt .4s steps(4) both}
+@keyframes jy-hurt{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+body.rm .jy-pip.hurt{animation:none}
+#jyv.port .jy-pip{top:calc(var(--sb) + 64px)}
+/* 이벨 말풍선: 어두운 굴에 맞춘 색(밝은 종이 색이 화면에서 튀었다) */
+.jy-bub{background:#1a1016ee;color:#f0e2cc;border:2px solid #c07a3a;box-shadow:2px 2px 0 #000,0 0 10px #c07a3a44}
+.jy-bub b{color:#ffb070}
+.jy-bub::after{border-top-color:#c07a3a}
+/* 선택지 창은 내용만큼(Q-12) */
+.jy-cho:not(.peak){top:50%;bottom:auto;transform:translateY(-50%);max-height:76%}
+#jyv.port .jy-cho:not(.peak){transform:none}
+.jy-bt{top:20%}

@@ -1,7 +1,7 @@
 """잔열 화면 크기 점검(janyeol_shots): 여러 화면 크기 · 기기에서 「잔열」을 처음부터 끝까지 한 번씩 해 보고,
 걸음마다 찍은 그림과 문제 목록을 shots/janyeol/에 남긴다(shots/는 올리지 않는다).
 
-한 판의 걸음: 제목 → 컷신 → 이벨의 부탁 → 전투(자동 봇) → 말하기 선택 → 일시정지 → 잔열 1단계 → (쓰러짐) → 끝 카드.
+한 판의 걸음: 제목 → 컷신 → 이벨의 부탁 → 전투(자동 봇) → 말하기 선택 → 일시정지 → 잔열 1단계 → (쓰러짐) → 끝 카드 → 장마다 놀이 장면 하나(ch<장>-<종류>).
 걸음마다 잰다:
   small         누르는 곳이 44px보다 작다          offscreen   버튼이 화면 밖으로 나갔다
   xoverflow     글이 칸 밖으로 넘친다              outside     글 칸이 화면 밖으로 나갔다
@@ -194,6 +194,22 @@ def run_one(cfg, base, out, fps_min, dev, timeout_s=220):
                     seen.add('w'); pg.wait_for_timeout(1500); snap('9end'); res['end_t'] = g.get('t'); break
             res['fps_idle'] = pg.evaluate(FPS)
             res['t'] = round(t, 1)
+            # 장마다 한 장면씩(놀이 장면 · 전투): 이야기 전체가 이 화면 크기에서 괜찮은지(Q-14)
+            pg.evaluate("window.__stop=1")
+            CHS = pg.evaluate("JY.CH.map((C,c)=>{ const s=C.sc.findIndex(x=>x.k!=='cut'&&x.k!=='card'&&x.k!=='credits'); return s>=0?[c,s,C.sc[s].k]:null; }).filter(Boolean)")
+            for c, si, kk in CHS:
+                pg.evaluate("try{ UI.jy.dev.auto&&UI.jy.dev.auto(1); }catch(e){}")
+                pg.evaluate("UI.jy.dev.goto(%d,%d)" % (c, si))
+                for _ in range(30):
+                    pg.wait_for_timeout(150)
+                    P = pg.evaluate('UI.jy.peek()')
+                    if P.get('mode') == 'cut':
+                        pg.keyboard.press('Enter')
+                    elif P.get('mode') in ('scene', 'fight') and _ > 12:
+                        break
+                st = 'ch%d-%s' % (c, kk)
+                snap(st)
+            pg.evaluate("try{ UI.jy.dev.auto&&UI.jy.dev.auto(0); }catch(e){}")
         except Exception as e:
             res['errors'].append('도구: %s' % str(e)[:240])
         finally:
@@ -272,7 +288,8 @@ def main():
         results = list(ex.map(lambda c: run_one(c, srv.url, a.out, a.fps_min, a.dev), cfgs))
     srv.shutdown()
     names = [r['name'] for r in results]
-    sheets = [s for s in (contact(a.out, names, st) for st in STEPS + (['dev'] if a.dev else [])) if s]
+    chs = sorted({st for r in results for st in r['states'] if st.startswith('ch')})
+    sheets = [s for s in (contact(a.out, names, st) for st in STEPS + chs + (['dev'] if a.dev else [])) if s]
     known = {}
     if os.path.exists(KNOWN):
         with open(KNOWN, encoding='utf-8') as f:

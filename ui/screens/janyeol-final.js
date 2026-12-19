@@ -163,7 +163,7 @@
       for(let i=0;i<40;i++){ const a=i/40*6.28; K.part(V.ux+Math.cos(a)*6,K.FL-28,Math.cos(a)*70,Math.sin(a)*40,.7,i%2?'#ffd27a':'#ff7a1a',1); } },
     f6_bright:()=>{ V.dkT=.08; K.flash(.6); K.sfx('jyBurnLong'); },
     f6_tear_open:()=>{ V.rk='tall'; V.rxT=V.uxT+40; K.sfx('jyTear',1); K.shake(4,.4,0,1); K.flash(.5); K.vib(.6,.4,300); },
-    f6_drag:()=>{ V.ipose='drag'; V.ib=Math.min(V.ib,V.ux-150); V.ibT=V.ux-26; K.sfxPan('jyDrag',1); },
+    f6_drag:()=>{ V.gs=null; /* 던진 대검은 이제 이벨이 끈다(바닥에 하나 더 남지 않게) */ V.ipose='drag'; V.ib=Math.min(V.ib,V.ux-150); V.ibT=V.ux-26; K.sfxPan('jyDrag',1); },
     f6_brace:()=>{ V.ipose='brace'; V.ib=V.ibT=V.ux-12; K.sfx('jyThud'); },
     f6_ceiling:()=>{ V.ceilT=1; V.dkT=.5; K.sfx('jyStars'); ly({desp:.4,forge:.5,company:.25,star:0},2); },
     f6_hush:()=>{ V.hush=1; ly({desp:0,forge:0,company:0,star:0},.3); K.duck(.05,3); },
@@ -188,10 +188,13 @@
     if(k==='chest'){ const l=T('fin_chest').filter(x=>x&&x.t)[e.i]; say1(l,'f6c'); return; }
     if(k==='ignite'){ V.pose='burn'; V.lit=1; return; }
     if(k==='ck'){ K.ck({f6:'B'}); return; }
-    if(k==='teach'){ if(!said['t_'+e.st]){ said['t_'+e.st]=1; K.say(T('fin_teach_'+e.st),'f6'); } return; }
+    /* 가르치기: 조작 정보는 위의 안내 띠로만(이벨은 말리는 말만 한다 · 대본의 이벨 줄은 흘리지 않는다) */
+    if(k==='teach'){ if(!said['t_'+e.st]){ said['t_'+e.st]=1;
+        const TIP={tear:'세로로 찢는 자세 · 지금 타는 불길은 곧 통째로 잘린다 → 빨리 타는 기억(좋았던 날)을 태운다',snip:'실을 끊는 자세 · 타는 시간이 조금씩 깎인다 → 오래 타는 기억(삼켜 온 날)을 태운다'};
+        if(TIP[e.st]&&K.tip) K.tip((said.tAny?'':'버티기 = 불이 오래 탄다 · 끊기 = 빨리 세게 탄다 — ')+TIP[e.st],6); said.tAny=1; } return; }
     if(k==='tell'){ K.sfx('jyTear',0); return; }
     if(k==='stance'){ K.sfx(e.st==='tear'?'jyTremble':'jySnip',e.st==='tear'?1:0); hudKey=''; return; }
-    if(k==='line'){ if(e.key==='fin_40'){ big(T('fin_40').filter(x=>x&&x.t).slice(-2,-1).map(x=>x.t)[0]||''); fortyT=now; K.tempo(96); K.flash(.5); K.shake(3,.5,1,0); }
+    if(k==='line'){ if(e.key==='fin_40'){ { const L4=T('fin_40').filter(x=>x&&x.t), b4=L4.find(x=>x.t==='내 평생이다!')||L4.find(x=>x.s==='울란'); big(b4?b4.t:''); } fortyT=now; K.tempo(96); K.flash(.5); K.shake(3,.5,1,0); }
       K.say(T(e.key),e.key==='fin_throw'?'f6t':'f6'); return; }
     if(k==='burn'){ const m=MEM(e.id); V.fl={id:e.id,kind:e.kind,vivid:e.vivid,t:now}; V.bc={id:e.id,kind:e.kind,t:now}; K.sfx(e.kind==='good'?'jyBurnGood':'jyBurnLong'); if(m&&m.who!=null) K.sfx('jyMem',m.who);
       if(m&&m.burn) K.say([{s:'',t:m.burn}],'heat_f6'); K.shake(e.kind==='good'?2:1,.25,1,0); hudKey=''; return; }

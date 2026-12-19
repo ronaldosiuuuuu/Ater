@@ -19,9 +19,9 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
   J.N=J.N||{};
   const SN=J.N.scab=J.N.scab||{
     W:400, floor:152, pip:3, pipE:2, tmax:240,
-    u:{x0:120, spd:70, w:8, strike:{t:.30,hit:[.10,.18],reach:30}, parry:{t:.25,perfect:.15,cd:.20}, block:{t:.14,push:10},
-       roll:{t:.42,inv:[.03,.38],d:76,cd:.18}, pull:{win:.40,t:.22}, elbow:{t:.30}, thrust:{t:.32,hit:.08,reach:44}, clamp:{t:.5,win:.45,zone:34},
-       upper:{t:.5,hit:.12,reach:52}, hit:{t:.34,inv:.5,back:14}, hold:.6, hilt:{t:.55}, look:{t:.8}, buf:8},
+    u:{x0:120, spd:J.N.u.spd, w:8, strike:{t:.30,hit:[.10,.18],reach:30}, parry:{t:.25,perfect:.15,cd:.20}, block:{t:.14,push:10},
+       roll:J.N.u.roll,   /* 울란의 구르기는 모든 전투가 같다(game/janyeol.js N.u) */ pull:{win:.40,t:.22}, elbow:{t:.30}, thrust:{t:.32,hit:.08,reach:44}, clamp:{t:.5,win:.45,zone:34},
+       upper:{t:.5,hit:.12,reach:52}, hit:{t:.34,inv:.5,back:14}, hold:.6, hilt:{t:.55}, look:{t:.8}, buf:J.N.inp.buf},
     g:{spd:40, gap:[.6,.9], gap2:.75, stag:.6, fall:.55, block:3, keep:18,
        spear:{near:56,tele:.50,flash:.35,act:.10,reach:56,rec:.45},
        sword:{near:34,tele:.40,flash:.28,act:.08,reach:34,rec:.40},
@@ -82,7 +82,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
       G.blocks++; ev(G,'block',{g:g.id,x:(u.x+g.x)/2}); u.st='block'; u.sT=SN.u.block.t; u.x=clamp(u.x-(g.x>u.x?1:-1)*SN.u.block.push,14,SN.W-14);
       if(g.id==='E'){ G.lookOk=1; g.st='back'; } return; }
     hurt(G,g); if(g.id==='E'){ G.lookOk=1; g.st='back'; } };
-  const rollInv=u=>{ const e=SN.u.roll.t-u.sT; return e>=SN.u.roll.inv[0]-1e-9&&e<=SN.u.roll.inv[1]+1e-9; };
+  const rollInv=u=>J.ulan.rollInv(u,SN.u.roll);
 
   /* 보초 한 걸음 */
   const gStep=(G,g,dt)=>{ const u=G.u,K=KD(g); g.face=g.x>u.x?-1:1; if(g.flash>0) g.flash-=dt;

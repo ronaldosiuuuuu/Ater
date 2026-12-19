@@ -156,8 +156,8 @@
   /* ── 도움말 ── 앞의 몇 번과, 잘리거나 맞은 바로 뒤에만 */
   let hintK='', help=0;
   const hintSet=k=>{ if(k===hintK) return; hintK=k; const g=K.gk;
-    K.hint(!k?'':k==='talk'?h`${g('talk')} 단장에게 말을 보낸다`:k==='top'?h`윗줄 베기 · ${g('down')} 누른 채 ${g('talk')}`
-      :k==='bot'?h`아랫줄 베기 · 붉은 끝 밖에서 ${g('talk')}`:k==='fly'?h`윗줄은 ${g('down')} · 아랫줄은 뒤로 물러선다`
+    K.hint(!k?'':k==='talk'?h`${g('talk')} 단장에게 말을 보낸다`:k==='top'?h`실이 윗줄을 벤다 · ${g('down')} 숙인 채 ${g('talk')} → 말이 아랫줄로 지나간다`
+      :k==='bot'?h`실이 아랫줄을 벤다 · 붉은 끝 밖으로 물러나 ${g('talk')} → 말이 윗줄로 간다`:k==='fly'?h`실이 온다 · 윗줄이면 ${g('down')} 숙이고 · 아랫줄이면 뒤로 물러난다`
       :k==='burn'?h`${g('atk')} 누르고 있기 — 실이 한 겹씩 탄다`:''); };
   const hintOf=()=>{ if(!G) return ''; if(G.ph==='burn') return 'burn'; if(G.ph!=='fight') return ''; if(G.said>=3&&help<=0) return ''; const s=G.sw;
     if(G.w) return s.pv?(s.lane===0?'top':'bot'):'fly'; if(!s.pv) return 'talk'; return s.lane===0?'top':'bot'; };

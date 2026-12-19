@@ -18,7 +18,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
 (J=>{ 'use strict';
   const F={
     A:{x0:150, to:96, push:4, cd:.34, rx0:276, rv:14, gap:40},
-    chest:{per:1.0, perC:.05, tail:1.2},
+    chest:{per:.6, perC:.04, tail:1.0},   /* 14줄 ≈ 23초(전문가: 33초는 길다) */
     unit:13, need:117, all:156,
     good:{dur:1.0, push:12}, held:{dur:4.0, push:3}, vivid:1.2, forty:1.25, fortyN:40,
     tear:{d:1.4, dE:1.1}, snip:{every:.35, good:.25, held:.08},

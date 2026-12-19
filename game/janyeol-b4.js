@@ -28,22 +28,22 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
     low:{t:.70,hit:[.30,.44],reach:40,lunge:2},           /* 낮게 베기(↓ + 공격) */
     breath:{n:2,re:1.4,gasp:.3},
     graceT:.1,                                            /* 열린 틈이 닫힌 뒤에도 받아 주는 시간 */
-    mira:{x0:280,ux:110,h0:18,cap:89,knot:130,keep:[64,86],spd:40,gap:[.4,.7],bundle:3,
+    mira:{x0:280,ux:110,h0:18,cap:89,knot:240,keep:[64,86],spd:40,gap:[.3,.55],bundle:3,
       lunge:{w:.45,glint:.15,s:.12,r:.62,reach:64,step:10},
       sweep:{w:.55,s:.16,r:.40,reach:72,chase:96},
       dbl:{w:.40,s:.12,g:.28,r:.68,reach:64,step:8},
-      feint:{p:.30,h:.30,s:.12,r:.58,reach:64},
+      feint:{p:.40,h:.30,s:.12,r:.58,reach:64},
       rap:{w:.18,s:.06,reach:62,off:.9,hold:[.25,.18]},
       reset:2.2,talkExt:1.0,range:80,sure:.3,
-      pats:[['lunge','sweep'],['lunge','sweep'],['lunge','sweep','dbl'],['lunge','sweep','dbl','feint']]},
-    dorn:{x0:300,ux:120,h0:30,cap:89,knot:64,spd:22,turn:[.75,.6,.5],talkTurn:1.0,inhale:.9,think:[1.8,2.8],
+      pats:[['lunge','sweep'],['lunge','sweep','dbl'],['lunge','sweep','dbl','feint'],['lunge','sweep','dbl','feint']]},
+    dorn:{x0:300,ux:120,h0:30,cap:89,knot:78,spd:22,turn:[.75,.6,.5],talkTurn:1.0,inhale:.9,think:[1.8,2.8],
       charge:{v:140,d:150,hit:16,over:22},stuck:1.4,rec:.5,skid:1.0,wall:[24,376],
       pin:{t:2.0,n:6,reel:1.1,behind:28,toss:30},first:{t:.25,d:40},
       slam:{w:.6,v:130,life:1.3,rec:.55,near:150},shield:{n:3,t:2,push:6},back:32,range:44},
-    fei:{ux:200,h0:62,cap:100,spots:[44,340,372],cry:1.6,hint:25,find:22,
+    fei:{ux:200,h0:62,cap:100,spots:[44,340,372],cry:1.6,hint:10,find:22,
       threads:[40,92,134,176,240,282,322,372],threadsE:[40,70,104,134,176,240,268,300,330,372],
       ty:120,sway:4,swayT:2.4,stand:40,lie:26,
-      turn:.6,sq:34,talkEvery:3,callAt:3,hand:{max:100,rate:14,rateE:18},drop:30,hug:40,hintE:40},
+      turn:.6,sq:34,talkEvery:6,callAt:3,hand:{max:100,rate:14,rateE:18},drop:30,hug:16,hintE:20},
     ember:{tele:.85,gap:.75}};
 
   /* ── 사건 · 줄 · 막대 ── */
@@ -54,7 +54,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
     const p=Math.max(0,G.heat-H.drain*Math.max(0,3-hold)), floor=s>0?S[s]-N.heat.hys:0;
     G.hb={p, cool:s>0?hold+Math.max(0,G.heat-floor)/Math.max(1e-6,H.drain):0, next:S[Math.min(s+1,S.length-1)], hold, floor}; };
   const BD=G=>J.BOSS[G.boss];
-  const inv=G=>{ const u=G.u,R=G.n.u.roll; return u.inv>0||(u.st==='roll'&&(R.t-u.sT)>=R.inv[0]&&(R.t-u.sT)<=R.inv[1]); };
+  const inv=G=>G.u.inv>0||J.ulan.rollInv(G.u,G.n.u.roll);
 
   /* 칸 하나를 잃는다(정해진 단절 말고는 끊기지 않는다) · 칸이 없으면 쓰러진다 */
   const graze=(G,dir)=>{ const u=G.u; if(G.done) return; G.pip--; ev(G,'pip',{n:G.pip}); G.hurt=(G.hurt|0)+1;
@@ -94,13 +94,13 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
       if(!u.hitOn&&e>=A.hit[0]&&e<=A.hit[1]&&b.strike){ const dx=(y.x-u.x)*u.face; if(dx>-6&&dx<=A.reach+(b.body||6)){ u.hitOn=1; G.hits++; b.strike(G,A); if(G.done) return; } }
       if(u.buf&&u.buf.k==='roll'&&e>A.hit[1]&&u.rollCd<=0){ G.cancels++; ev(G,'cancel'); u.low=0; startRoll(G,mx); }
       else if(u.sT<=0){ u.st='idle'; u.low=0; } }
-    if(u.st==='idle'||u.st==='walk'){ const bk=u.buf&&u.buf.k, used=u.buf&&u.buf.t<G.n.inp.buf, canTalk=(G.talkOk||G.tg>0)&&!y.said;
+    if(u.st==='idle'||u.st==='walk'){ const bk=u.buf&&u.buf.k, used=u.buf&&(u.buf.t<G.n.inp.buf||u.buf.held), canTalk=(G.talkOk||G.tg>0)&&!y.said;
       if(bk==='roll'&&u.rollCd<=0){ if(used) G.bufUsed++; startRoll(G,mx); }
       else if((bk==='atk'||bk==='low')&&!(u.off>0)){ if(used) G.bufUsed++; u.low=bk==='low'?1:0; u.buf=null; u.st='atk'; u.sT=atkA(G).t; u.hitOn=0; u.face=y.x>=u.x?1:-1; G.swings++; G.swNew=1;
         ev(G,'swing',{arm:u.arm,low:u.low,0:'swing',1:u.arm}); if(u.low) ev(G,'low'); }
       else if(bk==='talk'&&canTalk){ const k=J.roundKey(G); u.buf=null; G.cho=k; G.talkOk=0; G.tg=0; u.st='idle'; ev(G,'cho',{key:k,0:'cho',1:k}); return 'cho'; }
       else { const sp=U.spd*(u.droop?.75:1)*(u.leg===0?N.leg.spd:1)*(b.walkK?b.walkK(G):1); u.x+=mx*sp*dt; u.st=mx?'walk':'idle'; if(!b.faceLock||!b.faceLock(G)) u.face=y.x>=u.x?1:-1; } }
-    if(u.buf&&--u.buf.t<=0) u.buf=null; };
+    if(u.buf){ if(J.ulan.keepBuf(u,G.n)) u.buf.held=1; else if(--u.buf.t<=0) u.buf=null; } };
 
   /* ── 한 걸음(B.step) ── */
   const stepB=(G,dt,m)=>{ G.ev=[]; if(G.done||G.cho) return G;
@@ -111,7 +111,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
     if(!u.breath&&u.br<K.breath.n){ u.brT+=dt; if(u.brT>=K.breath.re){ u.brT=0; u.br++; ev(G,'breath',{n:u.br}); } } else u.brT=0;
     G.aH=I.atk?(G.aH||0)+dt:0; G.stT[Math.min(G.stage,3)]+=dt; if(G.knotF>0) G.knotF-=dt;
     let pT=I.talkP;
-    if(G.think&&pT){ G.heat=Math.min(G.cap,G.heat+G.think.d*Nn.desp.keep); u.droop=0; const L=J.txt(J.lk(G,'think_resist')),i=G.resists%Math.max(1,L.length); ev(G,'resist',{i}); G.resists++; G.think=null; pT=0; }
+    if(G.think&&pT){ G.heat=J.heatUp(G,G.think.d*Nn.desp.keep); u.droop=0; const L=J.txt(J.lk(G,'think_resist')),i=G.resists%Math.max(1,L.length); ev(G,'resist',{i}); G.resists++; G.think=null; pT=0; }
     if(I.rollP) u.buf={k:'roll',t:Nn.inp.buf}; else if(I.atkP) u.buf={k:I.d&&b.low?'low':'atk',t:Nn.inp.buf}; else if(pT) u.buf={k:'talk',t:Nn.inp.buf};
     const held=b.gate&&b.gate(G,dt,I,mx);
     if(!held){ if(ulan(G,dt,I,mx)==='cho') return G; }
@@ -122,7 +122,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
     /* 절망: 말한 뒤 hold초는 쉬고, 그 뒤 조금씩 식히고, 가끔 생각이 끼어든다 */
     if(G.think){ G.think.t-=dt; if(G.think.t<=0) G.think=null; }
     if(G.hold>0) G.hold=Math.max(0,G.hold-dt);
-    else { G.heat=Math.max(0,G.heat-Nn.heat.drain*dt); G.despT-=dt;
+    else { G.heat=Math.max(0,G.heat-(J.peakOf(G)?0:Nn.heat.drain)*dt); G.despT-=dt;
       if(G.despT<=0){ G.despT=rr(G,Nn.desp.gap); const d=Math.min(G.heat,Nn.desp.drop); G.heat-=d; u.droop=Nn.desp.droop; const L=J.txt(J.lk(G,'despair')),i=L.length?Math.floor(rnd(G)*L.length):0;
         ev(G,'desp',{i}); G.think={t:Nn.desp.resist,d}; ev(G,'thinkTalk',{t:Nn.desp.resist}); } }
     if(b.heatTick) b.heatTick(G,dt);
@@ -145,7 +145,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
     solid:G=>G.u.st!=='roll',
     knotVis:G=>!(G.o&&G.o.ember)||G.t<2||G.knotF>0||G.y.ank||G.y.st==='reset',
     talkOpen:G=>G.y.st==='reset'&&!G.y.said&&Math.abs(G.y.x-G.u.x)<=G.k.range,
-    onSay(G){ const y=G.y; if(y.st==='reset') y.sT+=G.k.talkExt; y.said=1; unlock(G,G.k.pats); if(G.round===1){ ev(G,'round',{n:1}); line(G,'round1',0); }
+    onSay(G){ const y=G.y; if(y.st==='reset') y.sT+=G.k.talkExt; y.said=1; unlock(G,G.k.pats); if(G.round===1){ ev(G,'round',{n:1}); }
       if(G.u.breath&&!G.sureDone&&J.stageOf(Math.min(G.cap,G.heat))>=2) G.surePend=1; },
     strike(G,A){ const y=G.y,u=G.u,x=y.x;
       const ankle=y.ank||y.ankG>0, planted=u.low&&M_ST[y.st];
@@ -165,7 +165,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
           if(G.surePend){ go('sure',k.sure); ev(G,'tele',{pat:'sure',t:k.sure}); return; }
           if(y.sT<=0){ if(y.left<=0){ go('reset',k.reset); y.said=0; ev(G,'reset',{on:1}); line(G,'reset',0); return; }
             const P=k.pats[Math.min(G.round,k.pats.length-1)]; let pat=G.newPat||P[Math.floor(rnd(G)*P.length)];
-            if(G.newPat){ const n=pat==='dbl'?2:pat==='feint'?3:0; G.newPat=null; if(n){ ev(G,'round',{n}); line(G,'round'+n,0); } }
+            if(G.newPat){ const n=pat==='dbl'?2:pat==='feint'?3:0; G.newPat=null; if(n){ ev(G,'round',{n}); } }
             G.pats[pat]=1; y.act=pat; y.left--; y.ph=0;
             if(pat==='feint'){ go('pull',k.feint.p); ev(G,'tele',{pat:'lunge',t:k.feint.p+k.feint.h,feint:1}); }
             else { const T=k[pat].w; go('wind',T); ev(G,'tele',{pat,t:T}); if(pat==='lunge'||pat==='dbl') y.glint=0; } } break; }
@@ -206,7 +206,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
       if(!G.pinFirst&&u.sT<=0){ const f=y.face; u.x=clamp(y.x+f*G.k.pin.toss,14,N.W-14); u.st='idle'; y.st='walk'; y.sT=1.0; ev(G,'free',{x:u.x,fail:1}); graze(G,f); }
       return true; },
     talkOpen:G=>{ const y=G.y,u=G.u,dx=(u.x-y.x)*y.face; return !!D_OPEN[y.st]&&!y.said&&dx<0&&-dx<=G.k.range; },
-    onSay(G){ const y=G.y; if(D_OPEN[y.st]) y.sT+=G.k.talkTurn; y.said=1; y.talked=1; if(G.round===1){ ev(G,'round',{n:1}); line(G,'round1',0); } if(G.round===2){ ev(G,'round',{n:2}); line(G,'round2',0); } },
+    onSay(G){ const y=G.y; if(D_OPEN[y.st]) y.sT+=G.k.talkTurn; y.said=1; y.talked=1; if(G.round===1){ ev(G,'round',{n:1}); } if(G.round===2){ ev(G,'round',{n:2}); } },
     strike(G,A){ const y=G.y,u=G.u,dx=(u.x-y.x)*y.face, behind=dx<0;
       if(behind&&D_OPEN[y.st]&&-dx<=G.k.back+6){ if(y.talked){ coldOr(G,y.x,0); return; } if(coldOr(G,y.x,1)) burn(G,N.burn.per[G.stage],y.x-y.face*6); return; }
       if(behind){ coldOr(G,y.x,0); return; }
@@ -251,7 +251,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
   const fei={id:'fei',name:'페이',x0:K.fei.spots[0],knotHP:100,cap:K.fei.cap,rounds:['fei1','fei2'],knot:{part:'back',dx:-2,dy:-18},
     sev:['leg'],storySev:['graze','graze','down'],pats:[[]],music:'jyFei',draw:'fei',body:30,gap:0,act:1,step:stepB,
     init(G){ init0(G,'fei',['arm','breath','ear']); const k=G.k,y=G.y,i=Math.floor(rnd(G)*k.spots.length); Object.assign(y,{x:k.spots[i],face:1,st:'crouch',sT:0,said:1}); G.u.x=k.ux; G.u.face=1;
-      G.ph='find'; G.cryT=.8; G.heard=0; G.hintT=k.hint; G.thr=k.threads.slice(); G.sq=0; G.hand=k.hand.max; G.handOn=0; G.hug=0; G.hug0=0; G.turnH=0; G.turns=0; G.talkT=0; G.knot=0; G.knotOn=0; G.grabT=0; },
+      G.ph='find'; G.cryT=.8; G.heard=0; G.hintT=G.o&&G.o.retry?2:k.hint; G.thr=k.threads.slice(); G.sq=0; G.hand=k.hand.max; G.handOn=0; G.hug=0; G.hug0=0; G.turnH=0; G.turns=0; G.talkT=0; G.knot=0; G.knotOn=0; G.grabT=0; },
     solid:()=>false,
     walkK:G=>G.ph==='find'?.8:1,
     faceLock:G=>G.ph!=='find',

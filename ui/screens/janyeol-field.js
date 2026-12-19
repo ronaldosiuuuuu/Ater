@@ -85,7 +85,7 @@
         pad('walk',[...DIR,{k:'act',t:'살피기'}]); }
       const n=F.pts(g).find(q=>Math.abs(q.x-g.u.x)<=C0.R); fx.near=n?n.id:''; kit.ibel(g.ib.x);
       kit.cam.to(g.u.x+(g.ph==='sword'||g.ph==='touch'?50:g.u.face*24)); },
-    ev(e){ if(e.k==='palm'){ fx.palm=kit.now; kit.sfx('jyTouch',.4); }
+    ev(e){ if(e.k==='palm'){ fx.palm=kit.now; kit.sfx('jyTouch',.4); if(kit.tip) kit.tip(kit.glyph('atk')+' 꾹 누르고 있으면 손바닥에 불이 붙는다',5,'palm'); }
       else if(e.k==='press'){ kit.sfx('jyCoal',.3); kit.vib(0,.15,60); }
       else if(e.k==='fizzle'){ fx.fiz=kit.now; kit.sfx('jyFizzle'); }
       else if(e.k==='span'){ fx.span=kit.now; kit.flash(.25); }
@@ -139,7 +139,8 @@
       else if(e.k==='catch'){ fx.catchT=kit.now; fx.cx=e.x; fx.cy=e.y; for(let i=0;i<12;i++) kit.part(e.x+(R()-.5)*4,e.y,(R()-.5)*40,-10-R()*30,.6,R()<.5?'#ffd27a':'#ff8a3a',2); kit.vib(.1,.3,90); }
       else if(e.k==='emberLost'){ for(let i=0;i<6;i++) kit.part(e.x+(R()-.5)*6,FL-1,(R()-.5)*6,-6-R()*8,1.2,'#c7d2e0',2); kit.sfx('jyFizzle',.3); }
       else if(e.k==='gustPre') fx.pre=kit.now;
-      else if(e.k==='gust') fx.gust=kit.now; },
+      else if(e.k==='gust') fx.gust=kit.now;
+      else if(e.k==='gustTip'&&kit.tip) kit.tip('바람이 불 때는 멈춰 서면 덜 밀린다',4,'gust'); },
     draw(X,c){ const g=G, u=g.u, ux=lerp(PV.ux,u.x,c.al), ix=lerp(PV.ix,g.ib.x,c.al), sx=x=>c.sx(x);
       /* 하늘: 새벽 → 낮 → 해 질 녘 */
       const mid=(ux+ix)/2; bgDraw('snow_dawn',X,c,clamp(1-(mid-200)/600,0,1)); bgDraw('snow_dusk',X,c,clamp((mid-1500)/800,0,1));
@@ -176,6 +177,7 @@
     ev(e){ if(e.k==='listenStart'){ fx.lis=kit.now; kit.duck(.6,2.4); kit.sfx('jyHush',.3); }
       else if(e.k==='listen'){ fx.lph=e.ph; fx.lt=kit.now; fx.loud=e.loud; kit.pan(e.ph==='str'?.8:e.dir<0?-.2:.2); kit.layer('pray',e.loud?1:.25,.15); kit.tone(e.loud?1:.4); }
       else if(e.k==='listenEnd'){ fx.lph=''; kit.pan(0); kit.tone(1); }
+      else if(e.k==='listenTip'&&kit.tip) kit.tip('어느 쪽 소리가 더 큰지 들어 본다',5,'listen');
       else if(e.k==='branch'||e.k==='straight'){ fx.fade=kit.now; kit.sfx('jyStepStone'); }
       else if(e.k==='fadeIn'){ fx.fadeIn=kit.now; fx.inSide=e.dead?1:0; }
       else if(e.k==='pillar'){ fx.pil=kit.now; fx.pilX=e.x; kit.shake(1,.3,0,1); kit.sfx('jyBreak',.4); }
@@ -295,7 +297,7 @@
     draw(X,c){ const g=G, u=g.u, ux=lerp(PV.ux,u.x,c.al), sx=x=>c.sx(x);
       c.cut.ux=-200; /* 울란은 없다(빛 구멍을 치운다) */
       c.put('prop_ash',sx(C7.heap),FL,1,Math.min(2,Math.floor((g.p||0)/C7.pour*3)));
-      if(g.ph!=='end'&&g.ph!=='shoulder') c.put('prop_gs',sx(C7.sword),FL-2,1,0);
+      if(g.ph!=='end'&&g.ph!=='shoulder') c.put(kit.has('prop_gs_melt')?'prop_gs_melt':'prop_gs',sx(C7.sword),FL-2,1,0);
       let n='ibel_walk0',f=u.face,fi=null;
       if(u.kneel) n=g.ph==='pour'||g.ph==='coins'?'ibel_scoop':'ibel_kneel';
       else if(g.ph==='shoulder'){ n='ibel_carry'; fi=Math.min(3,Math.floor(g.ct/C7.shoulder*4)); }
@@ -344,7 +346,7 @@
     draw(X,c){ const g=G, u=g.u, ux=lerp(PV.ux,u.x,c.al), sx=x=>c.sx(x), TY=126;
       if(!fx.fl||c.now-fx.fl>C7F.flintT) c.put('prop_flint',sx(C7F.flint),TY,1);
       const laid=g.ph==='look'||(g.ph==='lay'&&g.ct>C7F.lay*.6);
-      if(laid) c.put('prop_gs',sx(C7F.coal),143,1,0);
+      if(laid) c.put(kit.has('prop_gs_melt')?'prop_gs_melt':'prop_gs',sx(C7F.coal),143,1,0);
       let n=u.mv?'ibel_walk_sword':'ibel_carry',fi=0; if(g.ph==='flint'){ n='ibel_flint'; fi=0; } else if(g.ph==='lay'){ n='ibel_lay'; fi=Math.min(2,Math.floor(g.ct/C7F.lay*3)); } else if(g.ph==='look') n='ibel_stare'; else if(u.mv) fi=null;
       if(!kit.has(n)) n='ibel_idle0'; c.put(n,sx(ux),FL,u.face,fi);
       if(fx.glow){ const k=Math.min(1,(c.now-fx.glow)/.8); X.fillStyle='rgba(255,'+Math.round(90+60*k)+',40,'+(.4+.6*k).toFixed(2)+')'; X.fillRect(Math.round(sx(C7F.coal+4)),147,2,1); glowA(X,c,'255,90,30',sx(C7F.coal+5),147,6+k*6,.3+.4*k); }
@@ -352,7 +354,16 @@
       /* 가만히 있으면 둘레가 천천히 좁혀 든다 · 누르면 풀린다 */
       if(g.ph==='look'&&fx.vig>0){ const a=fx.vig*.75; X.save(); X.setTransform(1,0,0,1,0,0); const r=Math.max(c.VW,c.VH)*(.9-fx.vig*.45); const gr=X.createRadialGradient(c.VW/2,c.VH*.6,r*.35,c.VW/2,c.VH*.6,r); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,'+a.toFixed(2)+')'); X.fillStyle=gr; X.fillRect(0,0,c.VW,c.VH); X.restore(); } } };
 
-  const SCN={c0_forge:s_c0,c1_snow:s_c1,c3_tunnel:s_c3t,c3_escape:s_c3e,c7_ash:s_c7a,c7_road:s_c7r,c7_forge:s_c7f};
+  /* ════ 4장 · 단원 사이의 쉼: 굴 안(뒤 줄의 멈춘 단원은 틀이 그린다) · 울란은 절며 걷고 이벨이 뒤를 따른다 ════ */
+  const s_c4r={
+    enter(){ AT={}; fx.vig=0; },
+    step(I){ const g=G; hint(g.t<5?'walk':'',g.t<5?h`${kit.gk('move')} 다음 사람 앞으로 걸어간다`:''); pad('walk',[...DIR]); kit.ibel(g.ib.x); kit.cam.to(g.u.x+36); },
+    ev(e){ if(e.k==='door') kit.sfx('jyStepStone'); },
+    draw(X,c){ const g=G,u=g.u,ib=g.ib,ux=lerp(PV.ux,u.x,c.al),ix=lerp(PV.ix,ib.x,c.al), arm=!(kit.S&&kit.S.body&&kit.S.body.includes('arm'));
+      let iw=ib.mv?'ibel_walk_sword':'ibel_carry'; if(!kit.has(iw)) iw='ibel_idle'; c.put(iw,c.sx(ix),FL,ib.face,ib.mv?null:0);
+      let un=u.mv?(kit.has('ulan_limp')?'ulan_limp':'ulan_idle'):(arm?'ulan_idle':'ulan_idle1'); if(!kit.has(un)) un='ulan_idle'; c.put(un,c.sx(ux),FL,u.face,u.mv?null:null); },
+    lights(hole,c){ const g=G; hole(c.sx(g.u.x),FL-18,44,.75); hole(c.sx(g.ib.x),FL-16,30,.5); } };
+  const SCN={c0_forge:s_c0,c1_snow:s_c1,c3_tunnel:s_c3t,c3_escape:s_c3e,c7_ash:s_c7a,c7_road:s_c7r,c7_forge:s_c7f,c4_rest1:s_c4r,c4_rest2:s_c4r,c4_rest3:s_c4r};
 
   UI.jy.scene('field',{
     pad:[],
@@ -410,7 +421,7 @@
     lights:(hole,c)=>{ hole(c.sx(112),FL-16,54,.7); }});
   /* 종장 · 불이 붙는다 */
   cutOn('c7_light',(X,c,t)=>{ AT={sword:[196,140,1],forge:[200,110,1],coal:[196,134,1]}; kit.ibel(212); const fl=bt('flare'), wp=bt('weep');
-    c.put('prop_gs',c.sx(196),143,1,fl>=0?Math.min(4,Math.floor(fl*3)):0);
+    c.put(kit.has('prop_gs_melt')?'prop_gs_melt':'prop_gs',c.sx(196),143,1,fl>=0?Math.min(4,Math.floor(fl*3)):0);
     if(fl>=0){ c.put('fx_campfire',c.sx(196),150,1); if(SP.part) SP.part.sparks(X,c,c.sx(196),128,c.rm?2:16); glowA(X,c,'255,140,50',c.sx(196),120,50+Math.sin(c.now*7)*4,.35); }
     c.put(wp>=0?'ibel_weep':'ibel_stare',c.sx(212),FL,-1); });
   /* 2장 · 3장 앞의 컷신 동안 갱도 그림을 구워 둔다 */

@@ -1,0 +1,33 @@
+/* 잔열 도트 표(UI.jySpr). 만든 곳: 생성기(낮은 해상도 리그 · 빛 방향 명암)를 돌려 뽑은 자료다. 손으로 고치지 말고 생성기에서 다시 뽑는다.
+   이펙트 일부는 pixelfx(MIT, Patch · Hugo Duprez)를 옮겼다(fx_* · flame_mem* · flame_true: 그 효과를 굽고 이 모드의 빛깔로 다시 칠한 장들).
+
+   ── 그림 하나 S[이름] ──
+     {w, h, ax, ay, fps, f:[장…], 덧붙인 자리…}
+     f[i]는 h줄 × w글자. '.'는 빈칸, 'k'는 테두리, 나머지 글자는 pal의 빛깔(#rrggbb 또는 #rrggbbaa = 반투명).
+     모든 그림은 오른쪽을 본다(왼쪽은 화면이 거울로 그린다). (ax, ay) = 발 가운데(바닥에 닿는 점). 소품 · 배경 덧그림도 바닥 가운데.
+     덧붙인 자리(장마다 [x, y] · 그림 왼쪽 위 기준): tip 날끝 · hilt 자루 · grip 쥔 곳 · hand 손 · wrist 손목 · head 머리 · flame 불 · heart 가슴 · knot 매듭 · tear 눈물 · icon 카드 그림 칸.
+     loop:1 = 되풀이하는 이펙트(아니면 한 번 돌고 마지막 장에 멈춘다).
+     자료 안에서는 그림의 모든 장을 한 줄(z)로 줄여 적었다(¤ + 거리 세 자리 + 길이 두 자리(36진수) = 앞의 글자들을 베낀다). 처음 f를 읽을 때 펼친다.
+   ── 얼굴 bust_* (48×48) ──
+     0 = 보통, 1 = 말함. 2부터는 감정(그림마다 fn 목록에 이름이 있다: grit · pain · cry · crytalk · shout · smile · grin · eyes · nod · alive · shut · warm · fear).
+   ── 이름 묶음 ──
+     울란: ulan_*(두 팔 · 한 팔 1 · 칼집 싸움 ulan_c_* = ulan_scab_* · 칼집 찬 ulan_s_* · 대검 ulan_w_* · 기어감 · 들어 올림 · 6장 불), ulan_old_*(액자의 늙은 울란), ulan_young_* · ulan_flee_child(회상)
+     이벨: ibel_*(망치 · 부싯돌 · 횃불 · 대검 끌기/메기 · 울음 · 재 담기), ibel_old_*(액자의 대장장이)
+     둘이 한 그림: pair_*(lean 기대어 걷기 · flee 손목 잡고 뛰기 = ulan_run_ibel · lap 무릎에 누움) · ulan_hide · ulan_lap/ibel_lap
+     단원: mira_* · dorn_* · fei_* · boss_*(_still 굳음 · 살아 있을 때 *_mem) · yor_* · shield_fall
+     보초 · 신도: guard_*(idle_spear · idle_sword · thrust · slash · stagger · fall · bonk · back · warm · torch_walk) · cult_* · hood_prone · priest_* · noin
+     소품: prop_*(scabbard · sword · sword_broken · gs 대검 0~4 불 단계 · ash · pouch · coin · flint · hammer · torch · torch_out · bow · spear · shield · lamp · pillar · anvil · rock · cart) · blade_heat(0~4) · blade_melt · blade_shard
+     설원 표지: lm_sign · lm_stream · lm_tree · lm_tree2 · lm_rock · 갱도 구멍 hole
+     균열 · 실: rift(손바닥) · rift_tall · rift_tall2(떨림 두 배) · rift_close → rift_scar · rift_tear(세로 찢기 타일) · rift_snip · thread_drop · thread_wave · thread_sweep(가로 타일) · knot · knot_chest(3·2·1겹)
+     기억: mem_card(0 좋았던 날 금 테 · 1 삼켜 온 날 쇠 테, icon 자리에 16×16) · mem_burn_edge(타 들어가는 줄: 카드를 줄 위로만 그리고 그 줄에 이것) · ember_slot(요르 · 미라 · 도른 · 페이 · 단장 · 이벨) · ember_soul · ov_*(1장 회상 겹침 120×60, 알파 0.55로 그린다 = mem_overlay_*)
+     이펙트(pixelfx): fx_campfire · fx_coals · fx_hit_spark · fx_flint · fx_parry · fx_blunt · fx_thrust · fx_uppercut · fx_dissolve · fx_soul · fx_burning · fx_hand_burn(= ulan_hand_burn) · fx_spirit · fx_charge · fx_firering · fx_pillar(= flame_mem) · fx_star · fx_implode · fx_shatter · fx_starfall · flame_mem_lo · flame_true
+   ── 배경 UI.jySpr.bg[id] ──
+     {w, draw(X,c), fore(X,c)} 그대로 kit.bg(id, UI.jySpr.bg[id])에 넘긴다. c는 화면의 그리기 자리(VW · VH · FL · camX · now · sx · put · rm).
+     층은 처음 그릴 때 한 번만 픽셀로 구워 캔버스에 둔다(재질 + 빛 → 팔레트 · 난수 없음). 층의 위쪽은 월드 y -60, 바닥은 월드 152.
+     forge(그때 · 죽어 가는 숯) · forge_night(등잔) · forge_cold(꺼진 화로 · 아침빛) · forge_now(액자 · 꺼진 적 없는 화로 · 벽의 대검) · star(액자 밤하늘 · 북극성)
+     snow_dawn · snow · snow_dusk · snow_night(넓이 3200 · 하늘 0 · 먼 능선 0.15 · 가까운 능선 0.4 · 길 1 · 앞 눈 더미 1.3 · 길 위 표지 · 먼 능선 위 새 기둥)
+     mine_gate(벼랑 · 아가리 · 새 기둥 · 횃불 둘 · 앞 바위 = 이벨이 숨는다) · tunnel(1200 · 받침기둥 · 레일 · 갈림길 셋 · 끝의 돌무더기) · tunnel_cart(쓰러진 광차)
+     굴(cave · cave_dark · cave_white · cave_ash)은 화면의 굴 그리기(cave_back · cave_floor)를 그대로 쓴다.
+   ── 배경 자리 UI.jySpr.bgMeta ── tunnel.forks = [{x:300,side:'up'},{x:640,side:'down'},{x:900,side:'up'}](월드 x · 옆굴 입구 가운데 · 입구 폭 mouth [-22,22] · 두 갈래 팻말은 x+signDx) · 곧장 = 오른쪽으로 이어지는 레일 · tunnel.rubble(무너진 돌무더기 시작) · tunnel_cart.cart(쓰러진 광차 x).
+   ── 손님 guest_idle · guest_talk · guest_walk · guest_turn(액자 컷의 대장간 손님) · 검집 전투 ulan_c_hilt(0장 손을 손잡이에 · 1장 뗀다 · 칼날 없음) · 빈 쇠고리 torch_wall_empty(torch_wall과 같은 판 · 같은 발 자리) ──
+   ── 입자 UI.jySpr.part ── snow(X,c,수,바람) · ash(X,c,수) · sparks(X,c,x,y,수): 난수 없이 시간과 번호로 흩뿌린다. */
