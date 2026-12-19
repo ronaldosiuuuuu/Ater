@@ -145,7 +145,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
   /* ── 한 걸음 ── */
   const step=(G,dt,I)=>{ G.t+=dt; const u=G.u;
     for(const b of u.buf) b.n--; u.buf=u.buf.filter(b=>b.n>0);
-    if(I.atkP) push(u,'atk'); if(I.rollP) push(u,'roll'); if(I.actP) push(u,'act'); if(I.talkP) push(u,'talk');
+    if(I.atkP) push(u,'atk'); if(I.rollP) push(u,'roll'); if(I.actP||I.grdP) push(u,'act'); if(I.talkP) push(u,'talk');
     if(G.endT>0){ G.endT-=dt; for(const g of G.g) if(g.sT>0) g.sT-=dt; if(G.endT<=0){ if(u.st==='down') G.down=1; else G.win=1; } return; }
     if(G.t>SN.tmax&&!G.win){ G.down=1; return; }
     u.pcd=Math.max(0,u.pcd-dt); u.rcd=Math.max(0,u.rcd-dt); u.inv=Math.max(0,u.inv-dt); if(G.clampT>0) G.clampT-=dt;

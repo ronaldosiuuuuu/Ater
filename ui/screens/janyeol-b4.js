@@ -35,7 +35,7 @@
   const chainSet=v=>{ const s=S(); if(s&&s.f) s.f.b4c=v?1:0; };
   kit.beat('b4_chain',()=>{ let rec=null; try{ rec=UI.jy.record(); }catch(e){}
     let first=-1, retry=1;
-    if(rec&&(!rec.o||!rec.o.boss||rec.o.boss==='yor')){ retry=rec.o&&rec.o.retry?1:0; const M=rec.w?JY.recDec2(rec.inputs):JY.recDecode(rec.inputs); for(const m of M){ if(rec.w?m>=2048:(m&32)){ first=rec.w?m-2048:m&31; break; } } }
+    if(rec&&(!rec.o||!rec.o.boss||rec.o.boss==='yor')){ retry=rec.o&&rec.o.retry?1:0; const M=rec.w?JY.recDec2(rec.inputs):JY.recDecode(rec.inputs); for(const m of M){ if(rec.w?((m&2048)&&m<4096):((m&32)&&m<64)){ first=rec.w?m-2048:m&31; break; } } }
     /* 굳은살: 요르 판에서 한 번도 말을 삼키지 않았다(열 0 칸을 고르지 않았다) */
     if(rec&&first>=0&&(!rec.o||!rec.o.boss||rec.o.boss==='yor')){ let sw=1; try{ const r=JY.replay(rec); sw=r&&r.G?(r.G.swallow|0):1; }catch(e){} if(!sw) kit.trophy('t_drink'); }
     chainSet(rec&&!retry); });
@@ -54,8 +54,8 @@
 
   /* ── 조작 버튼(터치) ── */
   const PAD={
-    mira:[{k:'l',t:'◀',a:'왼쪽'},{k:'d',t:'▼',a:'낮게(아래)'},{k:'r',t:'▶',a:'오른쪽'},{k:'talk',t:'말하기',cls:'talk',id:'jy-b-talk'},{k:'roll',t:'구르기'},{k:'atk',t:'공격',cls:'atk'}],
-    fei:[{k:'l',t:'◀',a:'왼쪽'},{k:'r',t:'▶',a:'오른쪽'},{k:'talk',t:'말하기',cls:'talk',id:'jy-b-talk'},{k:'roll',t:'구르기'},{k:'act',t:'안기',a:'끌어안기(누르고 있기)',cls:'atk'}]};
+    mira:[{k:'l',t:'◀',a:'왼쪽'},{k:'d',t:'▼',a:'낮게(아래)'},{k:'r',t:'▶',a:'오른쪽'},{k:'talk',t:'부르기',cls:'talk',id:'jy-b-talk'},{k:'roll',t:'구르기'},{k:'grd'},{k:'atk',t:'공격',cls:'atk'}],
+    fei:[{k:'l',t:'◀',a:'왼쪽'},{k:'r',t:'▶',a:'오른쪽'},{k:'talk',t:'부르기',cls:'talk',id:'jy-b-talk'},{k:'roll',t:'구르기'},{k:'act',t:'안기',a:'끌어안기(누르고 있기)',cls:'atk'}]};
 
   /* ── 울란의 자세(공통): 낮게 베기 · 손등 맞음 · 숨 몰아쉼 · 깔림 · 붙들림 ── */
   const fr=(n,k)=>Math.floor(clamp(k,0,.999)*kit.nfr(n));
@@ -114,7 +114,7 @@
       else if(k==='lunge'){ const tp=y.x+y.face*44; fxPut('fx_thrust',tp,c.FL-24,y.face,16,.9); kit.shake(e.n?1:.6,.08,y.face,0); if(e.n){ kit.sfx('jyLunge'); sparks(tp,c.FL-24,4,'#fff2b0',30,4); } }
       else if(k==='sweep'){ fxPut('fx_thrust',y.x+y.face*36,c.FL-6,y.face,18,.8); kit.shake(.8,.1,y.face,0); for(let i=0;i<10;i++) kit.part(y.x+y.face*(20+R()*50),c.FL-1,y.face*20,-R()*18,.5,'#7a6a70',2); }
       else if(k==='ankle'&&e.on){ cnt.ank=(cnt.ank|0)+1; if(cnt.ank===1||(cnt.ank===4&&!G.burns)||(G.stage>=1&&!cnt.ankS)){ if(G.stage>=1) cnt.ankS=1; one('mira_ankle',cnt.ank===1?0:cnt.ankS?2:1); } }
-      else if(k==='reset'){ if(e.on){ kit.layer('band',0,.4); cnt.rs=(cnt.rs|0)+1; if(cnt.rs===1&&kit.tip) kit.tip('미라가 창을 세워 짚을 때 가까이 가서 말할 수 있다',5,'mira_talk'); } else kit.layer('band',1,.6); }
+      else if(k==='reset'){ if(e.on){ kit.layer('band',0,.4); cnt.rs=(cnt.rs|0)+1; if(cnt.rs===1&&kit.tip) kit.tip('미라가 창을 세워 짚을 때 가까이 가서 부를 수 있다',5,'mira_talk'); } else kit.layer('band',1,.6); }
       else if(k==='rap'){ if(e.hit){ kit.sfx('jyRap'); kit.hitstop(6,.25,.6); kit.shake(1.5,.12,y.face,0); kit.vib(.2,.5,90); fxPut('fx_parry',u.x+u.face*10,c.FL-22,u.face,18,.9); sparks(u.x+u.face*8,c.FL-24,8,'#ffffff',50,6); }
         else { kit.sfx('swing'); } }
       else if(k==='hop'){ kit.sfx('jyStepStone'); }
@@ -127,7 +127,7 @@
       else if(k==='win'){ if(!G.raps) kit.trophy('t_wrist'); if(G.retry) chainSet(0); } },
     hint:G=>{ const u=G.u,y=G.y; if(G.done) return ''; if(u.off>0||kit.now-rapT<2.5&&G.raps) return 'wrist';
       if(G.stage<1) return y.st==='reset'&&!y.said?'near':'talk'; if(G.burns<3) return 'ankle'; return ''; },
-    hintH:(k,gk)=>k==='wrist'?h`손목에 힘 빼 · ${gk('atk')} 공격은 짧게 눌렀다 뗀다`:k==='near'?h`창을 세웠다 · 바닥의 불씨 안으로 붙어 ${gk('talk')} 말하기`:k==='talk'?h`검이 식어 있다 · 미라가 창을 세워 짚으면 다가가 ${gk('talk')} 말하기`
+    hintH:(k,gk)=>k==='wrist'?h`손목에 힘 빼 · ${gk('atk')} 공격은 짧게 눌렀다 뗀다`:k==='near'?h`창을 세웠다 · 바닥의 불씨 안으로 붙어 ${gk('talk')} 부르기`:k==='talk'?h`검이 식어 있다 · 미라가 창을 세워 짚으면 다가가 ${gk('talk')} 부르기`
       :k==='ankle'?h`찌른 뒤 디딘 왼 발목을 벤다 · 쉬는 미라에게는 ${gk('down')}+${gk('atk')} 낮게 베기`:'' });
 
   /* ════ 도른 ════ */
@@ -191,8 +191,8 @@
       else if(k==='say1') one(e.key,e.i);
       else if(k==='win'){ if((G.pins|0)<=1) kit.trophy('t_snore'); if(G.retry) chainSet(0); } },
     hint:G=>{ const u=G.u,y=G.y; if(G.done) return ''; if(u.st==='pin') return 'pin'; if(G.stage<1) return D_OPENH(y)&&!y.said?'near':'talk'; if(G.burns<3) return 'back'; return ''; },
-    hintH:(k,gk)=>k==='pin'?h`깔렸다 · ${gk('move')} 왼쪽 · 오른쪽을 번갈아 눌러 굴러 나온다`:k==='talk'?h`검이 식어 있다 · 등 뒤로 돌아가 ${gk('talk')} 말하기 · 방패를 치면 테두리의 실이 닿는다`
-      :k==='near'?h`등이 열렸다 · 바닥의 불씨 안에서 ${gk('talk')} 말하기`:k==='back'?h`앞은 방패가 다 막는다 · 돌진을 ${gk('roll')} 구르기로 지나 등 뒤에서 목덜미를 벤다`:'' });
+    hintH:(k,gk)=>k==='pin'?h`깔렸다 · ${gk('move')} 왼쪽 · 오른쪽을 번갈아 눌러 굴러 나온다`:k==='talk'?h`검이 식어 있다 · 등 뒤로 돌아가 ${gk('talk')} 부르기 · 방패를 치면 테두리의 실이 닿는다`
+      :k==='near'?h`등이 열렸다 · 바닥의 불씨 안에서 ${gk('talk')} 부르기`:k==='back'?h`앞은 방패가 다 막는다 · 돌진을 ${gk('roll')} 구르기로 지나 등 뒤에서 목덜미를 벤다`:'' });
   const D_OPENH=y=>y.st==='stuck'||y.st==='turn'||y.st==='reel'||y.st==='skid';
 
   /* ════ 페이 ════ 어둠 · 우는 소리 · 붙들림 */
@@ -257,5 +257,5 @@
     /* 터치에서는 행동 버튼의 이름이 「안기」다 */
     hintH:(k,gk0)=>{ const gk=a=>{ const g=String(gk0(a)); return UI.raw(a==='act'?g.replace(' data-a="act">행동<','>안기<'):g); }; return k==='find'?h`어둠 속에서 우는 소리를 따라간다 · 천장의 실은 ${gk('roll')} 구르기로 밑을 지난다`:k==='find2'?h`남은 귀는 오른쪽뿐이다 · 한쪽 끝으로 가서 소리를 오른쪽에 둔다`
       :k==='hug'?h`손잡이까지 달아올랐다 · ${gk('act')} 누르고 있기 — 끌어안아 등의 매듭을 태운다`:k==='keep'?h`놓지 않는다 · ${gk('act')} 누르고 있기`:k==='again'?h`손이 먼저 놓았다 · ${gk('talk')} 다시 말을 걸어 데운다`
-      :k==='talk'?h`${gk('talk')} 말하기 · 돌아서지 않는다`:k==='stay'?h`${gk('move')} 누르지 말고 버틴다 · 누르면 돌아선다`:''; } });
+      :k==='talk'?h`${gk('talk')} 부르기 · 돌아서지 않는다`:k==='stay'?h`${gk('move')} 누르지 말고 버틴다 · 누르면 돌아선다`:''; } });
 })();

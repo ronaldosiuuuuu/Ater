@@ -432,7 +432,7 @@
       C0('flare'), SF0('jyCoal'), SF0('jyIgnite'), {cut:'flash',a:.7,c:'ember'}, {cut:'shake',p:2,t:.4},
       {cut:'light',c:'ember',at:'sword',a:.8,in:.1,hold:2.6,out:3,rays:1},
       LK('sword',2),
-      Object.assign(N0('화르륵ㅡ'),{w:1}),
+      N0('화르륵ㅡ'),
       MU0('jyForge'), {cut:'music',k:'swell',t:5},
       LK('ibel',2),
       L('이벨','..쳐다보기만 해도 붙었다며. 진짜네.'),

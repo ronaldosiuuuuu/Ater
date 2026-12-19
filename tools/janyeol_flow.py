@@ -141,6 +141,31 @@ def main():
         miss = pg.evaluate("window.__jf.miss")
         for k2, v in miss.items():
             probs.append('sprite %s ×%d' % (k2, v))
+        # 크레디트 밝기: 종장 끝 컷(f_end)에서 자연스럽게 넘어간 크레디트의 첫 몇 초가 검은 화면이 아니다(종장 fade가 남던 버그)
+        if not only or '7.7' in only:
+            fe = pg.evaluate("JY.CH[7].sc.findIndex(x=>x.k==='cut'&&(x.id==='f_end'||x.key==='f_end'))")
+            if fe >= 0:
+                pg.evaluate("UI.jy.dev.auto(0)")
+                pg.evaluate("([c,s])=>UI.jy.dev.goto(c,s)", [7, fe])
+                t = 0.0
+                while t < 40:
+                    pg.wait_for_timeout(200)
+                    t += .2
+                    P = pg.evaluate("UI.jy.peek()")
+                    if P['mode'] == 'credits' or (P.get('at') and P['at'].get('k') == 'credits'):
+                        break
+                    if P['mode'] == 'cut':
+                        pg.keyboard.press('Enter')
+                if not (P['mode'] == 'credits' or (P.get('at') and P['at'].get('k') == 'credits')):
+                    probs.append('credits 종장 끝 컷에서 크레디트로 넘어가지 않았다(%s)' % P['mode'])
+                else:
+                    lum = []
+                    for _ in range(5):
+                        pg.wait_for_timeout(700)
+                        lum.append(pg.evaluate("""(()=>{ const c=document.getElementById('jy-cv'); const g=c.getContext('2d'); const d=g.getImageData(0,0,c.width,c.height).data; let s=0; for(let i=0;i<d.length;i+=16) s+=d[i]+d[i+1]+d[i+2]; return s/(d.length/16)/3; })()"""))
+                    if sum(lum) / len(lum) < 2:
+                        probs.append('credits 크레디트 첫 몇 초가 검은 화면이다(평균 밝기 %.2f)' % (sum(lum) / len(lum)))
+                    print('  크레디트 밝기 %s' % ' '.join('%.1f' % x for x in lum), flush=True)
         # 저장 왕복: 4장 도른 앞에서 닫고 다시 열면 이어하기가 4장이다
         pg.evaluate("UI.jy.dev.auto(0)")
         pg.evaluate("UI.jy.dev.goto(4,Math.max(0,JY.CH[4].sc.findIndex(x=>x.boss==='dorn')))")

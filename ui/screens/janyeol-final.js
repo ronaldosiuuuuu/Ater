@@ -74,8 +74,8 @@
   /* 열빛 덧칠: 그림의 실루엣(한 빛깔)을 한 번 구워 두고 테두리 · 덧빛으로 쓴다(몸을 덮지 않는다) */
   const SIL={};
   const sil=(n,fi,col,face)=>{ const s=K.spr(n); if(!s) return null; const i=clamp(fi==null?Math.floor(now*s.fps)%s.fr.length:fi|0,0,s.fr.length-1), k=n+'|'+i+'|'+col+'|'+(face<0?1:0); if(SIL[k]) return [SIL[k],s];
-    const c=document.createElement('canvas'); c.width=s.w; c.height=s.h; const g=c.getContext('2d'); g.drawImage(face<0?s.fr[i].m:s.fr[i].n,0,0); g.globalCompositeOperation='source-in'; g.fillStyle='rgb('+col+')'; g.fillRect(0,0,s.w,s.h); return [SIL[k]=c,s]; };
-  const silPut=(X,n,fi,col,x,y,face,a,dx,dy)=>{ const q=sil(n,fi,col,face); if(!q||a<=0) return; const [c,s]=q; X.globalAlpha=Math.min(1,a); X.drawImage(c,Math.round(face<0?x-(s.w-s.ax):x-s.ax)+(dx|0),Math.round(y-s.ay)+(dy|0)); X.globalAlpha=1; };
+    const f0=face<0?s.fr[i].m:s.fr[i].n, c=document.createElement('canvas'); c.width=f0.width; c.height=f0.height; const g=c.getContext('2d'); g.drawImage(f0,0,0); g.globalCompositeOperation='source-in'; g.fillStyle='rgb('+col+')'; g.fillRect(0,0,c.width,c.height); return [SIL[k]=c,s]; };
+  const silPut=(X,n,fi,col,x,y,face,a,dx,dy)=>{ const q=sil(n,fi,col,face); if(!q||a<=0) return; const [c,s]=q; X.globalAlpha=Math.min(1,a); const pk=s.px||1; X.drawImage(c,Math.round(face<0?x-(s.w-s.ax):x-s.ax)+(dx||0)/pk,Math.round(y-s.ay)+(dy||0)/pk,s.w,s.h); X.globalAlpha=1; };
   /* 뜨거운 몸: 등 쪽 주황 테 · 균열 쪽 보랏빛 테 · 몸 위로 옅은 열빛(lighter) · 가슴에서 피어오르는 불티 */
   const hotPut=(X,c,n,fi,x,y,face,k0)=>{ const zm=X.getTransform?X.getTransform().a:1, k=/^ulan_f_|^clash_/.test(n)?0:k0*clamp((1.7-zm)/.7,0,1); if(k>.02){ silPut(X,n,fi,'255,140,50',x,y,face,.6*k,-1,0); silPut(X,n,fi,'255,214,140',x,y,face,.35*k,0,-1); silPut(X,n,fi,'150,90,255',x,y,face,.45*k,1,0); }
     K.put(n,x,y,face,fi);
@@ -427,8 +427,8 @@
     if(ph==='A2') return h`${K.gk('atk')} 누르고 있으면 대검을 가슴에 댄다`;
     if(ph==='B'){ if(G.endB) return ''; if(G.lookW>0) return h`${K.gk('atk')} 민다 · 돌아보지 않는다`;
       if(G.drag) return h`끌려간다 — ${K.gk('atk')} 거듭 휘둘러 다시 민다`;
-      if(G.fl) return h`${K.gk('atk')} 휘둘러 민다 · ${K.gk('roll')} 버티기(찢기를 막는다)`;
-      return h`${kb(dir(-1))} ${kb(dir(1))} 기억 선택 · ${K.gk('atk')} 태운다 · ${K.gk('roll')} 버티기`; }
+      if(G.fl) return h`${K.gk('atk')} 휘둘러 민다 · ${K.gk('grd')} 버티기(찢기를 막는다)`;
+      return h`${kb(dir(-1))} ${kb(dir(1))} 기억 선택 · ${K.gk('atk')} 태운다 · ${K.gk('grd')} 버티기`; }
     if(ph==='D') return G.eF?h`고리가 가슴에 닿을 때 ${K.gk('atk')} · 불티를 받는다`:'';
     if(ph==='E') return G.si<3?h`${kb(dir(1))} 길게 · 한 걸음`:'';
     if(ph==='F') return h`${K.gk('talk')} 대답한다`;

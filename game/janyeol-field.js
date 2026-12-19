@@ -174,7 +174,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
     make(G,o){ G.pip0=o.ember?C3E.pipsE:C3E.pips; G.pip=G.pip0; G.ph='break'; G.t1=0; G.parry=0; G.lostHide=0; G.gasp=0; G.W=1200; G.u={x:96,face:1,mv:0}; G.short=o.retry?1:0; },
     lose(G,why){ G.pip--; ev(G,{k:'pip',n:G.pip,why}); ev(G,{k:'sfx',n:'jyThreadDrop'}); if(G.pip<=0){ G.down=1; ev(G,{k:'downEv'}); } },
     step(G,dt,I){ if(G.down) return; G.t1+=dt;
-      if(G.ph==='break'){ if(I.actP||I.atkP) G.parry=1; if(G.t1>=C3E.draw){ G.ph='wrist'; G.t1=0; ev(G,{k:'break',parry:G.parry}); if(!G.short) play(G,'c3_break'); } return; }
+      if(G.ph==='break'){ if(I.actP||I.atkP||I.grdP) G.parry=1; if(G.t1>=C3E.draw){ G.ph='wrist'; G.t1=0; ev(G,{k:'break',parry:G.parry}); if(!G.short) play(G,'c3_break'); } return; }
       if(G.ph==='wrist'){ if(I.actP||G.t1>=(G.short?.6:C3E.wrist)){ c3e.runStart(G); } return; }
       if(G.ph==='run') return c3e.run(G,dt,I);
       if(G.ph==='hide') return c3e.hide(G,dt,I);

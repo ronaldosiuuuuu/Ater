@@ -85,7 +85,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
     /* 몸: 맞으면 잠깐 멈칫 · 숙이기(누르고 있는 동안) · 숙이면 걷지 못한다 */
     if(p.inv>0) p.inv-=dt; if(G.cd>0) G.cd-=dt; if(p.sayT>0) p.sayT-=dt;
     if(p.st==='hit'){ p.sT-=dt; if(p.sT<=0) p.st='idle'; p.dk=0; p.du=Math.max(0,p.du-dt/WN.duckT); }
-    else { p.dk=I.d?1:0; p.du=clamp(p.du+(p.dk?1:-1)*dt/WN.duckT,0,1);
+    else { p.dk=I.d||I.grd?1:0; p.du=clamp(p.du+(p.dk?1:-1)*dt/WN.duckT,0,1);
       const mx=(I.r?1:0)-(I.l?1:0); if(mx&&!p.dk&&p.du<=0){ p.x=clamp(p.x+mx*WN.v*dt,WN.xmin,WN.xmax); p.st='walk'; } else if(p.st==='walk') p.st='idle';
       if(I.talkP&&!G.w&&G.cd<=0){ const i=G.said, k=em(G)?em(G).sp:1, ln=p.du>.5?1:0; G.w={i,x:p.x+WN.mouth,x0:p.x+WN.mouth,y:laneY(ln),v:WN.sp[i]*k}; G.sends++; G.idle=0; p.sayT=.5; ev(G,'send',{i,lane:ln,x:G.w.x}); } }
     /* 말: 몸의 자세를 따라 줄을 옮긴다 */

@@ -233,7 +233,7 @@
     if(G.said>=3&&help<=0) return ''; if(!s.pv) return G.w?'fly':'talk'; if(s.k==='snip'||s.k==='lash') return help>0?s.k:''; return s.lane===0?'top':'bot'; };
 
   /* ── 사건 → 소리 · 대사 · 효과 ── */
-  const PAD_F=[{k:'l'},{k:'r'},{k:'d',t:'숙이기',a:'숙이기'},{k:'talk',t:'말하기',cls:'talk'}], PAD_B=[{k:'atk',t:'태우기',cls:'atk'}], PAD_N=[];
+  const PAD_F=[{k:'l'},{k:'r'},{k:'d',t:'숙이기',a:'숙이기'},{k:'talk',t:'부르기',cls:'talk'}], PAD_B=[{k:'atk',t:'태우기',cls:'atk'}], PAD_N=[];
   let warnN=[0,0], cutI=0, owI=0, downing=0; const nx={f:null};
   const sayOne=(key,i)=>{ const L=T(key); if(!L.length) return; K.say([L[Math.min(i,L.length-1)]],key); };
   const burst=(x,y,n,cols,sp)=>{ for(let i=0;i<n;i++) K.part(x+(K.rand()-.5)*8,y+(K.rand()-.5)*8,(K.rand()-.5)*sp,-sp*.3-K.rand()*sp*.6,.6+K.rand()*.6,cols[i%cols.length],1); };

@@ -248,4 +248,4 @@ function png(w, h, rgba) {
 }
 const hex = s => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
 
-module.exports = { RAMPS, CH, PAL, V, Cv, shade, crop, png, hex, L };
+module.exports = { RAMPS, CH, PAL, V, Cv, shade, crop, png, hex, L, chOf };

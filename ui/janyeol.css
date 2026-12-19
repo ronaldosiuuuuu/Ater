@@ -184,26 +184,47 @@ body.rm .jy-chap.play i{animation:none;width:6em}
 .jy-card.band{place-items:end center;background:linear-gradient(#05030800 0,#05030800 45%,#050308e0 80%)}
 .jy-card.band .jy-tc{width:min(640px,100%);background:#0c0812d8;border-color:#2a1830;box-shadow:none}
 
-/* 터치 버튼: 손가락 기기 · 전투 중에만 */
+/* 터치 버튼: 손가락 기기 · 전투와 놀이 장면에서만(컷신 · 카드 · 선택지 동안은 숨긴다). 모든 장면에서 같은 자리:
+   왼쪽 엄지 ◀ ▶ (위아래가 필요한 장면만 ▲ ▼) · 오른쪽 엄지 2×2(부르기 구르기 / 받아내기 공격) + 행동은 구르기 위. 안 쓰는 버튼은 흐려지고(.off) 잃은 동작은 금이 가며 꺼진다(.lost) */
 .jy-pad{display:none;flex:0 0 auto;justify-content:space-between;align-items:flex-end;gap:10px;padding:10px max(12px,calc(var(--sr) + 8px)) calc(12px + var(--sbt)) max(12px,calc(var(--sl) + 8px));background:#07050b;transition:opacity var(--d-mid,.3s) ease}
 #jyv.touch.fight:not(.cs):not(.carding):not(.choing):not(.endc) .jy-pad{display:flex}
-#jyv .jy-pad button{width:auto;min-width:56px;min-height:56px;padding:6px 10px;background:#140c18;border:2px solid #3a3048;color:var(--ink-1);font-size:14px;touch-action:none}
+#jyv .jy-pad button{position:relative;width:auto;min-width:56px;min-height:56px;padding:4px 8px;background:#140c18;border:2px solid #3a3048;color:var(--ink-1);font-size:14px;line-height:1.1;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:opacity var(--d-fast,.15s)}
+#jyv .jy-pad button b{font-weight:normal;white-space:nowrap}
+#jyv .jy-pad button small{font-size:12px;color:var(--ember-hi);white-space:nowrap}
+#jyv .jy-pad button small:empty{display:none}
 .jy-pad button.dn{background:#2a1830!important;border-color:var(--ember)!important}
-.jy-pl,.jy-pr{display:flex;gap:8px;align-items:flex-end;min-width:0}
-#jyv .jy-pad .atk{min-width:72px;min-height:72px;border-color:#6a3a2a}
-.jy-pad .talk{opacity:.45}
-.jy-pad .talk.on{opacity:1;border-color:var(--ember);box-shadow:0 0 10px var(--ember)}
-#jyv.scn .jy-pad .talk{opacity:1}
-.jy-pad.idle{opacity:.35}
-body.rm .jy-pad{transition:none}
+.jy-pl{display:flex;gap:8px;align-items:flex-end;min-width:0}
+.jy-ud{display:flex;flex-direction:column;gap:8px}
+#jyv .jy-pad .jy-dl,#jyv .jy-pad .jy-dr{min-width:64px;min-height:60px;font-size:18px}
+.jy-pr{display:grid;grid-template-columns:auto auto;grid-template-areas:"talk roll" "grd atk";gap:8px;align-items:end;justify-items:end;position:relative}
+.jy-pr .jy-b-talk{grid-area:talk}.jy-pr .jy-b-roll{grid-area:roll}.jy-pr .jy-b-grd{grid-area:grd}.jy-pr .jy-b-atk{grid-area:atk}
+#jyv .jy-pr .jy-b-act{position:absolute;right:0;bottom:calc(100% + 8px);min-width:72px}
+#jyv .jy-pad .atk{min-width:76px;min-height:72px;border-color:#6a3a2a}
+#jyv .jy-pad .jy-b-grd{min-width:68px}
+#jyv .jy-pad button.off{opacity:.22}
+#jyv .jy-pr .jy-b-act.off{visibility:hidden}
+#jyv .jy-pad button.crack::after,#jyv .jy-pad button.lost::after{content:"";position:absolute;inset:3px;pointer-events:none;background:linear-gradient(118deg,transparent 46%,#d8c8a8 47%,#d8c8a8 50%,transparent 51%),linear-gradient(70deg,transparent 58%,#d8c8a880 59%,#d8c8a880 61%,transparent 62%)}
+#jyv .jy-pad button.lost{opacity:.3;filter:grayscale(1) brightness(.6)}
+.jy-pad .talk.on{border-color:var(--ember);box-shadow:0 0 10px var(--ember)}
+.jy-pad.idle{opacity:.4}
+.jy-pad.none{visibility:hidden}
+body.rm .jy-pad,body.rm .jy-pad button{transition:none}
 /* 가로: 버튼은 그림 아래 모서리에 얹는다(가운데는 비워 두 사람이 보이게) */
 #jyv:not(.port).touch .jy-pad{position:absolute;left:0;right:0;bottom:0;background:none;pointer-events:none}
-#jyv:not(.port).touch .jy-pad{padding-left:max(12px,calc(var(--sl) + 8px),calc(var(--cvl,0px) + 8px));padding-right:max(12px,calc(var(--sr) + 8px),calc(var(--cvr,0px) + 8px))}
+#jyv:not(.port).touch .jy-pad{padding-left:max(12px,calc(var(--sl) + 8px));padding-right:max(12px,calc(var(--sr) + 8px))}
 #jyv:not(.port).touch .jy-pad button{pointer-events:auto;background:#140c18a0}
-/* 가로 터치: 전투에서는 그림 위의 말하기 버튼(#jy-tp)이 대신하므로 아래 말하기만 숨긴다(장면의 귀 기울이기 · 쉿 · 말하기는 남긴다) */
-#jyv.fight:not(.scn):not(.port).touch .jy-pad .talk{display:none}
-#jyv:not(.port).touch .jy-tp{top:auto;bottom:calc(90px + var(--sbt))}
+#jyv:not(.port).touch .jy-pad button:disabled{pointer-events:none}
+/* 터치에서는 그림 위의 말하기 알림(#jy-tp) 대신 부르기 버튼이 빛난다 */
+#jyv.touch .jy-tp{display:none}
 @media (max-width:400px){ #jyv .jy-pad button{min-width:52px;padding:4px 6px;font-size:13px} #jyv .jy-pad .atk{min-width:64px;min-height:64px} .jy-pl,.jy-pr{gap:6px} }
+/* 키보드 · 패드의 조작 칩: 화면 아래 가운데 한 줄(터치에서는 버튼이 대신한다) */
+.jy-chips{position:absolute;left:50%;bottom:max(6px,calc(var(--u,2)*3px));transform:translateX(-50%);display:flex;gap:6px;z-index:4;pointer-events:none;font-size:max(12px,calc(var(--u,2)*5px));color:var(--ink-2);opacity:.8}
+.jy-chip{position:relative;display:flex;align-items:center;gap:4px;padding:2px 6px;background:#0a0710c0;border:1px solid #3a3048;white-space:nowrap}
+.jy-chip kbd{color:var(--ember-hi);font-family:inherit}
+.jy-chip.off{opacity:.3}
+.jy-chip.crack::after,.jy-chip.lost::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 46%,#d8c8a8 47%,#d8c8a8 52%,transparent 53%)}
+.jy-chip.lost{opacity:.35;filter:grayscale(1)}
+#jyv.cine .jy-chips,#jyv.cs .jy-chips,#jyv.choing .jy-chips,#jyv.carding .jy-chips{display:none}
 
 /* 세로 화면: 그림은 위(높이는 JS가 정수 배로 정한다), 아래 빈자리에 HUD · 얼굴과 자막 · 선택지 · 버튼 */
 #jyv.port .jy-stage{flex:0 0 auto;margin-top:var(--st)}
@@ -462,3 +483,48 @@ body.rm .jy-sub.heavy p{animation:none}
 #jyv.cu .jy-sub.heavy p{font-size:1.5em;background:rgba(5,3,8,.55);padding:.1em .5em}
 /* 고해상도 근접 그림 겹(#jy-hi): 게임 캔버스 바로 위 · 누르기는 통과 */
 #jy-hi{position:absolute;display:block;pointer-events:none}
+
+/* 리메이크 바탕: 위 줄 글 HUD를 걷는다. 잔열은 검의 빛 · 매듭은 보스 몸의 불씨 고리 · 몸은 조작 칩이 보여 준다. 위에는 일시정지만 남는다 */
+#jyv .jy-hud{background:none;justify-content:flex-end;pointer-events:none}
+#jyv .jy-hud>*{pointer-events:auto}
+#jy-heat,#jy-burn,#jy-bodyst,#jy-time{display:none!important}
+#jyv .jy-pip b{display:none}
+#jyv .jy-pip{top:max(10px,var(--st));left:max(10px,var(--sl));background:none;padding:0}
+/* 안내 한 줄: 위 가운데 · 짧게 */
+#jyv:not(.port) .jy-hint{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 200px);top:max(12px,calc(var(--st) + 6px))}
+/* 가로 휴대폰: 버튼은 화면 맨 아래 한 줄(바닥 띠 위)에만 둔다 · 울란 몸(바닥 위)을 가리지 않는다.
+   왼쪽 엄지 ◀ ▶ (▲ ▼) · 오른쪽 엄지 행동 · 부르기 · 구르기 · 받아내기 · 공격(맨 오른쪽 · 가장 크게) */
+#jyv:not(.port).touch .jy-pad{padding-top:0;padding-bottom:max(6px,calc(var(--sbt) + 4px));align-items:flex-end}
+#jyv:not(.port).touch .jy-pr{display:flex;flex-direction:row;align-items:flex-end;gap:6px}
+#jyv:not(.port).touch .jy-pr .jy-b-act{position:static;order:0;min-width:56px}
+#jyv:not(.port).touch .jy-pr .jy-b-act.off{display:none}
+#jyv:not(.port).touch .jy-pr .jy-b-talk{order:1}#jyv:not(.port).touch .jy-pr .jy-b-roll{order:2}#jyv:not(.port).touch .jy-pr .jy-b-grd{order:3}#jyv:not(.port).touch .jy-pr .jy-b-atk{order:4}
+#jyv:not(.port).touch .jy-pad button{min-height:52px;min-width:58px;background:#140c1890}
+#jyv:not(.port).touch .jy-pad .atk{min-width:70px;min-height:56px}
+#jyv:not(.port).touch .jy-pad .jy-dl,#jyv:not(.port).touch .jy-pad .jy-dr{min-width:62px;min-height:52px}
+#jyv:not(.port).touch .jy-ud{display:flex;flex-direction:row;gap:6px}
+#jyv:not(.port).touch .jy-pl{gap:6px}
+/* 장면 표시 줄(#jy-shud)이 떠 있으면 안내 한 줄은 그 밑으로 */
+#jyv:not(.port) .jy-shud:not([hidden])~.jy-hint{top:calc(max(12px,var(--st)) + 46px)}
+/* 휴대폰 근접 패널: 컷 버튼 줄이 2초 뒤 흐려지고 숨는다(누르면 다시) */
+#jyv.cbq .jy-cbar{opacity:0;pointer-events:none;transition:opacity var(--d-mid,.3s) ease}
+#jyv .jy-cbar{transition:opacity var(--d-mid,.3s) ease}
+body.rm #jyv .jy-cbar{transition:none}
+/* 자막 갈래(리메이크): 해설 = 가운데 회색 · 울란 속말 = 왼쪽 기울임 호박빛 · 대사 = 이름 + 흰 글 · 절망/단장의 입 = 보라에 글이 1칸씩 떨린다 */
+.jy-sub.in p{color:#f0c890;font-style:italic}
+.jy-sub.in .jy-st{align-items:flex-start;text-align:left}
+.jy-sub.say p{color:#fff6ea}
+.jy-sub.desp p,.jy-sub.mouth p{color:#c8a8ff;animation:jy-jit .25s steps(2) infinite}
+@keyframes jy-jit{0%{transform:translate(0,0)}50%{transform:translate(1px,-1px)}100%{transform:translate(-1px,0)}}
+body.rm .jy-sub.desp p,body.rm .jy-sub.mouth p{animation:none}
+/* 핵심 줄(체류가 있는 줄): 조금 더 또렷하게 */
+.jy-sub.key p{color:#fff4e4;letter-spacing:.03em}
+/* 가로 화면: 무대는 노치 · 둥근 모서리(안전 영역) 안에만 그린다 */
+#jyv:not(.port) .jy-stage{margin-left:var(--sl);margin-right:var(--sr)}
+/* 터치 버튼이 떠 있으면 키보드 조작 칩은 숨긴다(같은 자리에 둘이 겹치지 않게) */
+#jyv.touch .jy-chips{display:none!important}
+#jyv:not(.port) .jy-shud:not([hidden])~.jy-pip{top:calc(max(10px,var(--st)) + 44px)}
+/* 위 글은 한 줄만: 처음 한 번 뜨는 알림(#jy-tip)이 있으면 안내 줄은 잠깐 숨는다 */
+#jyv.tipon .jy-hint{visibility:hidden}
+/* 가로 터치: 전투 자막은 아래 버튼 줄의 왼쪽 묶음과 오른쪽 묶음 사이(울란 몸을 가리지 않는다) */
+#jyv:not(.port):not(.f6row).touch.fight:not(.cs) .jy-line,#jyv:not(.port):not(.f6row).touch.scn:not(.cs) .jy-line{left:calc(150px + var(--sl,0px));right:calc(300px + var(--sr,0px));bottom:calc(6px + var(--sbt,0px))}

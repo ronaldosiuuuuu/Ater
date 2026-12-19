@@ -21,14 +21,14 @@
   const glyphOf=()=>kit.glyph('act')+kit.glyph('move');
   const arrowK=away=>{ const mv=kit.glyph('move'), a=away<0?'←':'→'; return mv==='← →'?a:mv==='◀ ▶'?(away<0?'◀':'▶'):mv+' '+a; };
   const HINT={
-    parry:()=>h`창끝이 번쩍이면 ${kit.gk('act')} 흘리기`,
+    parry:()=>h`창끝이 번쩍이면 ${kit.gk('grd')} 흘리기`,
     pull:()=>{ const A=G&&G.g.find(g=>g.st==='caught'), away=A&&A.x>G.u.x?-1:1; return h`흘린 창을 ${UI.raw('<kbd class="jy-g">'+arrowK(away)+'</kbd>')} 반대로 당기기`; },
     shield:()=>h`칼이 첫 놈의 몸에 박혔다 · ${kit.gk('atk')} 어깨 너머로 찌르기`,
     stagger:()=>h`휘청인다 · ${kit.gk('atk')} 찌르기`,
     roll:()=>h`두 자루가 함께 온다 · ${kit.gk('roll')} 사이로 파고들기`,
-    jab2:()=>h`한 자루씩 찌른다 · ${kit.gk('act')} 흘리기`,
-    combo:()=>h`되벤다 · 한 번 더 ${kit.gk('act')} 흘리기`,
-    panic:()=>h`겁에 질려 휘두른다 · ${kit.gk('act')} 흘리기`,
+    jab2:()=>h`한 자루씩 찌른다 · ${kit.gk('grd')} 흘리기`,
+    combo:()=>h`되벤다 · 한 번 더 ${kit.gk('grd')} 흘리기`,
+    panic:()=>h`겁에 질려 휘두른다 · ${kit.gk('grd')} 흘리기`,
     clamp:()=>h`${kit.gk('act')} 두 자루를 끼고 돌기`,
     look:()=>h`${kit.gk('talk')} 뒤를 돌아보기`,
     upper:()=>h`${kit.gk('atk')} 턱을 올려치기`};

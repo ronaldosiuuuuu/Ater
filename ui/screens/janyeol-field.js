@@ -28,13 +28,13 @@
     X.fillStyle=on?'#ffd27a':'#cdbfa8'; X.fillRect(xx-2,yy,5,3); X.fillRect(xx-1,yy+3,3,1); X.fillRect(xx,yy+4,1,1); X.fillStyle='#fff6dc'; X.fillRect(xx-1,yy,2,1); };
   /* 회색 겹침 그림(태운 기억): 한 번 만들어 둔다 */
   const GREY={};
-  const greyOf=n=>{ if(GREY[n]!==undefined) return GREY[n]; const s=kit.spr(n); if(!s){ GREY[n]=null; return null; } const cv=document.createElement('canvas'); cv.width=s.w; cv.height=s.h; const g=cv.getContext('2d');
-    g.drawImage(s.fr[0].n,0,0); g.globalCompositeOperation='color'; g.fillStyle='#8a8580'; g.fillRect(0,0,s.w,s.h); g.globalCompositeOperation='destination-in'; g.drawImage(s.fr[0].n,0,0); return GREY[n]={cv,ax:s.ax,ay:s.ay}; };
+  const greyOf=n=>{ if(GREY[n]!==undefined) return GREY[n]; const s=kit.spr(n); if(!s){ GREY[n]=null; return null; } const cv=document.createElement('canvas'); cv.width=s.fr[0].n.width; cv.height=s.fr[0].n.height; const g=cv.getContext('2d');
+    g.drawImage(s.fr[0].n,0,0); g.globalCompositeOperation='color'; g.fillStyle='#8a8580'; g.fillRect(0,0,cv.width,cv.height); g.globalCompositeOperation='destination-in'; g.drawImage(s.fr[0].n,0,0); return GREY[n]={cv,ax:s.ax,ay:s.ay,w:s.w,h:s.h}; };
   /* 어둠 한 겹(굴 밖의 어두운 장면): 빛 구멍 목록 [화면x, 월드y, 반지름, 세기] */
   let dk=null;
-  const dark=(X,c,a,holes,col)=>{ const W=c.VW,H=c.VH; if(!dk||dk.width!==W||dk.height!==H){ dk=document.createElement('canvas'); dk.width=W; dk.height=H; } const g=dk.getContext('2d'), m=X.getTransform();
-    g.globalCompositeOperation='source-over'; g.clearRect(0,0,W,H); g.fillStyle='rgba('+(col||'4,2,9')+','+a.toFixed(2)+')'; g.fillRect(0,0,W,H); g.globalCompositeOperation='destination-out';
-    for(const q of holes){ const px=m.a*q[0]+m.e,py=m.d*q[1]+m.f; c.blot(g,'0,0,0',px,py,q[2]*m.a,q[3]); } X.save(); X.setTransform(1,0,0,1,0,0); X.drawImage(dk,0,0); X.restore(); };
+  const dark=(X,c,a,holes,col)=>{ const W=c.VW,H=c.VH,K2=X.__k||1; if(!dk||dk.width!==W*K2||dk.height!==H*K2){ dk=document.createElement('canvas'); dk.width=W*K2; dk.height=H*K2; } const g=dk.getContext('2d'), m=X.getTransform();
+    g.setTransform(K2,0,0,K2,0,0); g.globalCompositeOperation='source-over'; g.clearRect(0,0,W,H); g.fillStyle='rgba('+(col||'4,2,9')+','+a.toFixed(2)+')'; g.fillRect(0,0,W,H); g.globalCompositeOperation='destination-out';
+    for(const q of holes){ const px=m.a*q[0]+m.e,py=m.d*q[1]+m.f; c.blot(g,'0,0,0',px,py,q[2]*m.a,q[3]); } X.save(); X.setTransform(1,0,0,1,0,0); X.drawImage(dk,0,0,W,H); X.restore(); };
 
   /* ── 컷신 · 장면 공용: 박자(kit.beat) 시각 · 카메라 자리(kit.at) ── */
   const B0={}; let BK='';
@@ -221,7 +221,7 @@
   const s_c3e={
     enter(o){ AT={}; fx.bg='cave'; },
     step(I){ const g=G;
-      if(g.ph==='break'){ hint('br',h`${kit.gk('act')} 흘리기`); pad('br',[{k:'act',t:'흘리기'}]); }
+      if(g.ph==='break'){ hint('br',h`${kit.gk('grd')} 흘리기`); pad('br',[{k:'act',t:'흘리기'}]); }
       else if(g.ph==='wrist'){ hint('wr',h`${kit.gk('act')} 이벨의 손목`); pad('wr',[{k:'act',t:'손목'}]); }
       else if(g.ph==='run'){ hint('run',h`${kit.gk('move')} 왼쪽으로 뛴다 · 실이 내려오면 오른쪽으로 버틴다`); pad('run',[...DIR]); }
       else if(g.ph==='hide'){ hint('hide',h`${kit.gk('down')} 누르고 있기 · 숨는다 · ${kit.gk('talk')} 쉿`); pad('hide',[{k:'d'},{k:'talk',t:'쉿',cls:'talk'}]); }
@@ -323,7 +323,7 @@
       /* 떠올린 자리: 남은 기억은 옛 사진처럼 · 태운 기억은 잿빛 · 얻지 못한 기억은 빈 눈 */
       for(const s of g.sp){ const d=Math.abs(s.x-ux), x=sx(s.x); if(x<-80||x>c.VW+80) continue; const ov=OVK[s.id], a=clamp(1-(d-30)/90,0,1)*(.85);
         if(ov&&a>0&&s.st==='kept') c.put(ov,x,FL-6,1,0,a);
-        else if(ov&&a>0&&s.st==='burned'){ const gq=greyOf(ov); if(gq){ X.globalAlpha=a*.7; X.drawImage(gq.cv,Math.round(x-gq.ax),Math.round(FL-6-gq.ay)); X.globalAlpha=1; } if(!c.rm&&R()<.06) c.part(s.x+(R()-.5)*60,FL-30-R()*30,(R()-.5)*4,-8,1,'#8a8580',2); }
+        else if(ov&&a>0&&s.st==='burned'){ const gq=greyOf(ov); if(gq){ X.globalAlpha=a*.7; X.drawImage(gq.cv,Math.round(x-gq.ax),Math.round(FL-6-gq.ay),gq.w,gq.h); X.globalAlpha=1; } if(!c.rm&&R()<.06) c.part(s.x+(R()-.5)*60,FL-30-R()*30,(R()-.5)*4,-8,1,'#8a8580',2); }
         if(s.st!=='none'&&d<C7R.R&&!busy) mark(X,c,x,FL-56,s.st==='kept'); }
       let n=u.mv?'ibel_walk_sword':'ibel_gs_idle'; if(!kit.has(n)) n='ibel_walk_sword'; c.put(n,sx(ux),FL,u.face);
       /* 검의 열기: 칼끝 위 아지랑이 */

@@ -12,6 +12,10 @@ function all() {
   for (const m of opt) { let mod; try { mod = require('./' + m); } catch (e) { if (e.code === 'MODULE_NOT_FOUND' && e.message.includes("'./" + m + "'")) continue; throw e; } Object.assign(S, mod.build()); }
   try { Object.assign(S, require('./props').overlays(S)); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; }
   Object.assign(S, require('./injury').build(S)); // 잃은 귀 · 다리 덧그림(<열쇠>_ie · _il)
+  // 리메이크(px:2): 2배 밀도로 다시 그린 울란 · 균열 네 단계가 옛 그림을 덮는다(world2.js · rift2.js)
+  Object.assign(S, require('./world2').sprites2());
+  // 다시 그린 그림의 옛 잃은 몸 판(옛 크기 · 바탕 차분)은 새 그림을 그대로 쓴다(귀는 먼 쪽이라 보이지 않는다)
+  for (const k in S) { const m = /^(ulan_\w+?)_(ne|nl|nel)$/.exec(k); if (m && S[m[1]] && S[m[1]].px === 2 && S[k].px !== 2) S[k] = Object.assign({}, S[m[1]], { pose: 1 }); }
   return S;
 }
 // art.md names that are the same picture as another sprite (the build writes them as S[a]=S[b] at load)

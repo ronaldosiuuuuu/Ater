@@ -7,7 +7,7 @@
   xoverflow     글이 칸 밖으로 넘친다              outside     글 칸이 화면 밖으로 나갔다
   tinyfont      12px보다 작은 글                  card-scrolls 카드가 화면보다 길어 스크롤된다
   covers-action HUD · 버튼 · 선택지가 인물 띠를 가린다   page-scroll 문서 전체가 스크롤된다
-  nonint-scale  그림 한 점이 기기 픽셀의 정수 배가 아니다   fps-low     전투 중 장면 수가 --fps-min보다 낮다
+  nonint-scale  그림 버퍼 한 점이 기기 픽셀의 정수 배가 아니다(2배 이상일 때만)   fps-low     전투 중 장면 수가 --fps-min보다 낮다
   error         스크립트 오류                      missing     끝 카드까지 가지 못했다
 알려진 문제는 tools/janyeol_known.json(설정 이름 → 문제 열쇠 목록, fnmatch 꼴). 새 문제가 있을 때만 실패한다.
 
@@ -54,7 +54,7 @@ BOT = r"""
     if(P.mode==='cut'){ if((cd++)%3===0) K('keydown','Enter'); hold(''); return; }
     if(P.mode==='cho'){ hold(''); if(window.__pick){ const o=P.choice||[0]; const k=Math.max(0,o.indexOf(0)); K('keydown','Digit'+(k+1)); } return; }
     if(P.mode!=='fight'||!P.G||P.paused){ hold(''); return; } const g=P.G,d=g.yx>=g.ux?1:-1,ad=Math.abs(g.yx-g.ux),reach=(N.u.atk&&N.u.atk.reach)||44;
-    for(const a of g.arrows||[]){ const ax=Array.isArray(a)?a[0]:a.x,dd=Array.isArray(a)?a[1]:a.d,ps=Array.isArray(a)?a[2]:a.passed; if(ps) continue; const dist=(g.ux-ax)*dd; if(dist>8&&dist<34){ hold(d>0?'ArrowRight':'ArrowLeft'); K('keydown','KeyK'); return; } }
+    for(const a of g.arrows||[]){ const ax=Array.isArray(a)?a[0]:a.x,dd=Array.isArray(a)?a[1]:a.d,ps=Array.isArray(a)?a[2]:a.passed; if(ps) continue; const dist=(g.ux-ax)*dd; if(dist>8&&dist<34){ hold(d>0?'ArrowRight':'ArrowLeft'); K('keydown','Space'); return; } }
     if(g.talkOk){ hold(''); K('keydown','KeyE'); return; }
     if(g.thinkTalk){ K('keydown','KeyE'); }
     if(g.yst==='draw'&&ad<reach+30){ hold(''); return; }
@@ -66,8 +66,8 @@ MEASURE = r"""
 (()=>{ const W=innerWidth,H=innerHeight,out={W,H,dpr:devicePixelRatio,issues:[]}; const I=s=>out.issues.push(s);
   const v=document.getElementById('jy-view'); if(!v){ I('missing:jy-view'); return out; }
   const r=v.getBoundingClientRect(),u=parseFloat(v.style.getPropertyValue('--u'))||0;
-  out.view=[Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]; out.u=u; out.dev=+(u*devicePixelRatio).toFixed(3);
-  out.VW=u?Math.round(r.width/u):0; out.int=!!u&&Math.abs(out.dev-Math.round(out.dev))<0.02; if(u&&!out.int) I('nonint-scale '+out.dev);
+  out.view=[Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]; out.u=u; out.dev=+(u*devicePixelRatio/2).toFixed(3);   /* 그림 버퍼는 월드 칸의 2배(640×360 급): 버퍼 한 점 = 기기 픽셀 dev개 */
+  out.VW=u?Math.round(r.width/u):0; out.int=!!u&&Math.abs(out.dev-Math.round(out.dev))<0.02; if(u&&!out.int&&out.dev>=2) I('nonint-scale '+out.dev);   /* 2배 밑(가로 휴대폰)은 화면에 꼭 맞는 소수 배가 규칙이다 */
   const vis=el=>{ if(!el) return false; if(el.closest('[hidden]')) return false; const cs=getComputedStyle(el); if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0) return false; const b=el.getBoundingClientRect(); return b.width>0&&b.height>0; };
   const nm=el=>el.id||el.dataset.jy||el.dataset.jyb||el.dataset.jyd||(typeof el.className==='string'?el.className.split(' ')[0]:'')||el.tagName;
   for(const b of document.querySelectorAll('#jyv button,#jyv input')){ if(!vis(b)||b.closest('#jy-dev')) continue; const q=b.getBoundingClientRect();

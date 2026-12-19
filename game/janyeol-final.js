@@ -137,7 +137,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
       else if(G.looking){ G.looking=0; ev(G,{k:'look',on:0}); }
       if(G.lookW<=0){ G.lookW=0; if(G.looking){ G.looking=0; ev(G,{k:'look',on:0}); } ev(G,{k:'line',key:G.looked?'fin_back':'fin_noback'}); } }
     /* 버티기 */
-    const br=!!(I.roll||I.d)&&!G.looking&&!G.endB; if(br!==!!G.brace){ G.brace=br?1:0; G.braceT=0; if(br) ev(G,{k:'brace'}); } if(G.brace) G.braceT+=dt;
+    const br=!!(I.roll||I.d||I.grd)&&!G.looking&&!G.endB; if(br!==!!G.brace){ G.brace=br?1:0; G.braceT=0; if(br) ev(G,{k:'brace'}); } if(G.brace) G.braceT+=dt;
     /* 단계 */
     const ph=rph(G); if(ph!==G.rph){ G.rph=ph; ev(G,{k:'phase',i:ph}); if(F.cl.haul[ph]&&!G.forty){ G.cl=clamp(Math.min(G.cl+F.cl.haul[ph],F.cl.haul[ph]*.85),-1,1); G.haulT=F.cl.haulT; ev(G,{k:'haul',i:ph}); } else if(F.cl.haul[ph]){ clK(G,F.cl.haul[ph]*.5); ev(G,{k:'haul',i:ph}); } }   /* 단계가 오를 때 균열이 한 번 크게 끌어당긴다(마지막 단계는 끌려가는 데까지) */
     /* 고르기 · 태우기 · 휘두르기 */

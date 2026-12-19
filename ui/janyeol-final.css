@@ -49,3 +49,10 @@
 body.rm .f6stn span.nx{animation:none}
 body.rm .jy-view>.f6big.play{animation:f6-big-rm 2.4s linear forwards}
 @keyframes f6-big-rm{0%,85%{opacity:1}100%{opacity:0}}
+/* 리메이크: 이름 호명은 크게 내리치지 않는다(크게 가운데는 「내 평생이다!」뿐) · 얼굴 위 가운데 아래쪽에 작은 이름 자막 */
+.jy-view>.f6big.name,.jy-view>.f6big.and,.jy-view>.f6big.ibel{top:auto;bottom:16%;font-size:max(15px,calc(var(--u,2)*7px));letter-spacing:.08em;color:var(--ink-1);text-shadow:2px 2px 0 #000}
+.jy-view>.f6big.ibel{color:#fff4e0}
+.jy-view>.f6big.and{color:var(--ink-2)}
+#jyv.port .jy-view>.f6big.name,#jyv.port .jy-view>.f6big.and,#jyv.port .jy-view>.f6big.ibel{top:auto;bottom:12%;font-size:16px}
+/* 맞대결 근접 패널(cu_clash) 동안은 위 띠 · 안내 · 남은 칸 · 조작 칩을 걷는다(버튼은 남긴다: 버티기를 누르고 있어야 한다) */
+#jyv.scn.cu .jy-shud,#jyv.scn.cu .jy-hint,#jyv.scn.cu .jy-pip,#jyv.scn.cu .jy-chips{opacity:0;pointer-events:none}

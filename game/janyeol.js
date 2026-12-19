@@ -39,7 +39,10 @@
 var JY=(typeof JY!=='undefined'&&JY)?JY:{};
 (J=>{ 'use strict';
   const N={hz:60, W:400, view:320, floor:152, tmax:900,
-    u:{x0:96, spd:80, w:9, roll:{t:.42,inv:[.03,.38],d:76,cd:.18}, atk:{t:.46,hit:[.16,.3],reach:44,lunge:5}, atk1:{t:.62,hit:[.24,.4],reach:38,lunge:4}, stun:.7, inv:1.7},
+    u:{x0:96, spd:80, w:9, roll:{t:.42,inv:[.03,.38],d:76,cd:.18}, atk:{t:.46,hit:[.16,.3],reach:44,lunge:5}, atk1:{t:.62,hit:[.24,.4],reach:38,lunge:4}, stun:.7, inv:1.7,
+      /* 받아내기(K): 누른 뒤 win초 = 받아내기(완벽) · 계속 누르고 있으면 버티기(걷기 slow배 · 공격 못 함) · 헛 누름(받아낸 것 없이 손을 떼면) 다음 누름까지 cd초.
+         잔열: 완벽 +perf · 버티기 brace(음수면 깎인다) · 왼팔을 잃으면 창이 armK배로 좁아진다 */
+      grd:{win:.16, buf:.2, cd:.3, slow:.45, perf:8, brace:-2, armK:.7}},
     inp:{buf:8, talkGrace:9, late:.2},   /* late: 맞아 비틀거리는(hit) 마지막 0.2초에 누른 것은 버리지 않고 풀리는 첫 걸음에 쓴다 */
     yor:{x0:300, far:[110,150], near:64, spd:46, idle:[.55,.95], draw:.85, draw1:.85, burnK:2, late:1, desp:{gap:[6,9],dropK:1.4}, shoot:.28, volley:[2,3,3], reload:2.3, talkExt:1.0, gap:18,
          back:{d:58,t:.36,cd:2.2,open:.1}, vault:{d:96,t:.62,cd:3,shot:.85,p:.6,min:50}, flinch:.2,
@@ -204,22 +207,23 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
   const roundKey=G=>{ const b=B(G); let k=b.id+(G.round+1); if(!(J.CHO&&Array.isArray(J.CHO[k])&&J.CHO[k].length)) k=b.rounds[Math.min(G.round,b.rounds.length-1)];
     if(G.usedK&&G.usedK[k]) return 'call_'+b.id; return k; };
 
-  /* 입력 → 6비트(0 l · 1 r · 2 공격 · 3 구르기 · 4 말하기) */
+  /* 입력 → 6비트(0 l · 1 r · 2 공격 · 3 구르기 · 4 말하기) · 받아내기는 6 누름(64) · 7 누르고 있음(128) · 32는 기록의 선택 표시 */
   const mask=inp=>{ inp=inp||{}; const hasP=('atkP' in inp)||('rollP' in inp)||('talkP' in inp);
     let mx; if(inp.mx!=null&&inp.mx!==0) mx=Math.sign(+inp.mx)||0; else mx=(inp.r?1:0)-(inp.l?1:0);
-    return (mx<0?1:0)|(mx>0?2:0)|((hasP?inp.atkP:inp.atk)?4:0)|((hasP?inp.rollP:inp.roll)?8:0)|((hasP?inp.talkP:inp.talk)?16:0); };
+    return (mx<0?1:0)|(mx>0?2:0)|((hasP?inp.atkP:inp.atk)?4:0)|((hasP?inp.rollP:inp.roll)?8:0)|((hasP?inp.talkP:inp.talk)?16:0)|(inp.grdP?64:0)|(inp.grd?128:0); };
 
   const startRoll=(G,mx)=>{ const u=G.u,U=G.n.u; u.st='roll'; u.sT=U.roll.t; u.rd=mx?mx:-(G.y.x>=u.x?1:-1); u.buf=null; ev(G,'roll'); };
 
   const step=(G,dt,inp)=>{ G.ev=[]; if(G.done||G.cho) return G; dt=dt||1/N.hz;
     /* 보스가 걸음을 통째로 맡으면(B.step · 4장 미라 · 도른 · 페이): 입력은 11비트(mask2 + 1024 행동 누르고 있음)로 적는다 */
-    if(B(G).step){ const m=typeof inp==='number'?inp&2047:(mask2(inp)|(inp&&inp.act?1024:0)); if(G.rec) G.rec.push(m); B(G).step(G,dt,m); return G; }
-    const m=typeof inp==='number'?inp&31:mask(inp); if(G.rec) G.rec.push(m);
+    if(B(G).step){ const m=typeof inp==='number'?inp&(2047|GB):(mask2(inp)|(inp&&inp.act?1024:0)); if(G.rec) G.rec.push(m); B(G).step(G,dt,m); return G; }
+    const m=typeof inp==='number'?inp&(31|64|128):mask(inp); if(G.rec) G.rec.push(m);
     const mx=((m&2)?1:0)-((m&1)?1:0), pA=m&4, pR=m&8; let pT=m&16;
     G.t+=dt; if(G.pend.length){ for(const p of G.pend){ if(p[0]==='line') line(G,p[1],0); else ev(G,p[0]); } G.pend=[]; }
     const u=G.u,y=G.y,U=G.n.u,Nn=G.n;
     u.rollCd=Math.max(0,u.rollCd-dt); u.inv=Math.max(0,u.inv-dt); u.droop=Math.max(0,u.droop-dt); u.sT-=dt;
     G.stT[Math.min(G.stage,3)]+=dt;
+    ulan.guard(G,u,{grdP:m&64,grd:m&128},dt);
     /* 절망의 생각을 밀어낸다 */
     if(G.think&&pT){ G.heat=heatUp(G,G.think.d*Nn.desp.keep); u.droop=0; const L=txt(lk(G,'think_resist')); ev(G,'resist',[G.resists%Math.max(1,L.length)],{i:G.resists%Math.max(1,L.length)}); G.resists++; G.think=null; pT=0; }
     if(pR) u.buf={k:'roll',t:Nn.inp.buf}; else if(pA) u.buf={k:'atk',t:Nn.inp.buf}; else if(pT) u.buf={k:'talk',t:Nn.inp.buf};
@@ -244,7 +248,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
       if(b==='roll'&&u.rollCd<=0){ if(used) G.bufUsed++; startRoll(G,mx); }
       else if(b==='atk'){ if(used) G.bufUsed++; u.buf=null; u.st='atk'; u.sT=A.t; u.hitOn=0; u.face=y.x>=u.x?1:-1; G.swings++; ev(G,'swing',[u.arm],{arm:u.arm}); }
       else if(b==='talk'&&canTalk){ const k=roundKey(G); u.buf=null; G.cho=k; G.talkOk=0; G.tg=0; u.st='idle'; ev(G,'cho',[k],{key:k}); return G; }
-      else { u.x+=mx*U.spd*(u.droop?.75:1)*(u.leg===0?N.leg.spd:1)*dt; u.st=mx?'walk':'idle'; u.face=y.x>=u.x?1:-1; } }
+      else { u.x+=mx*U.spd*(u.droop?.75:1)*(u.leg===0?N.leg.spd:1)*ulan.walkK(u,Nn)*dt; u.st=mx?'walk':'idle'; u.face=y.x>=u.x?1:-1; } }
     if(u.buf){ if(J.ulan.keepBuf(u,Nn)) u.buf.held=1; else if(--u.buf.t<=0) u.buf=null; }
     u.x=clamp(u.x,14,N.W-14);
     B(G).ai(G,dt);
@@ -255,7 +259,8 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
       const hitNow=Math.abs(a.x-u.x)<N.arrow.hb&&!a.passed;
       if(hitNow){ const inv=!a.sure&&u.inv>0||!a.sure&&(u.st==='roll'&&(U.roll.t-u.sT)>=U.roll.inv[0]&&(U.roll.t-u.sT)<=U.roll.inv[1]);
         if(inv||u.st==='down'){ a.passed=1; G.dodges++; G.cracks.push({x:u.x,t:G.t}); ev(G,'crack',[u.x],{x:u.x}); ev(G,'dodge'); }
-        else { a.dead=1; sever(G); if(G.done) break; } }
+        else if(!a.sure&&ulan.guarding(u)&&G.stage>=1){ a.dead=1; ulan.took(G,u,{x:a.x,d:a.d,burn:1}); }   /* 달군 날은 실 화살을 태운다(식은 검으로 받으면 잘린다 · 소설 3장) */
+        else { if(ulan.guarding(u)) ev(G,'guardCut',[u.x],{x:u.x}); a.dead=1; sever(G); if(G.done) break; } }
       if(a.x<-20||a.x>N.W+20) a.dead=1; }
     G.arrows=G.arrows.filter(a=>!a.dead); if(G.cracks.length>14) G.cracks.splice(0,G.cracks.length-14);
     if(G.done) return G;
@@ -289,11 +294,12 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
 
   /* 리플레이: 값 하나 = 글자 하나(숫자가 아닌 64자) + 되풀이 수(1이면 생략) */
   const AL='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&*+-.:;=';
-  const recEncode=M=>{ let s='',i=0; while(i<M.length){ const v=M[i]&63; let n=1; while(i+n<M.length&&(M[i+n]&63)===v) n++; s+=AL[v]+(n>1?n:''); i+=n; } return s; };
-  const recDecode=str=>{ const M=[],re=/([^0-9])(\d*)/g; let r; while((r=re.exec(String(str||'')))){ const v=AL.indexOf(r[1]); if(v<0) continue; const n=r[2]?+r[2]:1; for(let j=0;j<n;j++) M.push(v); } return M; };
+  /* 받아내기 비트(64 · 128)가 있는 값은 ~ + 글자 둘(옛 기록에는 ~가 없어 그대로 읽힌다) */
+  const recEncode=M=>{ let s='',i=0; const one=v=>v<64?AL[v]:'~'+AL[(v>>6)&63]+AL[v&63]; while(i<M.length){ const v=M[i]&255; let n=1; while(i+n<M.length&&(M[i+n]&255)===v) n++; s+=one(v)+(n>1?n:''); i+=n; } return s; };
+  const recDecode=str=>{ const M=[],re=/(~[^0-9~][^0-9~]|[^0-9~])(\d*)/g; let r; while((r=re.exec(String(str||'')))){ const c=r[1]; let v; if(c[0]==='~'){ const a=AL.indexOf(c[1]),b=AL.indexOf(c[2]); if(a<0||b<0) continue; v=a*64+b; } else { v=AL.indexOf(c); if(v<0) continue; } const n=r[2]?+r[2]:1; for(let j=0;j<n;j++) M.push(v); } return M; };
   const record=G=>{ if(!G) return null; const r={v:1,seed:G.seed}, w=!!B(G).step; if(G.as) r.assist=G.as; if(Object.keys(G.o).length) r.o=G.o; if(w) r.w=1; r.inputs=w?recEnc2(G.rec||[]):recEncode(G.rec||[]); r.steps=(G.rec||[]).length; r.hash=hash(G); return r; };
   const replay=rec=>{ const o=Object.assign({},rec.o||{}); if(rec.assist) o.assist=rec.assist; const G=newFight(rec.seed>>>0,o), w=!!rec.w, M=w?recDec2(rec.inputs):recDecode(rec.inputs); let desync=0;
-    for(const m of M){ if(G.done) break; if(w?m>=CH0:(m&32)){ if(G.cho) say(G,w?m-CH0:m&31); else { desync=1; break; } continue; } if(G.cho){ desync=1; break; } step(G,1/N.hz,m); }
+    for(const m of M){ if(G.done) break; if(w?isCho(m):(m&32)&&m<64){ if(G.cho) say(G,w?m-CH0:m&31); else { desync=1; break; } continue; } if(G.cho){ desync=1; break; } step(G,1/N.hz,m); }
     const h=hash(G); return {G,hash:h,ok:rec.hash?h===rec.hash:null,desync,win:G.win,down:G.down,t:G.t,burn:G.burn,sev:G.u.sev}; };
 
   /* ── 장면 종류마다의 셈 표 JY.MODE ── (이야기 흐름 game/janyeol-story.js가 장면 종류 k로 고른다)
@@ -308,9 +314,10 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
     done:G=>G.win?'win':G.down?'down':null,
     result:G=>({heat:G.heat,lost:(G.lost||[]).slice(),t:G.t,win:G.win})});
   /* 10비트 입력: 0 l · 1 r · 2 u · 3 d · 4 공격 누름 · 5 구르기 누름 · 6 말하기 누름 · 7 행동 누름 · 8 공격 누르고 있음 · 9 구르기 누르고 있음 */
-  const CH0=2048;
-  const mask2=inp=>{ if(typeof inp==='number') return inp&1023; inp=inp||{}; return (inp.l?1:0)|(inp.r?2:0)|(inp.u?4:0)|(inp.d?8:0)|(inp.atkP?16:0)|(inp.rollP?32:0)|(inp.talkP?64:0)|(inp.actP?128:0)|(inp.atk?256:0)|(inp.roll?512:0); };
-  const unmask2=m=>({l:!!(m&1),r:!!(m&2),u:!!(m&4),d:!!(m&8),atkP:!!(m&16),rollP:!!(m&32),talkP:!!(m&64),actP:!!(m&128),atk:!!(m&256),roll:!!(m&512),mx:((m&2)?1:0)-((m&1)?1:0),my:((m&8)?1:0)-((m&4)?1:0)});
+  /* 받아내기: 12 누름(4096) · 13 누르고 있음(8192). 선택은 2048 + i(받아내기 비트와 함께 오지 않는다) */
+  const CH0=2048, GB=4096|8192, isCho=m=>(m&CH0)&&m<4096;
+  const mask2=inp=>{ if(typeof inp==='number') return inp&(1023|GB); inp=inp||{}; return (inp.l?1:0)|(inp.r?2:0)|(inp.u?4:0)|(inp.d?8:0)|(inp.atkP?16:0)|(inp.rollP?32:0)|(inp.talkP?64:0)|(inp.actP?128:0)|(inp.atk?256:0)|(inp.roll?512:0)|(inp.grdP?4096:0)|(inp.grd?8192:0); };
+  const unmask2=m=>({l:!!(m&1),r:!!(m&2),u:!!(m&4),d:!!(m&8),atkP:!!(m&16),rollP:!!(m&32),talkP:!!(m&64),actP:!!(m&128),atk:!!(m&256),roll:!!(m&512),grdP:!!(m&4096),grd:!!(m&8192),mx:((m&2)?1:0)-((m&1)?1:0),my:((m&8)?1:0)-((m&4)?1:0)});
   const modeOf=G=>MODE[G&&G.mode||'fight']||MODE.fight;
   const clone=o=>o==null?o:JSON.parse(JSON.stringify(o));
   const mnew=(k,seed,o,S)=>{ const M=MODE[k]; if(!M||typeof M.make!=='function') throw new Error('JY.MODE '+k+' 없음'); const G=M.make(seed>>>0,o||{},S||null);
@@ -321,12 +328,13 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
   const fnv=s=>{ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(16); };
   const mhash=G=>{ const M=modeOf(G); if(typeof M.hash==='function') return M.hash(G); return fnv(JSON.stringify(G,(k,v)=>k==='ev'||k==='rec'||k==='n'?undefined:typeof v==='number'?Math.round(v*1000)/1000:v)); };
   /* 기록 글자(v:2): 64보다 작으면 글자 하나 · 크면 ~ + 글자 둘(12비트) · 되풀이 수는 뒤에 숫자로 */
-  const recEnc2=M=>{ let s='',i=0; const one=v=>v<64?AL[v]:'~'+AL[(v>>6)&63]+AL[v&63]; while(i<M.length){ const v=M[i]&4095; let n=1; while(i+n<M.length&&(M[i+n]&4095)===v) n++; s+=one(v)+(n>1?n:''); i+=n; } return s; };
-  const recDec2=str=>{ const M=[],re=/(~[^0-9~][^0-9~]|[^0-9~])(\d*)/g; let r; while((r=re.exec(String(str||'')))){ const c=r[1]; let v; if(c[0]==='~'){ const a=AL.indexOf(c[1]),b=AL.indexOf(c[2]); if(a<0||b<0) continue; v=a*64+b; } else { v=AL.indexOf(c); if(v<0) continue; } const n=r[2]?+r[2]:1; for(let j=0;j<n;j++) M.push(v); } return M; };
+  /* 4096 이상(받아내기 비트)은 ^ + 글자 셋(18비트) */
+  const recEnc2=M=>{ let s='',i=0; const one=v=>v<64?AL[v]:v<4096?'~'+AL[(v>>6)&63]+AL[v&63]:'^'+AL[(v>>12)&63]+AL[(v>>6)&63]+AL[v&63]; while(i<M.length){ const v=M[i]&262143; let n=1; while(i+n<M.length&&(M[i+n]&262143)===v) n++; s+=one(v)+(n>1?n:''); i+=n; } return s; };
+  const recDec2=str=>{ const M=[],re=/(\^[^0-9~^][^0-9~^][^0-9~^]|~[^0-9~^][^0-9~^]|[^0-9~^])(\d*)/g; let r; while((r=re.exec(String(str||'')))){ const c=r[1]; let v; if(c[0]==='^'){ const a=AL.indexOf(c[1]),b=AL.indexOf(c[2]),d=AL.indexOf(c[3]); if(a<0||b<0||d<0) continue; v=(a<<12)+(b<<6)+d; } else if(c[0]==='~'){ const a=AL.indexOf(c[1]),b=AL.indexOf(c[2]); if(a<0||b<0) continue; v=a*64+b; } else { v=AL.indexOf(c); if(v<0) continue; } const n=r[2]?+r[2]:1; for(let j=0;j<n;j++) M.push(v); } return M; };
   const record1=record, replay1=replay;
   const record2=G=>{ if(!G) return null; if(!G.mode||G.mode==='fight') return record1(G); return {v:2,m:G.mode,seed:G.seed>>>0,o:clone(G.o||{}),s:G.s0||null,inputs:recEnc2(G.rec||[]),steps:(G.rec||[]).length,hash:mhash(G)}; };
   const replay2=rec=>{ if(!rec||!rec.m||rec.m==='fight') return replay1(rec); const G=mnew(rec.m,rec.seed>>>0,rec.o||{},rec.s||null),L=recDec2(rec.inputs); let desync=0;
-    for(const m of L){ if(mdone(G)) break; if(m>=CH0){ if(G.cho&&msay(G,m-CH0)) continue; desync=1; break; } if(G.cho){ desync=1; break; } mstep(G,1/N.hz,m); }
+    for(const m of L){ if(mdone(G)) break; if(isCho(m)){ if(G.cho&&msay(G,m-CH0)) continue; desync=1; break; } if(G.cho){ desync=1; break; } mstep(G,1/N.hz,m); }
     const h=mhash(G),d=mdone(G); return {G,hash:h,ok:rec.hash?h===rec.hash:null,desync,done:d,win:d&&d!=='down'?1:0,down:d==='down'?1:0,t:G.t||0}; };
   /* 봇으로 한 판(점검 · 장면 넘기기용): M.bot이 없으면 null */
   const botRun=(k,seed,bseed,o,S,max)=>{ const M=MODE[k]; if(!M||typeof M.bot!=='function') return null; const G=mnew(k,seed,o,S),b=M.bot(bseed>>>0,o||{}); let n=0; max=max||N.hz*600;
@@ -336,7 +344,23 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
      rollInv(u, R) 구르기의 무적 구간인가 · keepBuf(u, n) 비틀거리는 마지막 순간(n.inp.late)에 누른 것을 버리지 않는가 */
   const ulan={get N(){ return N.u; }, get inp(){ return N.inp; },
     rollInv:(u,R)=>{ if(u.st!=='roll') return false; const e=R.t-u.sT; return e>=R.inv[0]-1e-9&&e<=R.inv[1]+1e-9; },
-    keepBuf:(u,n)=>u.st==='hit'&&u.sT<=((n&&n.inp&&n.inp.late)||N.inp.late)};
+    keepBuf:(u,n)=>u.st==='hit'&&u.sT<=((n&&n.inp&&n.inp.late)||N.inp.late),
+    /* 받아내기 · 버티기(모든 장면이 같은 뜻 · K): 한 걸음마다 부른다. u.gT 누른 뒤 지난 초(null = 손을 뗌) · u.gH 버티는 중 · u.gCd 헛 누름 뒤 기다림 · u.gv 화면용('perf' · 'brace' · '') */
+    guard:(G,u,I,dt)=>{ const g=(G.n&&G.n.u&&G.n.u.grd)||N.u.grd, win=(u.arm===0?g.armK:1)*g.win; u.gCd=Math.max(0,(u.gCd||0)-dt);
+      const free=u.st==='idle'||u.st==='walk';
+      u.gB=I.grdP?(g.buf||0):Math.max(0,(u.gB||0)-dt);   /* 공격 · 구르기 끝 무렵에 누른 것은 잠깐 기억했다가 풀리는 걸음에 받아낸다 */
+      if(u.gT==null){ if(free&&!(u.gCd>0)){ if(I.grdP||u.gB>0){ u.gB=0; u.gT=0; u.gOk=0; ev(G,'guard',[u.x],{x:u.x}); }
+          else if(I.grd){ u.gT=g.win+1e-3; u.gOk=1; } } }   /* 누른 채로 풀려나면 받아내기 없이 바로 버티기 */
+      else { u.gT+=dt; /* 톡 누르면 받아내기 창(win)은 끝까지 열려 있고, 누르고 있으면 버티기로 이어진다 */
+        if(!free||(!I.grd&&u.gT>win)){ if(!u.gOk) u.gCd=g.cd; u.gT=null; } }   /* 아무것도 받지 못한 누름 뒤에는 잠깐(cd) 다시 못 누른다 */
+      u.gH=u.gT!=null&&I.grd&&u.gT>g.win?1:0; u.gv=u.gT==null?'':u.gT<=win?'perf':'brace'; },
+    guarding:u=>!!u.gv,
+    walkK:(u,n)=>u.gv==='brace'?((n&&n.u&&n.u.grd)||N.u.grd).slow:1,
+    /* 받아냈다: 완벽(누른 직후)이면 잔열 +perf, 버티기면 brace(음수 = 조금 깎인다). o = {x, d 오는 쪽, burn 실을 태웠나} */
+    took:(G,u,o)=>{ const g=(G.n&&G.n.u&&G.n.u.grd)||N.u.grd, perf=u.gv==='perf', dh=perf?g.perf:g.brace;
+      if(dh>0) G.heat=heatUp(G,dh); else G.heat=Math.max(0,G.heat+dh); u.gOk=1; G.deflects=(G.deflects|0)+1; if(perf) G.perfs=(G.perfs|0)+1;
+      if(perf){ G.hold=Math.max(G.hold||0,.8); u.gT=(G.n&&G.n.u&&G.n.u.grd||N.u.grd).win+1e-3; }   /* 완벽이면 잠깐 식지 않고, 그 누름은 버티기로 넘어간다 */
+      ev(G,'deflect',[u.x,perf?1:0],{x:o&&o.x!=null?o.x:u.x,d:o&&o.d||0,perf:perf?1:0,burn:o&&o.burn?1:0,dh}); }};
   Object.assign(J,{ulan,peakOf,preCap,heatUp,N,TXT0,CHO0,txt,cho,newFight,step,say,stageOf,stageH,hash,rnd,mask,recEncode,recDecode,record:record2,replay:replay2,record1,replay1,roundKey,normAssist,lk,sevNext,
     mask2,unmask2,mnew,mstep,msay,mdone,mhash,recEnc2,recDec2,botRun,fnv});
 })(JY);

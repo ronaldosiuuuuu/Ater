@@ -147,6 +147,15 @@ if(JY.story){ const ST=JY.story, L=ST.lint(); for(const m of L) ok(0,'이야기 
   /* 아직 글이 없는 자리 */
   let todo=0; for(const k of Object.keys(JY.TXT||{})) for(const l of JY.TXT[k]) if(l&&typeof l.t==='string'&&/^\(준비 중\)/.test(l.t)) todo++;
   if(todo) note('준비 중인 대사 '+todo+'줄');
+  /* 연출 규칙: 크게 내리치는 줄(w)은 JY.HEAVY 넷만 · 핵심 줄 체류 표의 줄이 대본에 있다 · 얼굴 대상 세상 카메라 z≥3 알림(얼굴 박자는 근접 패널로 · 세상 확대는 2배까지) */
+  { const HV=JY.HEAVY||[], heavyOff=[], holdSeen={}, faceZ=[]; const FACE=/^(ulan|ibel|yor|boss|mira|dorn|fei|noin|company)$/;
+    for(const k of Object.keys(JY.TXT||{})) for(const l of JY.TXT[k]){ if(!l) continue; if(typeof l.t==='string'){ if(JY.HOLD&&JY.HOLD[l.t]) holdSeen[l.t]=1; if(l.w&&!HV.some(r=>r.test(l.t))) heavyOff.push(l.t); }
+      if((l.cut==='look'||l.cut==='cam')&&+l.z>=3&&FACE.test(String(l.at||''))) faceZ.push(k+':'+l.at); }
+    for(const k of Object.keys(JY.CHO||{})) for(const c of (JY.CHO[k]||[])){ if(c&&typeof c.t==='string') holdSeen[c.t]=1; for(const r of (c&&Array.isArray(c.reply)?c.reply:[])) if(r&&typeof r.t==='string') holdSeen[r.t]=1; }
+    ok(HV.length===4,'크게 내리치는 줄 목록은 넷');
+    for(const t of Object.keys(JY.HOLD||{})) ok(holdSeen[t],'체류 표의 줄이 대본에 있다: '+t);
+    if(heavyOff.length) note('w가 붙었지만 크게 내리치지 않는 줄(보통 자막 + 체류) '+heavyOff.length+'줄');
+    if(faceZ.length) note('얼굴 대상 세상 카메라 z≥3(화면에서는 2배로 묶인다) '+faceZ.length+'곳: '+faceZ.slice(0,6).join(' · ')); }
 } else note('JY.story가 없다');
 
 /* ── 6장 절망(JY.MODE.final · game/janyeol-final.js · 대본 game/janyeol-d6.js) ── */
