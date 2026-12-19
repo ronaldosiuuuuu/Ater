@@ -6,9 +6,10 @@ const OX = 60, OY = 84, CW = 130, CH_ = 96;
 const dirA = a => [Math.sin(a), Math.cos(a)];
 
 const ULAN = {
-  torso: 12.0, neck: 1.4, ua: 6, fa: 5.6, th: 8, sh: 8, chest: 5.6, waist: 4.5, chestFwd: 0.8,
-  armR: [2.2, 1.9, 1.7], legR: [2.6, 2.2, 1.7], foot: 3.8, hand: 1.6, neckR: 1.9,
-  hair: 'crop', belt: 'leath', head: [4.0, 4.3], limpOff: [-3.6, 0.6],
+  // 2단계(WORLD): 3D로 세운 울란(전투 핵심 동작)과 같은 키로 — 이벨이 울란의 9할이 되게 몸을 1.1배(포즈는 poseK가 같이 늘린다)
+  torso0: 12.0, poseK: 1.1, torso: 13.2, neck: 1.5, ua: 6.6, fa: 6.2, th: 8.8, sh: 8.8, chest: 5.7, waist: 4.5, chestFwd: 0.8,
+  armR: [2.35, 2.05, 1.8], legR: [2.8, 2.35, 1.8], foot: 4.1, hand: 1.7, neckR: 2.0,
+  hair: 'crop', belt: 'leath', head: [4.05, 4.35], limpOff: [-3.9, 0.65],
   mats: { skin: 'skin', hair: 'hairU', torso: 'gamb', arm: 'gamb', fore: 'leath', limpFore: 'ash', leg: 'pants', boot: 'boot' },
   torsoPat: c => (c.ly > -2 && c.ly < 2 && Math.abs(c.lx) < 2 ? 0 : 0),
   // weathered face: eye, scar, brow, stubble-less jaw

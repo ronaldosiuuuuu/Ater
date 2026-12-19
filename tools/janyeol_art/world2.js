@@ -11,6 +11,7 @@ const { C, EX, cap } = require('./faces2');
 // 작은 머리(14칸)용 머리털: 매끈한 덩이 + 구레나룻(곱슬 다발은 이 크기에서 얼룩이 된다)
 const SMALLHAIR = { ulan: { build(H) { cap(H, this, 'hairK', { front: 0.3, th: 0.05, slope: 0.4 }); for (const s of [-1, 1]) H.ell([s * 0.3, 0.06, 0.06], [0.06, 0.16, 0.1], 'hairK', { k: 0.02 }); } } };
 const B = require('./body2');
+const WR = require('./wrim'), { rimShade } = WR;
 
 const PXH = 14;            // 머리 한 칸의 화면 칸 수
 const K6 = 5 / 6;          // 7머리 뼈대 → 6머리(머리는 그대로, 몸만 줄인다)
@@ -62,16 +63,18 @@ function shot(P, o = {}) {
   const cam = { W, H, ortho: H / PXH, at: look, pos: v3.add(look, v3.mul(CAMD, 30)) };
   if (o.roll) { const r = o.roll * Math.PI / 180, f = v3.mul(CAMD, -1), rr = v3.nrm(v3.cross(f, [0, 1, 0])), uu = v3.cross(rr, f); cam.up = v3.add(v3.mul(uu, Math.cos(r)), v3.mul(rr, Math.sin(r))); }
   const img = trace(S, cam, { tmax: 60 });
-  const g = light(S, img, [KEY, RIM], wmats(Cn), { amb: 0.1, ao: 0.05, aoK: 0.4 });
-  despeckle(g, W, H, 1);
-  const keep = (c) => /^(eye|iris|mouth|ember)/.test(c[0]);
+  // 실루엣 + 테빛(wrim.js): 몸은 어둡게, 앞쪽 위 가장자리에 불빛, 등 쪽 가장자리에 보랏빛
+  const M = wmats(Cn);
+  const g = rimShade(img, M, { warm: o.warm, cool: o.cool, warmK: o.warmK, coolK: o.coolK, org: [0, 3, 0],
+    hot: (c, Mm) => Mm.fn && /^(bladeHot|fuller|gripBand)$/.test(c.m) ? Mm.fn(c, v3.dot(c.n, WR.WARM) > 0.3 ? 2 : 1) : null });
+  const keep = (c) => /^(eye|iris|mouth|ember|wRim)/.test(c[0]) || (c[0] === 'skin' && c[1] >= 4) || (c[0] === 'steel' && c[1] >= 4);
   merge(g, W, H, 3, keep, 6); islands(g, W, H, 5, keep);
-  // 눈: 가까운 눈 한 점(짙은 2칸 세로) + 눈썹 한 줄(표정). 14칸 머리에서는 이것이 얼굴의 전부다
-  if (o.eye !== false) { const ep = img.C.proj(F2.frame(J.head, J.Mh).p([-0.13, 0.0, 0.3])), ex = Math.round(ep[0]), ey = Math.round(ep[1]);
-    const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < W && y < H && g[y * W + x] && /^skin/.test(img.px[y * W + x] && img.px[y * W + x].m || 'skin')) g[y * W + x] = c; };
-    const shut = o.eyeShut; set(ex, ey, ['hairK', 1]); if (!shut) set(ex, ey - 1, ['hairK', 1]);
-    const bt = o.brow || 0; set(ex - 1, ey - 2 + (bt < 0 ? 1 : 0), ['hairK', 2]); set(ex, ey - 2, ['hairK', 2]); set(ex + 1, ey - 2 + (bt > 0 ? 1 : 0), ['hairK', 2]); }
-  outline(g, W, H);
+  // 눈: 빛을 향한 얼굴이면 눈에 빛점 하나(얼굴은 이것과 테빛 몇 칸이 전부다)
+  if (o.eye !== false && !o.eyeShut) { const ep = img.C.proj(F2.frame(J.head, J.Mh).p([-0.12, 0.0, 0.33])), ex = Math.round(ep[0]), ey = Math.round(ep[1]);
+    const c0 = ex >= 0 && ey >= 0 && ex < W && ey < H ? img.px[ey * W + ex] : null;
+    if (c0 && /^skin/.test(c0.m)) g[ey * W + ex] = ['wRimW', o.eyeK == null ? 3 : o.eyeK]; }
+  WR.rimClean(g, W, H);
+  WR.rimOutline(g, W, H);
   const C2 = img.C, P2 = p => { const q = C2.proj(p); return [Math.round(q[0]), Math.round(q[1])]; };
   return { g, W, H, pts: { tip: sw ? P2(sw.tip) : null, hilt: sw ? P2(sw.base) : null, head: P2(J.head), hand: P2(J.wrR), knee: P2(J.knL), ear: P2(v3.add(J.head, F2.mv(J.Mh, [-0.45, 0.02, -0.05]))), foot: o.roll || o.bottom ? null : P2([0, 0, 0]) } };
 }
@@ -119,7 +122,7 @@ Object.assign(POSES, {
   hit: [mk(ID, { lean: -18, twist: -10, at: [-0, 3.75 * K6 - 0.1, -0.2], head: [-20, 8, 6], armR: { u: [-0.4, -0.6, -0.5], f: [-0.2, -0.6, 0.6] }, armL: { u: [0.6, -0.3, -0.4], f: [0.5, 0.2, -0.3] }, ...LEG([-0.1, -1, 0.3], [0, -1, 0], [0.1, -1, -0.45], [0, -1, -0.2]) })],
   // 구르기: 몸을 공처럼 말고 카메라를 돌려 한 바퀴(그림을 돌리지 않고 다시 비춘다)
   roll: [0, 1, 2, 3].map(() => mk(ID, { lean: 60, at: [0, 2.0, 0], head: [40, 0, 0], armR: { u: [-0.3, -0.5, 0.8], f: [0, 0.3, 1] }, armL: { u: [0.3, -0.6, 0.7], f: [0, 0.2, 1] }, ...LEG([-0.15, 0.3, 1], [0, -1, -0.3], [0.15, 0.2, 1], [0, -1, -0.35]) })),
-  down: [mk(ID, { lean: 0, head: [-10, 20, 0], armR: { u: [-0.6, -0.8, 0.2], f: [-0.3, -0.2, 1] }, armL: { u: [0.5, -0.8, -0.3], f: [0.3, -1, 0.3] }, ...LEG([-0.1, -1, 0.2], [0, -1, 0.3], [0.15, -1, -0.15], [0, -1, 0.2]) })],
+  down: [mk(ID, { lean: 0, head: [-10, 20, 0], armR: { u: [-0.7, 0.45, 0.35], f: [-0.4, 0.9, 0.2] }, armL: { u: [0.5, -0.8, -0.3], f: [0.3, -1, 0.3] }, ...LEG([-0.1, -1, 0.2], [0, -1, 0.3], [0.15, -1, -0.15], [0, -1, 0.2]) })],
   // 절뚝임: 왼다리를 끈다(체중이 오른다리에 오래 머문다)
   limp: [0, 1, 2, 3].map(k => { const s = [0.35, 0.1, -0.2, 0.05][k]; return mk(ID, { lean: 12, sideC: -6, side: 4 - k, head: [12, 0, -4], at: [0, 3.75 * K6 - [0.02, 0.08, 0.04, 0.1][k], 0], armR: { u: [-0.25, -1, 0.35], f: [-0.1, -0.45, 1] }, armL: LIMP_L, ...LEG([0, -1, s], [0, -1, s - 0.1], [0.12, -1, -0.15 + s * 0.3], [0.05, -1, -0.45]) }); }),
 });
@@ -136,7 +139,7 @@ const SPEC = {
   ulan_block: { pose: 'brace', fps: 6, swd: [0.1, 0.25, 1] },
   ulan_hit: { pose: 'hit', fps: 1, swd: [0, -0.3, -1], brow: 1, eyeShut: 1 },
   ulan_roll: { pose: 'roll', fps: 12, swd: [0, -0.2, -1], rollF: [0, 90, 180, 270], bottom: 1, cloak: false, sword: false },
-  ulan_down: { pose: 'down', fps: 1, w: 130, swd: [0.3, 0.9, 0.2], roll: 90, eyeShut: 1 },
+  ulan_down: { pose: 'down', fps: 1, w: 150, swd: [-0.35, 0.94, -0.1], roll: 90, eyeShut: 1 },
   ulan_limp: { pose: 'limp', fps: 4, swd: [0, -1, 0.5], limpL: 1 },
 };
 function grid(fr) { // 글자 표로(램프 'w2_'를 core에 올린다)
@@ -147,7 +150,11 @@ function grid(fr) { // 글자 표로(램프 'w2_'를 core에 올린다)
   return rows;
 }
 // 프레임 묶음 → 표 항목(빈 테두리를 깎고 ax · ay · 점을 그 칸으로 옮긴다)
-function pack(frames, fps) {
+function pack(frames, fps, ground) {
+  // ground: 장마다 맨 아래 칸을 같은 바닥에 붙인다(구르기 · 도는 장이 공중에 뜨지 않게)
+  if (ground) { const bot = f => { for (let y = f.H - 1; y >= 0; y--) for (let x = 0; x < f.W; x++) if (f.g[y * f.W + x]) return y; return f.H - 1; }, B = Math.max(...frames.map(bot));
+    frames = frames.map(f => { const d = B - bot(f); if (!d) return f; const g = new Array(f.W * f.H).fill(0); for (let y = 0; y + d < f.H; y++) for (let x = 0; x < f.W; x++) g[(y + d) * f.W + x] = f.g[y * f.W + x];
+      const pts = {}; for (const k in f.pts) pts[k] = f.pts[k] ? [f.pts[k][0], f.pts[k][1] + d] : f.pts[k]; return Object.assign({}, f, { g, pts }); }); }
   let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
   for (const f of frames) for (let y = 0; y < f.H; y++) for (let x = 0; x < f.W; x++) if (f.g[y * f.W + x]) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
   const W = x1 - x0 + 1, H = y1 - y0 + 1, F0 = frames[0];
@@ -162,7 +169,7 @@ function build(only) {
   const out = {};
   const R = require('./rift2').build();
   for (const k in R) { if (only && !only.includes(k)) continue; const r = R[k]; out[k] = { w: r.W, h: r.H, ax: r.ax, ay: r.ay, fps: 6, px: 2, f: r.frames.map(g => grid({ W: r.W, H: r.H, g })), _raw: r.frames.map(g => ({ W: r.W, H: r.H, g, x0: 0, y0: 0, w: r.W, h: r.H })) }; }
-  for (const k in SPEC) { if (only && !only.includes(k)) continue; const s = SPEC[k]; out[k] = pack(POSES[s.pose].map((p, i) => shot(p, Object.assign({}, s, s.swdF ? { swd: s.swdF[i] } : {}, s.hotF ? { hot: s.hotF[i] } : {}, s.rollF ? { roll: s.rollF[i] } : {}))), s.fps); }
+  for (const k in SPEC) { if (only && !only.includes(k)) continue; const s = SPEC[k]; out[k] = pack(POSES[s.pose].map((p, i) => shot(p, Object.assign({}, s, s.swdF ? { swd: s.swdF[i] } : {}, s.hotF ? { hot: s.hotF[i] } : {}, s.rollF ? { roll: s.rollF[i] } : {}))), s.fps, s.bottom); }
   return out;
 }
 let CACHE = null;

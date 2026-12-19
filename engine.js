@@ -229,7 +229,7 @@ const SFX={
     3장 갱도: jyHum 노인의 기도 한 토막 · jyDrip 물방울 · jyHush 쉿 · jyTremble 가쁜 숨(a = 0~1 크기) · jyCart 광차 · jyThreadDrop 실이 내려옴 · jyReach 균열이 뻗음 · jyRiftCut 균열이 자름(a = 무음 초) · jyBreak 검이 잘림
     4장 단원: jyRap · jyLunge · jySweep(미라) · jySnore · jyShield · jyShieldFall · jyPin(도른) · jyCry · jyHand · jyHeart(페이) · jyHeavy 대검 휘두름 · jyStage 잔열 단계(a 1~4)
     5장 단장: jyWord(a = 줄 번호 → 음 높이) · jyWordCut · jyWordTrue · jyTrueFlame · jyLayer
-    6장 절망: jyIgnite(a 0 = 온전히 · 0~1 = 작게) · jyBurnGood · jyBurnLong · jyTear(a 0 예고 · 1 내림) · jySnip · jyRecoil · jyDrag · jyEmberFall(a = 단원 0~5) · jyStars 불티가 별로 · jyCall 「ㅡ용사여.」 · jyClose(곡도 끈다) · jyAsh · jyTear2(곡을 낮춘다) */
+    6장 절망: jyIgnite(a 0 = 온전히 · 0~1 = 작게) · jyBurnGood · jyBurnLong · jyTear(a 0 예고 · 1 내림) · jySnip · jyRecoil · jyDrag · jyEmberFall(a = 단원 0~5) · jyStars 불티가 별로 · jyCall 「ㅡ용사여.」 · jyClose(곡도 끈다) · jyAsh · jyTear2(곡을 낮춘다) · 이어짐: jyMotif(a = 단원 0~5 · 그 사람 악기 세 음) · jyNorth(a 0 북극성 음 · 1 일그러짐 · 2 아주 작게) */
  jyCoal:(a,m)=>{ for(let i=0;i<7;i++) nz(.01+(i%3)*.006,{v:.05+(i*53%4)*.018,f:(2000+(i*1279)%4500)*m,q:2.2,dl:i*.07+(i*31%7)*.011}); nz(.5,{v:.03,f:220,q:.6,ft:'lowpass'}); },
  jyFizzle:(a,m)=>{ nz(.75,{v:.06,f:300*m,to:1500,q:.7,a:.6}); for(let i=0;i<8;i++) nz(.01,{v:.02+i*.007,f:2200+(i*977)%3500,q:2.5,dl:.1+i*.075}); vox(150*m,.7,{w:'sawtooth',v:.022,to:260,lp:600,lt:1400,a:.55}); vox(260*m,.35,{w:'triangle',v:.03,to:90,dl:.72,lp:900}); nz(.3,{v:.025,f:900,to:250,q:.7,dl:.72}); },
  jyTouch:(a,m)=>{ nz(.2,{v:.07,f:5200*m,to:3600,q:.9,ft:'highpass'}); nz(.05,{v:.04,f:2600,q:2}); },
@@ -297,6 +297,10 @@ const SFX={
  jyHeavy:(a,m)=>{ nz(.24,{v:.12,f:500*m,to:2200,q:.8}); vox(90*m,.22,{w:'triangle',v:.1,to:55,dl:.05}); },
  jyReach:(a,m)=>{ vox(65.4*m,1.2,{w:'sawtooth',v:.05,lp:300,lt:2400,a:.9,det:25}); vox(988*m,1.1,{v:.022,a:.8,det:40,fm:[1.06,.4]}); vox(1047*m,1.1,{v:.022,a:.8}); nz(1.15,{v:.07,f:400,to:7000,q:.7,a:1}); },
  jyRiftCut:(a,m)=>{ nz(.018,{v:.24,f:5200*m,q:1.4}); vox(1760*m,.03,{w:'square',v:.05,lp:6000}); vox(55,.12,{v:.18,to:30}); bgmCut(a>0?+a:.7,0,.01); },
+ /* 단원의 짧은 가락(4장 마지막 · 6장 불티가 건너올 때 그 사람 차례로): 그 사람의 악기로 세 음 · 한 마디 안에 울리고 빠진다. a = 단원 0~5 */
+ jyMotif:(a,m)=>{ const P=[[0,3,7],[0,0,0],[0,5],[0,-3,-5],[0,4,7],[0,2]][((a|0)%6+6)%6]; P.forEach((s,i)=>jsMember(a,m*Math.pow(2,s/12),i*.42,1-i*.18)); },
+ /* 북극성의 음(E6) 하나: a 0 또렷이(서장 · 부름) · 1 반음 아래로 일그러짐(균열이 처음 보일 때) · 2 아주 작게(무릎 위에서 본 별 · 에필로그 끝) */
+ jyNorth:(a,m)=>{ const k=(a|0)%3, f=mf(k===1?87:88)*m; vox(f,k===2?2.6:3.4,{v:k===2?.02:.045,a:.03,rv:.95,fm:[3.5,.25],det:k===1?24:0}); if(k===1) vox(mf(63)*m,2.4,{w:'sawtooth',v:.012,lp:500,a:.4,det:-18,rv:.6}); else vox(mf(76)*m,2.4,{v:k===2?.008:.018,a:.4,rv:.95}); },
  jyStars:(a,m)=>{ const n=4+((a|0)%3); for(let i=0;i<n;i++) vox(mf([81,85,88,90,93,97,100][i])*m,.9,{v:.024,dl:i*.12,rv:.6,fm:[3.5,.35]}); nz(.9,{v:.025,f:6500,to:9000,q:.7,a:.3,rv:.5}); },
  jyCatch:(a,m)=>{ nz(.45,{v:.12,f:200*m,to:700,q:.6,a:.12}); vox(55*m,.9,{w:'triangle',v:.06,a:.15,to:110}); for(let i=0;i<12;i++) nz(.012,{v:.03+i*.004,f:2000+(i*1543)%4500,q:2.4,dl:.25+i*.13+(i*29%5)*.02}); nz(1.6,{v:.04,f:300,to:600,q:.6,ft:'lowpass',a:.6,dl:.3}); [57,61,64].forEach((x,i)=>vox(mf(x)*m,1.6,{w:'triangle',v:.02,dl:.5+i*.1,a:.3,rv:.4})); }
 };

@@ -94,7 +94,7 @@ body.rm .jy-chap.play i{animation:none;width:6em}
 .jy-sub.nar .jy-st{align-items:center;text-align:center}
 .jy-sub.desp p{color:#c8b8ec;font-style:italic;letter-spacing:.04em;text-shadow:0 0 8px #2a0a40,1px 1px 0 #000}
 .jy-sub small{position:absolute;right:max(2%,var(--sr));bottom:6px;color:var(--ink-4);font-size:max(12px,.7em)}
-.jy-bust{display:none;flex:0 0 auto;width:calc(var(--u,2)*48px);height:calc(var(--u,2)*48px);max-width:72px;max-height:72px;image-rendering:pixelated;background:#0c0812;border:2px solid #3a3048;box-shadow:0 0 0 2px #000}
+.jy-bust{display:none;flex:0 0 auto;width:80px;height:80px;image-rendering:pixelated;background:#0c0812;border:2px solid #3a3048;box-shadow:0 0 0 2px #000}
 .jy-sub.hasb .jy-bust{display:block}
 #jyv[data-bg="1"] .jy-sub{background:#05030880}
 #jyv[data-bg="2"] .jy-sub{background:#050308cc}
@@ -232,7 +232,7 @@ body.rm .jy-pad,body.rm .jy-pad button{transition:none}
 #jyv.port .jy-view{font-size:max(13px,calc(var(--u,2)*6px))}
 #jyv.port .jy-sub{position:fixed;left:0;right:0;top:var(--sb);bottom:auto;min-height:0;padding:16px max(16px,var(--sr)) 16px max(16px,var(--sl));align-items:flex-start;font-size:calc(16px * var(--jy-fs));background:#0a0710;border-top:1px solid #2a1830}
 #jyv.port .jy-sub.nar .jy-st{align-items:flex-start;text-align:left}
-#jyv.port .jy-bust{width:96px;height:96px;max-width:none;max-height:none}
+#jyv.port .jy-bust{width:80px;height:80px;max-width:none;max-height:none}
 #jyv.port .jy-sub small{bottom:auto;top:6px}
 #jyv.port .jy-hud{position:fixed;left:0;right:0;top:calc(var(--sb) + 4px);flex-wrap:wrap;row-gap:6px;padding:6px 12px;background:none;font-size:13px}
 #jyv.port .jy-heat{flex:1 1 calc(100% - 56px)}
@@ -528,3 +528,25 @@ body.rm .jy-sub.desp p,body.rm .jy-sub.mouth p{animation:none}
 #jyv.tipon .jy-hint{visibility:hidden}
 /* 가로 터치: 전투 자막은 아래 버튼 줄의 왼쪽 묶음과 오른쪽 묶음 사이(울란 몸을 가리지 않는다) */
 #jyv:not(.port):not(.f6row).touch.fight:not(.cs) .jy-line,#jyv:not(.port):not(.f6row).touch.scn:not(.cs) .jy-line{left:calc(150px + var(--sl,0px));right:calc(300px + var(--sr,0px));bottom:calc(6px + var(--sbt,0px))}
+
+/* ── PLAY 3단계: 몸을 잃은 버튼 · 칩. 「꺼짐(X)」이 아니라 「다침 · 잃음」으로 읽히게 ──
+   crack(다침 · 아직 쓴다): 붉은 불씨빛 금 한 줄이 모서리에서 번지고 아래 절반이 잿빛 · 작은 「다침」 딱지
+   lost(잃음 · 못 쓴다): 전체 잿빛 · 붉은 금 · 「잃음」 딱지. X 모양 두 줄은 쓰지 않는다 */
+#jyv .jy-pad button.crack::after,#jyv .jy-pad button.lost::after,.jy-chip.crack::after,.jy-chip.lost::after{
+  background:linear-gradient(to top,rgba(40,34,40,.55),rgba(40,34,40,.55) 48%,transparent 49%),
+    linear-gradient(128deg,transparent 0 62%,#ff6a2a 63%,#ffb070 64.5%,#ff6a2a 66%,transparent 67%);
+  inset:0}
+#jyv .jy-pad button.crack::before,#jyv .jy-pad button.lost::before,.jy-chip.crack::before,.jy-chip.lost::before{
+  content:"다침";position:absolute;right:2px;top:2px;padding:0 3px;font-size:9px;line-height:12px;color:#ffd0a8;background:#5a1a0c;border:1px solid #ff6a2a;pointer-events:none;z-index:1}
+#jyv .jy-pad button.lost::before,.jy-chip.lost::before{content:"잃음";color:#e8e0d8;background:#2a2228;border-color:#8a7a80}
+#jyv .jy-pad button.lost{opacity:.55;filter:grayscale(1) brightness(.75)}
+.jy-chip.lost{opacity:.6}
+.jy-chip.crack,.jy-chip.lost{position:relative}
+/* PLAY 3단계: 4장 페이즈 넘김(짧은 컷) — 위아래 검은 띠가 들어왔다 나가고 가운데에 「2 / 3 · 이름」 */
+#jyv .b4ph{position:absolute;inset:0;pointer-events:none;z-index:6}
+#jyv .b4ph-bar{position:absolute;left:0;right:0;height:11%;background:#040209;transform:scaleY(0);transition:transform var(--d-2,.25s) ease-out}
+#jyv .b4ph-bar.t{top:0;transform-origin:top}#jyv .b4ph-bar.b{bottom:0;transform-origin:bottom}
+#jyv .b4ph-t{position:absolute;left:0;right:0;top:70%;margin:0;text-align:center;opacity:0;transition:opacity var(--d-2,.25s);color:#ffe6c0;text-shadow:2px 2px 0 #000,0 0 14px #ff6a2a}
+#jyv .b4ph-t small{display:block;font-size:12px;color:#c8a890;letter-spacing:.2em}#jyv .b4ph-t b{font-size:clamp(18px,4.2vh,30px)}
+#jyv .b4ph.on .b4ph-bar{transform:scaleY(1)}#jyv .b4ph.on .b4ph-t{opacity:1}
+body.rm #jyv .b4ph-bar,body.rm #jyv .b4ph-t{transition:none}

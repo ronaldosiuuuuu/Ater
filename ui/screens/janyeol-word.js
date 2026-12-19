@@ -185,7 +185,10 @@
       gput(X,g,c.sx(x)-g.w/2,y-g.h+3); }
     st.fall=st.fall.filter(f=>{ if(f.done){ st.pile.push({i:f.i,t0:c.now}); return false; } return true; });
     /* 날아가는 말: 몸의 자세를 따라 줄을 옮긴다 · 가슴 앞에서 가슴 높이로 빨려 든다 · 마지막 말은 두 배 */
-    if(G&&G.w){ const w=G.w, big=w.i>=4?2:1, g=glyph(words()[w.i],STYOF(w.i)), k=sm((w.x-180)/20), y=w.y+(HY-w.y)*k, jit=!c.rm&&w.i>=3?Math.round(Math.sin(c.now*(w.i>=4?50:30))):0, x=Math.max(2,c.sx(w.x)+4-g.w*big);
+    /* 말 모으기(PLAY 3단계): 누르고 있는 동안 입 앞에서 글자 덩이가 부풀고 · 큰 말 문턱을 넘으면 불빛이 단단해진다 */
+    if(G&&G.chg>0&&!G.w){ const W0=JY.WN.chg, q=Math.min(1,G.chg/W0.max), hard=G.chg>=W0.big, g=glyph(words()[Math.min(4,G.said)],STYOF(G.said)), z=hard?2:1, x=c.sx(st.px)+12, y=laneY(G.p.du>.5?1:0);
+      c.blot(X,hard?'255,190,90':'255,120,40',x+g.w*z/2,y,8+g.w*z*.5*q,.12+.25*q); X.globalAlpha=.45+.55*q; clipPut(X,g,x,Math.round(y-g.h*z/2)+(c.rm?0:Math.round(Math.sin(c.now*40)*q)),z,mouthX(c)); X.globalAlpha=1; }
+    if(G&&G.w){ const w=G.w, big=w.i>=4||w.big?2:1, g=glyph(words()[w.i],STYOF(w.i)), k=sm((w.x-180)/20), y=w.y+(HY-w.y)*k, jit=!c.rm&&w.i>=3?Math.round(Math.sin(c.now*(w.i>=4?50:30))):0, x=Math.max(2,c.sx(w.x)+4-g.w*big);
       c.blot(X,w.i>=4?'255,90,30':'255,120,40',x+g.w*big/2,y,g.w*big*.6,.2+.06*w.i); clipPut(X,g,x,Math.round(y-g.h*big/2)+jit,big,mouthX(c));
       if(!c.rm&&K.rand()<.5+.1*w.i) c.part(w.x-g.w*big+c.camX+2,y+(K.rand()-.5)*6*big,-20-K.rand()*20,(K.rand()-.5)*8,.35,K.rand()<.5?'#ff9a4a':'#ffd27a'); }
     /* 잘린 말: 베기를 따라 위아래 두 쪽으로 갈라져 떨어진다 */
@@ -224,7 +227,7 @@
   /* ── 도움말 ── 앞의 몇 번과, 잘리거나 맞은 바로 뒤 · 새 수가 처음 나올 때 */
   let hintK='', help=0, seenPat={};
   const hintSet=k=>{ if(k===hintK) return; hintK=k; const g=K.gk;
-    K.hint(!k?'':k==='talk'?h`${g('talk')} 단장에게 말을 보낸다 · 말은 둘의 자세를 따라 줄을 옮긴다`:k==='top'?h`윗줄 베기 · ${g('down')} 숙여 몸도 말도 피한다`
+    K.hint(!k?'':k==='talk'?h`${g('talk')} 누르고 있다 놓으면 말이 날아간다(오래 모을수록 크고 단단하다) · 말은 둘의 자세를 따라 줄을 옮긴다`:k==='top'?h`윗줄 베기 · ${g('down')} 숙여 몸도 말도 피한다`
       :k==='bot'?h`아랫줄 베기 · 붉은 끝 밖으로 물러선다`:k==='snip'?h`말 끊기 · 붉은 줄에서 말을 비킨다(윗줄 ${g('down')} · 아랫줄 일어서기)`
       :k==='lash'?h`내리꽂기 · 붉은 기둥 밖으로 ${g('move')} 비켜 선다`:k==='fly'?h`말을 지킨다 · 윗줄 ${g('down')} · 아랫줄 일어서기`
       :k==='burn'?h`${g('atk')} 누르고 있기 · 실이 한 겹씩 탄다`:''); };
@@ -239,7 +242,9 @@
   const burst=(x,y,n,cols,sp)=>{ for(let i=0;i<n;i++) K.part(x+(K.rand()-.5)*8,y+(K.rand()-.5)*8,(K.rand()-.5)*sp,-sp*.3-K.rand()*sp*.6,.6+K.rand()*.6,cols[i%cols.length],1); };
   const onEv=()=>{ if(!G) return;
     for(const e of G.ev){ const k=e.k;
-      if(k==='send'){ K.sfx('jyWord',e.i); sayOne('w_say',e.i); if(e.i>=4){ K.shake(2,.25,1,0); K.vib(.3,.4,120); } }
+      if(k==='charge'){ K.sfx('jyMem',1); }
+      else if(k==='halfword'){ K.sfx('jyWordCut'); K.shake(1,.15,-1,0); K.vib(.15,.15,40); }
+      else if(k==='send'){ if(e.big){ K.shake(1.5,.2,1,0); K.vib(.3,.3,90); } K.sfx('jyWord',e.i); sayOne('w_say',e.i); if(e.i>=4){ K.shake(2,.25,1,0); K.vib(.3,.4,120); } }
       else if(k==='land'){ const i=e.i; K.sfx('jyHeart'); K.sfx('jyWord',i+5); st.landF=K.now; st.slam={i,t0:K.now}; st.rfRec=K.now; K.layer(ROW[i],1,1.5);
         K.hitstop(4+i*2); K.shake(1+i*.5,.25+i*.05,1,0); K.vib(.2+i*.1,.3,60+i*30); burst(HX,HY,10+i*6,['#ffd27a','#ff9a4a','#ffffff'],60+i*10);
         if(i>=4){ K.cut({cut:'flash',a:.6,c:'white'}); K.cut({cut:'slow',k:.4,t:1}); }

@@ -35,16 +35,16 @@
       B0(900), MU0('stop')
     ],
     f_star:[
-      BG('star'), LK('star',1),
+      BG('star'), LK('star',1), {cut:'cu',k:'cu_star',f:'sky',tr:'iris'},
       B0(1200),
       N0('세계가 용사를 부르면 북극성이 밝아진다고 한다.'),
-      C0('star_lit'), {cut:'light',c:'gold',at:'star',a:0.5,in:1.4,hold:2.4,out:3,r:80,rays:1},{cut:'music',k:'swell',t:5}, MU0('jyStar'),
+      C0('star_lit'), {cut:'cu',k:'cu_star',f:'lit',tr:'dis'}, {cut:'light',c:'gold',at:'star',a:0.5,in:1.4,hold:2.4,out:3,r:80,rays:1},{cut:'music',k:'swell',t:5}, MU0('jyStar'), {cut:'sfx',k:'jyNorth',a:0},
       N0('그해 겨울, 북극성은 사십 년 만에 밝아졌다.'),
       N0('그러나 별이 가리킨 사내는 그날 밤을 넘기지 못하였으니,'),
       N0('훗날의 기록은 그 밤을 단 한 줄로 적는다.'),
       B0(600),
-      {cut:'lb',k:'wide'},{cut:'music',k:'silence',t:4}, Object.assign(N0("'보잘것없는 인간 하나가 피워 낸 잔불이ㅡ 절망의 신격을 몰아붙인다.'"),{w:'jyHeat'}),
-      B0(800),
+      {cut:'lb',k:'wide'},{cut:'music',k:'silence',t:4}, {cut:'fade',k:'out',t:.9}, Object.assign(N0("'보잘것없는 인간 하나가 피워 낸 잔불이ㅡ 절망의 신격을 몰아붙인다.'"),{w:'jyHeat'}),
+      B0(800), {cut:'cu',k:''}, {cut:'fade',k:'in',t:.8},
       {cut:'lb',k:'on'}, N0('그 이틀의 이야기다.'),
       C0('title'), B0(2600)
     ],
@@ -94,14 +94,14 @@
     c0_palm:[
       C0('palm'),
       LK('ulan',2),
-      TI0('memory'),
+      TI0('grey'),
       U0('스무 살 무렵 적색 마탑에 불려 가 그 불을 보여 준 적이 있는데,'),
       U0('돌아온 판정서에는 고작 세 마디가 적혀 있었다.'),
       N0("'고대 불 마법의 아류. 불완전. 불필요.'"),
       U0('그 밑에 한 줄이 더 있었지만, 누군가 까맣게 칠해서 지워 놓았다.'),
       ME0('m_verdict'),
       TI0('none'),
-      LK('coal',3),
+      LK('coal',2),
       SF0('jyFizzle'),
       N0('숯은 미지근해지다가 말았다.'),
       LK('ulan',2),
@@ -133,12 +133,12 @@
       U0('달군 쇠의 빛깔만 보고 불의 세기를 맞히고, 멀쩡해 보이는 검날에서 머리카락보다 가는 실금을 찾아내는 눈이다.')
     ],
     c0_x_grip:[
-      LK('sword',3),
+      LK('sword',2),
       U0('허나 나는 그 검날보다 손잡이에 먼저 눈이 갔다.'),
       U0('두 갈래 끈이 교차하며 왼쪽으로 감겨 있는 가죽끈, 그렇게 감는 사람을 나는 평생 한 명밖에 모른다.')
     ],
     c0_x_pommel:[
-      LK('sword',3),
+      LK('sword',2),
       L('이벨','자루 끝에 이빨 자국도 있어. 그건 내 거야.'),
       L('이벨','어릴 때 이걸 물고 놀다가 아빠한테 엉덩이를 맞았거든.')
     ],
@@ -151,14 +151,14 @@
       U0('맞다. 단장이 메고 다니던 대검이다.'),
       U0('이름도 없고, 어느 대장간에서나 두드려 파는 값싼 쇳덩이인데,'),
       U0('단장은 그 대검을 어깨에 메고 걸으면서 입버릇처럼 말하곤 했지.'),
-      TI0('memory'),
+      {cut:'fade',k:'out',t:.6},
       N0("'다 크면 이건 너 가져라. 이만한 걸 휘두를 놈이 너 말고 누가 있겠냐.'"),
-      TI0('none'),
+      {cut:'fade',k:'in',t:.9},
       U0('이제 와서 나는 징그럽게도 컸지만, 대검은 단장과 함께 땅속에 묻혔다. 묻혔을 터다.'),
       U0('묻혀 있어야 할 물건이 왜 여기 누워 있는가.')
     ],
     c0_touch:[
-      LK('sword',3),
+      LK('sword',2),
       N0('저도 모르게 손이 나가서 손끝이 검날에 닿았고,'),
       SF0('jyTouch'),
       N0('닿은 자리가 숯처럼 잠시 붉어졌다가 금세 꺼졌다.'),
@@ -175,7 +175,7 @@
       L('이벨','노스필 자락의 폐광. 옛날에 무너졌다는 데 있잖아.'),
       L('이벨','누가 거길 사들여서 다시 파고 있대. 주인이라는 사람들이 전부 검은 두건을 쓰고 다닌다던데.'),
       C0('hand_scab'),
-      LK('ulan',3),
+      LK('ulan',2),
       N0('손이 먼저 허리의 검집을 잡았다.'),
       LK('ibel',2),
       U0('이벨의 눈이 그 모습을 놓칠 리 없었다.'),
@@ -190,10 +190,10 @@
       L('울란','가지 마.'),
       L('이벨','아빠가 거기 있잖아. 유품 하나라도 찾아와야지.'),
       L('이벨','못 가게 하려면 이유를 대. 납득이 가면 안 갈게.'),
-      LK('ulan',3),
+      LK('ulan',2),
       U0('무슨 이유를 대겠는가.'),
       C0('rift_memory'),
-      TI0('memory'),
+      TI0('grey'),
       U0('그날 내가 본 것은 허공이 갈라지는 모습과,'),
       U0('갈라진 데에 닿은 밧줄과 기둥이 소리도 없이 잘려 나가는 모습뿐이었다.'),
       U0('단장은 그 광경을 보자마자 갱도를 무너뜨렸고, 나를 내보내면서 한마디만 남겼다.'),
@@ -206,7 +206,7 @@
       L('이벨','그것 봐. 아빠 얘기만 나오면 그렇게 입을 닫는다니까.'),
       N0('이벨은 한숨을 쉬더니 허리춤의 주머니를 풀어 내 손에 쥐여 주었다.'),
       C0('pouch'),
-      LK('pouch',3),
+      LK('pouch',2),
       SF0('jyCoin'),
       N0('짤랑ㅡ'),
       LK('ibel',2),
@@ -350,7 +350,7 @@
       C0('torch_drop'),
       LK('ibel',2),
       N0('이벨의 손에서 횃불이 떨어졌다.'),
-      {cut:'music',k:'silence',t:5}, LK('ulan',3),
+      {cut:'music',k:'silence',t:5}, LK('ulan',2),
       N0('요르의 시위가 울렸다.'), {cut:'slow',k:.3,t:2.2}, {cut:'flash',a:.5,c:'violet'}, {cut:'shake',p:2,t:.3},
       N0('검으로 쳐 낸 화살은 튕겨 나가지 않고 검날을 그대로 지나갔고,'),
       N0('손에는 순식간에 부러진 검이 토막 난 검날과 그 자루만 남았다.'),
@@ -374,7 +374,7 @@
 
     /* ── 종장 ── */
     c7_dawn:[
-      BG('cave_ash'),
+      BG('cave_ash'), {cut:'fade',k:'in',t:1.2},   /* 6장 끝이 까만 화면으로 끝난다: 새벽으로 밝아진다 */
       LK('lap',2),
       N0('이벨은 동이 틀 때까지 폐광에서 나오지 않았다.'),
       N0('무릎 위의 무게는 재가 내리는 동안 조금씩 가벼워지더니,'),
@@ -386,7 +386,7 @@
       DOTS
     ],
     c7_pouch:[
-      LK('pouch',3),
+      LK('pouch',2),
       N0('은화 주머니가 나왔다.'),
       N0('대장간에서 선불로 쥐여 준 주머니였고, 은화 열두 개는 하나도 줄지 않은 채였다.')
     ],
@@ -394,7 +394,7 @@
       LK('pouch',2),
       N0('이벨은 은화를 꺼내지 않고 그 위에 재를 담았다.'),
       B0(700),
-      LK('ibel',3),
+      LK('ibel',2),
       L('이벨','..쓰지도 않을 거면서 받기는 왜 받아.')
     ],
     c7_shoulder:[
@@ -424,22 +424,21 @@
       LK('sword',2),
       N0('대검을 숯 위에 뉘었다.'),
       /* 꺼진 숯 위의 녹아내린 화혼제: 화면 가득 한동안 가만히 본다(ART cu_hwahon · a b c 되풀이) */
-      {cut:'music',k:'silence',t:4}, {cut:'cu',k:'cu_hwahon'}, {cut:'still',t:1.6},
+      {cut:'music',k:'silence',t:6}, {cut:'cu',k:'cu_hwahon',f:'a'}, {cut:'still',t:1.6}, {cut:'cpush',z:.2,t:6},
       N0('한참을 쳐다보았다.'),
-      B0(1400), {cut:'cu',k:''},
-      B0(500),
-      {cut:'still',t:1.2},
-      C0('flare'), SF0('jyCoal'), SF0('jyIgnite'), {cut:'flash',a:.7,c:'ember'}, {cut:'shake',p:2,t:.4},
+      B0(1400), {cut:'cu',k:'cu_hwahon',f:'b'}, SF0('jyCoal'),
+      {cut:'still',t:1.4},
+      C0('flare'), {cut:'cu',k:'cu_hwahon',f:'c'}, SF0('jyIgnite'), {cut:'flash',a:.7,c:'ember'}, {cut:'shake',p:2,t:.4},
       {cut:'light',c:'ember',at:'sword',a:.8,in:.1,hold:2.6,out:3,rays:1},
       LK('sword',2),
       N0('화르륵ㅡ'),
       MU0('jyForge'), {cut:'music',k:'swell',t:5},
-      LK('ibel',2),
+      {cut:'cu',k:''}, LK('ibel',2),
       L('이벨','..쳐다보기만 해도 붙었다며. 진짜네.'),
       C0('weep'),
-      LK('ibel',2), {cut:'cam',at:'ibel',z:3,t:2.4},
+      LK('ibel',2), {cut:'cam',at:'ibel',z:2,t:2.4},
       N0('이벨은 그제야 소리를 내어 울었다.'), {cut:'still',t:1.8},
-      DOTS
+      {cut:'fade',k:'out',t:.8}, DOTS, {cut:'fade',k:'in',t:.6}
     ],
 
     /* ── 액자 끝 ── */
@@ -458,14 +457,14 @@
       C0('g_talk'),
       L('손님','거창한 이름이군. 누가 쓰던 검이오?'),
       C0('g_hush'),
-      B0(900), {cut:'music',k:'silence',t:3.5}, {cut:'lb',k:'wide'}, {cut:'cam',at:'wall',z:3,t:1.2,w:1},
+      B0(900), {cut:'music',k:'silence',t:3.5}, {cut:'lb',k:'wide'}, {cut:'cam',at:'wall',z:2,t:1.2,w:1}, {cut:'cu',k:'cu_hoe',f:'smith'},
       Object.assign(L('대장장이','호위.'),{w:1}),
       C0('g_bow'),
-      B0(700),
+      B0(700), {cut:'cu',k:''},
       C0('spark_fly'),
-      LK('wall',3), {cut:'light',c:'ember',at:'wall',a:.6,in:1.2,hold:1.6,out:2.4},
+      LK('wall',2), {cut:'light',c:'ember',at:'wall',a:.6,in:1.2,hold:1.6,out:2.4},
       N0('화로에서 불티 하나가 튀어 올라, 벽에 걸린 대검 쪽으로 날아갔다.'),
-      {cut:'music',k:'swell',t:4}, B0(1500), {cut:'fade',k:'out',t:1.6}
+      {cut:'sfx',k:'jyNorth',a:2}, {cut:'music',k:'swell',t:4}, B0(1500), {cut:'fade',k:'out',t:1.6}
     ],
 
     /* ── 크레디트(꼴이 다르다: 위 머리 설명) ── */
@@ -513,9 +512,9 @@
     c0_reason:[
       {t:'그날 거기서 허공이 갈라졌어.',heat:0,sw:1,reply:[
         L('울란','그날 거기서ㅡ'),
-        TI0('memory'),
+        {cut:'fade',k:'out',t:.5},
         N0("'입 다물고 살아라.'"),
-        TI0('none'),
+        {cut:'fade',k:'in',t:.8},
         U0('그래서, 그 후로 쭉 말하지 않았다.')]},
       {t:'무너진 데야. 사람 갈 곳이 못 돼.',heat:0,reply:[
         L('울란','무너진 데야. 사람 갈 곳이 못 돼.'),

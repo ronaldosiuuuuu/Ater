@@ -82,7 +82,7 @@ RAMPS.boot = RAMPS.hairU.slice(0, 3); RAMPS.black = [OUT];
 const POOL = 'abcdefghijlmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!#$%&*+-/:;<=>?@^_~|(){}[],"`' + 'ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿ'
   + 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβγδεζηθικλμνξοπρστυφχψωАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюяĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŉŊŋŌōŎŏŐőŒœŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽž';
 const PAL = { k: OUT }; let pi = 0; const BYHEX = { [OUT]: 'k' };
-function chOf(m, s) { const col = RAMPS[m][s]; if (BYHEX[col]) return BYHEX[col]; const c = POOL[pi++]; if (!c) throw new Error('pool full'); PAL[c] = col; BYHEX[col] = c; return c; }
+function chOf(m, s) { const col = RAMPS[m][s]; if (BYHEX[col]) return BYHEX[col]; const c = pi < POOL.length ? POOL[pi++] : String.fromCharCode(0x1E00 + (pi++ - POOL.length)); if (pi > POOL.length + 255) throw new Error('pool full'); /* 2단계: 옛 그림 + 다시 칠한 그림이 함께 색을 잡는 동안(빌드는 쓰인 색만 남긴다) */ PAL[c] = col; BYHEX[col] = c; return c; }
 const CH = {}; for (const m in RAMPS) CH[m] = new Proxy([], { get: (t, k) => (typeof k === 'string' && /^\d+$/.test(k)) ? chOf(m, +k) : t[k] });
 
 // ---------- vector helpers ----------

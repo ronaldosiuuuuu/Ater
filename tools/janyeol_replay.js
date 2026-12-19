@@ -65,7 +65,7 @@ const play=(seed,bot,o)=>{ const G=JY.newFight(seed,o),E={}; let n=0;
 const mkBot=(name,bseed,o)=>name==='human'?humanBot(bseed,o):bestBot(o);
 
 /* 기록 묶음: 이름 → 봇 · 씨앗 · 판 설정 */
-const FIX=[{f:'best-win.json',bot:'best',seed:7},{f:'human-down.json',bot:'human',seed:31,bseed:5},{f:'human-win.json',bot:'human',seed:4242,bseed:77,bo:{jit:.14,rhythm:.9}},
+const FIX=[{f:'best-win.json',bot:'best',seed:7},{f:'human-down.json',bot:'human',seed:32,bseed:5},{f:'human-win.json',bot:'human',seed:4244,bseed:77,bo:{jit:.14,rhythm:.9}},
   {f:'assist-retry.json',bot:'human',seed:99,bseed:3,o:{retry:1,burn0:64,assist:{speed:.8,tele:1.3,talk:1.4,earVis:1,noDown:1}}}];
 const recordFix=F=>{ const r=play(F.seed,mkBot(F.bot,F.bseed,F.bo),F.o); const rec=JY.record(r.G); rec.meta={bot:F.bot,bseed:F.bseed||0,bo:F.bo||null,o:F.o||null,win:r.G.win,t:+r.G.t.toFixed(2)}; return rec; };
 const fixtures=()=>fs.existsSync(DIR)?fs.readdirSync(DIR).filter(f=>/\.json$/.test(f)).sort().map(f=>({f,rec:JSON.parse(fs.readFileSync(path.join(DIR,f),'utf8'))})):[];
@@ -74,7 +74,7 @@ module.exports={JY,mrand,bestBot,humanBot,play,mkBot,FIX,recordFix,fixtures,DIR}
 
 if(require.main===module){ const A=process.argv.slice(2);
   if(A.includes('--rec')){ fs.mkdirSync(DIR,{recursive:true});
-    for(const F of FIX){ const rec=recordFix(F); fs.writeFileSync(path.join(DIR,F.f),JSON.stringify(rec)+'\n'); console.log('기록 '+F.f+' · '+(rec.meta.win?'승리':'쓰러짐')+' · '+rec.meta.t+'초 · '+rec.steps+'걸음 · '+rec.inputs.length+'자 · 지문 '+rec.hash); }
+    for(const F of FIX){ const rec=recordFix(F); if(/-down\./.test(F.f)===!!rec.meta.win){ console.log('✗ '+F.f+': 이름과 결과(이김 · 쓰러짐)가 다르다 · FIX의 씨앗을 바꾼다'); process.exitCode=1; } fs.writeFileSync(path.join(DIR,F.f),JSON.stringify(rec)+'\n'); console.log('기록 '+F.f+' · '+(rec.meta.win?'승리':'쓰러짐')+' · '+rec.meta.t+'초 · '+rec.steps+'걸음 · '+rec.inputs.length+'자 · 지문 '+rec.hash); }
     process.exit(0); }
   const files=A.filter(a=>!a.startsWith('--')); const L=files.length?files.map(f=>({f,rec:JSON.parse(fs.readFileSync(f,'utf8'))})):fixtures(); let bad=0;
   for(const {f,rec} of L){ const r=JY.replay(rec); if(!r.ok) bad++; console.log((r.ok?'✓ ':'✗ ')+path.basename(f)+' · '+(r.win?'승리':r.down?'쓰러짐':'진행 중')+' · '+r.t.toFixed(2)+'초 · 태움 '+r.burn+' · 끊긴 곳 '+r.sev+' · 지문 '+r.hash+(r.ok?'':' (기록 '+rec.hash+(r.desync?' · 어긋남':'')+')')); }

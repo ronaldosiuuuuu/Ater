@@ -172,7 +172,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
     if(y.st==='idle'){ /* 알맞은 거리로 걸어간다 */
       if(ad<Y.far[0]&&!wallB) y.x-=y.face*Y.spd*dt; else if(ad>Y.far[1]) y.x+=y.face*Y.spd*dt; y.x=clamp(y.x,18,N.W-18);
       if(y.sT<=0){ if(y.left<=0){ y.left=Y.volley[Math.min(y.vol,Y.volley.length-1)]+(G.half?(Y.late|0):0); if(G.half&&Y.late&&!G.rage){ G.rage=1; ev(G,'rage',[],{}); } }
-        const P=Y.pats[Math.min(G.round,Y.pats.length-1)]; let pat=G.newPat||P[Math.floor(rnd(G)*P.length)];
+        const P=Y.pats[Math.min(Math.max(G.round,phFloor(G)),Y.pats.length-1)]; let pat=G.newPat||P[Math.floor(rnd(G)*P.length)];
         const room=y.face>0?y.x-Y.jump.d>18:y.x+Y.jump.d<N.W-18; if(pat==='jump'&&!room) pat=G.newPat?'jump_':'aim';
         if(pat==='jump_') pat='aim'; else if(G.newPat){ const r=['','feint','dbl','jump'].indexOf(G.newPat); ev(G,'round',[r],{n:r,pat:G.newPat}); G.newPat=null; }
         G.pats[pat]=1; y.pat=pat; y.st='draw'; y.cued=0; y.T=Y.draw+(pat==='feint'?rr(G,Y.feint):0); y.sT=y.T;
@@ -189,11 +189,11 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
     if(y.st==='shoot'){
       if(y.pat==='jump'&&y.hop>0){ const k=clamp(1-y.sT/Y.shoot,0,1); y.hop=Math.max(0,Math.sin(Math.PI*(.8+.2*k))*Y.jump.h); }
       if(y.dbl>0){ y.dbl-=dt; if(y.dbl<=0){ y.dbl=0; fire(G,y.face,1); } }
-      if(y.sT<=0){ y.hop=0; if(y.left>0){ y.st='idle'; y.sT=rr(G,Y.idle)*.55; } else { y.vol++; y.st='reload'; y.sT=Y.reload; y.said=0; { const Lh=txt(lk(G,'reload_hint')).length||1, hi=y.vol<=1?0:(y.vol-1)%Lh; ev(G,'reload',[],{i:hi,n:y.vol}); } if(!G.knot){ G.knot=1; ev(G,'knot'); line(G,'ibel_call',0); if(G.story) G.sureT=N.story.call; } } } return; }
-    if(y.st==='reload'){ if(y.sT<=0){ y.st='idle'; y.sT=rr(G,Y.idle); } } };
+      if(y.sT<=0){ y.hop=0; if(y.left>0){ y.st='idle'; y.sT=rr(G,Y.idle)*(G.phz>=3?.4:.55); } else { y.vol++; y.st='reload'; y.sT=Y.reload; y.said=0; { const Lh=txt(lk(G,'reload_hint')).length||1, hi=y.vol<=1?0:(y.vol-1)%Lh; ev(G,'reload',[],{i:hi,n:y.vol}); } if(!G.knot){ G.knot=1; ev(G,'knot'); line(G,'ibel_call',0); if(G.story) G.sureT=N.story.call; } } } return; }
+    if(y.st==='reload'){ if(y.sT<=0){ y.st='idle'; y.sT=rr(G,Y.idle)*(G.phz>=3?.8:1); } } };
 
   /* 보스 표: 다음 장의 상대는 여기에 한 칸 더한다 */
-  J.BOSS=Object.assign(J.BOSS||{},{yor:{id:'yor',name:'요르',x0:N.yor.x0,ai:yorStep,rounds:N.talk.rounds,knot:{part:'wrist_r',dx:7,dy:-21},sev:N.sev,storySev:['arm','graze','down'],pats:N.yor.pats,music:'jyfight',draw:'yor'}});
+  J.BOSS=Object.assign(J.BOSS||{},{yor:{id:'yor',name:'요르',phase:G=>(G.burns|0)>0||G.half?3:G.stage>=1?2:1,x0:N.yor.x0,ai:yorStep,rounds:N.talk.rounds,knot:{part:'wrist_r',dx:7,dy:-21},sev:N.sev,storySev:['arm','graze','down'],pats:N.yor.pats,music:'jyfight',draw:'yor'}});
   /* 기본 훅(요르의 규칙): 보스가 주지 않으면 이것을 쓴다 */
   const talkOpen0=G=>G.y.st==='reload'&&!G.y.said;
   const hittable0=G=>{ const y=G.y,backOpen=y.st==='back'&&(G.n.yor.back.t-y.sT)<G.n.yor.back.open; return y.st!=='vault'&&(y.st!=='back'||backOpen); };
@@ -214,7 +214,13 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
 
   const startRoll=(G,mx)=>{ const u=G.u,U=G.n.u; u.st='roll'; u.sT=U.roll.t; u.rd=mx?mx:-(G.y.x>=u.x?1:-1); u.buf=null; ev(G,'roll'); };
 
-  const step=(G,dt,inp)=>{ G.ev=[]; if(G.done||G.cho) return G; dt=dt||1/N.hz;
+  /* 4장 세 페이즈(PLAY 3단계): 1 = 처음 · 2 = 매듭이 타기 시작 · 3 = 매듭 절반(페이는 찾기 · 붙들림 · 끌어안기). 페이즈마다 새 수가 열린다(패턴 바닥 floor · 처음 쓰는 수 np).
+     말하기 차례(round)로도 열리고, 둘 중 높은 쪽을 쓴다. 넘어갈 때 사건 phase4 {n} */
+  const PHZ={yor:{floor:[0,2,3],np:[null,'dbl','jump']},mira:{floor:[0,2,4],np:[null,'feint','flurry']},dorn:{floor:[0,1,2],np:[null,null,null]},fei:{floor:[0,0,0],np:[null,null,null]}};
+  const phzOf=G=>{ const b=B(G); if(typeof b.phase==='function') return b.phase(G); return G.half?3:(G.burns|0)>0||G.burn>0?2:1; };
+  const phCheck=G=>{ const P=PHZ[B(G).id]; if(!P) return; const n=phzOf(G); if(n>(G.phz|0)){ const first=!G.phz; G.phz=n; if(!first){ ev(G,'phase4',[n],{n}); const np=P.np[n-1]; if(np&&G.pats&&!G.pats[np]) G.newPat=np; } } };
+  const phFloor=G=>{ const P=PHZ[B(G).id]; return P?P.floor[Math.max(0,(G.phz|1)-1)]:0; };
+  const step=(G,dt,inp)=>{ G.ev=[]; if(G.done||G.cho) return G; dt=dt||1/N.hz; phCheck(G);
     /* 보스가 걸음을 통째로 맡으면(B.step · 4장 미라 · 도른 · 페이): 입력은 11비트(mask2 + 1024 행동 누르고 있음)로 적는다 */
     if(B(G).step){ const m=typeof inp==='number'?inp&(2047|GB):(mask2(inp)|(inp&&inp.act?1024:0)); if(G.rec) G.rec.push(m); B(G).step(G,dt,m); return G; }
     const m=typeof inp==='number'?inp&(31|64|128):mask(inp); if(G.rec) G.rec.push(m);
@@ -247,7 +253,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
       const canTalk=(G.talkOk||G.tg>0)&&!y.said&&u.st!=='down';   /* y.said: 보스 훅도 말한 뒤 이 칸을 1로 둔다 */
       if(b==='roll'&&u.rollCd<=0){ if(used) G.bufUsed++; startRoll(G,mx); }
       else if(b==='atk'){ if(used) G.bufUsed++; u.buf=null; u.st='atk'; u.sT=A.t; u.hitOn=0; u.face=y.x>=u.x?1:-1; G.swings++; ev(G,'swing',[u.arm],{arm:u.arm}); }
-      else if(b==='talk'&&canTalk){ const k=roundKey(G); u.buf=null; G.cho=k; G.talkOk=0; G.tg=0; u.st='idle'; ev(G,'cho',[k],{key:k}); return G; }
+      else if(b==='talk'&&canTalk){ const k=roundKey(G); u.buf=null; G.talkOk=0; G.tg=0; u.st='idle'; autoTalk(G,k); return G; }
       else { u.x+=mx*U.spd*(u.droop?.75:1)*(u.leg===0?N.leg.spd:1)*ulan.walkK(u,Nn)*dt; u.st=mx?'walk':'idle'; u.face=y.x>=u.x?1:-1; } }
     if(u.buf){ if(J.ulan.keepBuf(u,Nn)) u.buf.held=1; else if(--u.buf.t<=0) u.buf=null; }
     u.x=clamp(u.x,14,N.W-14);
@@ -281,7 +287,9 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
 
   /* 말하기 선택(틈 하나에 한 번): i번째 말을 한다. 잔열이 그 말의 heat만큼 오르고(같은 말을 또 하면 절반 · 맛보기 상한 N.heat.cap), 요르는 화살을 챙기는 틈이 조금 길어진다.
      말한 뒤 hold초는 식지 않는다. 말한 횟수가 늘면 요르의 새 패턴이 열린다 */
-  const say=(G,i)=>{ if(!G||!G.cho) return false; const L=cho(G.cho),c=L[i|0]; if(!c) return false; const k=G.cho; G.cho=null; G.ev=[]; if(G.rec) G.rec.push((B(G).step?CH0:32)+(i|0));
+  /* 4장 부르기(PLAY 3단계): 고르는 창 없이 그 차례의 첫 줄(원작의 말 · 가장 뜨거운 말)을 울란이 저절로 한다. 기록에는 남기지 않는다(걸음 입력만으로 다시 된다) */
+  const autoTalk=(G,k)=>{ G.cho=k; ev(G,'autoTalk',[k],{key:k}); say(G,0,1); };
+  const say=(G,i,auto)=>{ if(!G||!G.cho) return false; const L=cho(G.cho),c=L[i|0]; if(!c) return false; const k=G.cho; G.cho=null; if(!auto){ G.ev=[]; if(G.rec) G.rec.push((B(G).step?CH0:32)+(i|0)); }
     const id=k+':'+(i|0); let h=Math.max(0,+c.heat||0); if(G.said[id]) h*=N.talk.rep; G.said[id]=1; (G.usedK=G.usedK||{})[k]=1; if(!(+c.heat>0)&&!/^call_/.test(k)) G.swallow=(G.swallow|0)+1;
     /* 이름 부르기: 원작 줄(마지막 묶음)을 다시 한 것과 같은 열(겹친 말은 rep배) */
     if(/^call_/.test(k)){ const b=B(G), last=cho(b.rounds[b.rounds.length-1])[0]; h=Math.max(0,+(last&&last.heat)||0)*N.talk.rep; }
@@ -316,8 +324,8 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
   /* 10비트 입력: 0 l · 1 r · 2 u · 3 d · 4 공격 누름 · 5 구르기 누름 · 6 말하기 누름 · 7 행동 누름 · 8 공격 누르고 있음 · 9 구르기 누르고 있음 */
   /* 받아내기: 12 누름(4096) · 13 누르고 있음(8192). 선택은 2048 + i(받아내기 비트와 함께 오지 않는다) */
   const CH0=2048, GB=4096|8192, isCho=m=>(m&CH0)&&m<4096;
-  const mask2=inp=>{ if(typeof inp==='number') return inp&(1023|GB); inp=inp||{}; return (inp.l?1:0)|(inp.r?2:0)|(inp.u?4:0)|(inp.d?8:0)|(inp.atkP?16:0)|(inp.rollP?32:0)|(inp.talkP?64:0)|(inp.actP?128:0)|(inp.atk?256:0)|(inp.roll?512:0)|(inp.grdP?4096:0)|(inp.grd?8192:0); };
-  const unmask2=m=>({l:!!(m&1),r:!!(m&2),u:!!(m&4),d:!!(m&8),atkP:!!(m&16),rollP:!!(m&32),talkP:!!(m&64),actP:!!(m&128),atk:!!(m&256),roll:!!(m&512),grdP:!!(m&4096),grd:!!(m&8192),mx:((m&2)?1:0)-((m&1)?1:0),my:((m&8)?1:0)-((m&4)?1:0)});
+  const mask2=inp=>{ if(typeof inp==='number') return inp&(1023|GB); inp=inp||{}; return (inp.l?1:0)|(inp.r?2:0)|(inp.u?4:0)|(inp.d?8:0)|(inp.atkP?16:0)|(inp.rollP?32:0)|(inp.talkP?64:0)|(inp.actP?128:0)|(inp.atk?256:0)|(inp.roll?512:0)|(inp.grdP?4096:0)|(inp.grd?8192:0)|(inp.talk?16384:0); };   /* 16384 = 부르기 누르고 있음(5장 말 모으기) */
+  const unmask2=m=>({l:!!(m&1),r:!!(m&2),u:!!(m&4),d:!!(m&8),atkP:!!(m&16),rollP:!!(m&32),talkP:!!(m&64),actP:!!(m&128),atk:!!(m&256),roll:!!(m&512),grdP:!!(m&4096),grd:!!(m&8192),talk:!!(m&16384),mx:((m&2)?1:0)-((m&1)?1:0),my:((m&8)?1:0)-((m&4)?1:0)});
   const modeOf=G=>MODE[G&&G.mode||'fight']||MODE.fight;
   const clone=o=>o==null?o:JSON.parse(JSON.stringify(o));
   const mnew=(k,seed,o,S)=>{ const M=MODE[k]; if(!M||typeof M.make!=='function') throw new Error('JY.MODE '+k+' 없음'); const G=M.make(seed>>>0,o||{},S||null);
@@ -361,7 +369,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:{};
       if(dh>0) G.heat=heatUp(G,dh); else G.heat=Math.max(0,G.heat+dh); u.gOk=1; G.deflects=(G.deflects|0)+1; if(perf) G.perfs=(G.perfs|0)+1;
       if(perf){ G.hold=Math.max(G.hold||0,.8); u.gT=(G.n&&G.n.u&&G.n.u.grd||N.u.grd).win+1e-3; }   /* 완벽이면 잠깐 식지 않고, 그 누름은 버티기로 넘어간다 */
       ev(G,'deflect',[u.x,perf?1:0],{x:o&&o.x!=null?o.x:u.x,d:o&&o.d||0,perf:perf?1:0,burn:o&&o.burn?1:0,dh}); }};
-  Object.assign(J,{ulan,peakOf,preCap,heatUp,N,TXT0,CHO0,txt,cho,newFight,step,say,stageOf,stageH,hash,rnd,mask,recEncode,recDecode,record:record2,replay:replay2,record1,replay1,roundKey,normAssist,lk,sevNext,
+  Object.assign(J,{ulan,peakOf,preCap,heatUp,N,TXT0,CHO0,txt,cho,newFight,step,say,autoTalk,phFloor,stageOf,stageH,hash,rnd,mask,recEncode,recDecode,record:record2,replay:replay2,record1,replay1,roundKey,normAssist,lk,sevNext,
     mask2,unmask2,mnew,mstep,msay,mdone,mhash,recEnc2,recDec2,botRun,fnv});
 })(JY);
 if(typeof module!=='undefined') module.exports=JY;

@@ -19,7 +19,7 @@
       d4Nr('굴로 돌아가 단원들 앞에 섰다.'),
       d4LK('ulan',2),
       d4Nr('대검을 들고 이를 악문 채,'),
-      {cut:'cam',at:'ulan',z:3,t:2.2},
+      {cut:'cam',at:'ulan',z:2,t:2.2},
       d4Nr('균열이 저 사람들에게 한 짓을 떠올리며 처음으로 내 의지로 화를 내 보려 했다.')
     ],
 
@@ -55,14 +55,15 @@
     mira_down:[ d4Nr("'그렇게 쥐지 말랬지. 손목에 힘 빼. 다시.'") ],
     c4_mira_win:[
       d4MU('stop'),
-      d4LK('mira',3), {cut:'slow',k:.35,t:2},
+      d4LK('mira',2), {cut:'slow',k:.35,t:2},
       d4Nr('붉은 검날이 비어 있는 몸을 타고 휘둘러져 검은 실을 밀어내 부서트렸다.'),
       d4C('shatter'), {cut:'light',c:'white',at:'mira',a:.55,in:.05,hold:.3,out:1.6,r:60,rays:1},
       {cut:'still',t:1.2},
-      d4LK('mira',2),
+      d4LK('mira',2), {cut:'music',k:'silence',t:4}, d4CU('cu_mira','nod'), d4B(900),
       d4Nr('미라는 창을 세워 짚은 채로, 고개를 한 번 끄덕이고 불티가 되었다.'),
-      d4C('embers'), d4SF('jyEmber'), {cut:'light',c:'ember',at:'mira',a:.65,in:.8,hold:1.8,out:2.4,rays:1}, {cut:'music',k:'swell',t:5},
+      d4C('embers'), Object.assign(d4CU('cu_mira','ember'),{tr:'burn'}), d4SF('jyEmber'), {cut:'light',c:'ember',at:'mira',a:.65,in:.8,hold:1.8,out:2.4,rays:1}, {cut:'sfx',k:'jyMotif',a:1},
       d4MEM('m_half'), d4MEM('m_nod'),
+      d4B(1400), d4CU(''),
       d4LK('ceiling',1), {cut:'lb',k:'wide'},
       d4B(1600)
     ],
@@ -91,19 +92,21 @@
     dorn_heat3:[ d4C('pass') ],
     dorn_down:[ d4L('이벨','도른 아저씨는 목덜미! 방패 뒤로 돌아가야 돼!') ],
     peak_dorn:[
-      {cut:'music',k:'silence',t:3}, d4LK('dorn',2), {cut:'cam',at:'dorn',z:3,t:1,w:1},
+      {cut:'music',k:'silence',t:3}, d4LK('dorn',2), {cut:'cam',at:'dorn',z:2,t:1,w:1},
       Object.assign(d4L('울란','도른.'),{w:1}),
       d4B(700), {cut:'slow',k:.4,t:1.6},
       d4Nr('그대로 지면을 박차고 몸을 돌리며 완전히 붉은색으로 달궈진 대검을 내리친다.')
     ],
     c4_dorn_win:[
       d4MU('stop'),
-      d4LK('dorn',3), {cut:'slow',k:.35,t:2},
+      d4LK('dorn',2), {cut:'slow',k:.35,t:2},
       Object.assign(d4Nr('치이익ㅡ'),{w:1}),
       d4C('shield_fall'), d4SF('jyShieldFall'), {cut:'shake',p:3,t:.5}, {cut:'light',c:'white',at:'dorn',a:.55,in:.05,hold:.3,out:1.6,r:60,rays:1},
+      d4B(1000), {cut:'music',k:'silence',t:4}, d4CU('cu_dorn','sleep'),
       d4Nr('도른의 방패가 쿵 하고 쓰러졌고, 그 위로 불티가 올라갔다.'),
-      d4C('embers'), d4SF('jyEmber'), {cut:'light',c:'ember',at:'dorn',a:.65,in:.8,hold:1.8,out:2.4,rays:1}, {cut:'music',k:'swell',t:5},
+      d4C('embers'), Object.assign(d4CU('cu_dorn','ember'),{tr:'burn'}), d4SF('jyEmber'), {cut:'light',c:'ember',at:'dorn',a:.65,in:.8,hold:1.8,out:2.4,rays:1}, {cut:'sfx',k:'jyMotif',a:2},
       d4MEM('m_sleep'),
+      d4B(1400), d4CU(''),
       d4LK('ceiling',1), {cut:'lb',k:'wide'},
       d4B(1600)
     ],
@@ -111,8 +114,7 @@
     /* ── 페이(소설 676~723줄) ── */
     c4_fei_in:[
       d4C('fei_dark'),
-      d4LK('ulan',2),
-      d4Nr('횃불이 하나씩 죽어 갔다.'),
+      d4LK('ulan',2), d4B(1400),
       d4Nr('그사이 한쪽 귀가 들리지 않게 되었는데,'),
       d4B(700), d4SF('jyCry'),
       d4Nr('남은 귀로 우는 소리가 들렸다.'),
@@ -124,7 +126,7 @@
     ],
     c4_fei_grab:[
       d4C('fei_grab'), d4SF('jyCry'),
-      {cut:'music',k:'silence',t:3}, d4LK('fei',3), d4CU('cu_fei_grab'), {cut:'cpush',z:1,t:3},
+      {cut:'music',k:'silence',t:3}, d4LK('fei',2), d4CU('cu_fei_grab','grab'), {cut:'cpush',z:.25,t:3},
       d4L('페이','형, 나도 데려가.'),
       d4B(900),
       d4LK('ulan',2), d4CU(''),
@@ -132,7 +134,7 @@
       d4Nr('페이가 내 다리를 붙들고 있었다.'),
       d4Nr('그날 마지막으로 본 모습으로,'),
       d4Nr('그날 마지막으로 들은 말 그대로였다.'),
-      d4TI('memory'),
+      d4TI('grey'),
       d4U('그날 나는 한 팔에 어린 이벨을 안고 있었다.'),
       d4U('남은 팔 하나로 다리가 부러진 놈을 어떻게 끌고 가겠는가.'),
       d4U('그렇게 판단하고, 애원하는 페이를 두고 돌아섰다.'),
@@ -160,13 +162,14 @@
     fei_down:[ d4L('페이','형, 나도 데려가.') ],
     c4_fei_win:[
       d4MU('stop'),
-      d4LK('ulan',3),
+      d4LK('ulan',2),
       d4Nr('페이가 붙들고 있던 내 오른쪽 다리에서 감각이 사라졌다.'),
       d4B(900),
-      d4LK('fei',2), {cut:'cam',at:'fei',z:3,t:1.6},
+      d4LK('fei',2), {cut:'cam',at:'fei',z:2,t:1.6}, {cut:'music',k:'silence',t:5}, d4CU('cu_fei_grab','warm'),
       d4L('페이','..형, 따뜻해.'),
       {cut:'still',t:1.4},
-      d4C('embers'), d4SF('jyEmber'), d4C('b4_fei_won'), {cut:'light',c:'ember',at:'fei',a:.75,in:1,hold:2.2,out:2.6,rays:1}, {cut:'music',k:'swell',t:6},
+      d4C('embers'), Object.assign(d4CU('cu_fei_grab','ember'),{tr:'burn'}), d4SF('jyEmber'), d4C('b4_fei_won'), {cut:'light',c:'ember',at:'fei',a:.75,in:1,hold:2.2,out:2.6,rays:1}, {cut:'sfx',k:'jyMotif',a:3},
+      d4B(1200), d4CU(''),
       d4LK('ulan',2),
       Object.assign(d4Nr('품 안의 무게가 사라졌다. 열여섯은 이렇게 가벼웠던가.'),{w:1}),
       d4MEM('m_warm'),
@@ -235,7 +238,7 @@
 
   /* 트로피(4장 · 저장의 tro). 이름은 대사가 아니라 그 장면의 사물 */
   J.TRO=Object.assign(J.TRO||{},{
-    t_drink:{t:'굳은살',d:'요르 판에서 한 번도 말을 삼키지 않는다'},
+    t_drink:{t:'굳은살',d:'요르 판을 한 번도 쓰러지지 않고 첫 판에 이긴다'},
     t_wrist:{t:'맞지 않은 손등',d:'미라 판에서 손등을 한 번도 맞지 않고 이긴다'},
     t_snore:{t:'코 고는 소리',d:'도른 판에서 첫 깔림 말고는 한 번도 깔리지 않고 이긴다'},
     t_warm:{t:'등 한가운데',d:'페이 판에서 한 번도 돌아서지 않는다'},

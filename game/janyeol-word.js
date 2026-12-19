@@ -26,7 +26,9 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
     /* 예고 길이: 베기 · 끊기 · 잇는 둘째 · 내리꽂기 · 엮은 수 사이 */
     tell:.62, snipTell:.56, dblTell:.42, dblGap:.28, lashTell:.75, lashW:8, strike:.1, prev:1.8, first:2.4, landBeat:1.8,
     /* 맞음 · 칸 · 쉼 */
-    stun:.6, inv:1.2, pips:3, idle:7,
+    stun:.6, inv:1.2, pips:3, idle:7, teach:1.5, selfSay:16,
+    /* 말 모으기: 최대(초) · 큰 말의 문턱 · 큰 말의 빠르기 배 */
+    chg:{max:1.2, big:.55, slow:.8},
     hush:.9, trueGap:.42, flame:.4, layerT:[.9,1.25,1.8], layerRest:.45, burnX:172, burnV:18, tug:.55, endT:1.6,
     /* 잔불(어려움) */
     ember:{gap:.88, prev:1.25, pips:3, sp:.92, tell:.86}};
@@ -35,7 +37,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
   const ev=(G,k,o)=>{ G.ev.push(Object.assign({k},o||{})); };
   const em=G=>G.o.ember?WN.ember:null;
   const phOf=G=>WN.ph[clamp(G.said,0,4)];
-  const tk=(G,t)=>t*(em(G)?em(G).tell:1);
+  const tk=(G,t)=>t*(em(G)?em(G).tell:1)*(G.said===0?WN.teach:1);
   const laneY=l=>WN.lane[l|0];
   const pickLane=G=>{ const h=G.sw.hist; let l=rnd(G)<.5?0:1; if(h.length>=2&&h[h.length-1]===h[h.length-2]&&h[h.length-1]===l) l=1-l; return l; };
   const pickBot=G=>{ const A=phOf(G).Lbot; return A[Math.floor(rnd(G)*A.length)%A.length]; };
@@ -77,8 +79,9 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
     const reach=WN.RX-c.L;
     if(c.k==='sweep'&&!s.hitP&&p.inv<=0&&G.ph==='fight'){ const on=c.lane===0?p.du<1:p.x+WN.hw>=reach; if(on){ s.hitP=1; hurt(G,c.lane,c.k); if(G.ph!=='fight') return; } }
     const w=G.w; if(w&&!s.hitW&&!s.sv&&!onLane(w,c.lane)&&w.x+4>=reach){ s.sv=1; ev(G,'save',{i:w.i,x:w.x,y:w.y,lane:c.lane}); }
-    if(w&&!s.hitW&&onLane(w,c.lane)&&w.x+4>=reach){ s.hitW=1; G.cuts++; ev(G,'cutword',{i:w.i,lane:c.lane,x:w.x,y:w.y,n:G.cuts-1,pat:c.k}); G.w=null; G.cd=WN.resend; } };
-  const hurt=(G,lane,k)=>{ const p=G.p; G.pip--; G.hits++; p.st='hit'; p.sT=WN.stun; p.inv=WN.inv; ev(G,'hit',{lane,pat:k,x:p.x,left:G.pip,n:G.said});
+    if(w&&!s.hitW&&onLane(w,c.lane)&&w.x+4>=reach&&w.big&&!w.half){ s.hitW=1; w.half=1; w.big=0; ev(G,'halfword',{i:w.i,x:w.x,y:w.y}); }   /* 큰 말은 반만 잘리고 계속 간다 */
+    else if(w&&!s.hitW&&onLane(w,c.lane)&&w.x+4>=reach){ s.hitW=1; G.cuts++; ev(G,'cutword',{i:w.i,lane:c.lane,x:w.x,y:w.y,n:G.cuts-1,pat:c.k}); G.w=null; G.cd=WN.resend; } };
+  const hurt=(G,lane,k)=>{ const p=G.p; if(G.said>0) G.pip--; G.hits++;   /* 첫 말이 닿기 전(가르치기)은 맞아도 칸이 줄지 않는다 */ p.st='hit'; p.sT=WN.stun; p.inv=WN.inv; ev(G,'hit',{lane,pat:k,x:p.x,left:G.pip,n:G.said});
     if(G.pip<=0){ G.ph='down'; G.w=null; ev(G,'down',{}); } };
 
   const stepFight=(G,dt,I)=>{ const p=G.p, s=G.sw;
@@ -87,7 +90,14 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
     if(p.st==='hit'){ p.sT-=dt; if(p.sT<=0) p.st='idle'; p.dk=0; p.du=Math.max(0,p.du-dt/WN.duckT); }
     else { p.dk=I.d||I.grd?1:0; p.du=clamp(p.du+(p.dk?1:-1)*dt/WN.duckT,0,1);
       const mx=(I.r?1:0)-(I.l?1:0); if(mx&&!p.dk&&p.du<=0){ p.x=clamp(p.x+mx*WN.v*dt,WN.xmin,WN.xmax); p.st='walk'; } else if(p.st==='walk') p.st='idle';
-      if(I.talkP&&!G.w&&G.cd<=0){ const i=G.said, k=em(G)?em(G).sp:1, ln=p.du>.5?1:0; G.w={i,x:p.x+WN.mouth,x0:p.x+WN.mouth,y:laneY(ln),v:WN.sp[i]*k}; G.sends++; G.idle=0; p.sayT=.5; ev(G,'send',{i,lane:ln,x:G.w.x}); } }
+      /* 말 모으기: 부르기를 누르고 있으면 말이 커지고(chg) 놓으면 날아간다. 큰 말(chg ≥ big)은 느리지만 한 번 베여도 반만 잘린다.
+         누르고 있음 없이 누름만 오면(봇 · 옛 기록) 바로 작은 말 */
+      const can=!G.w&&G.cd<=0;
+      if(can&&I.talk){ if(!(G.chg>0)){ G.chg=1e-3; ev(G,'charge',{on:1}); } G.chg=Math.min(WN.chg.max,G.chg+dt); G.idle=0; }
+      const rel=G.chg>0&&!I.talk, tap=I.talkP&&!I.talk;
+      if(can&&(rel||tap)){ const c=rel?G.chg:0, big=c>=WN.chg.big?1:0, i=G.said, k=(em(G)?em(G).sp:1)*(big?WN.chg.slow:1), ln=p.du>.5?1:0; G.chg=0;
+        G.w={i,x:p.x+WN.mouth,x0:p.x+WN.mouth,y:laneY(ln),v:WN.sp[i]*k,big,c}; G.sends++; G.idle=0; p.sayT=.5; ev(G,'send',{i,lane:ln,x:G.w.x,big,c}); }
+      else if(!can&&G.chg>0&&!I.talk) G.chg=0; }
     /* 말: 몸의 자세를 따라 줄을 옮긴다 */
     const w=G.w; if(w){ w.x+=w.v*dt; const ty=laneY(p.du>.5?1:0); w.y+=clamp(ty-w.y,-WN.wy*dt,WN.wy*dt);
       if(w.x>=WN.H){ G.w=null; const i=w.i; G.said++; G.idle=0; ev(G,'land',{i,lane:w.y>126?1:0});
@@ -95,7 +105,9 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
         if(G.said>=5){ G.ph='hush'; G.hT=WN.hush; s.ph='off'; s.pv=0; s.q=[]; s.cur=null; ev(G,'silence',{}); return; }
         /* 균열이 움찔한다: 걸려 있던 수를 거두고 잠깐 쉰 뒤 새 단계의 수로 */
         ev(G,'recoil',{n:G.said}); ev(G,'phase',{n:G.said}); plan(G,0,WN.landBeat); s.pv=0; return; } }
-    else { G.idle+=dt; if(G.idle>WN.idle&&G.idled<=G.said){ G.idled=G.said+1; ev(G,'idle',{i:G.said}); } }
+    else { G.idle+=dt; if(G.idle>WN.idle&&G.idled<=G.said){ G.idled=G.said+1; ev(G,'idle',{i:G.said}); }
+      /* 첫 말을 끝내 꺼내지 못하면 울란이 스스로 입을 연다(막힘 없음) */
+      if(G.said===0&&G.idle>WN.selfSay&&G.cd<=0&&!(G.chg>0)){ const p=G.p, ln=p.du>.5?1:0; G.w={i:0,x:p.x+WN.mouth,x0:p.x+WN.mouth,y:laneY(ln),v:WN.sp[0],big:0,c:0}; G.sends++; G.idle=0; p.sayT=.5; ev(G,'send',{i:0,lane:ln,x:G.w.x,self:1}); } }
     /* 베기 */
     s.t-=dt;
     if(s.ph==='rest'&&s.t<=0&&s.q.length){ const c=s.cur=s.q.shift(); s.ph='tell'; s.t=c.tell; s.hitP=0; s.hitW=0; s.sv=0;

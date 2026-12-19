@@ -5,3 +5,12 @@
 body.rm .jy-meter b{transition:none}
 /* 밝은 눈밭 하늘 위에서도 안내 글이 읽히도록: 화면 위에 뜨는 안내는 어두운 띠 위에 둔다(세로 화면은 이미 어두운 칸이라 그대로) */
 #jyv:not(.port) .jy-view>.jy-hint:not(:empty):not([hidden]){width:fit-content;max-width:calc(100% - 16px);margin:0 auto;padding:2px 10px;background:var(--bg-0);background:color-mix(in srgb,var(--bg-0) 62%,transparent);color:var(--ink-2)}
+/* 3장 숨기: 울란의 숨(입을 막는 동안 준다 · 모자라면 붉게) */
+.jy-meter.air b{background:#ffc890}.jy-meter.air.low b{background:#ff5a3a}
+/* 1장 회상 놀이(PLAY 3단계): 위 가운데 「회상 · 이름」 · 아래에 결과 한 마디 */
+#jyv .c1mp{position:absolute;left:0;right:0;top:12%;pointer-events:none;text-align:center;opacity:0;transition:opacity var(--d-2,.25s);z-index:6}
+#jyv .c1mp.on{opacity:1}
+#jyv .c1mp-t{margin:0;color:#ffe6c0;text-shadow:2px 2px 0 #000,0 0 12px #ff8a3a}
+#jyv .c1mp-t small{display:block;font-size:11px;color:#e0b890;letter-spacing:.2em}#jyv .c1mp-t b{font-size:clamp(15px,3.4vh,24px)}
+#jyv .c1mp-r{margin:.3em 0 0;min-height:1.2em;color:#fff4d8;font-size:clamp(12px,2.6vh,18px);text-shadow:2px 2px 0 #000}
+body.rm #jyv .c1mp{transition:none}

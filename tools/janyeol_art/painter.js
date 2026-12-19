@@ -38,8 +38,9 @@ function PAINTER(S) {
     ashbed: ['#0e0c0c', '#1c1918', '#2c2826', '#433d39', '#5f5853', '#817972', '#a69e96'],
   };
   // ---- 빛을 받는 그림판: 칸마다 재질 · 기울기(더하는 단계) · 스스로 빛남 ----
-  function Pane(w, h) { this.w = w; this.h = h; this.m = new Array(w * h); this.o = new Int8Array(w * h); this.e = new Float32Array(w * h); this.d = new Uint8ClampedArray(w * h * 4); this.mask = new Uint8Array(w * h); }
-  Pane.prototype.set = function (x, y, m, o, e) { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; var i = y * this.w + x; this.m[i] = m; this.o[i] = o || 0; this.e[i] = e || 0; this.mask[i] = 1; };
+  var MI = {}, MN = []; function mIdx(m) { var i = MI[m]; if (i == null) { i = MI[m] = MN.length; MN.push(m); } return i; } // 재질 이름 ↔ 번호(칸마다 글을 두지 않는다)
+  function Pane(w, h) { this.w = w; this.h = h; this.m = new Uint8Array(w * h); this.o = new Int8Array(w * h); this.e = new Float32Array(w * h); this.d = new Uint8ClampedArray(w * h * 4); this.mask = new Uint8Array(w * h); }
+  Pane.prototype.set = function (x, y, m, o, e) { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; var i = y * this.w + x; this.m[i] = mIdx(m); this.o[i] = o || 0; this.e[i] = e || 0; this.mask[i] = 1; };
   Pane.prototype.rect = function (x0, y0, x1, y1, m, f0) { var f = typeof f0 === 'number' ? (function (k0) { return function () { return k0; }; })(f0) : f0; for (var y = Math.max(0, y0 | 0); y < Math.min(this.h, y1); y++) for (var x = Math.max(0, x0 | 0); x < Math.min(this.w, x1); x++) { var r = f ? f(x, y) : 0; if (r === null) continue; this.set(x, y, typeof r === 'object' ? r.m : m, typeof r === 'object' ? r.o : r, typeof r === 'object' ? r.e : 0); } };
   Pane.prototype.poly = function (pts, m, f0) { var f = typeof f0 === 'number' ? (function (k1) { return function () { return k1; }; })(f0) : f0; var y0 = 1e9, y1 = -1e9, i; for (i = 0; i < pts.length; i++) { y0 = Math.min(y0, pts[i][1]); y1 = Math.max(y1, pts[i][1]); }
     for (var y = Math.max(0, Math.floor(y0)); y <= Math.min(this.h - 1, Math.ceil(y1)); y++) { var xs = [], yy = y + 0.5; for (i = 0; i < pts.length; i++) { var a = pts[i], b = pts[(i + 1) % pts.length]; if ((a[1] <= yy && b[1] > yy) || (b[1] <= yy && a[1] > yy)) xs.push(a[0] + (yy - a[1]) / (b[1] - a[1]) * (b[0] - a[0])); }
@@ -49,7 +50,7 @@ function PAINTER(S) {
   // 빛: amb + 등불(가까울수록 · 단계로 끊는다) + 칸의 기울기 + 스스로 빛남 → 재질 단계. tint로 등불 쪽 빛깔을 조금 섞는다.
   Pane.prototype.lit = function (L) {
     var w = this.w, h = this.h, lamps = L.lamps || [], amb = L.amb == null ? 0.3 : L.amb, ex = L.extra;
-    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var i = y * w + x; if (!this.mask[i]) continue; var m = this.m[i], ramp = R[m] || L.R && L.R[m]; if (!ramp) continue;
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var i = y * w + x; if (!this.mask[i]) continue; var m = MN[this.m[i]], ramp = R[m] || L.R && L.R[m]; if (!ramp) continue;
       var l = amb, tr = 0, tg = 0, tb = 0, tw = 0;
       for (var k = 0; k < lamps.length; k++) { var q = lamps[k], dx = (x - q.x) / (q.sx || 1), dy = y - q.y, d = Math.sqrt(dx * dx + dy * dy) / q.r; if (d >= 1) continue; var v = (1 - d) * (1 - d) * q.k; l += v; if (q.c) { var cc = rgb(q.c); tr += cc[0] * v; tg += cc[1] * v; tb += cc[2] * v; tw += v; } }
       if (ex) l += ex(x, y);
@@ -174,7 +175,7 @@ function PAINTER(S) {
     if (kind === 'now') { L.amb = 0.2; L.lamps.push({ x: HX, y: F - 12, r: 230, k: 0.85, c: '#ffb347', sx: 1.5 }); }
     P.lit(L);
     // 바깥(문 · 창): 하늘과 눈, 지붕
-    var sky = kind === 'cold' ? ['#e8eef2', '#c7b8d8', '#e89a6a'] : kind === 'now' ? ['#070a14', '#0e1424', '#141c30'] : ['#0a0e1c', '#141c30', '#26304a'];
+    var sky = kind === 'cold' ? ['#7e8eaa', '#9fb0c4', '#c7d2e0'] : kind === 'now' ? ['#070a14', '#0e1424', '#141c30'] : ['#0a0e1c', '#141c30', '#26304a'];
     band(P, D0, DT, D1, F - 3, sky, function (x, y) { return (y - DT) / 70; });
     band(P, D0, F - 18, D1, F - 3, kind === 'cold' ? ['#c7d2e0', '#e8eef2'] : ['#26304a', '#3a4662'], function (x, y) { var g = F - 18 + Math.sin(x * 0.2) * 2; return y < g ? null : (y - g) / 16; });
     band(P, WX0, WY0, WX1, WY1, sky, function (x, y) { return (y - WY0) / 30; });
@@ -245,6 +246,68 @@ function PAINTER(S) {
     return out; }
   function snowFore(t) { var T = TOD[t], FW = 560, P = new Pane(FW, LH);
     for (var x = 0; x < FW; x++) { var top = FLR + 20 - Math.max(0, vn(x, 0, 56, 91, FW / 56) - 0.45) * 60; for (var y = Math.floor(top); y < LH; y++) { var s = y - top < 2 ? T.snow.length - 1 : T.snow.length - 3 - (y - top > 8 ? 1 : 0); dot(P, x, y, T.snow[Math.max(0, s)], 1); } }
+    return P; }
+  // =====================================================================================
+  // 설원 2(2단계 · 2배 밀도 K=2): 노스필 고개. 값 계획 = 하늘 · 먼 산은 차고 어둡다 → 인물이 서는 눈밭 띠가 가장 밝다(어두운 인물이 실루엣으로 선다).
+  // 따뜻한 색은 쓰지 않는다(불만 따뜻하다). 층: 하늘(0) · 먼 산(0.12) · 능선과 죽은 나무(0.35) · 눈밭(1) · 앞 눈 더미와 바위(1.3, 화면 아래 가장자리만)
+  // =====================================================================================
+  var TOD2 = {
+    day: { sky: ['#2a3550', '#36435f', '#46546f', '#58677f', '#6c7b90', '#8290a2', '#98a5b4'], mtn: ['#2c3348', '#3a4258', '#4e5870', '#6a7690', '#8b97ae', '#b0bccd', '#d4dce6'], hill: ['#1a1f2e', '#232a3a', '#2e3748', '#3c475a'], tree: '#141822',
+      snow: ['#5a6780', '#6f7d95', '#8593aa', '#9eabbf', '#b8c3d3', '#d0d8e3', '#e4e9ef'], fore: ['#1c2232', '#2a3244', '#3e4a60', '#6a7890'], flake: ['#e4e9ef', '#b8c3d3'] },
+    // 새벽(종장): 지평선에 해가 막 든다 — 밤의 남빛 위로 낮은 금빛 한 띠 · 봉우리 눈만 그 빛을 받는다
+    dawn: { sky: ['#1c2234', '#28304a', '#3a4460', '#525c78', '#77788e', '#b0a0a0', '#e0c4a0'], mtn: ['#262a3e', '#343a52', '#464e68', '#5e6882', '#7e88a0', '#b4b0b8', '#e4d6cc'], hill: ['#151a28', '#1e2434', '#283042', '#343e52'], tree: '#10131c',
+      snow: ['#4e5872', '#626d88', '#78839c', '#929cb2', '#aeb6c8', '#c9cfdb', '#e0e4eb'], fore: ['#181d2c', '#242b3c', '#363f56', '#5c6680'], flake: ['#e0e4eb', '#aeb6c8'] },
+    dusk: { sky: ['#0b0f1c', '#111829', '#182238', '#202d48', '#2c3c5a', '#3a4c6c', '#4c5f80'], mtn: ['#141a2a', '#1b2336', '#253049', '#33405c', '#465474', '#5c6c8e', '#7888a8'], hill: ['#0b0e18', '#10141f', '#161c2a', '#1e2636'], tree: '#080a12',
+      snow: ['#2a3550', '#36435f', '#46546f', '#58677f', '#6c7b90', '#8290a2', '#98a5b4'], fore: ['#0a0d16', '#121725', '#1c2336', '#2e3850'], flake: ['#98a5b4', '#6c7b90'] },
+    night: { sky: ['#03050b', '#060912', '#0a0e1a', '#0e1424', '#121a2e', '#172038', '#1c2842'], mtn: ['#0a0e18', '#0e1320', '#141b2c', '#1c253a', '#26324c', '#32405e', '#425272'], hill: ['#05070d', '#080b13', '#0c1019', '#121722'], tree: '#040508',
+      snow: ['#141c30', '#1a2440', '#222e4c', '#2c3a5a', '#384868', '#46587a', '#56688a'], fore: ['#04060b', '#080b14', '#0e1320', '#18203a'], flake: ['#56688a', '#384868'], stars: 1 },
+  };
+  function hiPane(w, h) { return { w: w, h: h, d: new Uint8ClampedArray(w * h * 4) }; } // 빛 셈 없이 칠만 하는 판(2배 밀도 층은 칸이 많아 Pane의 빛 칸을 만들지 않는다)
+  function snowPanes2(t) { var T = TOD2[t], K = 2, out = [], H = LH * K, F = FLR * K;
+    var col = function (P, x, y, c) { dot(P, x, y, c, 1); };
+    var dith = function (x, y, v, n) { return Math.max(0, Math.min(n - 1, Math.floor(v * n + bay(x, y) - 0.5))); };
+    // 하늘: 위가 가장 어둡고 지평선 쪽으로 차가운 빛띠 · 길게 누운 구름 줄(어둡다)
+    var SW = 360, sk = hiPane(SW, LH), F1 = FLR; // 하늘은 부드러운 띠라 1배로 칠한다(셈을 줄인다)
+    for (var y = 0; y < F1; y++) for (var x = 0; x < SW; x++) { var v = Math.pow(Math.min(1, y / (F1 - 20)), 1.6), str = y > F1 * 0.35 && y < F1 * 0.75 && vn(x, y * 9, 60, 13, SW / 60) * 0.7 + vn(x, y * 3, 15, 12, SW / 15) * 0.3 > 0.62 ? 0.1 : 0;
+      col(sk, x, y, T.sky[dith(x, y, Math.max(0, v - str), T.sky.length)]); }
+    if (T.stars) for (var i = 0; i < 160; i++) { var sx = Math.floor(hsh(i, 1, 160) * SW), sy = Math.floor(hsh(i, 2, 160) * F1 * 0.7), b = hsh(i, 3, 160); col(sk, sx, sy, b > 0.9 ? '#d8e0ea' : b > 0.6 ? '#7a88a2' : '#3c4864'); if (b > 0.97) { col(sk, sx + 1, sy, '#5a6680'); col(sk, sx - 1, sy, '#5a6680'); col(sk, sx, sy - 1, '#5a6680'); col(sk, sx, sy + 1, '#5a6680'); } }
+    out.push({ par: 0, P: SW, pane: sk, K: 1 });
+    // 먼 산: 큰 덩이 하나(고개 너머의 산줄기) + 작은 봉우리들 · 왼쪽 면이 빛 쪽 · 눈 덮인 위 · 아래는 바위 줄무늬 · 하늘 쪽으로 바랜다
+    var MW = 1200, mt = hiPane(MW, H), PKS = [[160, 0.62, 0.9], [420, 0.4, 0.75], [700, 0.7, 1.2], [930, 0.48, 0.8], [1110, 0.56, 0.95]];
+    var mh = function (x) { var top = 1e9; for (var q = 0; q < PKS.length; q++) for (var w = -1; w <= 1; w++) { var p = PKS[q], dx = Math.abs(x - p[0] - w * MW), h = F - 60 - p[1] * 200 + dx * p[2] * 0.55 + (vn(x, 0, 24, 31 + q, MW / 24) - 0.5) * 26 + (vn(x, 0, 6, 41, MW / 6) - 0.5) * 6; if (h < top) top = h; } return top; };
+    var MH = []; for (var x2 = 0; x2 < MW; x2++) MH.push(mh(x2));
+    var SL = function (x) { x = ((Math.round(x) % MW) + MW) % MW; return MH[(x + 9) % MW] - MH[(x - 9 + MW) % MW]; };
+    for (var x3 = 0; x3 < MW; x3++) { var tp = MH[x3]; for (var y3 = Math.floor(tp); y3 < F - 24; y3++) { var d = y3 - tp, n = T.mtn.length; // 아래 24칸은 언덕이 덮는다
+      var lit = SL(x3 + d * (0.35 + (vn(x3, y3, 16, 54, MW / 16) - 0.5) * 0.9)) > 0 ? 1 : 0; // 능선 경계는 비스듬히 · 들쭉날쭉(세로 줄이 되지 않게) // 오른쪽으로 내려가는 면(왼쪽을 봄) = 빛 쪽
+      var snowy = d < 66 && d < 26 + vn(x3, y3, 20, 51, MW / 20) * 40 && (vn(x3 * 0.6 + d * 0.9, d * 1.2, 10, 52) > 0.35 || d < 10);
+      var s = snowy ? (lit ? n - 2 : n - 4) : (lit ? 2 : 1); if (snowy && d < 3) s += 1;
+      var haze = Math.min(1, Math.max(0, (y3 - (F - 120)) / 140)); s = Math.round(s * (1 - haze * 0.35) + (n - 3) * haze * 0.35); // 아래로 갈수록 안개(하늘빛)
+      col(mt, x3, y3, T.mtn[Math.max(0, Math.min(n - 1, s + (bay(x3, y3) > 0.8 && !snowy ? -1 : 0)))]); } }
+    out.push({ par: 0.12, P: MW, pane: mt, K: K });
+    // 가까운 능선: 낮고 어두운 언덕 · 바위 · 죽은 나무(가지가 꺾인 채 · 같은 꼴이 되풀이되지 않게 높이 · 가지 · 기울기를 섞는다)
+    var NW = 1280, hl = hiPane(NW, H), hh = function (x) { return F - 20 - vn(x, 0, 160, 71, NW / 160) * 36 - vn(x, 0, 40, 72, NW / 40) * 12; };
+    for (var x4 = 0; x4 < NW; x4++) { var t4 = hh(x4); for (var y4 = Math.floor(t4); y4 < F + 8; y4++) { var d4 = y4 - t4; var sn = vn(x4 * 0.8 + d4 * 0.6, d4, 14, 76, 0) > 0.42 - Math.max(0, 8 - d4) * 0.06; col(hl, x4, y4, sn ? T.mtn[d4 < 2 ? 5 : d4 < 9 ? 4 : 3] : T.hill[d4 < 3 ? 3 : vn(x4, y4, 12, 73) > 0.66 ? 1 : 2]); } } // 눈 덮인 언덕(중간 밝기): 어두운 인물의 머리 · 어깨가 그 위에서 읽힌다
+    for (var k = 0; k < 16; k++) { var tx = Math.floor(hsh(k, 1, 74) * NW), th = 26 + Math.floor(hsh(k, 2, 74) * 38), lean = (hsh(k, 3, 74) - 0.5) * 0.25, base = hh(tx) + 4;
+      for (var j = 0; j < th; j++) { var xx = Math.round(tx + lean * j), ww = j < th * 0.3 ? 2 : 1; for (var q2 = 0; q2 < ww; q2++) col(hl, (xx - q2 + NW) % NW, base - j, T.tree); }
+      var nb = 3 + Math.floor(hsh(k, 4, 74) * 4); for (var b2 = 0; b2 < nb; b2++) { var by = base - Math.floor(th * (0.35 + 0.6 * hsh(k * 7 + b2, 5, 74))), dir = hsh(k * 7 + b2, 6, 74) > 0.5 ? 1 : -1, bl = 4 + Math.floor(hsh(k * 7 + b2, 7, 74) * 9);
+        var bx0 = Math.round(tx + lean * (base - by)); for (var u = 1; u <= bl; u++) col(hl, (bx0 + dir * u + NW) % NW, by - Math.floor(u * (0.3 + 0.5 * hsh(k, b2, 75))), T.tree); } }
+    out.push({ par: 0.35, P: NW, pane: hl, K: K });
+    // 눈밭(놀이 층): 인물 뒤 띠가 가장 밝다 · 앞으로 올수록 한 단씩 어둡다 · 바람 무늬(가는 사선) · 길(바큇자국 두 줄 · 발자국)
+    var RW = 640, rd = hiPane(RW, H), g0 = F - 22;
+    var TOP5 = []; for (var xq = 0; xq < RW; xq++) TOP5.push(g0 + (vn(xq, 0, 80, 81, RW / 80) - 0.5) * 14);
+    for (var y5 = g0 - 14; y5 < H; y5++) for (var x5 = 0; x5 < RW; x5++) { var top5 = TOP5[x5]; if (y5 < top5) continue; var d5 = y5 - top5, n5 = T.snow.length;
+      var s5 = n5 - 1 - (d5 < 2 ? 0 : d5 < 40 ? 1 : d5 < 70 ? 2 : d5 < 110 ? 3 : 4);
+      if (d5 > 1 && d5 < 40 && bay(x5, y5) > 0.7 && d5 > 30) s5 -= 1;
+      if (d5 > 6) { var rip = ((x5 * 0.5 + y5 * 2.2 + vn(x5, y5, 40, 82, RW / 40) * 30) % 23); if (rip < 1.2 && vn(x5, y5, 32, 83, RW / 32) > 0.5) s5 -= 1; } // 바람 무늬
+      var py = F + 6; if (Math.abs(y5 - py) < 7) s5 -= 1; if ((y5 === py - 4 || y5 === py + 4) && vn(x5, 0, 16, 84, RW / 16) > 0.3) s5 -= 1; // 길 · 바큇자국
+      if (Math.abs(y5 - py) < 3 && ((x5 + (y5 & 2) * 6) % 23) < 2) s5 -= 1; // 발자국
+      col(rd, x5, y5, T.snow[Math.max(0, Math.min(n5 - 1, s5))]); }
+    out.push({ par: 1, P: RW, pane: rd, K: K });
+    return out; }
+  // 앞 층: 화면 아래 가장자리의 눈 더미 · 눈 덮인 바위(어둡게 · 띄엄띄엄 · 발을 가리지 않는다)
+  function snowFore2(t) { var T = TOD2[t], K = 2, FW = 1120, H = LH * K, F = FLR * K, P = hiPane(FW, H);
+    for (var x = 0; x < FW; x++) { var h = Math.max(0, vn(x, 0, 112, 91, FW / 112) - 0.55) * 140 + Math.max(0, vn(x, 0, 28, 92, FW / 28) - 0.6) * 20; if (h < 2) continue; var top = H - 70 + 40 - h;
+      for (var y = Math.floor(top); y < H; y++) { var d = y - top; dot(P, x, y, T.fore[d < 2 ? 3 : d < 5 ? 2 : (bay(x, y) > 0.85 ? 0 : 1)], 1); } }
     return P; }
   // =====================================================================================
   // 폐광 입구(2장): 벼랑 · 검은 아가리 · 껍질도 안 벗긴 새 기둥 · 횃불 둘 · 왼쪽 바위
@@ -342,8 +405,114 @@ function PAINTER(S) {
       [F - 22, F - 8].forEach(function (yy) { P.line(CX - 23, yy, CX + 4, yy - 3, 'iron', 1); });
       [[CX - 27, F - 22], [CX - 26, F - 7]].forEach(function (w) { P.ell(w[0], w[1], 4.2, 4.2, 'iron', function (x, y, dx, dy, d) { return d < 0.25 ? -2 : Math.round(-dx - dy); }); });
       for (var j = 0; j < 16; j++) P.ell(CX + 26 + hsh(j, 1, 141) * 34, F - 1 - hsh(j, 2, 141) * 4, 2 + hsh(j, 3, 141) * 2.4, 1.8, 'rock', function (x, y, dx, dy) { return Math.round(-dy * 2 - dx); }); }
-    P.lit({ amb: 0.2, lamps: [], extra: function (x, y) { return y < 70 ? -0.08 : 0; } }); return { P: P }; }
+    P.lit({ amb: 0.27, lamps: [], extra: function (x, y) { return y < 70 ? -0.1 : y > FLR - 70 && y < FLR ? 0.04 : 0; } }); return { P: P }; } // 놀이 띠(인물 뒤)를 한 단 밝게: 횃불 밖에서도 벽의 결이 남는다
 
+  // =====================================================================================
+  // 4장 무대 넷(b4_yor · b4_mira · b4_dorn · b4_fei)과 굴 벽(cave_wall) · 2배 밀도(K=2) · 바닥 포함(drawBack이 이것만 그린다)
+  //   값 계획: 천장 · 앞 층은 가장 어둡다 → 인물 뒤 띠(놀이 띠)는 중간 밝기 → 바닥 윗면이 가장 밝은 선. 빛은 실제 불(횃불 · 화로)과 균열(보라) · 얼음 틈(푸른 하늘빛)에서만.
+  //   요르 = 길고 낮은 갱도(멀리까지 트인 사선 · 받침틀이 줄지어 멀어진다) · 미라 = 높은 얼음 동굴(벼랑 끝 바위턱 · 위의 틈에서 내리는 빛 기둥 · 고드름)
+  //   도른 = 낮고 넓은 방(굵은 돌기둥 · 판자 방벽 · 큰 화로 하나) · 페이 = 좁은 틈(가까운 벽 · 구멍 · 뿌리 · 균열빛 실금)
+  // =====================================================================================
+  var AK = 2, AW = 400, ATOP = 96; // ATOP: 이 줄 위(월드 y < -12)는 화면에 나오지 않아 칠하지 않는다 // 칸 밀도 · 한 판의 넓이(월드) — 되풀이 층이라 무대 넓이와 상관없다
+  // 되풀이 판에 맞춘 깎인 면: 칸 번호를 판 넓이(AW·AK)로 감는다(이음매가 없다 · cs는 800을 나누는 수)
+  // 칸 가운데는 (cs · seed · sy)마다 한 번만 셈해 둔다(한 칸마다 다시 셈하면 무대 하나에 0.5초가 든다)
+  var FWC = {};
+  // 2×2 칸마다 한 번(값은 반 칸 격자에 적어 둔다 · 금은 두 칸 굵기 = 월드 한 칸)
+  function facetW(x, y, cs, seed, sy) { x = Math.floor(x); y = Math.floor(y); var hx = x >> 1, hy = y >> 1, HW = AW * AK >> 1, HH = LH * AK >> 1; if (hx < 0 || hy < 0 || hy >= HH) return facetW0(x, y, cs, seed, sy); hx = hx % HW;
+    var key = cs + ':' + seed + ':' + (sy || 1), V = FWV[key] || (FWV[key] = new Int8Array(HW * HH).fill(127)), q = hy * HW + hx; if (V[q] === 127) V[q] = facetW0(hx * 2, hy * 2, cs, seed, sy); return V[q]; }
+  var FWV = {};
+  function facetW0(x, y, cs, seed, sy) { sy = sy || 1; var n = Math.round(AW * AK / cs), key = cs + ':' + seed + ':' + sy, C = FWC[key], ch = cs * sy;
+    if (!C) { var m = Math.ceil(LH * AK / ch) + 3; C = FWC[key] = { m: m, cx: new Float32Array(n * m), cy: new Float32Array(n * m), v: new Float32Array(n * m), c: new Uint8Array(n * m) };
+      for (var a = 0; a < n; a++) for (var b = 0; b < m; b++) { var gy0 = b - 1, q = b * n + a; C.cx[q] = (a + hsh(a, gy0, seed)) * cs; C.cy[q] = (gy0 + hsh(a, gy0, seed + 1)) * ch; C.v[q] = hsh(a, gy0, seed + 2); C.c[q] = hsh(a, gy0, seed + 4) > 0.4 ? 1 : 0; } }
+    var gx = Math.floor(x / cs), gy = Math.floor(y / ch), b1 = 1e18, b2 = 1e18, bq = 0, bx = 0, by = 0, cx2 = 0, cy2 = 0;
+    for (var j = -1; j <= 1; j++) { var row = gy + j + 1; if (row < 0 || row >= C.m) continue; for (var i = -1; i <= 1; i++) { var gi = gx + i, a2 = ((gi % n) + n) % n, q2 = row * n + a2, cx = C.cx[q2] + (gi - a2) * cs, cy = C.cy[q2], dx = x - cx, dy = (y - cy) / sy, d = dx * dx + dy * dy;
+      if (d < b1) { b2 = b1; cx2 = bx; cy2 = by; b1 = d; bq = q2; bx = cx; by = cy; } else if (d < b2) { b2 = d; cx2 = cx; cy2 = cy; } } }
+    var r1 = Math.sqrt(b1), r2 = Math.sqrt(b2), g = ((bx - x) + (by - y)) / (cs * 1.2);
+    if (r2 - r1 < 1.1 * AK && C.c[bq]) { var lr = (cx2 - bx) + (cy2 - by) * 1.4; return lr > 0 ? -2 : 1; } // 금은 칸의 절반 남짓에만(돌바닥 무늬가 되지 않게)
+    return Math.round((C.v[bq] - 0.5) * 1.6 + g * 2.0); }
+  function apane(w) { return new Pane(w * AK, LH * AK); }
+  // 깎인 바위 벽: 칸마다 기울기 + 위로 갈수록 어둡게(천장) · 바닥 쪽은 조금 밝게
+  function rockWall(P, x0, x1, top, bot, cs, seed, dk) { var F = FLR * AK; for (var y = Math.max(ATOP, top | 0); y < bot; y++) for (var x = x0; x < x1; x++) { var o = facetW(x, y, cs, seed, 0.55) + (vn(x, y * 3, 40, seed + 9, AW * AK / 40) > 0.62 ? -1 : 0) - (y < F - 150 * AK / 2 ? 1 : 0) - (dk || 0); P.set(x, y, 'rock', o); } }
+  function floorBand(P, W, mat, seed, edge) { var F = FLR * AK; for (var y = F; y < LH * AK; y++) for (var x = 0; x < W; x++) { var d = y - F; P.set(x, y, mat, (d < 2 ? 3 : d < 4 ? 1 : 0) - (d > 24 ? 1 : 0) - (d > 60 ? 1 : 0) + (vn(x, y, 6, seed) > 0.68 ? 1 : 0) - (hsh(x >> 1, y >> 1, seed) > 0.95 ? 1 : 0)); }
+    if (edge) for (var k = 0; k < W / 40; k++) { var px = Math.floor(hsh(k, 1, seed + 1) * W), pw = 4 + Math.floor(hsh(k, 2, seed + 1) * 10); P.ell(px, F + 1, pw, 3, mat, function (x, y, dx, dy) { return Math.round(-dy * 2) + 1; }); } }
+  function arena(kind) { var F = FLR * AK, H = LH * AK, W = AW * AK, out = [], L;
+    if (kind === 'yor') { // 길고 낮은 갱도: 먼 층 = 줄어드는 받침틀들(소실점 오른쪽 멀리 · 끝에 균열빛) · 놀이 층 = 낮은 천장 널 · 받침틀 · 레일
+      var far = apane(AW); rockWall(far, 0, W, 0, F, 40, 301, 1);
+      var CTf = F - 112;
+      for (var i = 0; i < 6; i++) { var bx = i * W / 6 + 30, h = 112 - i * 0; far.rect(bx - 4, CTf, bx + 4, F, 'timber', function (x) { return x < bx - 2 ? 1 : -1; }); far.rect(bx - 30, CTf - 6, bx + 30, CTf + 2, 'timber', function (x, y) { return y < CTf - 4 ? 1 : -1; }); }
+      far.rect(0, 0, W, CTf - 6, 'rock', function (x, y) { return facetW(x, y, 50, 302, 0.5) - 2; });
+      far.lit({ amb: 0.24, lamps: [{ x: W * 0.75, y: F - 60, r: 260, k: 0.22, c: '#8a5cd8', sx: 2.2 }, { x: W * 0.25, y: F - 70, r: 180, k: 0.28, c: '#f0a040', sx: 1.4 }] });
+      out.push({ par: 0.45, P: W, pane: far, K: AK });
+      var pl = apane(AW), CT = F - 150; // 낮은 천장(화면 위 1/3)
+      for (var y = 0; y < CT + 8; y++) for (var x = 0; x < W; x++) { var e = CT + vn(x, 0, 32, 311, W / 32) * 14 - y; if (e < 0) continue; pl.set(x, y, 'rock', (e < 3 ? 1 : -1) + (facetW(x, y, 40, 312, 0.5) > 0 ? 0 : -1)); }
+      for (var b = 0; b < 2; b++) { var cx = b * W / 2 + W / 4; pl.rect(cx - 6, CT, cx + 6, F, 'timber', function (x, y) { return (x < cx - 3 ? 2 : x > cx + 3 ? -2 : 0) + (hsh(x, y >> 3, 313) > 0.9 ? -1 : 0); });
+        pl.rect(cx - 70, CT - 4, cx + 70, CT + 10, 'timber', function (x, y) { return (y < CT - 1 ? 2 : y > CT + 7 ? -2 : 0) + ((x - cx) % 13 === 0 ? -1 : 0); });
+        pl.poly([[cx + 6, CT + 10], [cx + 22, CT + 10], [cx + 6, CT + 26]], 'timber', -1); pl.poly([[cx - 6, CT + 10], [cx - 22, CT + 10], [cx - 6, CT + 26]], 'timber', 0);
+        pl.rect(cx + 8, F - 120, cx + 12, F - 104, 'iron', 1); } // 받침틀에 박힌 횃불 꽂이
+      floorBand(pl, W, 'dirt', 315, 0);
+      for (var sx2 = 0; sx2 < W; sx2 += 20) pl.rect(sx2, F + 2, sx2 + 12, F + 8, 'wood', function (x, y) { return y === F + 2 ? 1 : -1; });
+      pl.rect(0, F, W, F + 2, 'rail', 4); pl.rect(0, F + 6, W, F + 8, 'rail', 3);
+      pl.lit({ amb: 0.3, lamps: [{ x: W / 4 + 10, y: F - 124, r: 150, k: 0.55, c: '#f0a040', sx: 1.3 }, { x: 3 * W / 4 + 10, y: F - 124, r: 150, k: 0.55, c: '#f0a040', sx: 1.3 }] });
+      flame(pl, W / 4 + 10, F - 124); flame(pl, 3 * W / 4 + 10, F - 124);
+      out.push({ par: 1, P: W, pane: pl, K: AK });
+    }
+    if (kind === 'mira') { // 높은 얼음 동굴: 먼 층 = 서리 낀 높은 벽 · 고드름 · 위의 틈에서 내리는 푸른 빛 기둥 / 놀이 층 = 벼랑 끝 바위턱(바닥 뒤는 아래로 꺼진 어둠)
+      var fr = apane(AW); for (var y = 0; y < F; y++) for (var x = 0; x < W; x++) { var fo = facetW(x, y, 50, 322, 1.6), fy = fo > 0 && vn(x, y, 100, 321, W / 100) > 0.35; fr.set(x, y, fy ? 'snowI' : 'rock', (fy ? fo - 2 : fo) - (y < 160 ? 1 : 0)); } // 서리는 빛을 받는 면(위 · 왼쪽)에만
+      for (var k = 0; k < 40; k++) { var ix = Math.floor(hsh(k, 1, 323) * W), il = 10 + Math.floor(hsh(k, 2, 323) * 40), iy = 120 + Math.floor(hsh(k, 3, 323) * 30); for (var j = 0; j < il; j++) { var ww = Math.max(0, Math.round(3 * (1 - j / il))); for (var q = -ww; q <= ww; q++) fr.set(ix + q, iy + j, 'snowI', q < 0 ? 4 : 2); } }
+      for (var y2 = F - 44; y2 < F; y2++) for (var x2 = 0; x2 < W; x2++) fr.set(x2, y2, 'snowI', -4 + Math.round((y2 - F + 44) / 44 * 1.5 + (vn(x2, y2 * 4, 60, 327, W / 60) - 0.5) * 1.4)); // 벼랑 아래: 푸른 안개(검게 두면 인물 다리가 묻힌다)
+      var sh = [W * 0.3, W * 0.78];
+      fr.lit({ amb: 0.26, lamps: [{ x: sh[0], y: 120, r: 330, k: 0.5, c: '#a8c4ec', sx: 0.45 }, { x: sh[1], y: 120, r: 280, k: 0.4, c: '#a8c4ec', sx: 0.45 }], extra: function (x, y) { return y > F - 44 ? -0.05 : 0; } });
+      sh.forEach(function (cx, n) { for (var y = 0; y < F - 30; y++) { var w2 = 26 + y * 0.12; for (var x = Math.floor(cx - w2); x < cx + w2; x++) { var e = 1 - Math.abs(x - cx) / w2; if (e > 0) dot(fr, ((x % W) + W) % W, y, '#c7d2e0', Math.min(0.18, e * 0.22) * (1 - y / F)); } } }); // 빛 기둥(얇게)
+      out.push({ par: 0.4, P: W, pane: fr, K: AK });
+      var pl2 = apane(AW);
+      for (var x3 = 0; x3 < W; x3++) { var top = F - 4 + Math.round(vn(x3, 0, 20, 324, W / 20) * 3); for (var y3 = top; y3 < H; y3++) { var d = y3 - top; pl2.set(x3, y3, 'rock', (d < 2 ? 3 : d < 5 ? 1 : 0) + (d > 6 ? facetW(x3, y3, 40, 325, 0.5) : 0) - (d > 40 ? 1 : 0)); } if (hsh(x3 >> 2, 1, 326) > 0.7) pl2.set(x3, top, 'snowI', 5); } // 바위턱 위 서리
+      for (var c2 = 0; c2 < 3; c2++) { var cx2 = c2 * W / 3 + 60, len = 160 + c2 * 40; for (var j2 = 0; j2 < len; j2 += 3) { pl2.set(cx2 + ((j2 / 3) & 1), j2 + 60, 'iron', 2); pl2.set(cx2 + 1 - ((j2 / 3) & 1), j2 + 61, 'iron', 1); } } // 위에서 늘어진 쇠사슬(옛 갱도의 승강 줄)
+      pl2.lit({ amb: 0.34, lamps: [{ x: sh[0], y: F, r: 160, k: 0.35, c: '#a8c4ec', sx: 1.4 }, { x: sh[1], y: F, r: 140, k: 0.3, c: '#a8c4ec', sx: 1.4 }] });
+      out.push({ par: 1, P: W, pane: pl2, K: AK });
+    }
+    if (kind === 'dorn') { // 낮고 넓은 방: 굵은 돌기둥 · 판자 방벽 · 가운데 큰 화로(따뜻한 빛 웅덩이 하나)
+      var fd = apane(AW); rockWall(fd, 0, W, 0, F, 30, 331, 0);
+      fd.lit({ amb: 0.22, lamps: [{ x: W / 2, y: F - 30, r: 300, k: 0.5, c: '#f0a040', sx: 1.6 }] });
+      out.push({ par: 0.5, P: W, pane: fd, K: AK });
+      var pd = apane(AW), CTd = F - 170;
+      for (var y4 = 0; y4 < CTd + 20; y4++) for (var x4 = 0; x4 < W; x4++) { var e4 = CTd + vn(x4, 0, 50, 332, W / 50) * 20 - y4; if (e4 < 0) continue; pd.set(x4, y4, 'rock', (e4 < 3 ? 1 : -3) + facetW(x4, y4, 50, 333, 0.6)); }
+      [W * 0.12, W * 0.88].forEach(function (cx, n) { var w0 = 28; for (var y = CTd; y < F; y++) { var ww = w0 + Math.round(Math.pow(1 - (y - CTd) / (F - CTd), 3) * 30) + Math.round((vn(y, n, 8, 334) - 0.5) * 6); for (var x = Math.round(cx - ww); x < cx + ww; x++) pd.set(((x % W) + W) % W, y, 'rock', (x < cx - ww + 4 ? 2 : x > cx + ww - 6 ? -2 : 0) + facetW(x, y, 25, 335, 1.4)); } }); // 굵은 돌기둥(위가 넓게 퍼진다)
+      for (var pb = 0; pb < 9; pb++) { var bx2 = W * 0.26 + pb * 14 + (pb > 4 ? W * 0.3 : 0), bh = 44 + Math.floor(hsh(pb, 1, 336) * 30), tl = (hsh(pb, 2, 336) - 0.5) * 0.2; for (var j3 = 0; j3 < bh; j3++) { var xx = Math.round(bx2 + tl * j3); pd.rect(xx, F - j3 - 1, xx + 12, F - j3, 'plank', (xx === Math.round(bx2 + tl * j3) ? 0 : 0) + (j3 > bh - 3 ? 2 : 0)); pd.set(xx, F - j3 - 1, 'plank', 2); pd.set(xx + 11, F - j3 - 1, 'plank', -2); } } // 판자 방벽 둘
+      pd.rect(W * 0.26 - 4, F - 40, W * 0.26 + 9 * 14 + W * 0.3, F - 36, 'timber', 1);
+      floorBand(pd, W, 'dirt', 337, 1);
+      var bz = W / 2; pd.poly([[bz - 22, F], [bz - 16, F - 26], [bz + 16, F - 26], [bz + 22, F]], 'soot', function (x, y) { return (x < bz - 8 ? 1 : x > bz + 8 ? -2 : 0) + (y < F - 23 ? 1 : 0) + ((y - F) % 8 === 0 ? -1 : 0); }); // 화로 통
+      for (var q2 = -14; q2 <= 14; q2++) for (var r2 = 0; r2 < 6; r2++) if (Math.abs(q2) < 15 - r2 * 2) pd.set(bz + q2, F - 27 - r2, 'coalbed', 3 + (r2 < 2 ? 2 : 1) - (Math.abs(q2) > 10 ? 1 : 0), 0.6);
+      pd.lit({ amb: 0.28, lamps: [{ x: bz, y: F - 34, r: 230, k: 0.75, c: '#f0a040', sx: 1.5 }] });
+      flame(pd, bz, F - 32, 1);
+      out.push({ par: 1, P: W, pane: pd, K: AK });
+    }
+    if (kind === 'fei') { // 좁은 틈: 벽이 가깝다 · 구멍(작은 이가 숨는 굴) · 뿌리 · 벽의 실금에서 새는 보랏빛
+      var ff = apane(AW); rockWall(ff, 0, W, 0, F, 12, 341, 0);
+      for (var h2 = 0; h2 < 22; h2++) { var hx = Math.floor(hsh(h2, 1, 342) * W), hy = F - 30 - Math.floor(hsh(h2, 2, 342) * 200), hr = 6 + hsh(h2, 3, 342) * 14; ff.ell(hx, hy, hr, hr * 0.7, 'rock', function (x, y, dx, dy, d) { return d > 0.7 ? (dy < 0 ? -1 : 2) : -5; }); }
+      var cracks = []; for (var c3 = 0; c3 < 5; c3++) { var px = hsh(c3, 1, 343) * W, py = F - 20 - hsh(c3, 2, 343) * 220; cracks.push([px, py]); for (var j4 = 0; j4 < 60; j4++) { px += (hsh(c3, j4, 344) - 0.5) * 3; py += 1.6; ff.set(px, py, 'rock', -4, 0.9); ff.set(px + 1, py, 'rock', -3, 0.5); } }
+      ff.lit({ amb: 0.33, lamps: cracks.map(function (p) { return { x: p[0], y: p[1] + 50, r: 110, k: 0.3, c: '#8a5cd8', sx: 0.8 }; }) });
+      out.push({ par: 0.7, P: W, pane: ff, K: AK });
+      var pf = apane(AW), CTe = F - 190;
+      for (var x5 = 0; x5 < W; x5++) { var t5 = CTe + vn(x5, 0, 25, 345, W / 25) * 40; for (var y5 = 0; y5 < t5; y5++) pf.set(x5, y5, 'rock', (t5 - y5 < 3 ? 1 : -2)); }
+      for (var rk = 0; rk < 26; rk++) { var rx = Math.floor(hsh(rk, 1, 346) * W), rl = 30 + Math.floor(hsh(rk, 2, 346) * 90), px5 = rx; for (var j5 = 0; j5 < rl; j5++) { px5 += hsh(rk, j5, 347) > 0.75 ? 1 : hsh(rk, j5, 347) < 0.2 ? -1 : 0; pf.set(px5, CTe + 10 + j5, 'bark', j5 < 4 ? 3 : 2 - (j5 > rl - 6 ? 1 : 0)); if (j5 < rl * 0.5) pf.set(px5 + 1, CTe + 10 + j5, 'bark', 1); } } // 뿌리
+      floorBand(pf, W, 'dirt', 348, 1);
+      pf.lit({ amb: 0.3, lamps: [] });
+      out.push({ par: 1, P: W, pane: pf, K: AK });
+    }
+    if (kind === 'wall') { // 굴 벽(드는 곳: 굴 장면의 벽 타일 대신 · 바닥은 그리지 않는다)
+      var fw = apane(AW); rockWall(fw, 0, W, 0, F + 20, 40, 351, 0);
+      for (var c4 = 0; c4 < 6; c4++) { var cx4 = hsh(c4, 1, 352) * W, cy4 = 60 + hsh(c4, 2, 352) * 260; for (var j6 = 0; j6 < 50; j6++) { cx4 += (hsh(c4, j6, 353) - 0.5) * 4; cy4 += 1.8; fw.set(cx4, cy4, 'rock', -4); } }
+      fw.lit({ amb: 0.3, lamps: [], extra: function (x, y) { return y < 140 ? -0.12 : y > F - 140 ? 0.03 : 0; } });
+      out.push({ par: 0.5, P: W, pane: fw, K: AK });
+    }
+    if (kind !== 'wall') out.push({ par: 1.15, P: AW * AK * 1.4 | 0, pane: arenaFore(kind), K: AK });
+    return out; }
+  // 불(횃불 · 화로): 빛 칸 위에 불꽃 모양을 덧칠(움직이지 않는 심 · 일렁임은 화면이 얹는다)
+  function flame(P, x, y, big) { var s = big ? 2 : 1; for (var j = 0; j < 12 * s; j++) { var w = Math.round((1 - j / (12 * s)) * 4 * s); for (var q = -w; q <= w; q++) { var e = 1 - Math.abs(q) / (w + 1); dot(P, x + q, y - j, e > 0.7 && j < 6 * s ? '#ffd27a' : e > 0.4 ? '#ff9a3a' : '#e0672a', 1); } } }
+  function arenaFore(kind) { var W = AW * AK * 1.4 | 0, H = LH * AK, F = FLR * AK, P = hiPane(W, H), cols = kind === 'mira' ? ['#06080e', '#0c1220', '#1a2440'] : ['#050304', '#0b0708', '#150e0e'];
+    for (var x = 0; x < W; x++) { var t = 70 + Math.max(0, vn(x, 0, 112, 361 + kind.length, W / 112) - 0.45) * 260; for (var y = 0; y < t; y++) dot(P, x, y, cols[t - y < 3 ? 2 : t - y < 8 ? 1 : 0], 1); // 위 가장자리: 늘어진 바위(화면 위를 어둡게 닫는다)
+      var b = Math.max(0, vn(x, 0, 80, 371 + kind.length, W / 80) - 0.6) * 160; if (b > 2) for (var y2 = Math.floor(H - 40 - b); y2 < H; y2++) dot(P, x, y2, cols[y2 - (H - 40 - b) < 3 ? 2 : 0], 1); }
+    return P; }
   // ---- 층 목록 ----
   var MAKERS = {
     forge: function () { return [{ par: 1, pane: forgePane('past').P }]; },
@@ -351,26 +520,27 @@ function PAINTER(S) {
     forge_cold: function () { return [{ par: 1, pane: forgePane('cold').P }]; },
     forge_now: function () { return [{ par: 1, pane: forgePane('now').P }]; },
     star: function () { return [{ par: 0, pane: starPane().P }]; },
-    snow_dawn: function () { return snowPanes('dawn'); }, snow: function () { return snowPanes('day'); }, snow_dusk: function () { return snowPanes('dusk'); }, snow_night: function () { return snowPanes('night'); },
+    snow_dawn: function () { return snowPanes2('dawn'); }, snow: function () { return snowPanes2('day'); }, snow_dusk: function () { return snowPanes2('dusk'); }, snow_night: function () { return snowPanes2('night'); },
     mine_gate: function () { return [{ par: 1, pane: gatePane().P }]; },
     tunnel: function () { return [{ par: 1, pane: tunnelPane(1200, 0).P }]; },
     tunnel_cart: function () { return [{ par: 1, pane: tunnelPane(320, 1).P }]; },
+    b4_yor: function () { return arena('yor'); }, b4_mira: function () { return arena('mira'); }, b4_dorn: function () { return arena('dorn'); }, b4_fei: function () { return arena('fei'); }, cave_wall: function () { return arena('wall'); },
   };
   var FORE = {
-    snow_dawn: function () { return [{ par: 1.3, P: 560, pane: snowFore('dawn') }]; }, snow: function () { return [{ par: 1.3, P: 560, pane: snowFore('day') }]; },
-    snow_dusk: function () { return [{ par: 1.3, P: 560, pane: snowFore('dusk') }]; }, snow_night: function () { return [{ par: 1.3, P: 560, pane: snowFore('night') }]; },
+    snow_dawn: function () { return [{ par: 1.3, P: 1120, K: 2, pane: snowFore2('dawn') }]; }, snow: function () { return [{ par: 1.3, P: 1120, K: 2, pane: snowFore2('day') }]; },
+    snow_dusk: function () { return [{ par: 1.3, P: 1120, K: 2, pane: snowFore2('dusk') }]; }, snow_night: function () { return [{ par: 1.3, P: 1120, K: 2, pane: snowFore2('night') }]; },
     mine_gate: function () { return [{ par: 1, pane: gateFore() }]; },
   };
-  var WID = { forge: 400, forge_night: 400, forge_cold: 400, forge_now: 400, star: 320, snow_dawn: 3200, snow: 3200, snow_dusk: 3200, snow_night: 3200, mine_gate: 400, tunnel: 1200, tunnel_cart: 320 };
+  var WID = { forge: 400, forge_night: 400, forge_cold: 400, forge_now: 400, star: 320, snow_dawn: 3200, snow: 3200, snow_dusk: 3200, snow_night: 3200, mine_gate: 400, tunnel: 1200, tunnel_cart: 320, b4_yor: 400, b4_mira: 400, b4_dorn: 400, b4_fei: 400, cave_wall: 400 };
   // 설원 길 위의 눈에 띄는 것(월드 x · 그림 이름)
   var LMK = [[520, 'lm_sign'], [1180, 'lm_stream'], [1720, 'lm_rock'], [2260, 'lm_tree'], [2780, 'lm_tree2']];
-  function layers(id, fore) { var mk = (fore ? FORE : MAKERS)[id]; if (!mk) return []; return mk().map(function (L) { var p = L.pane; return { par: L.par, P: L.P || 0, y0: Y0, w: p.w, h: p.h, d: p.d }; }); }
+  function layers(id, fore) { var mk = (fore ? FORE : MAKERS)[id]; if (!mk) return []; return mk().map(function (L) { var p = L.pane; return { par: L.par, P: L.P || 0, K: L.K || 1, y0: Y0, w: p.w, h: p.h, d: p.d }; }); } // K = 칸 밀도(2 = 월드 한 칸에 두 칸 · P · w는 그 칸 단위)
   // ---- 화면 쪽: 캔버스로 한 번만 굽고, 시차대로 붙인다 ----
   var CV = {};
   function canv(id, fore) { var key = id + (fore ? '#f' : ''); if (CV[key]) return CV[key];
-    var Ls = layers(id, fore).map(function (L) { var c = document.createElement('canvas'); c.width = L.w; c.height = L.h; var x = c.getContext('2d'); var im = x.createImageData(L.w, L.h); im.data.set(L.d); x.putImageData(im, 0, 0); return { par: L.par, P: L.P, y0: L.y0, w: L.w, cv: c }; });
+    var Ls = layers(id, fore).map(function (L) { var c = document.createElement('canvas'); c.width = L.w; c.height = L.h; var x = c.getContext('2d'); var im = x.createImageData(L.w, L.h); im.data.set(L.d); x.putImageData(im, 0, 0); return { par: L.par, P: L.P / L.K, K: L.K, y0: L.y0, w: L.w / L.K, h: L.h / L.K, cv: c }; });
     return CV[key] = Ls; }
-  function blit(X, c, Ls) { for (var i = 0; i < Ls.length; i++) { var L = Ls[i], x0 = Math.round(c.sx(0, L.par)); if (L.P) { var s = ((x0 % L.P) + L.P) % L.P - L.P; for (var x = s; x < c.VW + L.P; x += L.P) X.drawImage(L.cv, x, L.y0); } else X.drawImage(L.cv, x0, L.y0); } }
+  function blit(X, c, Ls) { for (var i = 0; i < Ls.length; i++) { var L = Ls[i], x0 = Math.round(c.sx(0, L.par)); if (L.P) { var s = ((x0 % L.P) + L.P) % L.P - L.P; for (var x = s; x < c.VW + L.P; x += L.P) { if (L.K > 1) X.drawImage(L.cv, x, L.y0, L.w, L.h); else X.drawImage(L.cv, x, L.y0); } } else if (L.K > 1) X.drawImage(L.cv, x0, L.y0, L.w, L.h); else X.drawImage(L.cv, x0, L.y0); } }
   var hs = function (a, b) { return hsh(a | 0, b | 0, 77); };
   // 눈 · 재 입자(난수 없이 시간과 번호로): 바람 세기 wind
   function flakes(X, c, n, col, wind, speed, sz) { var t = c.now, W = c.VW + 40; for (var i = 0; i < n; i++) { var sp = speed * (0.6 + hs(i, 1) * 0.8), y = ((hs(i, 2) * 260 + t * sp) % 260) - 60, x = ((hs(i, 3) * W + t * wind * sp * 0.5 + Math.sin(t * 1.3 + i) * 3 - c.camX * (0.8 + hs(i, 4) * 0.6)) % W + W) % W - 20;
@@ -391,6 +561,7 @@ function PAINTER(S) {
   def('mine_gate', { draw: function (X, c) { [256 - 44, 256 + 44].forEach(function (tx) { c.put('torch_wall', c.sx(tx), 152 - 62 + 30, 1); }); } });
   def('tunnel', { fore: function (X, c) { flakes(X, c, c.rm ? 0 : 18, ['#4d443c', '#3a332e'], 0, 8, 0); } });
   def('tunnel_cart', {});
+  ['b4_yor', 'b4_mira', 'b4_dorn', 'b4_fei', 'cave_wall'].forEach(function (id) { def(id, {}); });
   // 입자(화면의 장면이 부른다): 눈 · 재 · 화로 불티
   var part = {
     snow: function (X, c, n, wind) { flakes(X, c, n == null ? 90 : n, ['#ffffff', '#e8eef2', '#c7d2e0'], wind == null ? 14 : wind, 22, 1); },

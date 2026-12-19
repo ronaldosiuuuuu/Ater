@@ -81,7 +81,7 @@ ok(JY.mask({mx:1,roll:1})===(2|8)&&JY.mask({l:1,atkP:1,atk:1})===(1|4)&&JY.mask(
 /* 말하기 여유: 틈이 닫힌 뒤 몇 걸음은 받는다 */
 { const G=JY.newFight(11),b=R.bestBot({noTalk:1}); let n=0; while(!G.talkOk&&!G.done&&n++<N.hz*60) JY.step(G,dt,b.inp(G));
   ok(G.talkOk,'틈 찾기'); const d=G.y.x>=G.u.x?-1:1; n=0; while(G.talkOk&&n++<200){ JY.step(G,dt,d<0?{l:1}:{r:1}); }
-  ok(!G.talkOk&&G.tg>0,'틈이 막 닫힘'); JY.step(G,dt,{talkP:1}); ok(!!G.cho,'닫힌 직후 누른 말하기를 받는다'); }
+  ok(!G.talkOk&&G.tg>0,'틈이 막 닫힘'); { const r0=G.round; JY.step(G,dt,{talkP:1}); ok(G.round===r0+1&&!G.cho,'닫힌 직후 누른 말하기를 받는다(고르는 창 없이 저절로 말한다)'); } }
 /* 절망 밀어내기 */
 { const G=JY.newFight(5); G.heat=60; G.stage=1; G.despT=.05; G.usedK={[N.talk.rounds[N.talk.rounds.length-1]]:1}; let n=0; while(!G.think&&n++<30) JY.step(G,dt,{});
   ok(!!G.think,'생각이 뜨면 밀어낼 틈(think)'); const a=clone(G),b=clone(G); JY.step(a,dt,{talkP:1}); JY.step(b,dt,{});
@@ -176,13 +176,16 @@ if(JY.MODE&&JY.MODE.final&&JY.MEM){ const MF=JY.MODE.final, F=MF.F, MK=Object.ke
     return {G,E,win:MF.done(G)==='win',fails:E.fail||0,t:G.t,tB}; };
   const req=[], HR=[1,2,3,4,5,6,7,8].map(s=>run6(s*17,{mem:req})), RR=[1,2,3,4,5,6,7,8].map(s=>run6(s*17,{mem:req},{bot:'random'}));
   ok(HR.every(r=>r.win)&&RR.every(r=>r.win),'6장은 끝내 진다 해도 다시 해서 끝난다(봇 둘)');
-  ok(HR.every(r=>r.tB>=35&&r.tB<=90),'6장 맞대결 길이 35~90초 ('+HR.map(r=>r.tB.toFixed(0)).join(',')+')');
-  ok(HR.filter(r=>r.fails===0).length>=5&&HR.every(r=>r.fails<=3),'6장: 사람 같은 봇은 반드시 얻는 카드만으로 대개 첫 판에 넘는다 ('+HR.map(r=>r.fails).join(',')+')');
-  ok(RR.filter(r=>r.fails>0).length>=4,'6장: 아무거나 태우는 봇은 반드시 얻는 카드만으로 대개 진다 ('+RR.map(r=>r.fails).join(',')+')');
+  ok(HR.every(r=>r.tB>=35&&r.tB<=95),'6장 맞대결 길이 35~95초 ('+HR.map(r=>r.tB.toFixed(0)).join(',')+')');
+  ok(HR.filter(r=>r.fails===0).length>=7&&HR.every(r=>r.fails<=2),'6장: 사람 같은 봇은 반드시 얻는 카드만으로 대개 첫 판에 넘는다 ('+HR.map(r=>r.fails).join(',')+')');
+  ok(RR.filter(r=>r.fails>0).length>=6,'6장: 받아내지 않고 누르고만 있는 봇은 대개 진다(누르기만으로는 못 이긴다) ('+RR.map(r=>r.fails).join(',')+')');
+  { const SL=[1,2,3,4,5,6,7,8,9,10,11,12].map(s=>run6(s*31,{mem:req},{bot:'sloppy'})); const f=SL.filter(r=>r.fails===0).length/SL.length; ok(SL.every(r=>r.win)&&f>=.6,'6장: 받아내기가 서툰 봇도 대개 첫 판에 넘는다 ('+Math.round(f*100)+'%)'); }
+  { const I=MF.make(7,{mem:req,atB:1},null), b=MF.bot(7,{bot:'idle'}); let n=0, pk=0; while(I.ph==='B'&&n++<60*40){ I.ev=[]; MF.step(I,1/60,b.inp(I)); for(const e of I.ev) if(e.k==='picked') pk++; }
+    ok(pk>=1&&I.fl!==undefined,'6장: 아무것도 안 눌러도 고르기는 저절로 넘어간다(멈추지 않는다)'); }
   { const r=HR[0], G=r.G; ok(new Set(G.burned).size===G.burned.length&&G.burned.length+G.kept.length===MF.handOf(G.o).length,'탄 카드 + 남긴 카드 = 손에 든 카드');
     ok(G.burned.every(id=>JY.MEM[id])&&MF.result(G).burned.length===G.burned.length,'결과의 burned');
     ok(r.E.ember===6&&r.E.efall===6&&r.E.and===1&&r.E.sever===3&&r.E.walk===3&&r.E.call===1&&r.E.answer===1&&r.E.close===1,'불티 여섯(내려와 건너옴) · 세 걸음(끊김 셋) · 부름 · 대답 · 닫힘');
-    ok(r.E.swing>=30&&r.E.rtell>=6&&r.E.thread>=3&&(r.E.rhit_parry||0)+(r.E.rhit_block||0)>=1&&r.E.snipCut>=1,'6장 맞대결: 휘두르기 · 찢기 예고 · 실 · 막기/받아치기 · 실 끊기가 다 나온다 ('+['swing','rtell','thread','rhit_parry','rhit_block','rhit_cut','snipCut','snip'].map(k=>k+' '+(r.E[k]||0)).join(' · ')+')');
+    ok(r.E.push>=6&&r.E.rtell>=6&&(r.E.rhit_parry||0)>=3&&r.E.pick>=3&&r.E.picked>=3&&r.E.forty===1&&r.E.after>=1,'6장 길항: 밀기 · 자르기 예고 · 받아치기 · 고르기 · 마흔 번째 · 그 뒤 줄지어 타기가 다 나온다 ('+['push','rtell','rhit_parry','rhit_block','rhit_cut','rhit_miss','pick','after','stag'].map(k=>k+' '+(r.E[k]||0)).join(' · ')+')');
     ok(r.E.phase>=2&&r.E.line>=6,'6장: 균열 단계가 두 번 바뀌고 걸음마다의 줄이 나온다');
     const fn=G.ev; ok(Array.isArray(fn),'사건 목록'); }
   { const A=run6(99,{mem:MK}); ok(A.win&&A.fails===0&&A.G.tro.includes('t_all'),'카드를 모두 가지면 넉넉하다 (남긴 '+A.G.kept.length+'장)'); }
@@ -227,6 +230,11 @@ if(JY.MODE&&JY.MODE.word){ const MW=JY.MODE.word, WN=JY.WN||{};
     const r=JY.botRun('word',77,9,{},null); const rec=JY.record(r.G), rp=JY.replay(JSON.parse(JSON.stringify(rec))); ok(rp.ok&&!rp.desync,'5장: 다시 보기가 같다'); }
   if(STAT){ const med=A=>{ const t=A.filter(x=>x.r).map(x=>x.r.G.t).sort((p,q)=>p-q); return t.length?t[t.length>>1].toFixed(1):'-'; };
     console.log('[5장] 조심스러운 봇 진 횟수 '+hist(HC)+' · 중앙 '+med(HC)+'초 · 서툰 봇 '+hist(SC)+' · 중앙 '+med(SC)+'초 · 잔불 서툰 봇 '+hist(EC)+' · 중앙 '+med(EC)+'초'); }
+  /* PLAY 3단계: 첫 말 전에는 맞아도 칸이 줄지 않는다 · 손을 놓아도 울란이 스스로 첫 말을 꺼낸다 · 누르고 있다 놓으면 큰 말 */
+  { const G=JY.mnew('word',5,{},{}); let n=0, self=0; while(!JY.mdone(G)&&G.said===0&&n++<N.hz*60){ JY.mstep(G,dt,{}); if(G.ev.some(e=>e.k==='send'&&e.self)) self=1; }
+    ok(G.pip===WN.pips&&self,'5장: 첫 말 전에는 칸이 줄지 않고 · 가만히 있으면 울란이 스스로 첫 말을 꺼낸다 (칸 '+G.pip+' · 스스로 '+self+')'); }
+  { const G=JY.mnew('word',7,{},{}); let big=-1; for(let n=0;n<N.hz*2;n++){ JY.mstep(G,dt,{talk:n<N.hz*.8?1:0,talkP:n===0?1:0}); const e=G.ev.find(e=>e.k==='send'); if(e) big=e.big; }
+    ok(big===1,'5장: 부르기를 누르고 있다 놓으면 큰 말이 날아간다'); }
 } else note('JY.MODE.word가 없다');
 
 /* ── FIELD: 걷기 장면 일곱(서장 대장간 · 1장 설원 · 3장 갱도 · 3장 도망 · 종장 재 · 길 · 화로) ──
@@ -248,7 +256,7 @@ if(JY.MODE&&JY.MODE.field&&JY.MODE.field.IDS){ const FD=JY.MODE.field, FN=STAT?1
 } else note('걷기 장면(JY.MODE.field)이 없다');
 
 /* 4장 미라 · 도른 · 페이(B4): 사람 같은 봇은 1~3번 안에 넘고 · 말하지 않으면 못 이기고 · 정해진 단절만 끊기고 · 다시 보기가 같다 */
-if(JY.B4&&JY.BOSS&&JY.BOSS.mira&&JY.BOSS.dorn&&JY.BOSS.fei){ const B4=JY.B4, BN=STAT?144:24, SEV={mira:'breath',dorn:'ear',fei:null};
+if(JY.B4&&JY.BOSS&&JY.BOSS.mira&&JY.BOSS.dorn&&JY.BOSS.fei){ const B4=JY.B4, BN=STAT?144:48, SEV={mira:'breath',dorn:'ear',fei:null};
   /* 목표(사람 같은 봇 · 첫 판): 미라 · 도른 65~90% · 45~75초 · 페이는 더 너그럽게(97% 이하 · 서툰 봇은 진다) · 단계마다의 새 패턴이 실제로 나온다 */
   const AIM={mira:[.65,.9,45,75],dorn:[.65,.9,45,75],fei:[.8,.97,40,75]}, PH={mira:G=>G.flSeen, dorn:G=>G.rebSeen||G.s2Seen, fei:G=>G.jerkI>0&&G.resistH>0};
   for(const id of ['mira','dorn','fei']){ const H=[], tr=[];
@@ -258,6 +266,7 @@ if(JY.B4&&JY.BOSS&&JY.BOSS.mira&&JY.BOSS.dorn&&JY.BOSS.fei){ const B4=JY.B4, BN=
     ok(w>=BN*A[0]&&w<=BN*A[1],'4장 '+id+': 사람 같은 봇 첫 판 승률이 목표 안 '+w+'/'+BN+' ('+Math.round(A[0]*100)+'~'+Math.round(A[1]*100)+'%)');
     ok(mT>=A[2]&&mT<=A[3],'4장 '+id+': 이긴 판 평균 시간이 목표 안 '+mT.toFixed(1)+'초 ('+A[2]+'~'+A[3]+')');
     ok(H.filter(G=>G.win).every(PH[id]),'4장 '+id+': 이긴 판마다 마지막 단계의 새 패턴이 나온다');
+    ok(H.filter(G=>G.win).every(G=>G.phz===3),'4장 '+id+': 이긴 판은 세 페이즈(첫 · 매듭이 탐 · 절반)를 모두 지난다');
     { const sl=[1,2,3,4,5,6,7,8].map(i=>B4.run(id,i*577+9,i*3+1,{},{mis:.5})); ok(sl.some(G=>G.down),'4장 '+id+': 서툰 봇은 질 수 있다(실패 조건이 있다) '+sl.filter(G=>G.down).length+'/8'); }
     ok(tr.filter(k=>k<3).length>=BN*.9,'4장 '+id+': 1~3번 안에 넘는다 ('+tr.filter(k=>k<3).length+'/'+BN+')');
     ok(H.every(G=>(G.lost||[]).every(p=>p===SEV[id])),'4장 '+id+': 정해진 곳 말고는 끊기지 않는다');
@@ -268,6 +277,10 @@ if(JY.B4&&JY.BOSS&&JY.BOSS.mira&&JY.BOSS.dorn&&JY.BOSS.fei){ const B4=JY.B4, BN=
     const rp=JY.replay(JSON.parse(JSON.stringify(JY.record(a)))); ok(rp.ok&&!rp.desync,'4장 '+id+': 다시 보기가 같다');
     { const G=JY.newFight(9,{boss:id}); ok(G.story===1&&G.boss===id&&!G.done,'4장 '+id+': 다시 하면 바로 전투에서 시작한다'); }
     if(STAT){ const T=H.filter(G=>G.win).map(G=>G.t); console.log('[4장 '+id+'] 사람 같은 봇 '+w+'/'+BN+' · 평균 '+avg(T).toFixed(1)+'초 · 스침 '+avg(H.map(G=>G.hurt|0)).toFixed(1)+' · 말하기 '+avg(H.map(G=>G.talks|0)).toFixed(1)); } }
+  /* 막힘 없음: 손을 놓거나 · 한 버튼만 누르고 있거나 · 마구 눌러도 120초 안에 판이 끝난다(이기든 지든) */
+  { const POL={idle:()=>({}),hold:n=>({atk:1,atkP:n===0?1:0,r:1}),mash:n=>({atk:n%8<4?1:0,atkP:n%8===0?1:0,r:n%120<60?1:0}),roll:n=>({roll:n%30<3?1:0,rollP:n%30===0?1:0,r:1})}, bad=[];
+    for(const id of ['yor','mira','dorn','fei']) for(const k in POL) for(const sd of [97,194]){ const G=JY.newFight(sd,{boss:id}); let n=0; while(!G.done&&!G.cho&&n<N.hz*120){ JY.step(G,dt,POL[k](n)); n++; } if(!G.done&&!G.cho) bad.push(id+'·'+k); }
+    ok(!bad.length,'4장: 손을 놓거나 한 버튼만 눌러도 120초 안에 판이 끝난다'+(bad.length?' (막힘 '+bad.join(' ')+')':'')); }
 } else note('4장 미라 · 도른 · 페이가 없다');
 
 /* ── SCAB: 2장 검집 전투(JY.MODE.scab · game/janyeol-scab.js · 대본 game/janyeol-d2.js) ── SCAB 몫. 이 묶음만 고친다

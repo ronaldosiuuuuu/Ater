@@ -7,7 +7,7 @@
 (()=>{ 'use strict';
   if(typeof UI==='undefined'||!UI.jy||typeof UI.jy.boss!=='function'||typeof JY==='undefined'||!JY.BOSS) return;
   const kit=UI.jy.kit, R=()=>UI.rand(), clamp=(v,a,b)=>v<a?a:v>b?b:v, rm=()=>!!(kit&&kit.rm&&kit.rm());
-  const P={mira:150,dorn:266,fei:334}, BP=.86, MEMI={mira:1,dorn:2,fei:3};
+  const P={mira:150,dorn:266,fei:334}, BP=.86, MEMI={yor:0,mira:1,dorn:2,fei:3};
   const h=UI.h;
 
   /* ── 이 파일만의 작은 이펙트(그림 한 벌을 한 번 돌린다): 월드 x · 화면 y ── */
@@ -36,8 +36,8 @@
   kit.beat('b4_chain',()=>{ let rec=null; try{ rec=UI.jy.record(); }catch(e){}
     let first=-1, retry=1;
     if(rec&&(!rec.o||!rec.o.boss||rec.o.boss==='yor')){ retry=rec.o&&rec.o.retry?1:0; const M=rec.w?JY.recDec2(rec.inputs):JY.recDecode(rec.inputs); for(const m of M){ if(rec.w?((m&2048)&&m<4096):((m&32)&&m<64)){ first=rec.w?m-2048:m&31; break; } } }
-    /* 굳은살: 요르 판에서 한 번도 말을 삼키지 않았다(열 0 칸을 고르지 않았다) */
-    if(rec&&first>=0&&(!rec.o||!rec.o.boss||rec.o.boss==='yor')){ let sw=1; try{ const r=JY.replay(rec); sw=r&&r.G?(r.G.swallow|0):1; }catch(e){} if(!sw) kit.trophy('t_drink'); }
+    /* 굳은살: 요르 판을 한 번도 쓰러지지 않고 첫 판에 이긴다(말 고르기 메뉴가 없어져 조건을 바꿨다) */
+    if(rec&&!retry&&(!rec.o||!rec.o.boss||rec.o.boss==='yor')) kit.trophy('t_drink');
     chainSet(rec&&!retry); });
 
   /* ── 카메라 자리: 지금 판의 보스면 그 자리 · 아니면 뒤 줄의 멈춘 그림 ── */
@@ -51,6 +51,18 @@
   kit.beat('shield_fall',()=>{ shieldFallT=kit.now; kit.sfx('jyShieldFall'); kit.shake(3,.3,0,1); kit.vib(.6,.5,300); });
   kit.beat('lift',()=>{ liftT=kit.now; kit.sfx('jyIbelStep'); const G=lastG; if(G) kit.ibel(G.u.x-10); });
   kit.beat('b4_fei_won',()=>{ wonFei=kit.now; kit.sfx('jyMem',MEMI.fei); });
+
+  /* ── 세 페이즈(PLAY 3단계): 1 = 처음 · 2 = 매듭이 처음 타기 시작 · 3 = 매듭 절반. 넘어갈 때 짧은 컷(멈칫 0.25초 · 위아래 띠 · 페이즈 이름 1.6초) ── */
+  const PHN={yor:['식은 검','한 뼘','한 손'],mira:['첫 수업','둘째 수업','마지막 수업'],dorn:['방패','등','코 고는 소리'],fei:['울음','붙들림','손잡이까지']};
+  let phG=null, phI=0, phEl=null, phTm=0;
+  const phShow=(id,i,c)=>{ const v=document.getElementById('jy-view'); if(!v) return; if(!phEl||!phEl.isConnected){ phEl=document.createElement('div'); phEl.className='b4ph'; phEl.setAttribute('aria-live','polite'); v.appendChild(phEl); }
+    phEl.innerHTML=UI.h`<i class="b4ph-bar t"></i><i class="b4ph-bar b"></i><p class="b4ph-t"><small>${(i+1)+' / 3'}</small><b>${PHN[id][i]}</b></p>`;
+    phEl.classList.remove('on'); void phEl.offsetWidth; phEl.classList.add('on'); clearTimeout(phTm); phTm=setTimeout(()=>{ if(phEl) phEl.classList.remove('on'); },rm()?900:1700);
+    if(i>0){ if(c&&c.hitstop) c.hitstop(.25); kit.sfx('jyMem',MEMI[id]); kit.vib(.2,.2,80); } };
+  const phEv=(e,G,c)=>{ if(!PHN[G.boss]) return; if(G!==phG){ phG=G; phI=0; setTimeout(()=>{ if(phG===G&&!G.done&&phI===0) phShow(G.boss,0,null); },2600); }
+    if(e.k==='phase4'&&e.n>phI+1){ phI=e.n-1; phShow(G.boss,phI,c); } };
+  UI.jy.phEv=phEv;   /* 요르는 본 화면(janyeol.js)이 그리므로 그쪽 사건 고리에서 이것을 부른다 */
+  UI.on&&UI.on('fight',on=>{ if(!on&&phEl){ phEl.classList.remove('on'); } });
 
   /* ── 조작 버튼(터치) ── */
   const PAD={
@@ -81,6 +93,8 @@
     if(st==='walk') return [Math.abs((y.px!=null?y.x-y.px:0))>.05?'mira_step':'mira_idle',null];
     return ['mira_idle',null]; };
   UI.jy.boss('mira',{ pad:PAD.mira,
+    /* 카메라(중간 거리): 울란 쪽에 무게를 두고 미라가 있는 쪽을 조금 더 비운다(배우는 싸움 · 창끝이 들어올 자리) */
+    cam:G=>G.u.x*.62+G.y.x*.38,
     pose:G=>ulanPose(G),
     lights:(hole,G)=>{ if(!G.done) hole(kit.sx(G.y.x),kit.FL-28,36,.5); },
     draw(X,G,c){ fresh(G); const y=G.y; const [n,fi]=miraPose(y); y.px=y.px==null?y.x:y.px; const x=c.x,yy=c.y,f=c.face;
@@ -103,7 +117,7 @@
       /* 쉬는 동안 말하기 거리(바닥 불씨 점선) */
       if(y.st==='reset'&&!y.said){ const r=k.range||80,on=G.talkOk,a=on?.9:.45+(rm()?0:.15*Math.sin(c.now*6)); X.fillStyle='rgba(255,'+(on?170:120)+',60,'+a.toFixed(2)+')';
         const x0=Math.round(c.sx(y.x-r)),x1=Math.round(c.sx(y.x+r)); for(let xx=x0;xx<=x1;xx+=4) X.fillRect(xx,c.FL+1,2,1); X.fillRect(x0,c.FL-1,1,3); X.fillRect(x1,c.FL-1,1,3); } },
-    fx(e,G,c){ fresh(G); const k=e.k,u=G.u,y=G.y;
+    fx(e,G,c){ fresh(G); phEv(e,G,c); const k=e.k,u=G.u,y=G.y;
       if(k==='tele') tellOn(e,c);
       if(k==='tele'){ if(e.pat==='sweep'){ kit.sfx('jySweep'); for(let i=0;i<6;i++) kit.part(y.x+y.face*6,c.FL-1,y.face*(10+R()*30),-R()*10,.5,'#6a5a60',2); }
         else if(e.pat==='rap'){ rapT=kit.now; }
@@ -139,6 +153,8 @@
     if(st==='rebound') return ['dorn_inhale',null]; if(st==='raise') return ['dorn_slam',0]; if(st==='srec') return ['dorn_slam',2]; if(st==='pin') return ['dorn_bash',2];
     return ['dorn_idle',null]; };
   UI.jy.boss('dorn',{
+    /* 카메라(가까이): 평소엔 둘의 가운데 · 도른이 벽에 박히거나 돌아서면 그 등(목덜미)을 화면 가운데로 · 깔리면 둘을 바짝 */
+    cam:G=>{ const y=G.y,u=G.u; if(y.st==='stuck'||y.st==='turn') return y.x-(y.face||1)*14; if(u.st==='pin') return (u.x+y.x)/2; return u.x*.5+y.x*.5; },
     pose:G=>ulanPose(G),
     lights:(hole,G)=>{ if(!G.done) hole(kit.sx(G.y.x),kit.FL-34,38,.5); },
     draw(X,G,c){ fresh(G); const y=G.y; const [n,fi]=dornPose(y,G),x=c.x,yy=c.y,f=c.face;
@@ -172,7 +188,7 @@
       if(open&&kp){ const p=.5+.5*Math.sin(c.now*16); ring(X,kp[0],kp[1],7+p*2,y.talked?'#8a7a9a':'#ffb070',.85); }
       if(open&&!y.said){ const r=k.range||44,on=G.talkOk,a=on?.9:.45; X.fillStyle='rgba(255,'+(on?170:120)+',60,'+a+')'; const x0=Math.round(c.sx(y.x-f*r)),x1=Math.round(c.sx(y.x));
         for(let xx=Math.min(x0,x1);xx<=Math.max(x0,x1);xx+=4) X.fillRect(xx,c.FL+1,2,1); } },
-    fx(e,G,c){ fresh(G); const k=e.k,u=G.u,y=G.y;
+    fx(e,G,c){ fresh(G); phEv(e,G,c); const k=e.k,u=G.u,y=G.y;
       if(k==='inhale'){ inhaleT=kit.now; if(e.aud){ const p=clamp((y.x-u.x)/160,-.8,.8); kit.sfxPan('jySnore',p); kit.layer('breath',1,.2); } }
       else if(k==='tele'&&e.pat==='first'){ tellOn(e,c); kit.sfx('jyShield'); }
       else if(k==='tele'&&e.pat==='slam'){ tellOn(e,c); kit.sfx('jyShield'); }
@@ -236,7 +252,7 @@
         if((G.sq||0)>0) bar(G.sq,0,'#b080ff','rgba(10,4,20,.8)');
         if(G.handOn||(G.hand<100&&G.stage>=3)){ const lo=G.hand<35&&!rm()&&Math.floor(c.now*8)%2; bar(G.hand,5,lo?'#ffffff':'#ff9a40','rgba(20,6,4,.8)'); }
         if(G.hug){ const p=clamp(G.burn/100,0,1); X.fillStyle='rgba(255,200,120,'+(.25+.2*Math.sin(c.now*10)).toFixed(2)+')'; X.fillRect(Math.round(ux-2-p*4),c.FL-40,Math.round(4+p*8),2); } } },
-    fx(e,G,c){ fresh(G); const k=e.k,u=G.u,y=G.y;
+    fx(e,G,c){ fresh(G); phEv(e,G,c); const k=e.k,u=G.u,y=G.y;
       if(k==='cry'){ if(e.aud){ const p=clamp((e.x-u.x)/160,-.9,.9); kit.sfxPan('jyCry',p); if(e.x>=u.x) sobR=kit.now; else sobL=kit.now; } else sobD=kit.now; }
       else if(k==='snap'){ kit.sfx('jyThreadDrop'); fxPut('thread_drop',e.x,c.FL-30,1,12,1); }
       else if(k==='hint'){ /* 이벨의 외침은 say1이 띄운다 */ }

@@ -65,10 +65,10 @@
     ],
     w_silence:[
       wX({cut:'lb',k:'wide'}), wX({cut:'music',k:'silence',t:6}),
-      wCAM('boss',2,2),
-      wB(1500),
+      wCAM('boss',2,2), wCU('cu_danjang','still'),
+      wB(2000),
       wNr('단장은 대답하지 않았다.'),
-      wLK('ibel',2),
+      wCU(''), wLK('ibel',2),
       wNr('이벨은 말없이, 무언가를 참는 듯한 표정으로 나를 바라보았다.'),
       wCAM('pair',2,1.2),
       wU('끝맺음을 지어야겠지.')
@@ -117,6 +117,8 @@
       wL('단장','..많이 컸구나.'),
       wMEM('m_grown'), wFL('debt_free'),
       wB(1800),
+      /* 단장이 가장자리부터 불티로(얼굴은 마지막) · 단장의 가락 한 마디 */
+      Object.assign(wCU('cu_danjang','ember'),{tr:'burn'}), wX({cut:'sfx',k:'jyMotif',a:4}), wB(1600),
       /* 근접: 이벨의 손 쪽에서 단장이 불티로 흩어진다(cu_ibel_reach reach → ember). 세상 쪽 상태는 근접 뒤에서 맞춰 둔다 */
       wCU('cu_ibel_reach','reach'), wC('reach'), wC('danjang_ember'), wB(1600),
       Object.assign(wCU('cu_ibel_reach','ember'),{tr:'burn'}), wX({cut:'light',c:'ember',a:.4,in:.3,hold:1.2,out:2}),

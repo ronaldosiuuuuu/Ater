@@ -8,6 +8,8 @@ const { IBEL, STY, COMP, torch } = require('./others');
 const U2 = require('./ulan2');
 const I2 = require('./ibel2');
 const C2 = require('./cast');
+const WS = require('./wstyle'), KH = WS.RS.K || 2; // 뒤처리한 그림의 2배 짝(wstyle.derive)
+const DV = (src, out, fn) => { WS.derive(src, out, fn); return out; };
 
 const TAU = Math.PI * 2;
 const M = (...a) => Object.assign({}, ...a);
@@ -16,18 +18,18 @@ const lum = c => { const h = PAL[c]; if (!h) return 0; const r = parseInt(h.slic
 // 윤곽 안쪽 테 · 재질이 갈리는 금(옷 주름 · 팔 · 띠)에 불씨 빛을 넣는다. 얼굴 · 손(살갗)은 아래에서 불빛을 받은 살로.
 // k 0..1 불이 얼마나 올랐나 · white = 가슴 한가운데 하얀 심(작게)
 const MATOF = (() => { const m = {}; for (const n in RAMPS) RAMPS[n].forEach((_, i) => { const c = CH[n][i]; if (!m[c]) m[c] = [n, i]; }); return m; })();
-function emberize(g, cx, cy, r, k, white, seed) {
+function emberize(g, cx, cy, r, k, white, seed, q) { q = q || 1; const lk = q > 1 ? 1.7 : 1; // q = 그림 배율(2배 짝은 2: 심 크기는 그대로 · 낮게 칠한 몸의 밝기를 옛 단계로 돌려 읽는다)
   const jit = (x, y) => seed == null ? 0 : (((x * 73856093) ^ (y * 19349663) ^ (seed * 83492791)) >>> 0) % 5 === 0 ? 1 : 0; // 테가 장마다 다르게 일렁인다
   const H = g.length, W = g[0].length, at = (x, y) => (y >= 0 && y < H && x >= 0 && x < W) ? g[y][x] : '.';
   return g.map((row, y) => [...row].map((c, x) => {
     if (c === '.' || c === 'k') return c;
     const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / r; if (d > 1) return c;
-    const l = lum(c), mo = MATOF[c], mat = mo ? mo[0] : '';
+    const l = Math.min(1, lum(c) * lk), mo = MATOF[c] || WS.charMat(c), mat = mo ? mo[0] : '';
     const heat = k * (1 - d * 0.7);                                   // 0..1
-    const dp = d * r; if (white && dp < 3.6) return CH.ember[dp < 1.6 ? 5 : dp < 2.6 ? 4 : 3];
+    const dp = d * r / q; if (white && dp < 3.6) return CH.ember[dp < 1.6 ? 5 : dp < 2.6 ? 4 : 3];
     const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => at(x + a, y + b));
     const rim = nb.some(q => q === 'k' || q === '.');
-    const seam = !rim && nb.some(q => q !== 'k' && q !== '.' && q !== c && Math.abs(lum(q) - l) > 0.09 && (MATOF[q] || [''])[0] !== mat);
+    const seam = !rim && nb.some(q => q !== 'k' && q !== '.' && q !== c && Math.abs(lum(q) - lum(c)) > 0.09 / lk && ((MATOF[q] || WS.charMat(q) || [''])[0]) !== mat);
     if (mat === 'skin' || mat === 'skinD' || mat === 'eyeU' || mat === 'scar') return CH.ember[Math.min(4, Math.max(2, Math.round(1.6 + l * 2.6 + heat)))];
     if (rim) return CH.ember[Math.min(4, Math.max(1, Math.round(1 + heat * 3) + jit(x, y)))];
     if (seam) return CH.ember[Math.min(3, Math.max(1, Math.round(0.6 + heat * 2.6)))];
@@ -36,6 +38,8 @@ function emberize(g, cx, cy, r, k, white, seed) {
   }).join(''));
 }
 function shiftCanvas(cvx) { return cvx; }
+// 불씨 칠 + 2배 짝(좌표 · 반지름은 KH배)
+const emberizeH = (g, cx, cy, r, k, white, seed) => DV(g, emberize(g, cx, cy, r, k, white, seed), h => emberize(h, cx * KH, cy * KH, r * KH, k, white, seed, KH));
 
 function build() {
   const S = {};
@@ -144,8 +148,8 @@ function build() {
     const hx = 1.6 + OX, hy = -22 + OY;
     const pts = { heart: [1.6, -22], tip: base.pts.tip, hilt: base.pts.hilt };
     // ulan_ignite = 불이 가슴에서 온몸으로 번지는 한 번(0 → 5, 장 번호로 고른다) · ulan_burning = 다 붙은 뒤 숨 쉬듯 일렁이는 되풀이(장 없이 그려도 깜빡이지 않는다)
-    put('ulan_ignite', [0, 1, 2, 3, 4, 5].map(i => ({ g: i === 0 ? base.g : emberize(base.g, hx, hy, 4 + i * 5.2, 0.4 + i * 0.12, i >= 3), pts })), 6);
-    put('ulan_burning', [0.86, 0.94, 1.0, 0.92].map((k, i) => ({ g: emberize(base.g, hx, hy, 30, k, true, i + 1), pts })), 6); }
+    put('ulan_ignite', [0, 1, 2, 3, 4, 5].map(i => ({ g: i === 0 ? base.g : emberizeH(base.g, hx, hy, 4 + i * 5.2, 0.4 + i * 0.12, i >= 3), pts })), 6);
+    put('ulan_burning', [0.86, 0.94, 1.0, 0.92].map((k, i) => ({ g: emberizeH(base.g, hx, hy, 30, k, true, i + 1), pts })), 6); }
   // push: heaving the melting sword up through the fire (4)
   { const fs = [
       gI({ hip: [-1.0, -15.8], lean: -0.04, nF: [4.6, -1.6], fF: [-6.4, -0.8], fFa: 1.0, limp: 1, limpA: -0.2, mouth: 'grit' }, [-4.4, -20.6], -0.6, false),
@@ -153,10 +157,10 @@ function build() {
       gI({ hip: [2.4, -15.4], lean: 0.3, nF: [8.4, -1.6], fF: [-5.8, -0.6], fFa: 1.0, limp: 1, limpA: 0.6, mouth: 'open', sway: -1.8 }, [10.0, -30.0], 2.8, false),
       gI({ hip: [2.8, -15.2], lean: 0.34, nF: [8.8, -1.6], fF: [-6.0, -0.6], fFa: 1.0, limp: 1, limpA: 0.4, mouth: 'open', sway: -2.2 }, [9.4, -33.0], 3.0, false),
     ];
-    put('ulan_push', fs.map(f => ({ g: emberize(f.g, OX + 2, OY - 22, 26, 0.7, true), pts: f.pts })), 8); }
+    put('ulan_push', fs.map(f => ({ g: emberizeH(f.g, OX + 2, OY - 22, 26, 0.7, true), pts: f.pts })), 8); }
   // reach: the right arm hugs the rift's edge (3)
   const rO = (i) => ({ hip: [1.0 + i * 0.6, -15.6 + i * 0.4], lean: 0.34 + i * 0.08, tilt: 0.2 + i * 0.06, nF: [6.4 + i * 0.6, -1.6], fF: [-5.6, -0.8], fFa: 1.1, limp: 1, limpA: 0.6, nH: [10.6 - i * 0.6, -30.6 + i * 1.4], nPref: 'up', mouth: i === 1 ? 'open' : 'grit' });
-  put('ulan_reach', [0, 1, 2].map(i => { const f = fr(rO(i)); return { g: emberize(f.g, OX + 2, OY - 24, 30, 0.8, true), pts: f.pts }; }), 3);
+  put('ulan_reach', [0, 1, 2].map(i => { const f = fr(rO(i)); return { g: emberizeH(f.g, OX + 2, OY - 24, 30, 0.8, true), pts: f.pts }; }), 3);
   put('ulan_reach_cold', [0, 1, 2].map(i => fr(rO(i))), 3);
   // ---------------- 6장 울란(3차 · FINAL 요청): 한 팔 · 녹아 가는 대검 · 원래 옷빛 그대로 ----------------
   // 불은 몸을 칠하지 않는다: 가슴의 갈라진 틈 · 끊긴 팔 자리(먼 어깨)에서만 새어 나오고, 윤곽에 테빛 — 앞(오른쪽 = 균열 쪽)은 보랏빛, 등(왼쪽)은 주황.
@@ -183,7 +187,10 @@ function build() {
   const plainF = (f) => { const g = f.g.map(r => [...r]), hd = f.pts.head;
     if (hd) { const cx = Math.round(hd[0] - 0.4 + OX), cy = Math.round(hd[1] + 8.6 + OY);
       for (const [dx, dy] of [[0, 0], [0, 1]]) { const y = cy + dy, x = cx + dx; if (g[y] && g[y][x] && g[y][x] !== '.' && g[y][x] !== 'k') g[y][x] = CH.coat[0]; } }
-    return { g: g.map(r => r.join('')), pts: f.pts }; };
+    const out = g.map(r => r.join(''));
+    DV(f.g, out, h => { if (!hd) return h; const G = h.map(r => [...r]), cx = Math.round(hd[0] - 0.4 + OX) * KH, cy = Math.round(hd[1] + 8.6 + OY) * KH;
+      for (let y = cy; y < cy + 2 * KH; y++) for (let x = cx; x < cx + KH; x++) if (G[y] && G[y][x] && G[y][x] !== '.' && G[y][x] !== 'k') G[y][x] = CH.coat[0]; return G.map(r => r.join('')); });
+    return { g: out, pts: f.pts }; };
   const fO = { nF: [5.4, -1.6], fF: [-6.2, -0.8], fFa: 1.0, limp: 1, mouth: 'grit' };
   put('ulan_f_stand', [
     plainF(gI(M(fO, { hip: [0.2, -16.0], lean: 0.12, limpA: 0.2 }), [8.6, -20.6], 0.9, false)),
@@ -211,7 +218,8 @@ function build() {
       if (who === 'i') { const keep = IBEL.face; IBEL.face = cryFace; human(cv, IBEL, { hip: [-11.6, -6.8], lean: 0.5, tilt: 0.5, nF: [-17.6, -1.2], nFa: 1.2, fF: [-18.2, -1.2], fFa: 1.2, nH: [-4.6, -8.8], fH: [-5.8, -9.4], farFront: true, nPref: 'down', fPref: 'down', abs: ['nH', 'fH'] }); IBEL.face = keep; }
       else { const a = -1.5; cv.xf = p => V.add(V.rot(p, [0, 0], a), [27, -3.4]); cv.xa = a; human(cv, ULAN, { hip: [0, -17], tilt: 0.2, nF: [2.0, -1.6], fF: [-1.6, -2.4], fFa: 0.6, limp: 1, limpA: -0.3, nH: [5.0, -12.0], nPref: 'down', blink: 1 }); }
       let g = shade(cv);
-      if (who === 'u' && k) g = g.map(r => [...r].map(c => c === '.' || c === 'k' ? c : CH.ash[Math.min(2, Math.floor(lum(c) * 6))]).join(''));
+      const ash = G => G.map(r => [...r].map(c => c === '.' || c === 'k' ? c : CH.ash[Math.min(2, Math.floor(lum(c) * 6))]).join(''));
+      if (who === 'u' && k) g = DV(g, ash(g), ash);
       return { g, pts: who === 'i' ? { tear: k ? [-4.6, -10.4] : [-4.4, -13.4] } : {} }; };
     put('ulan_lap', [lap('u', 0), lap('u', 1)], 1, true); put('ibel_lap', [lap('i', 0), lap('i', 1)], 2, true); }
   // ---------------- 이벨 ----------------
@@ -231,7 +239,7 @@ function build() {
   put('ibel_laugh', [0, 1].map(k => ibs({ pouch: 1, tilt: -0.16, mouth: 'open', nH: [2.2, -11.0], fH: [-0.6, -10.6], post: (cv, J, p) => { const m = V.add(J.Hc, [4.6, 2.6]); for (let j = 0; j < 3; j++) cv.dot(V.add(m, [1.2 + j * 1.3 + k, -0.6 * j - k]), 'hairW', 4 - (j > 1 ? 1 : 0), { noOutline: 1 }); } })), 3);
   // behind the rock: only the head and a hand show over its top (crop to 22×22)
   put('ibel_rock', [0, 1].map(k => ib({ hip: [0, -9.0], lean: 0.18, tilt: -0.1 - k * 0.06, nF: [3.0, -1.2], fF: [-2.6, -1.2], nH: [5.4, -16.6], fH: [4.6, -16.0], farFront: true, nPref: 'down', fPref: 'down', mouth: k ? 'open' : null })), 2);
-  { const s = S.ibel_rock; const top = 0, h = 14; s.f = s.f.map(f => f.slice(top, top + h)); s.ay = h; s.h = h; for (const k in s) if (Array.isArray(s[k]) && Array.isArray(s[k][0]) && k !== 'f') s[k] = s[k].map(q => q ? [q[0], q[1] - top] : q); }
+  { const s = S.ibel_rock; const top = 0, h = 14; s.f = s.f.map(f => DV(f, f.slice(top, top + h), H2 => H2)); s.ay = h; s.h = h; for (const k in s) if (Array.isArray(s[k]) && Array.isArray(s[k][0]) && k !== 'f') s[k] = s[k].map(q => q ? [q[0], q[1] - top] : q); }
   put('ibel_torch', [0, 1, 2].map(i => ib({ item: 'torch', tf: i, nH: [4.6, -16.4 + (i === 1 ? 0.4 : 0)], td: [0.2, -1], blink: i === 2 ? 1 : 0 })), 6);
   put('ibel_tremble', [0, 1].map(k => ib({ hip: [-1.6 + k * 0.6, -3.2], lean: 0.34, tilt: 0.3, nF: [4.6, -1.2], fF: [3.6, -1.2], nFa: 0, fFa: 0, nH: [4.6 + k * 0.4, -7.4], fH: [3.8, -7.0], farFront: true, nPref: 'down', fPref: 'down', blink: 1 })), 12);
   put('ibel_cry', [0, 1, 2].map(i => { const r = ib({ lean: 0.08, tilt: 0.24 + i * 0.03, nH: [2.6, -10.8], fH: [-0.6, -10.6], post: (cv, J, p) => { const c = V.add(J.Hc, V.rot([2.6, 4.4], [0, 0], J.hA)); p.tear = V.add(c, [0, i === 1 ? 2.6 : i === 2 ? 5.4 : 0]); cv.dot(p.tear, 'eyeU', 1, { noOutline: 1 }); } }); return r; }), 4);

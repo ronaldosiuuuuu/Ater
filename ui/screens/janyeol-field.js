@@ -126,15 +126,33 @@
 
   /* ════ 1장 · 설원 길 ════ */
   const C1=TB.C1, OVK={pass:'ov_pass',dan:'ov_dan',yor:'ov_yor',mira:'ov_mira',dorn:'ov_dorn',fei:'ov_fei'};
+  /* 1장 회상 놀이의 글 · 버튼(셈은 game/janyeol-field.js C1.PLAYM) */
+  const MEMP={
+    yor:{t:'요르 · 술값 내기',hint:()=>h`나무 화살이 온다 · 날아올 때 ${kit.gk('roll')} 구르기`,pad:[{k:'roll',t:'구르기'}],cue:'jyShot'},
+    mira:{t:'미라 · 창 연습',hint:()=>h`창끝이 번쩍이면 ${kit.gk('grd')} 흘리기 · 틀리면 손등을 맞는다`,pad:[{k:'grd',t:'흘리기'}],cue:'jyLunge'},
+    dorn:{t:'도른 · 옆자리 제비뽑기',hint:()=>h`코 고는 소리 끝에 ${kit.gk('act')} 제비를 뽑는다`,pad:[{k:'act',t:'뽑기'}],cue:'jySnore'},
+    fei:{t:'페이 · 막내 업어 주기',hint:()=>h`${kit.gk('atk')} 누르고 있기 · 업고 걷는다`,pad:[{k:'atk',t:'업기',cls:'atk'}],cue:''},
+    dan:{t:'단장 · 대검 메고 걷는 뒤',hint:()=>h`${kit.gk('move')} 오른쪽으로 · 단장의 뒤를 따라 걷는다`,pad:[{k:'r'}],cue:''}};
+  let mpEl=null;
+  const mpShow=(who,on)=>{ const v=document.getElementById('jy-view'); if(!v) return; if(!mpEl||!mpEl.isConnected){ mpEl=document.createElement('div'); mpEl.className='c1mp'; v.appendChild(mpEl); }
+    if(on){ mpEl.innerHTML=UI.h`<p class="c1mp-t"><small>회상</small><b>${MEMP[who].t}</b></p><p class="c1mp-r" aria-live="polite"></p>`; mpEl.classList.add('on'); } else mpEl.classList.remove('on'); };
+  const mpRes=t=>{ const r=mpEl&&mpEl.querySelector('.c1mp-r'); if(r) r.textContent=t; };
   const s_c1={
     enter(){ AT={road:()=>[G?G.ib.x+30:200,110,1]}; kit.layers({yor:0,mira:0,dorn:0,fei:0},.1); },
     step(I){ const g=G, live=g.embers.some(e=>e.st==='fall'||e.st==='land'||e.st==='rise');
+      /* 회상 놀이(PLAY 3단계): 그 사람의 몸짓 하나를 예습한다 · 실패 없음 */
+      if(g.mp){ const M=MEMP[g.mp.who]; hint('mp'+g.mp.who,M.hint()); pad('mp'+g.mp.who,M.pad); kit.ibel(g.ib.x); kit.cam.to((g.u.x+g.ib.x)/2+40); return; }
       if(live) hint('em',h`${kit.gk('act')} 불티를 붙잡는다 · 바닥에 떨어져도 줍는다`);
       else if(g.t<8) hint('walk',h`${kit.gk('move')} 이벨의 세 걸음 뒤에서 걷는다`); else hint('','');
       pad('walk',[...DIR,{k:'act',t:'붙잡기'}]);
       kit.ibel(g.ib.x); kit.cam.to((g.u.x+g.ib.x)/2+40);
       if(g.u.mv) footstep(g.u.x,'u'); if(g.ib.mv) footstep(g.ib.x+3,'i'); },
     ev(e){ if(e.k==='story'){ const lv={pass:0,dan:0,yor:'yor',mira:'mira',dorn:'dorn',fei:'fei'}[e.s]; if(lv) kit.layer(lv,1,2.5); }
+      else if(e.k==='memStart'){ mpShow(e.who,1); if(e.who!=='dan') kit.layer(e.who,1,1); kit.sfx('jyMem',1); fx.mp=kit.now; fx.mpWho=e.who; }
+      else if(e.k==='memCue'){ fx.cue=kit.now; const q=MEMP[e.who].cue; if(q) kit.sfx(q); mpRes(''); }
+      else if(e.k==='memHit'){ if(e.ok){ kit.sfx('jyParry'); kit.vib(.2,.2,50); fx.hit=kit.now; mpRes(['좋아!','그렇지!','잘한다!'][e.i%3]); } else { kit.sfx('jyGrunt',1); fx.miss=kit.now; mpRes(e.who==='mira'?'탁! 손등을 맞았다':e.early?'너무 일렀다':'늦었다'); } }
+      else if(e.k==='memTick'){ kit.sfx('jyEmber',.2); }
+      else if(e.k==='memEnd'){ mpRes(e.ok?'기억이 또렷해진다':''); setTimeout(()=>mpShow('',0),900); if(e.who!=='dan') kit.layer(e.who,0,2); }
       else if(e.k==='emberUp'){ kit.sfx('jyEmber',.3); }
       else if(e.k==='catch'){ fx.catchT=kit.now; fx.cx=e.x; fx.cy=e.y; for(let i=0;i<12;i++) kit.part(e.x+(R()-.5)*4,e.y,(R()-.5)*40,-10-R()*30,.6,R()<.5?'#ffd27a':'#ff8a3a',2); kit.vib(.1,.3,90); }
       else if(e.k==='emberLost'){ for(let i=0;i<6;i++) kit.part(e.x+(R()-.5)*6,FL-1,(R()-.5)*6,-6-R()*8,1.2,'#c7d2e0',2); kit.sfx('jyFizzle',.3); }
@@ -163,7 +181,13 @@
       /* 바람: 눈이 옆으로 몰아친다 · 오기 1초 전 먼 능선 쪽 눈보라가 하얗게 인다 */
       const gp=g.gust?1:fx.pre&&c.now-fx.pre<1?.4:0; if(gp&&SP.part) SP.part.snow(X,c,c.rm?20:Math.round(70*gp),70);
       if(fx.pre&&c.now-fx.pre<1&&!c.rm){ /* 오른쪽 끝에서 눈보라가 밀려온다: 가장자리일수록 진하고 안쪽은 흩어진 점 */ const k=(c.now-fx.pre); X.save(); X.setTransform(1,0,0,1,0,0);
-        for(let i=0;i<48;i++){ const d=Math.min(1,(i%12)/11), w=12+Math.round((1-d)*40), y=40+((i*37+Math.floor(c.now*60)*3)%(FL-40)), x=c.VW-Math.round(w*(.3+.7*((i*53%17)/16))); X.fillStyle='rgba(240,246,255,'+(k*.55*(1-d*.6)).toFixed(2)+')'; X.fillRect(x,y,Math.max(2,Math.round(w*.4)),1); } X.restore(); } } };
+        for(let i=0;i<48;i++){ const d=Math.min(1,(i%12)/11), w=12+Math.round((1-d)*40), y=40+((i*37+Math.floor(c.now*60)*3)%(FL-40)), x=c.VW-Math.round(w*(.3+.7*((i*53%17)/16))); X.fillStyle='rgba(240,246,255,'+(k*.55*(1-d*.6)).toFixed(2)+')'; X.fillRect(x,y,Math.max(2,Math.round(w*.4)),1); } X.restore(); 
+      /* 회상 놀이: 따뜻한 빛 · 신호(울란 앞 오른쪽에서 오는 표시) */
+      if(g.mp){ X.fillStyle='rgba(255,170,90,.12)'; X.fillRect(0,0,c.VW,c.VH); const P=TB.C1&&TB.C1.PLAYM?TB.C1.PLAYM[g.mp.id]:null, m=g.mp;
+        if(P&&m.ph==='tell'&&P.tell){ const k=1-Math.max(0,m.pt)/P.tell, hot=m.pt<=P.win, x=Math.round(sx(u.x)+8+(1-k)*70), y=FL-22;
+          X.fillStyle=hot?'#fff2c0':'#ffb060'; if(m.who==='yor'){ X.fillRect(x,y,10,1); X.fillRect(x,y-1,2,3); } else if(m.who==='mira'){ X.fillRect(x,y-2,14,1); if(hot&&!c.rm){ X.fillRect(x-1,y-4,3,5); } } else { X.font='8px Galmuri11,monospace'; X.fillText('z',x,y-14-Math.round(k*6)); X.fillText('Z',x+5,y-20-Math.round(k*8)); }
+          if(hot){ X.fillStyle='rgba(255,240,200,.35)'; X.fillRect(Math.round(sx(u.x))-10,y-18,22,22); } } }
+    } } };
 
   /* ════ 3장 · 갱도 ════ */
   const C3=TB.C3;
@@ -199,9 +223,9 @@
       /* 어둠: 횃불 반경 70 · 울란 둘레만 희미하게 */
       /* 갈림길 가까이: 옆굴 입구와 곧은 길 둘 다 희미하게 보인다 */
       const MT=(UI.jySpr.bgMeta||{}).tunnel||{}, mo=MT.mouth||[-22,22], near=fxx!=null&&!side&&!g.br&&u.x>=fxx-110&&g.passed!==g.fi, sdn=fxx!=null?C3.dir[g.fi]:-1;
-      const holes=[[fl[0],fl[1],84*(c.rm?1:.95+.05*Math.sin(c.now*9)),.95],[sx(ux),FL-20,34,.5]];
+      const holes=[[fl[0],fl[1],104*(c.rm?1:.95+.05*Math.sin(c.now*9)),.95],[sx(ux),FL-20,44,.55]];   /* WORLD 2단계: 횃불 밖도 조금 보이게 */
       if(near){ holes.push([sx(fxx),FL-(sdn<0?34:16),(mo[1]-mo[0])*1.1,.5],[sx(fxx)+78,FL-20,40,.42]); }
-      dark(X,c,.84,holes);
+      dark(X,c,.72,holes);
       glowA(X,c,'255,140,50',fl[0],fl[1],22,.18);
       if(near&&!busy){ const at=u.x>=fxx-1, a=at?.95:.5, b=c.rm?0:Math.round(Math.sin(c.now*4)*1.5), col='rgba(255,206,130,'+a.toFixed(2)+')', ink='rgba(0,0,0,'+(a*.8).toFixed(2)+')';
         /* 옆굴: 입구 위(또는 아래 비탈) 화살표 · 곧은 길: 레일 위 → 화살표 */
@@ -221,18 +245,20 @@
   const s_c3e={
     enter(o){ AT={}; fx.bg='cave'; },
     step(I){ const g=G;
-      if(g.ph==='break'){ hint('br',h`${kit.gk('grd')} 흘리기`); pad('br',[{k:'act',t:'흘리기'}]); }
+      if(g.ph==='break'){ hint('br',h`화살이 온다 · ${kit.gk('grd')} 흘리기`); pad('br',[{k:'grd',t:'흘리기'}]); }
       else if(g.ph==='wrist'){ hint('wr',h`${kit.gk('act')} 이벨의 손목`); pad('wr',[{k:'act',t:'손목'}]); }
       else if(g.ph==='run'){ hint('run',h`${kit.gk('move')} 왼쪽으로 뛴다 · 실이 내려오면 오른쪽으로 버틴다`); pad('run',[...DIR]); }
-      else if(g.ph==='hide'){ hint('hide',h`${kit.gk('down')} 누르고 있기 · 숨는다 · ${kit.gk('talk')} 쉿`); pad('hide',[{k:'d'},{k:'talk',t:'쉿',cls:'talk'}]); }
+      else if(g.ph==='hide'){ hint('hide',h`실이 가까우면 ${kit.gk('grd')} 누르고 있기 · 이벨의 입을 막는다 · 숨이 차면 놓는다`); pad('hide',[{k:'grd',t:'입 막기'}]); }
       else { hint('',''); pad('none',[]); }
       kit.pips(g.pip,g.pip0);
       if(g.ph==='break'||g.ph==='wrist'){ kit.ibel(46); kit.cam.to(170); }
       else if(g.ph==='run'){ kit.ibel(g.u.x-6); kit.cam.to(g.u.x-60); }
       else { kit.ibel(C3E.hide.cart-22); kit.cam.to(160); } },
-    hud(el){ const g=G; if(!g||g.ph!=='hide'){ if(el.textContent) el.textContent=''; return; } const p=Math.round(g.tr), k='tr'+p+(g.hid?1:0);
-      if(el.dataset.k===k) return; el.dataset.k=k; el.innerHTML=UI.h`<div class="jy-meter" role="img" aria-label="${'이벨의 떨림 '+p}"><span>${'이벨의 떨림'}</span><i><b style="width:${String(p)}%"></b></i></div>`; },
-    ev(e){ if(e.k==='break'){ fx.brk=kit.now; kit.sfx('jyBreak'); kit.mcut(.15,1); kit.flash(.5); kit.shake(2,.25,1,0); kit.vib(.6,.4,240); }
+    hud(el){ const g=G; if(!g||g.ph!=='hide'){ if(el.textContent) el.textContent=''; return; } const p=Math.round(g.tr), a=Math.round(g.air==null?100:g.air), k='tr'+p+(g.hid?1:0)+'a'+a;
+      if(el.dataset.k===k) return; el.dataset.k=k; el.innerHTML=UI.h`<div class="jy-meter" role="img" aria-label="${'이벨의 떨림 '+p}"><span>${'이벨의 떨림'}</span><i><b style="width:${String(p)}%"></b></i></div><div class="${'jy-meter air'+(a<30?' low':'')}" role="img" aria-label="${'울란의 숨 '+a}"><span>${g.hid?'입을 막는 중 · 숨':'울란의 숨'}</span><i><b style="width:${String(a)}%"></b></i></div>`; },
+    ev(e){ if(e.k==='breakTell'){ kit.sfx('jyShot'); kit.shake(1,.2,-1,0); }
+      else if(e.k==='cough'){ kit.sfx('jyGrunt',1); kit.shake(2,.2,0,0); kit.vib(.4,.3,120); kit.tip(UI.h`숨이 찼다 · 너무 오래 막으면 기침이 난다`,2.5,'c3cough'); }
+      else if(e.k==='break'){ fx.brk=kit.now; kit.sfx('jyBreak'); kit.mcut(.15,1); kit.flash(.5); kit.shake(2,.25,1,0); kit.vib(.6,.4,240); }
       else if(e.k==='grab'){ fx.grab=kit.now; kit.sfx('jyReach'); busy=1; kit.play([{cut:'bg',k:'tunnel'}],{lb:false,then:()=>{ busy=0; kit.cam.set(G.u.x-60); pump(); }}); }
       else if(e.k==='dropWarn'){ for(let i=0;i<6;i++) kit.part(e.x+(R()-.5)*8,34,(R()-.5)*4,20+R()*20,.7,'#5a4a40',1); kit.sfx('jyDrip',.4); }
       else if(e.k==='drop'){ kit.sfx('jyThreadDrop',.6); }

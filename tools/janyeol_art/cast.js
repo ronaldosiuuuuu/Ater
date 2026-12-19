@@ -219,7 +219,10 @@ function build() {
     rotG(-1.5, [14, -4.4], { lean: -0.05, tilt: -0.25, nF: [2.5, -1.6], fF: [-1.5, -3.5], nH: [7, -22], fH: [-4, -24], blink: 1 }),
   ], 8);
   // two guards lunge at the same man, he ducks, their heads meet (둘이 한 그림)
-  const bonk = (oa, ob) => { const A = F(GD, oa).g, B = F(GD, ob || oa).g; return { g: merge(A, mirror(B, 60)) }; };
+  const bonk = (oa, ob) => { const A = F(GD, oa).g, B = F(GD, ob || oa).g, out = merge(A, mirror(B, 60)), WS = require('./wstyle'), Q = WS.RS.K || 2;
+    // 2배 짝: 거울은 2배 칸에서 sx = 2·(60Q) − x + (Q − 1)
+    WS.deriveN([A, B], out, ([a, b]) => merge(a, b.map(r => [...r].map((c, x) => { const sx = 2 * 60 * Q - x + (Q - 1); return sx >= 0 && sx < r.length ? r[sx] : '.'; }).join(''))));
+    return { g: out }; };
   put('guard_bonk', [
     bonk({ hip: [-10.6, -16.0], lean: 0.42, tilt: 0.25, nF: [-5.6, -1.6], fF: [-15, -1.6], fFa: 0.4, nH: [-2.0, -19.6], fH: [-5, -18.6], farFront: true, mouth: 'open' }),
     bonk({ hip: [-11.0, -16.6], lean: -0.25, tilt: -0.55, nF: [-6.6, -1.6], fF: [-15.4, -1.6], nH: [-6, -24], fH: [-14, -20], mouth: 'open' }),

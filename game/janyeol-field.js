@@ -61,7 +61,14 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
   const C1={W:2480,END:2380,U0:40,I0:80,usp:54,isp:46,zone:[26,46],lag:90,slow:30,gust:[8,12,2],gustE:[5,8,2.6],
     trig:[{x:60,k:'walk0'},{x:300,k:'pass'},{x:760,k:'dan'}],step:220,fei:260,
     em:{rise:.6,up:30,fall:18,sway:10,per:1.2,wind:30,y0:80,land:148,catchY:110,R:12,lost:120,lostE:80,gap:1.2},
-    MEM:{pass:['m_pass'],dan:['m_eve','m_wood','m_debt'],yor:['m_drink'],mira:['m_hand'],dorn:['m_lots'],fei:['m_crybaby']},ALL:8,WHO:['yor','mira','dorn']};
+    MEM:{pass:['m_pass'],dan:['m_eve','m_wood','m_debt'],yor:['m_drink'],mira:['m_hand'],dorn:['m_lots'],fei:['m_crybaby']},ALL:8,WHO:['yor','mira','dorn'],
+    /* 회상 놀이(PLAY 3단계 · 실패 없음): 그 사람의 첫 불티를 잡으면 짧은 회상이 열린다 = 4장에서 그 사람에게 쓸 몸짓의 예습.
+       n 번 신호(cue) · 신호마다 예고 tell초 뒤 창 win초 안에 맞는 입력(key) · 신호 사이 gap · hold면 누르고 있기 총 hold초 · 최대 cap초면 저절로 끝 */
+    PLAYM:{m_drink:{who:'yor',key:'rollP',n:3,tell:.9,win:.45,gap:1.1,cap:12},
+      m_hand:{who:'mira',key:'grdP',n:3,tell:.8,win:.35,gap:1.0,cap:12},
+      m_lots:{who:'dorn',key:'actP',n:3,tell:.7,win:.4,gap:.9,cap:12},
+      m_crybaby:{who:'fei',key:'hold',hold:3,cap:12},
+      m_eve:{who:'dan',key:'walk',hold:3,cap:12}}};
   const c1={
     make(G,o){ G.W=C1.W; G.u={x:C1.U0,face:1,mv:0}; G.ib={x:C1.I0,face:1,st:'walk',mv:1}; G.ti=0; G.told=[]; G.next=null; G.stop=0; G.embers=[]; G.lostSaid=0; G.vivSaid=0; G.gustSaid=0;
       G.zone=0; G.walkT=0; G.lagSaid=0; G.lagI=0; G.aheadT=-99; G.picked=0; G.gust=0; G.gT=0; G.nextG=c1.gNext(G); G.pre=0; G.waitT=0;
@@ -86,6 +93,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
     say(G,i){ if(G.cho!=='c1_who'||!G.choL.includes(i)) return false; G.cho=null; G.choL=null;
       if(G.sp&&G.sp.st==='dan'){ c1.spawnStory(G,'dan',G.sp.x); G.sp=null; } c1.tell(G,i); return true; },
     step(G,dt,I){ const U=G.u, ib=G.ib, E=C1.em;
+      if(G.mp){ c1.memStep(G,dt,I); return; }
       /* 대본이 끝난 뒤 첫 걸음: 이야기의 불티를 띄운다 */
       if(G.sp&&!G.cho){ c1.spawnStory(G,G.sp.st,G.sp.x); G.sp=null; }
       if(G.pend&&G.pend.length){ for(const [s,x] of G.pend) c1.spawn(G,s,x); G.pend=[]; }
@@ -118,11 +126,24 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
         const dx=Math.abs(e.x-U.x); if(dx<=E.R&&((e.st==='fall'&&e.y>=E.catchY)||e.st==='land')&&dx<bd){ bd=dx; best=e; } }
       G.reach=best?best.id:null;
       if(I.actP&&best){ const v=best.st==='fall'; best.st='got'; G.picked++; memGet(G,best.id,v); ev(G,{k:'catch',id:best.id,x:best.x,y:best.y,vivid:v?1:0});
+        if(C1.PLAYM[best.id]&&!(G.mpDone||[]).includes(best.id)) c1.memStart(G,best.id);
         if(v&&!G.vivSaid){ G.vivSaid=1; line(G,'c1_vivid',0); } }
       if(G.fin&&!G.end){ G.end=1; const all=Object.values(C1.MEM).reduce((a,b)=>a+b.length,0);
         if(G.picked>=all) tro(G,'t_two'); if(G.walkT>0&&G.zone/G.walkT>.8) tro(G,'t_steps'); } },
+    memStart(G,id){ const P=C1.PLAYM[id]; G.mpDone=G.mpDone||[]; G.mpDone.push(id); G.mp={id,who:P.who,t:0,i:0,ph:'gap',pt:.8,ok:0,h:0}; G.u.mv=0; G.ib.mv=0; ev(G,{k:'memStart',id,who:P.who,n:P.n||0,hold:P.hold||0}); },
+    memStep(G,dt,I){ const m=G.mp, P=C1.PLAYM[m.id]; m.t+=dt; G.u.mv=0; G.ib.mv=0;
+      const end=()=>{ ev(G,{k:'memEnd',id:m.id,who:m.who,ok:m.ok,n:P.n||1}); G.mp=null; };
+      if(m.t>=P.cap){ end(); return; }
+      if(P.key==='hold'||P.key==='walk'){ const on=P.key==='hold'?!!(I.atk||I.grd||I.d):!!I.r; if(on){ m.h+=dt; if(P.key==='walk') G.u.x=Math.min(G.W-20,G.u.x+C1.usp*.5*dt); }
+        const q=Math.floor(m.h/P.hold*4); if(q>m.i){ m.i=q; ev(G,{k:'memTick',id:m.id,who:m.who,q}); } if(m.h>=P.hold){ m.ok=1; end(); } return; }
+      m.pt-=dt;
+      if(m.ph==='gap'){ if(m.pt<=0){ if(m.i>=P.n){ end(); return; } m.ph='tell'; m.pt=P.tell; ev(G,{k:'memCue',id:m.id,who:m.who,i:m.i,t:P.tell,win:P.win}); } return; }
+      if(m.ph==='tell'){ if(I[P.key]&&m.pt<=P.win){ m.ok++; ev(G,{k:'memHit',id:m.id,who:m.who,i:m.i,ok:1}); m.i++; m.ph='gap'; m.pt=P.gap; return; }
+        if(I[P.key]&&m.pt>P.win){ ev(G,{k:'memHit',id:m.id,who:m.who,i:m.i,ok:0,early:1}); m.i++; m.ph='gap'; m.pt=P.gap; return; }
+        if(m.pt<=-.15){ ev(G,{k:'memHit',id:m.id,who:m.who,i:m.i,ok:0}); m.i++; m.ph='gap'; m.pt=P.gap; } } },
     result(G){ const ord=G.told.map(w=>C1.WHO.indexOf(w)+1).join(''); return {flag:ord?{c1order:+ord}:{}}; },
     bot(G,B){ const U=G.u,E=C1.em; let tx=G.ib.x-36;
+      if(G.mp){ const m=G.mp, P=C1.PLAYM[m.id]; if(P.key==='hold') return {atk:1}; if(P.key==='walk') return {r:1}; if(m.ph==='tell'&&m.pt<=P.win-.1) return {[P.key]:1}; return {}; }
       const tgt=G.embers.filter(e=>e.st==='fall'||e.st==='land'||e.st==='rise').sort((a,b)=>a.x-b.x)[0];
       if(tgt&&tgt.x<G.ib.x+160){ tx=tgt.x; if(Math.abs(tgt.x-U.x)<=8&&(tgt.st==='land'||(tgt.st==='fall'&&tgt.y>=E.catchY+B.r()*20))) return {actP:1}; }
       const d=tx-U.x; if(Math.abs(d)<3) return {}; return d>0?{r:1}:{l:1}; } };
@@ -167,14 +188,18 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
         let side=G.ok[G.fi]===1; if(B.h&&G.fi===0&&!B.miss&&B.r()<.3){ B.miss=1; side=!side; } return side?(C3.dir[G.fi]<0?{u:1}:{d:1}):{r:1}; }
       return {r:1}; } };
   /* ════ 3장 · 도망(검이 잘린다 · 뛴다 · 숨는다) ════ */
-  const C3E={pips:3,pipsE:2,draw:.85,wrist:2,
+  const C3E={pips:3,pipsE:2,draw:1.4,brkMax:3.2,wrist:2,
     run:{x0:820,end:200,fast:96,slow:40,stop:0,thr:60,gap0:140,drops:5,dropsE:7,warn:.7,warnE:.5,hang:1.2,act:[110,170],lo:260,hi:760,hit:8,stag:.4},
-    hide:{cart:190,ux:212,from:340,to:40,sp:36,passes:3,passesE:4,near:80,tr:14,trE:18,cool:6,hush:35,hushCd:1,hushNear:24,pause:.6,cover:24,pre:2}};
+    hide:{cart:190,ux:212,from:340,to:40,sp:36,passes:3,passesE:4,near:80,tr:22,trE:26,cool:6,hush:34,hushNear:24,pause:.6,pre:2,air:{max:100,use:26,back:32,cough:60,lock:1.8}}};
   const c3e={
     make(G,o){ G.pip0=o.ember?C3E.pipsE:C3E.pips; G.pip=G.pip0; G.ph='break'; G.t1=0; G.parry=0; G.lostHide=0; G.gasp=0; G.W=1200; G.u={x:96,face:1,mv:0}; G.short=o.retry?1:0; },
     lose(G,why){ G.pip--; ev(G,{k:'pip',n:G.pip,why}); ev(G,{k:'sfx',n:'jyThreadDrop'}); if(G.pip<=0){ G.down=1; ev(G,{k:'downEv'}); } },
     step(G,dt,I){ if(G.down) return; G.t1+=dt;
-      if(G.ph==='break'){ if(I.actP||I.atkP||I.grdP) G.parry=1; if(G.t1>=C3E.draw){ G.ph='wrist'; G.t1=0; ev(G,{k:'break',parry:G.parry}); if(!G.short) play(G,'c3_break'); } return; }
+      /* 검이 잘린다(대본된 실패): 요르의 화살이 날아오는 동안(예고 draw초) 흘리기를 누르면 그 흘리기에서 검이 잘린다 — 2장의 동사가 처음으로 통하지 않는다.
+         누르지 않아도 막히지 않는다: brkMax초가 지나면 저절로(화살이 검에 닿아) 잘린다 */
+      if(G.ph==='break'){ if(!G.tell){ G.tell=1; ev(G,{k:'breakTell',t:C3E.draw}); }
+        const pr=(I.actP||I.atkP||I.grdP)&&G.t1>=C3E.draw*.35; if(pr) G.parry=1;
+        if(pr||G.t1>=C3E.brkMax){ G.ph='wrist'; G.t1=0; ev(G,{k:'break',parry:G.parry}); if(!G.short) play(G,'c3_break'); } return; }
       if(G.ph==='wrist'){ if(I.actP||G.t1>=(G.short?.6:C3E.wrist)){ c3e.runStart(G); } return; }
       if(G.ph==='run') return c3e.run(G,dt,I);
       if(G.ph==='hide') return c3e.hide(G,dt,I);
@@ -192,30 +217,34 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
         else if(d.st==='hang'){ d.t+=dt; if(!d.hit&&Math.abs(U.x-d.x)<=R.hit){ d.hit=1; G.stag=R.stag; c3e.lose(G,'drop'); if(G.down) return; } if(d.t>=R.hang){ d.st='up'; ev(G,{k:'dropUp',x:d.x}); } } }
       if(U.x<=R.end){ G.ph='hide'; G.t1=0; G.u={x:C3E.hide.ux,face:-1,mv:0}; c3e.hideStart(G,0); ev(G,{k:'cart'}); } },
     hideStart(G,again){ const H=C3E.hide; G.pass=again?G.pass:1; G.tx=G.pass%2?H.from:H.to; G.tdir=G.pass%2?-1:1; G.tPause=0; G.pre=again?1.2:H.pre; if(!again){ G.tr=0; G.hushT=0; G.hid=0; G.trSaid=0; } G.passStart=1; },
-    hide(G,dt,I){ const H=C3E.hide, cart=H.cart, last=G.o.ember?H.passesE:H.passes; G.hid=!!I.d; G.u.mv=0;
-      if(G.hushT>0) G.hushT-=dt;
+    /* 능동 숨기: 광차 뒤에 앉아 있고(저절로) 실이 가까우면 이벨이 떤다(tr). 이벨의 입을 막고 있는 동안(받아내기 · ↓ 누르고 있기) 떨림이 가라앉지만
+       울란의 숨(air)이 준다 · 놓으면 숨이 돌아온다 · 숨이 바닥나면 저절로 놓고 기침(떨림 +cough · 잠깐 못 막음). 떨림 100 = 들킨다(칸 하나).
+       = 「붙잡고 있되 너무 오래는 안 된다」 */
+    hide(G,dt,I){ const H=C3E.hide, A=H.air, cart=H.cart, last=G.o.ember?H.passesE:H.passes; G.u.mv=0; if(G.air==null){ G.air=A.max; G.airLock=0; }
+      const want=!!(I.grd||I.d||I.atk||I.roll); if(G.airLock>0) G.airLock-=dt;
+      const cov=want&&G.airLock<=0&&G.air>0; if(cov&&!G.hid) ev(G,{k:'hush'}); G.hid=cov;
+      G.air=clamp(G.air+(cov?-A.use:A.back)*dt,0,A.max);
+      if(cov&&G.air<=0){ G.hid=false; G.airLock=A.lock; G.tr=Math.min(99,G.tr+A.cough); G.coughs=(G.coughs|0)+1; ev(G,{k:'cough'}); }
       const near=Math.abs(G.tx-cart);
-      if(I.talkP&&G.hushT<=0&&G.hid){ G.hushT=H.hushCd; G.tr=Math.max(0,G.tr-H.hush); ev(G,{k:'hush'}); if(near<=H.hushNear){ G.tPause=H.pause; ev(G,{k:'stall'}); } }
       if(G.pre>0){ G.pre-=dt; if(G.pre<=0&&G.passStart){ G.passStart=0; if(G.pass===1) line(G,'c3_hide',0); if(G.pass===last) line(G,'c3_hide',2); ev(G,{k:'pass',n:G.pass}); } return; }
       if(G.tPause>0) G.tPause-=dt; else G.tx+=G.tdir*H.sp*dt;
-      G.tr=clamp(G.tr+(near<=H.near?(G.o.ember?H.trE:H.tr):-H.cool)*dt,0,100);
+      G.tr=clamp(G.tr+(G.hid?-H.hush:near<=H.near?(G.o.ember?H.trE:H.tr):-H.cool)*dt,0,100);
       if(G.tr>=70&&!G.trSaid){ G.trSaid=1; line(G,'c3_hide',1); }
-      const fail=why=>{ G.lostHide++; if(why==='gasp') G.gasp++; ev(G,{k:'strike',x:cart,why}); c3e.lose(G,why); if(G.down) return; G.tr=40; G.tx=G.pass%2?H.from:H.to; G.pre=1.2; G.tPause=0; };
+      const fail=why=>{ G.lostHide++; if(why==='gasp') G.gasp++; ev(G,{k:'strike',x:cart,why}); c3e.lose(G,why); if(G.down) return; G.tr=30; G.air=A.max; G.tx=G.pass%2?H.from:H.to; G.pre=1.2; G.tPause=0; };
       if(G.tr>=100){ fail('gasp'); return; }
-      if(near<=H.cover&&!G.hid){ fail('seen'); return; }
       const end=G.tdir<0?G.tx<=H.to:G.tx>=H.from;
       if(end){ if(G.pass>=last){ G.ph='out'; G.t1=0; ev(G,{k:'riftOut'}); if(!G.lostHide&&!G.gasp) tro(G,'t_cart'); return; }
         G.pass++; G.tdir=-G.tdir; G.pre=.4; G.passStart=1; } },
     result(){ return {}; },
-    bot(G,B){ if(G.ph==='break') return {}; if(G.ph==='wrist') return {actP:1};
+    bot(G,B){ if(G.ph==='break') return G.t1>=C3E.draw*(B.h?.8:.6)&&!(B.h&&B.r()<.5)?{grdP:1}:{}; if(G.ph==='wrist') return {actP:1};
       /* 사람 흉내(B.h): 반응이 늦고 가끔 놓친다 */
       if(G.ph==='run'){ const U=G.u; for(const d of G.drops){ const ahead=U.x-d.x; if(!B.h){ if(ahead>-4&&ahead<34&&(d.st==='warn'||d.st==='hang')) return {r:1}; continue; }
           if(d.rx==null&&d.st!=='idle'){ d.rx=B.r(); } const seen=d.rx!=null&&(d.st==='hang'||(d.st==='warn'&&d.t>.25+.25*d.rx));
           if(seen&&d.rx>.12&&ahead>-6&&ahead<30+20*d.rx) return {r:1}; } return {l:1}; }
-      if(G.ph==='hide'){ const near=Math.abs(G.tx-C3E.hide.cart);
-        if(B.h){ if(B.rel==null||B.pass!==G.pass){ B.pass=G.pass; B.rel=B.r()<.1?1:0; } const late=B.rel&&G.pre>0&&G.pre<.5;
-          return {d:!late,talkP:G.tr>70+B.r()*20&&G.hushT<=0&&B.r()<.08}; }
-        return {d:1,talkP:G.tr>62&&near>C3E.hide.hushNear&&G.hushT<=0&&B.r()<.3}; } return {}; } };
+      if(G.ph==='hide'){ const H=C3E.hide, near=Math.abs(G.tx-H.cart), air=G.air==null?100:G.air, cl=near<=H.near+(B.h?0:16);
+        /* 실이 가까우면 입을 막고 · 숨이 모자라면 놓는다(사람 흉내는 늦게 막고 가끔 너무 오래 붙든다) */
+        if(B.h){ if(B.hold==null) B.hold=0; if(cl&&G.tr>(B.k2==null?(B.k2=10+B.r()*25):B.k2)) B.hold=1; if(air<(B.lo==null?(B.lo=B.r()<.15?2:12+B.r()*10):B.lo)||(!cl&&G.tr<15)){ B.hold=0; B.k2=null; B.lo=null; } return {grd:B.hold}; }
+        return {grd:cl&&air>18?1:(G.tr>60&&air>30?1:0)}; } return {}; } };
 
   /* ════ 종장 · 재(이벨) ════ */
   const C7={sp:34,spG:30,R:16,heap:176,sword:236,pour:2,coins:12,coinT:.12,shoulder:1.2};

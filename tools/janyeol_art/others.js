@@ -138,7 +138,7 @@ function buildCompany() {
     };
   })], 1);
   // 뒷줄 대비(굴 공개 B7): 어둠 속 실루엣이 벽에서 떨어지게 위쪽 · 옆 테두리에 차가운 테빛 한 줄(횃불이 위에서 비춘다)
-  for (const k of ['mira_still', 'dorn_still', 'fei_still', 'boss_still']) S[k].f = S[k].f.map(rimLight);
+  for (const k of ['mira_still', 'dorn_still', 'fei_still', 'boss_still']) S[k].f = S[k].f.map(f => { const o = rimLight(f); require('./wstyle').derive(f, o, h => h); return o; }); // 2배 그림은 제 테빛을 쓴다
   return S;
 }
 

@@ -8,7 +8,7 @@ const { PAL } = require('./core');
 const MODS = require('./mods');
 const S = MODS.all();
 // 어둠 속 단원(미라 · 도른 · 페이 · 단장)의 전투 · 컷 그림에도 위 · 왼쪽 테빛(뒷줄 *_still과 같은 것) — 굴 어둠에서 몸이 벽에 묻히지 않게
-{ const { rimLight } = require('./others'), seen = new Set(); for (const k in S) if (/^(mira|dorn|fei|boss)_/.test(k) && !/_still$/.test(k) && !seen.has(S[k])) { seen.add(S[k]); S[k].f = S[k].f.map(rimLight); } }
+{ const { rimLight } = require('./others'), seen = new Set(); for (const k in S) if (/^(mira|dorn|fei|boss)_/.test(k) && !/_still$/.test(k) && S[k].px !== 2 && !seen.has(S[k])) { seen.add(S[k]); S[k].f = S[k].f.map(rimLight); } }
 const ROOT = path.resolve(__dirname, '..', '..');
 const CHECK = process.argv.includes('--check');
 const OUTF = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : path.join(ROOT, 'ui', 'data', 'janyeol-spr.js');
@@ -18,7 +18,7 @@ for (const c of freq.keys()) if (c !== 'k' && !PAL[c]) throw new Error('char wit
 const ASC = [...'abcdefghijlmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!#$%&*+-/:;<=>?@^_~|(){}[],"`'];
 const EXT = [...'ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβγδεζηθικλμνξοπρστυφχψωАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюяĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮį'];
 const byFreq = [...freq.entries()].filter(([c]) => c !== 'k').sort((a, b) => b[1] - a[1]).map(([c]) => c);
-const MAP = { k: 'k', '.': '.' }; const pal = {}; byFreq.forEach((c, i) => { const n = i < ASC.length ? ASC[i] : EXT[i - ASC.length]; if (!n) throw new Error('too many colours'); MAP[c] = n; pal[n] = PAL[c]; });
+const MAP = { k: 'k', '.': '.' }; const pal = {}; byFreq.forEach((c, i) => { const n = i < ASC.length ? ASC[i] : i - ASC.length < EXT.length ? EXT[i - ASC.length] : String.fromCharCode(0x1E00 + i - ASC.length - EXT.length); if (!n || i - ASC.length - EXT.length > 255) throw new Error('too many colours'); MAP[c] = n; pal[n] = PAL[c]; });
 pal.k = PAL.k;
 { const done = new Set(); for (const k in S) { const s = S[k]; if (done.has(s)) continue; done.add(s); s.f = s.f.map(f => f.map(r => { let o = ''; for (const c of r) o += MAP[c]; return o; })); } } // 같은 그림을 두 열쇠가 나눠 쓰면 한 번만 바꾼다
 // order: the old names first (the screen of v.0.0.39 reads them), then the rest by group

@@ -40,11 +40,11 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
       pats:[['lunge','sweep'],['lunge','sweep','dbl'],['lunge','sweep','dbl','feint'],['lunge','sweep','flurry','feint','dbl'],['sweep','flurry','feint','dbl','flurry']]},
     dorn:{x0:300,ux:120,h0:30,cap:89,knot:85,peakAt:30,spd:22,turn:[.75,.6,.5],talkTurn:1.0,inhale:.9,think:[1.4,2.3],
       charge:{v:140,d:150,hit:16,over:22},stuck:1.4,rec:.5,skid:1.0,wall:[24,376],
-      pin:{t:2.0,n:6,reel:1.1,behind:28,toss:30},first:{t:.25,d:40},
+      pin:{t:2.0,n:6,reel:1.1,behind:28,toss:30,self:4},first:{t:.25,d:40},
       slam:{w:.6,v:130,life:1.3,rec:.55,near:150,close:60,p:.3},shield:{n:3,t:2,push:6},back:32,range:44,
       /* 도른의 단계: 말 1번 뒤 벽에 박히면 가끔 바로 돌아 다시 돈다(reb · 짧은 들숨) · 절정 뒤 매듭 절반부터 방패를 두 번 내려친다(slam2) */
-      reb:{p:.4,inhale:.6},slam2:{p:.55,w2:.5,life:.75},late:45},
-    fei:{ux:200,h0:62,cap:100,spots:[44,340,372],cry:1.6,hint:10,find:22,
+      reb:{p:.4,p3:.7,inhale:.6},slam2:{p:.55,w2:.5,life:.75},late:45},
+    fei:{ux:200,h0:62,cap:100,spots:[44,340,372],cry:1.6,hint:10,find:22,come:26,crawl:9,
       threads:[40,92,134,176,240,282,322,372],threadsE:[40,92,120,176,240,282,322,372],
       ty:120,sway:4,swayT:2.4,stand:40,lie:26,
       turn:.6,sq:40,talkEvery:7.5,callAt:3,hand:{max:100,rate:14,rateE:14},drop:30,hug:12,hintE:20,
@@ -105,12 +105,12 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
       if(bk==='roll'&&u.rollCd<=0){ if(used) G.bufUsed++; startRoll(G,mx); }
       else if((bk==='atk'||bk==='low')&&!(u.off>0)){ if(used) G.bufUsed++; u.low=bk==='low'?1:0; u.buf=null; u.st='atk'; u.sT=atkA(G).t; u.hitOn=0; u.face=y.x>=u.x?1:-1; G.swings++; G.swNew=1;
         ev(G,'swing',{arm:u.arm,low:u.low,0:'swing',1:u.arm}); if(u.low) ev(G,'low'); }
-      else if(bk==='talk'&&canTalk){ const k=J.roundKey(G); u.buf=null; G.cho=k; G.talkOk=0; G.tg=0; u.st='idle'; ev(G,'cho',{key:k,0:'cho',1:k}); return 'cho'; }
+      else if(bk==='talk'&&canTalk){ const k=J.roundKey(G); u.buf=null; G.talkOk=0; G.tg=0; u.st='idle'; J.autoTalk(G,k); return 'cho'; }
       else { const sp=U.spd*(u.droop?.75:1)*(u.leg===0?N.leg.spd:1)*(b.walkK?b.walkK(G):1); u.x+=mx*sp*J.ulan.walkK(u,G.n)*dt; u.st=mx?'walk':'idle'; if(!b.faceLock||!b.faceLock(G)) u.face=y.x>=u.x?1:-1; } }
     if(u.buf){ if(J.ulan.keepBuf(u,G.n)) u.buf.held=1; else if(--u.buf.t<=0) u.buf=null; } };
 
   /* ── 한 걸음(B.step) ── */
-  const stepB=(G,dt,m)=>{ G.ev=[]; if(G.done||G.cho) return G;
+  const stepB=(G,dt,m)=>{ G.ev=G.ev&&G.ev.length&&G.ev[0].k==='phase4'?G.ev.slice(0,1):[]; if(G.done||G.cho) return G;   /* 앞 겹(janyeol.js step)의 페이즈 사건은 남긴다 */
     const I={l:m&1,r:m&2,u:m&4,d:m&8,atkP:m&16,rollP:m&32,talkP:m&64,actP:m&128,atk:m&256,roll:m&512,act:m&1024,grdP:m&4096,grd:m&8192}, mx=(I.r?1:0)-(I.l?1:0);
     G.t+=dt; if(G.pend.length){ for(const p of G.pend){ if(p[0]==='line') line(G,p[1],0); else ev(G,p[0]); } G.pend=[]; }
     const u=G.u,b=BD(G),Nn=G.n; G.swNew=0;
@@ -167,7 +167,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
       const go=(st,T)=>{ y.st=st; y.sT=T; y.hitD=0; };
       const ankOff=()=>{ if(y.ank){ y.ank=0; y.ankG=K.graceT; ev(G,'ankle',{on:0}); } };
       /* 지금 단계: 말 0 · 1 · 2 · 절정 뒤(3) · 절정 뒤 매듭 절반(4) */
-      const ph=()=>Math.min(G.round,3)+(G.round>=3&&G.burn>=k.late?1:0), bun=()=>k.bundles[Math.min(ph(),k.bundles.length-1)];
+      const ph=()=>Math.max(Math.min(G.round,3)+(G.round>=3&&G.burn>=k.late?1:0),J.phFloor(G)), bun=()=>k.bundles[Math.min(ph(),k.bundles.length-1)];
       /* 손등 치기: 쉬는 때 공격 키를 누르고 있거나 붙어서 그냥 휘두르면 */
       if(M_ST[y.st]&&!G.surePend){ const thr=k.rap.hold[Math.min(1,G.round)]; if(G.aH>thr||G.rapQ||(G.swNew&&!u.low&&ad<k.rap.reach)){ G.rapQ=0; y.prev=y.st==='reset'?{st:'reset',sT:Math.max(.6,y.sT)}:null; fc(); go('rap',k.rap.w); ev(G,'tele',{pat:'rap',t:k.rap.w}); return; } }
       G.rapQ=0;
@@ -217,8 +217,11 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
     solid:G=>G.u.st!=='roll'&&G.u.st!=='pin'&&G.y.st!=='pin'&&G.y.st!=='charge'&&G.u.st!=='wriggle',
     gate(G,dt,I){ const u=G.u,y=G.y; if(u.st!=='pin') return false;
       const eL=I.l&&!G.pl, eR=I.r&&!G.pr; G.pl=I.l; G.pr=I.r;
-      if((eL&&G.pinLast!=='l')||(eR&&G.pinLast!=='r')){ G.pinLast=eL?'l':'r'; G.pinN++; ev(G,'wriggle',{n:G.pinN}); }
+      /* 처음 깔림(대본 · 실패 없음): 어느 버튼이든 한 번 = 한 번 버둥 · 4초가 지나면 울란이 스스로 한 번씩 버둥거린다(손을 놓아도 막히지 않는다) */
+      const eB=G.pinFirst&&((I.atkP|0)||(I.rollP|0)||(I.talkP|0)||(I.actP|0)||(I.grdP|0)); G.pinT=(G.pinT||0)+dt;
+      if((eL&&G.pinLast!=='l')||(eR&&G.pinLast!=='r')||(G.pinFirst&&(eL||eR||eB))){ G.pinLast=eL?'l':eR?'r':''; G.pinN++; ev(G,'wriggle',{n:G.pinN}); }
       else if(eL||eR) ev(G,'wriggle',{n:G.pinN,miss:1});
+      else if(G.pinFirst&&G.pinT>=G.k.pin.self&&G.pinT-G.pinSelf>=1){ G.pinSelf=G.pinT; G.pinN++; ev(G,'wriggle',{n:G.pinN,self:1}); }
       if(G.pinN>=G.k.pin.n){ /* 등 뒤로 굴러 나온다 */ const f=y.face; u.x=clamp(y.x-f*G.k.pin.behind,14,N.W-14); u.st='wriggle'; u.sT=.32; u.inv=.6; u.face=f; y.st='reel'; y.sT=G.k.pin.reel; y.op++; y.said=0; y.talked=0; ev(G,'free',{x:u.x}); return true; }
       if(!G.pinFirst&&u.sT<=0){ const f=y.face; u.x=clamp(y.x+f*G.k.pin.toss,14,N.W-14); u.st='idle'; y.st='walk'; y.sT=1.0; ev(G,'free',{x:u.x,fail:1}); graze(G,f); }
       return true; },
@@ -237,7 +240,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
       /* 실 물결 */
       for(const w of G.waves){ w.x+=w.d*k.slam.v*dt; w.t+=dt; if(!w.hit&&Math.abs(w.x-u.x)<7&&u.st!=='pin'&&u.st!=='down'){ if(inv(G)){ w.hit=1; G.dodges++; ev(G,'dodge'); } else { w.hit=1; graze(G,w.d); if(G.done) return; } } }
       G.waves=G.waves.filter(w=>w.t<(w.lf||k.slam.life)&&w.x>-10&&w.x<N.W+10);
-      const pin=first=>{ u.st='pin'; u.sT=first?99:k.pin.t; u.buf=null; G.pinN=0; G.pinLast=''; G.pins++; G.pinFirst=first?1:0; G.pl=G.pr=0; y.st='pin'; y.sT=99; y.x=clamp(u.x-y.face*10,18,N.W-18); ev(G,'pin',{x:u.x,first:first?1:0}); ev(G,'hit',{x:u.x,y:N.floor-14,dir:y.face,big:2,on:'u'});
+      const pin=first=>{ u.st='pin'; u.sT=first?99:k.pin.t; u.buf=null; G.pinN=0; G.pinLast=''; G.pinT=0; G.pinSelf=0; G.pins++; G.pinFirst=first?1:0; G.pl=G.pr=0; y.st='pin'; y.sT=99; y.x=clamp(u.x-y.face*10,18,N.W-18); ev(G,'pin',{x:u.x,first:first?1:0}); ev(G,'hit',{x:u.x,y:N.floor-14,dir:y.face,big:2,on:'u'});
         if(first){ cut(G,'ear','dorn_ear'); u.st='pin'; u.sT=99; u.inv=0; } };
       switch(y.st){
         case 'first0': y.face=dx>=0?1:-1; if(y.sT<=0){ go('first',k.first.t); ev(G,'tele',{pat:'first',t:k.first.t}); } break;
@@ -245,7 +248,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
         case 'walk': {
           if(behind&&u.st!=='pin'){ open(); go('turn',tT()); ev(G,'turn',{x:y.x}); break; }
           y.face=dx>=0?1:-1; if(ad>22) y.x=clamp(y.x+y.face*k.spd*dt,18,N.W-18);
-          if(y.sT<=0){ const slam=G.round>=1&&(G.round>=2&&G.burn>=k.late&&!G.s2Seen||ad<k.slam.near&&(ad<k.slam.close||rnd(G)<k.slam.p));   /* 마지막 단계에 들면 첫 동작은 두 번 내려치기 */
+          if(y.sT<=0){ const dR=Math.max(G.round,J.phFloor(G)); const slam=dR>=1&&(dR>=2&&G.burn>=k.late&&!G.s2Seen||ad<k.slam.near&&(ad<k.slam.close||rnd(G)<k.slam.p));   /* 마지막 단계에 들면 첫 동작은 두 번 내려치기 */
             if(slam){ go('raise',k.slam.w); ev(G,'tele',{pat:'slam',t:k.slam.w}); }
             else { go('inhale',k.inhale); ev(G,'inhale',{x:y.x,aud:u.ear||y.x>=u.x?1:0,t:k.inhale}); ev(G,'tele',{pat:'charge',t:k.inhale}); } } break; }
         case 'inhale': if(y.sT<=0){ y.run=0; go('charge',3); ev(G,'charge',{x:y.x}); } break;
@@ -255,12 +258,12 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
           if(u.st!=='down'&&u.st!=='pin'&&d>-4&&d<k.charge.hit){ if(y.first){ y.first=0; pin(1); return; } if(!inv(G)){ pin(0); return; } }
           if(d<-k.charge.over&&!y.first){ open(); go('skid',k.skid); ev(G,'skid',{x:y.x}); break; }
           if(y.x<k.wall[0]||y.x>k.wall[1]){ y.x=clamp(y.x,k.wall[0],k.wall[1]);
-            if(G.round>=1&&!y.reb&&!y.first&&(!G.rebSeen||rnd(G)<k.reb.p)){ /* 벽을 차고 바로 돌아선다: 짧은 들숨이 예고 */ y.reb=1; G.rebSeen=1; y.face=u.x>=y.x?1:-1; go('rebound',k.reb.inhale); ev(G,'stuck',{x:y.x,reb:1}); ev(G,'inhale',{x:y.x,aud:u.ear||y.x>=u.x?1:0,t:k.reb.inhale,reb:1}); ev(G,'tele',{pat:'rebound',t:k.reb.inhale}); break; }
+            if(Math.max(G.round,J.phFloor(G))>=1&&!y.reb&&!y.first&&(!G.rebSeen||rnd(G)<(G.phz>=3?k.reb.p3:k.reb.p))){ /* 벽을 차고 바로 돌아선다: 짧은 들숨이 예고 */ y.reb=1; G.rebSeen=1; y.face=u.x>=y.x?1:-1; go('rebound',k.reb.inhale); ev(G,'stuck',{x:y.x,reb:1}); ev(G,'inhale',{x:y.x,aud:u.ear||y.x>=u.x?1:0,t:k.reb.inhale,reb:1}); ev(G,'tele',{pat:'rebound',t:k.reb.inhale}); break; }
             open(); go('stuck',k.stuck); ev(G,'stuck',{x:y.x}); break; }
           if(y.run>=k.charge.d) go('crec',k.rec); break; }
         case 'crec': if(y.sT<=0){ if(behind){ open(); go('turn',tT()); ev(G,'turn',{x:y.x}); } else go('walk',rr(G,k.think)); } break;
         case 'raise': y.face=dx>=0?1:-1; if(y.sT<=0){ const lf=y.s2?k.slam2.life:k.slam.life; G.waves.push({x:y.x,d:1,t:0,lf},{x:y.x,d:-1,t:0,lf}); ev(G,'slam',{x:y.x,n:y.s2?2:1});
-            if(G.round>=2&&G.burn>=k.late&&!y.s2&&(!G.s2Seen||rnd(G)<k.slam2.p)){ y.s2=1; G.s2Seen=1; go('raise',k.slam2.w2); ev(G,'tele',{pat:'slam',t:k.slam2.w2,second:1}); break; }
+            if(Math.max(G.round,J.phFloor(G))>=2&&G.burn>=k.late&&!y.s2&&(!G.s2Seen||rnd(G)<k.slam2.p)){ y.s2=1; G.s2Seen=1; go('raise',k.slam2.w2); ev(G,'tele',{pat:'slam',t:k.slam2.w2,second:1}); break; }
             y.s2=0; go('srec',k.slam.rec); } break;
         case 'srec': if(y.sT<=0){ y.reb=0; go('walk',rr(G,k.think)*.8); } break;
         case 'skid': y.x=clamp(y.x+y.face*24*Math.max(0,y.sT)*dt,18,N.W-18); if(y.sT<=0){ if(behind){ go('turn',tT()); ev(G,'turn',{x:y.x}); } else go('walk',rr(G,k.think)); } break;
@@ -279,6 +282,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
     init(G){ init0(G,'fei',['arm','breath','ear']); const k=G.k,y=G.y,i=Math.floor(rnd(G)*k.spots.length); Object.assign(y,{x:k.spots[i],face:1,st:'crouch',sT:0,said:1}); G.u.x=k.ux; G.u.face=1;
       G.ph='find'; G.cryT=.8; G.heard=0; G.hintT=G.o&&G.o.retry?2:k.hint; G.thr=k.threads.slice(); G.sq=0; G.hand=k.hand.max; G.handOn=0; G.hug=0; G.hug0=0; G.turnH=0; G.turns=0; G.talkT=0; G.knot=0; G.knotOn=0; G.grabT=0; },
     solid:()=>false,
+    phase:G=>G.ph==='find'?1:G.hug?3:2,   /* 찾기(울음) → 붙들림(생각 밀어내기) → 끌어안기(잡아끄는 jerk) */
     walkK:G=>G.ph==='find'?.8:1,
     faceLock:G=>G.ph!=='find',
     gate(G,dt,I,mx){ const u=G.u,k=G.k; if(G.ph==='find') return false;
@@ -300,7 +304,7 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
       else { G.turnH=0; G.turned=0; }
       if(u.st==='turn'&&u.sT<=0&&!mx){ u.st='idle'; u.face=G.y.x>=u.x?1:-1; }
       /* 말하기는 받는다(ulan의 말하기 갈래만) */
-      if(u.st==='idle'||u.st==='turn'){ if(I.talkP&&(G.talkOk||G.tg>0)&&!G.y.said){ const kk=J.roundKey(G); G.cho=kk; G.talkOk=0; G.tg=0; ev(G,'cho',{key:kk,0:'cho',1:kk}); } }
+      if(u.st==='idle'||u.st==='turn'){ if(I.talkP&&(G.talkOk||G.tg>0)&&!G.y.said){ const kk=J.roundKey(G); G.talkOk=0; G.tg=0; J.autoTalk(G,kk); } }
       return true; },
     talkOpen:G=>G.ph==='held'&&!G.y.said&&G.talkT>=G.k.talkEvery&&!G.hug,
     onSay(G,key){ G.y.said=1; G.talkT=0; if(key==='fei1') G.despT=Math.min(G.despT,G.k.despAfter); },
@@ -329,6 +333,8 @@ var JY=(typeof JY!=='undefined'&&JY)?JY:(typeof module!=='undefined'?require('./
         if(G.done) return;
         G.cryT-=dt; if(G.cryT<=0){ G.cryT=k.cry; const aud=u.ear||y.x>=u.x||(G.as&&G.as.earVis)?1:0; if(aud) G.heard++; ev(G,'cry',{x:y.x,aud,d:y.x-u.x}); }
         G.hintT-=dt; if(G.hintT<=0){ G.hintT=1e9; const i=y.x<u.x?0:1; ev(G,'hint',{i}); say1(G,'fei_hint',i); }
+        /* 오래 못 찾으면(막힘 없음): 우는 소리가 울란 쪽으로 기어 온다 · 손을 놓고 있어도 언젠가 다리를 붙든다 */
+        if(T>=k.come&&Math.abs(y.x-u.x)>=k.find){ if(!G.come){ G.come=1; ev(G,'come',{x:y.x}); } y.x+=Math.sign(u.x-y.x)*k.crawl*dt; }
         if(Math.abs(y.x-u.x)<k.find&&u.st!=='hit'){ G.ph='grab'; G.foundT=G.t; u.st='idle'; u.buf=null; u.face=y.x>=u.x?1:-1; y.x=clamp(u.x+u.face*9,14,N.W-14); y.st='grab'; y.face=-u.face; ev(G,'grab',{x:y.x}); }
         return; }
       if(G.ph==='held'){ G.grabT+=dt; G.talkT+=dt;

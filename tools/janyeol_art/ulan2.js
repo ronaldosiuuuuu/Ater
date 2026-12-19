@@ -84,10 +84,12 @@ function fr(o) {
   const P = Object.assign({ hip: [0, -17], lean: 0.08, nF: [3.6, -1.6], fF: [-4.2, -1.6] }, o);
   const S = o.young ? YOUNG : ULAN;
   const w = o.wpn;
+  // 절대 자리로 적은 쥔 곳(G)도 몸과 같이 늘린다(rig의 scalePose와 같은 기준점)
+  const sAt = g => { if (!g || !S.poseK || S.poseK === 1) return g; const f = [P.nF, P.fF].filter(Boolean), px = f.length ? f.reduce((a, p) => a + p[0], 0) / f.length : 0; return [px + (g[0] - px) * S.poseK, g[1] * S.poseK]; };
   if (w) {
-    const d = w.d || dirA(w.a), G = w.G;
-    if (!P.nH) P.nH = G;
-    if (!P.limp && !P.fH && w.two !== false && w.k === 'gs') { P.fH = V.sub(G, V.mul(d, 2.7)); P.farFront = true; }
+    const d = w.d || dirA(w.a), G = sAt(w.G);
+    if (!P.nH) P.nH = w.G; // 손은 human이 늘린다
+    if (!P.limp && !P.fH && w.two !== false && w.k === 'gs') { P.fH = V.sub(w.G, V.mul(d, 2.7 / (S.poseK || 1))); P.farFront = true; }
     const draw = cv => { if (w.smear) smear(cv, w.smear); const r = WPN[w.k](cv, G, d); pts.tip = r.tip; pts.hilt = G; };
     const prev = P.mid;
     if (w.layer === 'back') { const pb = P.back; P.back = (cv, J) => { if (pb) pb(cv, J); draw(cv); }; }
@@ -346,7 +348,7 @@ function build() {
 function fr0(f) {
   const cv = newCv(); const pts = {};
   const P = Object.assign({ hip: [0, -17], lean: 0.08 }, f(cv));
-  const w = P.wpn; if (w) { const G = w.G; if (!P.nH) P.nH = G; P.back = cv => { const xf = cv.xf, xa = cv.xa, Gw = xf(G); cv.xf = null; cv.xa = 0; const d = V.nrm(w.dw || [1, 0.12]); const r = sword(cv, Gw, d); pts.tip = r.tip; pts.hilt = Gw; cv.xf = xf; cv.xa = xa; }; }
+  const w = P.wpn; if (w) { const k0 = ULAN.poseK || 1, f0 = [P.nF, P.fF].filter(Boolean), px0 = f0.length ? f0.reduce((a, p) => a + p[0], 0) / f0.length : 0, G = [px0 + (w.G[0] - px0) * k0, w.G[1] * k0]; if (!P.nH) P.nH = w.G; P.back = cv => { const xf = cv.xf, xa = cv.xa, Gw = xf(G); cv.xf = null; cv.xa = 0; const d = V.nrm(w.dw || [1, 0.12]); const r = sword(cv, Gw, d); pts.tip = r.tip; pts.hilt = Gw; cv.xf = xf; cv.xa = xa; }; }
   human(cv, ULAN, P);
   // drop to the ground
   const g = shade(cv);

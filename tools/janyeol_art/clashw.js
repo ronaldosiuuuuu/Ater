@@ -9,6 +9,7 @@
 const { CH, RAMPS } = require('./core');
 const { pack, OX, OY } = require('./chars');
 const U2 = require('./ulan2');
+const WS = require('./wstyle');
 const { riftFrame } = require('./rift');
 const C = (m, s) => { const n = RAMPS[m].length; return CH[m][Math.max(0, Math.min(n - 1, s | 0))]; };
 const hsh = (x, y, s) => { let n = (x * 374761393 + y * 668265263 + s * 2147483647) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
@@ -19,22 +20,26 @@ const STEEL = new Set(RAMPS.steel.map((_, i) => CH.steel[i]));
 const FN = ['push', 'hold', 'drag', 'recover'];
 
 // 세상 크기 불혀(작다): 뿌리 b · 방향 d · 길이 L · 흔들림 ph
-function tg(g, b, d, L, ph) { const n = Math.max(2, Math.round(L)); for (let i = 0; i < n; i++) { const t = i / n, w = Math.sin(t * 3.6 + ph) * 0.9 * t, x = b[0] + d[0] * i - d[1] * w, y = b[1] + d[1] * i + d[0] * w;
-  Pg(g, x, y, 'fire', t < 0.25 ? 7 : t < 0.5 ? 6 : t < 0.75 ? 5 : 3); if (t < 0.35) Pg(g, x + 1, y, 'fire', 6); } }
-function burn(fr, k, fi, dust) {
-  const g = fr.g.map(r => [...r]), hi = [fr.pts.hilt[0] + OX, fr.pts.hilt[1] + OY], tp = [fr.pts.tip[0] + OX, fr.pts.tip[1] + OY], L = Math.hypot(tp[0] - hi[0], tp[1] - hi[1]), d = [(tp[0] - hi[0]) / L, (tp[1] - hi[1]) / L];
-  for (let y = 0; y < g.length; y++) for (let x = 0; x < g[0].length; x++) { if (!STEEL.has(g[y][x])) continue; const t = ((x + 0.5 - hi[0]) * d[0] + (y + 0.5 - hi[1]) * d[1]) / L; if (t < 0.12) continue;
-    const e = Math.abs((x + 0.5 - hi[0]) * -d[1] + (y + 0.5 - hi[1]) * d[0]); g[y][x] = C('fire', e < 0.6 ? 7 : e < 1.3 ? 6 : 5); }
+// Q = 그림 배율(1 = 옛 표 · 2 = 다시 칠한 2배 짝). 불 · 먼지는 Q×Q 덩이로 찍어 옛 크기의 불혀를 그대로 둔다
+const PQ = (g, x, y, m, s, Q) => { for (let j = 0; j < Q; j++) for (let i = 0; i < Q; i++) Pg(g, Math.round(x) * Q + i, Math.round(y) * Q + j, m, s); };
+function tg(g, b, d, L, ph, Q) { const n = Math.max(2, Math.round(L)); for (let i = 0; i < n; i++) { const t = i / n, w = Math.sin(t * 3.6 + ph) * 0.9 * t, x = b[0] + d[0] * i - d[1] * w, y = b[1] + d[1] * i + d[0] * w;
+  PQ(g, x, y, 'fire', t < 0.25 ? 7 : t < 0.5 ? 6 : t < 0.75 ? 5 : 3, Q); if (t < 0.35) PQ(g, x + 1, y, 'fire', 6, Q); } }
+function burnG(rows, pts, k, fi, dust, Q) {
+  const g = rows.map(r => [...r]), hi = [pts.hilt[0] + OX, pts.hilt[1] + OY], tp = [pts.tip[0] + OX, pts.tip[1] + OY], L = Math.hypot(tp[0] - hi[0], tp[1] - hi[1]), d = [(tp[0] - hi[0]) / L, (tp[1] - hi[1]) / L];
+  const isSteel = Q === 1 ? c => STEEL.has(c) : c => { const m = WS.charMat(c); return !!m && m[0] === 'steel'; };
+  for (let y = 0; y < g.length; y++) for (let x = 0; x < g[0].length; x++) { if (!isSteel(g[y][x])) continue; const X = (x + 0.5) / Q, Y = (y + 0.5) / Q, t = ((X - hi[0]) * d[0] + (Y - hi[1]) * d[1]) / L; if (t < 0.12) continue;
+    const e = Math.abs((X - hi[0]) * -d[1] + (Y - hi[1]) * d[0]); g[y][x] = C('fire', e < 0.6 ? 7 : e < 1.3 ? 6 : 5); }
   // 불혀: 날 윗날에서 뒤(왼쪽) 위로 눕는다
   for (let t = 0.2; t <= 1.0; t += 0.09) { const h = hsh(Math.round(t * 50), fi, 3), b = [hi[0] + d[0] * L * t, hi[1] + d[1] * L * t - 1.2]; const dir = [-0.5 - h * 0.3, -0.85]; const dl = Math.hypot(dir[0], dir[1]);
-    tg(g, b, [dir[0] / dl, dir[1] / dl], (3 + h * 5) * k * (0.6 + t * 0.6), fi * 1.9 + t * 7); }
+    tg(g, b, [dir[0] / dl, dir[1] / dl], (3 + h * 5) * k * (0.6 + t * 0.6), fi * 1.9 + t * 7, Q); }
   // 날 끝: 흰 심 두 칸
-  Pg(g, tp[0], tp[1], 'white', 0); Pg(g, tp[0] - d[0], tp[1] - d[1], 'fire', 7);
+  PQ(g, tp[0], tp[1], 'white', 0, Q); PQ(g, tp[0] - d[0], tp[1] - d[1], 'fire', 7, Q);
   if (dust) { const fx = Math.round(dust[0] + OX), fy = OY - 1; // 밀린 앞발: 뒤꿈치 앞(오른쪽)으로 미끄러진 자국 · 흙먼지
-    for (let i = 1; i <= 8; i++) Pg(g, fx + i, fy, 'ground', i % 3 ? 2 : 1);
-    for (const [dx, dy, s] of [[3, -2, 2], [5, -3, 1], [7, -2, 2], [6, -5, 1], [9, -4, 0], [2, -4, 1]]) Pg(g, fx + dx + (fi & 1), fy + dy, 'dust', s); }
-  return { g: g.map(r => r.join('')), pts: fr.pts };
+    for (let i = 1; i <= 8; i++) PQ(g, fx + i, fy, 'ground', i % 3 ? 2 : 1, Q);
+    for (const [dx, dy, s] of [[3, -2, 2], [5, -3, 1], [7, -2, 2], [6, -5, 1], [9, -4, 0], [2, -4, 1]]) PQ(g, fx + dx + (fi & 1), fy + dy, 'dust', s, Q); }
+  return g.map(r => r.join(''));
 }
+function burn(fr, k, fi, dust) { const out = burnG(fr.g, fr.pts, k, fi, dust, 1); WS.derive(fr.g, out, h => burnG(h, fr.pts, k, fi, dust, WS.RS.K || 2)); return { g: out, pts: fr.pts }; }
 function ulanClash() {
   const P0 = { two: false, limp: 1, fH: [-3.4, -9.4] };
   const pose = {
@@ -103,4 +108,4 @@ function threadSnap() {
   return { w: 32, h: 24, ax: 16, ay: 12, fps: 14, f };
 }
 
-module.exports = { build() { return { clash_ulan: ulanClash(), rift_clash: riftClash(), fx_clash_lo: fxClash(0), fx_clash_mid: fxClash(1), fx_clash_hi: fxClash(2), fx_thread_snap: threadSnap() }; } };
+module.exports = { build() { const on = WS.RS.on; WS.RS.on = !process.env.WSTYLE_OFF; const cu = ulanClash(); WS.RS.on = on; return { clash_ulan: cu, rift_clash: riftClash(), fx_clash_lo: fxClash(0), fx_clash_mid: fxClash(1), fx_clash_hi: fxClash(2), fx_thread_snap: threadSnap() }; } };

@@ -77,7 +77,11 @@
       case 'whiff': break;
       case 'dodge': kit.sfx('jyRecoil'); if(e.g==='P') TAUGHT.roll=1; break;
       case 'parry': { if(e.g==='B'&&G.g.find(g=>g.id==='B').st==='stagger') TAUGHT.combo=1; if(e.g==='P') TAUGHT.jab2=1; if(e.g==='E') TAUGHT.panic=1; kit.sfx('jyParry'); kit.hitstop(3); kit.shake(1,.12,u.face,0); kit.vib(.3,.2,60); uDef=G.t;
-        fxAdd('fx_parry',e.x,F-16,u.face); sparks(e.x,F-24,9,'#fff4d8',70); TAUGHT.parry=1; break; }
+        fxAdd('fx_parry',e.x,F-16,u.face); sparks(e.x,F-24,9,'#fff4d8',70); TAUGHT.parry=1;
+        /* 손맛 한 단: 0.1초 느려짐 · 낮은 쇳소리 · 불꽃 한 줌 더(움직임 줄이기면 느려짐 없음) */
+        if(!kit.rm()) kit.cut({cut:'slow',k:.3,t:.1}); kit.sfx('jyShield'); sparks(e.x,F-24,6,'#ffb050',40); break; }
+      /* 첫 보초가 찌르는 시늉만 했다(아직 아무것도 누르지 않음): 창끝이 멈추고 안내 */
+      case 'feint': sparks(e.x-8,F-24,3,'#d8c8a8',20); if(e.n===2) kit.tip(UI.h`보초가 떠보고 있다 · 창끝이 번쩍이면 ${kit.gk('grd')}`,3,'c2feint'); break;
       /* 3차 새 박자: 겨누는 찌르기를 흘려 냄 · 되베기 · 한 자루씩 · 마지막 놈의 겁먹은 휘두름 */
       case 'deflect': kit.sfx('jyGrunt',1); kit.shake(1,.12,u.face,0); sparks(e.x-6,F-26,5,'#ffe9a8',50); break;
       case 'combo': gl[e.g]=kit.now; kit.sfxPan('jyWarn',pan(e.x)); kit.shake(1,.1,-u.face,0); if(teach()&&!TAUGHT.combo) kit.hitstop(0,e.T/.4+.05,.4); break;
