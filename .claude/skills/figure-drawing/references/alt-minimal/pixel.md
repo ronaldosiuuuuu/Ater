@@ -1,4 +1,4 @@
-<!-- From 2MeterScale/figure-drawing `figure-drawing-pixel/SKILL.md` (MIT, ../LICENSE-2MeterScale-figure-drawing). Unchanged body; frontmatter removed. Its numbers are for hand-written SVG figures (often a female 3/4 head); for Ater see ../SKILL.md and action-and-strain.md. Mentions of mannequin.py / face34.py refer to scripts not copied here. -->
+<!-- From 2MeterScale/figure-drawing `figure-drawing-pixel/SKILL.md` (MIT, ../../LICENSE-2MeterScale-figure-drawing). Unchanged body; frontmatter removed. ALTERNATIVE MINIMAL STYLE, only when the owner asks for it: not the default anime gacha pixel character. Applied to an owner-approved anime pixel bust, these face numbers and this pixel grammar made it worse (2026-12-20). pixelcheck.py and its test sit in this folder; mannequin.py, face34.py and figure-drawing-turnaround were not copied. -->
 
 # Pixel character (ドット打ち)
 

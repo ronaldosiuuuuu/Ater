@@ -1,4 +1,4 @@
-<!-- From 2MeterScale/figure-drawing `figure-drawing/references/sources.md` (MIT). Unchanged. -->
+<!-- From 2MeterScale/figure-drawing `figure-drawing/references/sources.md` (MIT, ../LICENSE-2MeterScale-figure-drawing). Unchanged body. Its 都市伝説解体センター entries are the source of the optional minimal style in alt-minimal/, not of the default anime style. -->
 # Where the figure-drawing numbers come from
 
 Read 2026-11-11/12. Every source below is a published book, page or paper; none is bundled. "via method" and "search" mark which sources were found by reading about drawing method versus searching for existing drawing skills (the research notes behind them are not shipped).

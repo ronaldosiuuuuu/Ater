@@ -12,8 +12,8 @@ compatibility: Node 18 or newer. ffmpeg is optional (GIF and MP4 previews).
      out the web gallery (its font is not MIT), the gallery build/serve tools, index.mjs and README GIFs; package.json trimmed
      (no dev dependencies); sections "Put it in the game" and "Native code" moved to docs/INTEGRATION.md. Effect code is unchanged. -->
 
-> **In Ater (에테르)**: effects in the game are drawn in code (`pxfx.js` for skill effects, `ui/screens/narak-fx.js`,
-> `ui/screens/janyeol.js`) as solid, non-blurred pixel blobs, with no `Math.random` in drawing code. Use this library as a
+> **In Ater (에테르)**: effects in the game are drawn in code (`pxfx.js` for skill effects, `ui/screens/narak-fx.js`)
+> as solid, non-blurred pixel blobs, with no `Math.random` in drawing code. Use this library as a
 > reference and sketchpad: render an effect, look at it, then port the technique (timing, phases, palette ramp, particle
 > rules) into the game's own drawing code and style. Do not import these ES modules into the game as is: the game loads
 > classic scripts in a fixed order from `index.html` (see CLAUDE.md).

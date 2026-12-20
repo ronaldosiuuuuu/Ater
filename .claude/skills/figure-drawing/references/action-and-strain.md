@@ -1,9 +1,12 @@
 # Action, strain and low angles (written for this repository)
 
-New text for Ater. It covers what the 2MeterScale references do not: an adult male action figure, foreshortening from a
-low camera, a straining body, the anatomy of an effort face, a hand gripping a hilt, cloth in wind, and how much of all
-this survives at each size. Proportion values are common art-school starting values (Loomis, Hampton, Bridgman as cited
-in `sources.md`), restated here; treat them as starting points, not laws.
+Own text for these skills. It covers what the 2MeterScale references do not: an adult male action figure,
+foreshortening from a low camera, a straining body, the anatomy of an effort face, a hand gripping a hilt, cloth in
+wind, and how much of all this survives at each size. Proportion values are common art-school starting values (Loomis,
+Hampton, Bridgman as cited in `sources.md`), restated here; treat them as starting points, not laws. An owner-approved
+picture beats every number here (Process in `../../pixel-art/SKILL.md`). In the default anime style, faces are built
+by `../../pixel-art/references/anime-bust.md`; §4 below is the anatomy behind a strong expression, not a reason to
+shrink the eyes.
 
 ## 1. Adult male proportions (head unit H = crown to chin)
 
@@ -53,7 +56,7 @@ and shoulders large.
   and planted, spine 25-45° off vertical, leaning *away* from the pull, head forward of the shoulder line and down (chin
   tucked, eyes up). The pull goes through the arm in a straight line to the shoulder; a bent elbow under load reads as
   losing.
-- **Counter-force must show:** the opposing force (the rift, the enemy) pulls on something visible: cloth dragged toward
+- **Counter-force must show:** the opposing force (an enemy, a storm, a spell) pulls on something visible: cloth dragged toward
   it, hair, threads, sparks, a foot sliding with a dust trail. Two forces on one body is the drama.
 - **Squash and stretch the body, not the bones:** the pushing side stretches (long straight contour), the other side
   squashes (curved, folded). Straight against curve (`gesture.md` §4) on every limb.
@@ -62,7 +65,8 @@ and shoulders large.
 
 ## 4. The effort face (anatomy of strain)
 
-Build it from muscles, then reduce to the few marks the size allows (`face.md` §2 mark budget).
+Build it from muscles, then reduce to the marks the size allows (§7). In the anime style keep the big iris and change
+lids, brows and mouth (anime expressions in `../SKILL.md`).
 
 | Muscle | What it does under strain | Mark to draw |
 |---|---|---|
@@ -77,7 +81,7 @@ Build it from muscles, then reduce to the few marks the size allows (`face.md` �
 
 - **Teeth:** clenched teeth are one light band split by 2-4 vertical gaps, upper and lower rows touching, lip edges
   pulled back from them; draw the band as a shape, never every tooth. Bared roar: rows parted, dark mouth interior, tongue
-  barely visible. Teeth are a few steps darker than paper white unless lit by the fire directly.
+  barely visible. Teeth are a few steps darker than paper white unless lit directly.
 - **Head angle:** effort ducks the head (chin down, eyes looking up from under the brows). A head tilted back reads as
   pain or ecstasy, not resolve.
 - **Sweat, veins:** at most 2-3 drops and one temple vein; they are accents, not texture.
@@ -115,20 +119,21 @@ Build it from muscles, then reduce to the few marks the size allows (`face.md` �
 | Figure / head size | Draw | Drop |
 |---|---|---|
 | sprite 16-48 px tall (head 3-8 px) | silhouette, line of action, weapon angle, one colour per mass | faces, fingers, folds |
-| 48-120 px (head 8-20 px) | eye line, brow angle, mouth as 1-3 px; hands as mitten + thumb; 2-3 folds per garment | creases, teeth, tendons |
-| bust/close panel, head 40-90 px | brows, eyes with lids, nasolabial fold, mouth shape with teeth band, jaw angle, neck cords | strand hair, every tooth, pores |
-| head 90 px and larger (640×360 panels and up) | all of §4 as shapes, knuckles and tendons, fabric weave hints | anything you cannot name |
+| 48-120 px (head 8-20 px) | eyes as dark blocks (no white), brow angle, mouth as 1-3 px; hands as mitten + thumb; 2-3 folds per garment | creases, teeth, tendons |
+| bust or close-up, head 40-90 px (the approved 128×128 bust has a 73-px head) | the anime-bust recipe: eye template, brows, nose highlight and shadow, mouth, blush, hair masses and braids; §4 strain marks only when the expression needs them | strand-by-strand hair, every tooth, pores |
+| head 90 px and larger (big illustrations) | all of §4 as shapes, knuckles and tendons, fabric weave hints | anything you cannot name |
 
-Owner rule (2026-12): illustrations and full-screen cutscene panels have no pixel-count limit (640×360 or larger is
-fine). They are still pixel art: hand-shaped clusters, limited ramps, no blur or automatic anti-aliasing, one light
-direction. A bigger panel is not an upscaled 320×180 panel: redraw with the detail its size allows (the row above).
-Fight sprites keep their small scale.
+Owner rule (2026-12-20): no limits on drawing method, canvas size or colour count; the goal is the best-looking
+result. It is still pixel art: hand-shaped clusters, no blur or automatic anti-aliasing, one light direction. A bigger
+picture is redrawn with the detail its size allows (the rows above), never an enlarged small one. Fight sprites keep
+their game's sprite scale.
 
 ## 8. Lessons from code-drawn pixel figures
 
 Restated from mankidev/codixel (MIT, see `../SKILL.md` attribution): big detailed figures invented freehand in code tend
 to look bad, small ones look fine. For a big figure, build it from construction solids (masses, tapered limbs, the
-landmarks above) or from your own pose study, render it, look at it at 1× and at full size, and fix one thing at a time.
+landmarks above) or from your own pose study, render it, look at it at 1× and at full size, and fix one thing at a time
+(Process in `../../pixel-art/SKILL.md`).
 Every tone patch must come from something you can name (a plane facing the light, a fold, a cast shadow); a patch with
 no reason is noise. Clean one-pixel bumps off the silhouette before shading. Look at the result before you say it is
 done.

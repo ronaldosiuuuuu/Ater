@@ -1,4 +1,4 @@
-<!-- From 2MeterScale/figure-drawing `figure-drawing-cloth-hair/SKILL.md` (MIT, ../LICENSE-2MeterScale-figure-drawing). Unchanged body; frontmatter removed. Its numbers are for hand-written SVG figures (often a female 3/4 head); for Ater see ../SKILL.md and action-and-strain.md. Mentions of mannequin.py / face34.py refer to scripts not copied here. -->
+<!-- From 2MeterScale/figure-drawing `figure-drawing-cloth-hair/SKILL.md` (MIT, ../LICENSE-2MeterScale-figure-drawing). Unchanged body; frontmatter removed. Its numbers are for hand-written SVG figures; they are starting points, and an owner-approved picture overrides them (Process in the pixel-art skill). Default style here is the anime gacha pixel character: see ../SKILL.md. Names like figure-drawing-face, -pixel and -review point to alt-minimal/ (an optional minimal style); mannequin.py, face34.py and figure-drawing-turnaround were not copied. -->
 
 # Figure drawing: cloth and hair
 
