@@ -1,4 +1,4 @@
-/* 홈(UI.home): 대전 탭(play) 맨 위 그릇 #twcard에 「오늘 할 일」 칸 넷과 「나 VS 상대」 큰 카드를 그린다. 싸우기 바의 「누구 vs 누구」 줄(#ae-vsl)도 여기서 쓴다.
+/* 홈(UI.home): 대전 탭(play) 맨 위 그릇 #twcard에 「바로 대전」 큰 버튼 · 「오늘 할 일」 칸 넷과 「나 VS 상대」 큰 카드를 그린다. 싸우기 바의 「누구 vs 누구」 줄(#ae-vsl)도 여기서 쓴다.
    옛 hubCard(game/hoisted.js 자리표)가 이 함수를 부른다(탭을 옮길 때 · 등반을 닫을 때 · 임무를 받을 때 …). 자료가 바뀌면(UI 사건) 스스로도 다시 그린다.
    칸의 id(#hub-ms · #hub-dy · #hub-tw · #hub-st · #hub-tut)는 옛 누름 처리기(game/core.js · meta.js · v1.6-1.7.0.js)가 그대로 받는다.
    나 · 상대 칸을 누르면 「누구로 싸울까」 고르기 시트(ui/screens/sheets.js)가 열린다. 손님에게는 판 설정 대신 「방장이 정한 판」 한 줄을 둔다.
@@ -47,7 +47,9 @@
     const tut=v.tut?h`<button type="button" class="tut" id="hub-tut"><span><b>처음이라면 · 첫 판 안내</b><small>1분 · 한 판 동안 조작을 하나씩 익힌다 · 코인 1,000</small></span><i>▶</i></button>`:'';
     const hs=R.mode?'':safe(()=>String(NET.hs&&NET.hs.sum||''),'');
     const gset=R.mode?'':h`<div class="ae-gset" role="note"><span>${ic('crown')}방장이 정한 판</span><b>${hs||'방장이 고르는 중'}</b></div>`;
-    const html=UI.h`${tut}${todo(v,R)}${vs(R)}${gset}`;
+    /* 바로 대전: 혼자일 때만(방 안에서는 방의 규칙대로 「전투 시작」을 쓴다). 누르면 game/flow.js의 quickPress */
+    const quick=UI.vm.roomRole()==='solo'?h`<button type="button" class="ae-quick" data-a="quick"><span class="ae-qi">${ic('sword')}</span><span class="ae-qt"><b>바로 대전</b><small>1대1 단판 · 상대 무작위 · 바로 시작</small></span><i aria-hidden="true">▶</i></button>`:'';
+    const html=UI.h`${quick}${tut}${todo(v,R)}${vs(R)}${gset}`;
     if(el.__h!==String(html)){ el.__h=String(html); el.innerHTML=html; }
     const fh=$('freeh'); if(fh&&fh.textContent!=='판 설정') fh.textContent='판 설정'; };
 
@@ -63,6 +65,7 @@
     if(A==='pick-me'||A==='pick-foe'){ if(t.getAttribute('aria-disabled')==='true'){ if(typeof toast==='function') toast(A==='pick-foe'&&t.querySelector('.ae-tag')&&/사람/.test(t.querySelector('.ae-tag').textContent)?'상대 팀 캐릭터는 그 사람이 직접 고른다':'상대는 방장이 정한다',1800); return; }
       if(UI.sheet&&!(A==='pick-foe'&&$('slot-foe')&&$('slot-foe').classList.contains('humanfoe'))){ UI.sheet.pick(A==='pick-me'?'me':'foe'); return; }
       const b=$(A==='pick-me'?'slot-me':'slot-foe'); if(b) b.click(); return; }
+    if(A==='quick'){ if(UI.vm.roomRole()!=='solo'||typeof quickPress!=='function'||!quickPress()){ if(typeof toast==='function') toast('지금은 바로 대전을 시작할 수 없다',1800); } return; }
     if(A==='cotower'){ const b=$('n-qtower'); if(b) b.click(); } });
 
   UI.home();

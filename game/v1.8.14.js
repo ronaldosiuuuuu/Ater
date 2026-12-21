@@ -33,11 +33,11 @@ const rndFix=root=>{ if(!(NET.host||NET.client)) return;
     try{ return rf14.apply(this,arguments); }finally{ toast=t1; } }; }
 { const ds14=drawSel; drawSel=function(){ const r=ds14.apply(this,arguments); try{ const f=$('slot-foe'); if(f&&f.classList.contains('humanfoe')){ const L=NET.players.filter(p=>p.team===1); f.querySelector('b').textContent=L.map(p=>rndP(p)?'무작위':pName(p.key)).join(' · '); } }catch(x){} return r; }; }
 
-/* ── 익명 통계: 접속 · 판 수와 화면 오류만 보낸다(이름 · 기기 고유값 · IP를 남기지 않는다). 설정에서 끌 수 있다 ── */
+/* ── 익명 통계: 접속 · 판 수 · 모드마다의 횟수와 시간(ui/modestat.js) · 화면 오류만 보낸다(이름 · 기기 고유값 · IP를 남기지 않는다). 설정에서 끌 수 있다 ── */
 const STAT_URL='https://ater-stats.ronaldosiuuuuu.workers.dev';
 const statOn=()=>OPT.stat!==0&&/^https:$/.test(location.protocol)&&location.hostname==='ronaldosiuuuuu.github.io'&&!navigator.webdriver;
 function statSend(o){ if(!statOn()) return; try{ const b=JSON.stringify(Object.assign({ver:VER,dev:document.body.classList.contains('pc')?'pc':'m'},o)); fetch(STAT_URL,{method:'POST',body:b,headers:{'Content-Type':'application/json'},keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{}); }catch(x){} }
-SETTINGS.push({k:'stat',name:'익명 통계 보내기',opts:[[1,'켬'],[0,'끔']],note:'접속 · 판 수와 화면 오류 내용만 보낸다(이름 · 기기 정보 · 기록은 보내지 않는다). 게임을 고치는 데 쓴다.',apply:()=>{}});
+SETTINGS.push({k:'stat',name:'익명 통계 보내기',opts:[[1,'켬'],[0,'끔']],note:'접속 · 판 수, 어떤 모드를 몇 번 · 얼마 동안 했는지, 화면 오류 내용만 보낸다(이름 · 캐릭터 · 기기 정보 · 기록은 보내지 않는다). 게임을 고치는 데 쓴다.',apply:()=>{}});
 if(OPT.stat===undefined) OPT.stat=1;
 try{ const d=SAVE1; if(d&&d.OPT&&(d.OPT.stat===0||d.OPT.stat===1)) OPT.stat=d.OPT.stat; }catch(x){}
 setTimeout(()=>statSend({t:'hit',k:'v'}),3000);

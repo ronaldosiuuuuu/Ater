@@ -54,7 +54,8 @@ function tvFromData(){ if(typeof TW==='undefined'||!TW||!(TW.rew||TW.shop||TW.fo
    againPress()  결과 「다시」(#again): 같은 손님 · 방장 갈래 → 이야기 · 도전 판이었으면 그 판으로(spGo), 아니면 launch
    backPress(ev) 결과 「돌아가기」(#back): 결과를 닫고 고르는 화면 → 이야기면 이야기 화면 · 도전이면 도전 화면,
                  그냥 판이면(손님 · 등반 · 등반 창이 열림 · 창 표의 조용한 뒤로 ev.uiKeep 빼고) 캐릭터 탭
-   startOk()     방장: 준비 안 한 사람이 있으면 알림을 띄우고 2.6초 안에 한 번 더 누를 때만 참 */
+   startOk()     방장: 준비 안 한 사람이 있으면 알림을 띄우고 2.6초 안에 한 번 더 누를 때만 참
+   quickPress()  홈 「바로 대전」: 혼자일 때만 듣는다. 판 설정을 1대1 단판 · 상대 무작위로 맞춘 뒤 fightPress로 시작한다(판 설정에서 직접 고른 것과 같은 길 · 셈은 그대로). 시작을 맡겼으면 true */
 function startOk(){ const [r,n]=readyN(); if(n&&r<n&&performance.now()>startOk.arm){ startOk.arm=performance.now()+2600; toast('아직 준비 안 한 사람이 있다 ('+r+'/'+n+') · 한 번 더 누르면 시작',2600); return false; } startOk.arm=0; return true; }
 startOk.arm=0;
 function fightPress(){ if(NET.client&&inRoom()){ readyToggle(); return; } if(NET.host&&inRoom()&&!practice&&!startOk()) return; return launch(); }
@@ -63,4 +64,9 @@ function againPress(){ if(NET.client&&inRoom()){ readyToggle(); return; } if(NET
 function backPress(ev){ const m=showResult.last; $('res').hidden=true; $('sel').hidden=false; drawSel(); bgmStart();
   if(m&&m.kind==='story') storyScreen(m.si); else if(m) dailyScreen();
   if(!m&&!NET.client&&!(TW&&TW.on)&&$('tower').hidden&&!(ev&&ev.uiKeep)) goPage('chars'); }
+function quickPress(){ if(running||NET.host||NET.client||KEEP||(TW&&TW.on)||(typeof TUT!=='undefined'&&(TUT.on||TUT.active))) return false;
+  if(practice||mode!==1) setMode(1);
+  if(teamN!==1){ const b=$('size').querySelector('button[data-n="1"]'); if(b) b.click(); }
+  if(!sel.foeRnd){ sel.foeRnd=true; rndSave(); }
+  drawSel(); save(); fightPress(); return true; }
 $('start').onclick=fightPress; $('again').onclick=againPress; $('back').onclick=backPress;

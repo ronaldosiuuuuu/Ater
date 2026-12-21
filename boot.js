@@ -1,10 +1,10 @@
 /* 켤 때 주소에서 읽은 것(맨 먼저 잡아 둔다). 함께 하기(net.js)가 읽는 동안 주소 뒤를 지우므로, 그 뒤에 읽히는 파일은 location.search 대신 이것을 본다.
-   room: 초대 링크(?room=코드)의 방 코드(영문 · 숫자 4~6자, 대문자로. 없으면 빈 글) · bc: 같은 기기 탭끼리 하는 시험 함께 하기(?bc) · auto: 자동 시험 브라우저(navigator.webdriver)
+   room: 초대 링크(?room=코드)의 방 코드(영문 · 숫자 4~6자, 대문자로. 없으면 빈 글) · go: 앱 바로가기(manifest.json의 shortcuts)가 여는 화면(adv · abyss · net. 없으면 빈 글 · ui/platform.js가 쓴다) · bc: 같은 기기 탭끼리 하는 시험 함께 하기(?bc) · auto: 자동 시험 브라우저(navigator.webdriver)
    제목 · 패치 내역 · 마지막 탭 · 처음 화면은 auto · bc면 건너뛰고, room이면 함께 탭의 「들어가기」로 바로 간다 */
-const BOOTQ=(function(){ var s='',m=null,auto=false; try{ s=String(location.search||''); }catch(x){} m=/[?&]room=([A-Za-z0-9]{4,6})/.exec(s); try{ auto=!!navigator.webdriver; }catch(x){}
+const BOOTQ=(function(){ var s='',m=null,g=null,auto=false; try{ s=String(location.search||''); }catch(x){} m=/[?&]room=([A-Za-z0-9]{4,6})/.exec(s); g=/[?&]go=(adv|abyss|net)(?:&|$)/.exec(s); try{ auto=!!navigator.webdriver; }catch(x){}
   /* 처음 불러오기 게이지(index.html의 #ae-load · 모양은 ui/load.css): 파일(<script>)이 하나 읽힐 때마다 0~70%, 다 읽힌 뒤의 준비(warmRun)가 70~100%.
      LDN은 index.html의 <script> 수(대강 맞으면 된다 · 실제 수가 더 많으면 그 수를 쓴다). 막대는 뒤로 가지 않는다 */
-  var LDN=130,ld={n:0,p:-1,ph:-1,bar:null,tx:null},wq=[],wp=null;
+  var LDN=132,ld={n:0,p:-1,ph:-1,bar:null,tx:null},wq=[],wp=null;
   function ldShow(p,ph){ p=Math.max(ld.p,Math.min(100,Math.round(p))); if(p===ld.p&&ph===ld.ph) return; ld.p=p; ld.ph=ph;
     if(!ld.bar){ ld.bar=document.getElementById('ae-ldbar'); ld.tx=document.getElementById('ae-ldt'); }
     if(ld.bar) ld.bar.value=p; if(ld.tx) ld.tx.textContent=(ph?'준비하는 중':'불러오는 중')+' · '+p+'%'; }
@@ -18,14 +18,16 @@ const BOOTQ=(function(){ var s='',m=null,auto=false; try{ s=String(location.sear
       bqTot=function(){ var t=0; for(var j=0;j<wq.length;j++) t+=wq[j][1]; return t||1; },
       bqFin=function(){ if(bqEnd) return; bqEnd=true; ldShow(100,1); ok(); },
       bqOne=function(w){ bqDone+=w; ldShow(70+30*bqDone/bqTot(),1); },
-      bqNext=function(){ try{ if(typeof requestAnimationFrame==='function'&&!document.hidden) requestAnimationFrame(bqStep); else setTimeout(bqStep,0); }catch(x){ setTimeout(bqStep,0); } },
+      bqNext=function(){ try{ var sc=window.scheduler;   /* 되는 브라우저는 scheduler.yield로 잇는다: 누름 · 그리기에 먼저 자리를 내주고 곧바로 이어서 한다(장면을 기다리지 않아 준비가 빨리 끝난다) */
+          if(sc&&typeof sc.yield==='function'&&!document.hidden){ sc.yield().then(bqStep,bqStep); return; }
+          if(typeof requestAnimationFrame==='function'&&!document.hidden) requestAnimationFrame(bqStep); else setTimeout(bqStep,0); }catch(x){ setTimeout(bqStep,0); } },
       bqStep=function(){ if(bqEnd) return; var t0=performance.now();
         while(i<wq.length){ var q=wq[i++],r=null; try{ r=q[0](); }catch(x){ r=null; }
           if(r&&typeof r.then==='function'){ bqWait++; (function(w){ var f=function(){ bqWait--; bqOne(w); if(i>=wq.length&&!bqWait) bqFin(); }; r.then(f,f); })(q[1]); } else bqOne(q[1]);
           if(performance.now()-t0>8){ bqNext(); return; } }
         if(!bqWait) bqFin(); };
     ldShow(70,1); setTimeout(bqFin,2500); bqNext(); }); return wp; }
-  return Object.freeze({room:m?m[1].toUpperCase():'',bc:/[?&]bc\b/.test(s),auto:auto,warm:warm,warmRun:warmRun}); })();
+  return Object.freeze({room:m?m[1].toUpperCase():'',go:g?g[1]:'',bc:/[?&]bc\b/.test(s),auto:auto,warm:warm,warmRun:warmRun}); })();
 /* 이름 뒤에 붙는 조사를 받침에 맞게 고른다: josa('에이','이/가') → '가', josa('척후병','으로/로') → '으로' */
 function josa(w,p){ var a=p.split('/'),s=String(w==null?'':w).replace(/[^가-힣0-9A-Za-z]+$/,''),ch=s.slice(-1),c=ch.charCodeAt(0),j=0;   /* j: 0 받침 없음 · 8 ㄹ받침 · 그 밖 받침 */
   if(c>=0xAC00&&c<=0xD7A3) j=(c-0xAC00)%28; else if('178'.indexOf(ch)>=0&&ch) j=8; else if('036'.indexOf(ch)>=0&&ch) j=1; else if(/[mnMN]/.test(ch)) j=1; else if(/[lL]/.test(ch)) j=8;

@@ -1,4 +1,4 @@
-/* 모험 탭(UI.adv): 혼자 하는 놀이의 입구를 한 곳에 모은다. 등반 · 이야기 · 오늘의 도전 · 유희 · 떨어지는 나락.
+/* 모험 탭(UI.adv): 혼자 하는 놀이의 입구를 한 곳에 모은다. 맨 위 큰 카드 둘(등반 · 떨어지는 나락) → 이야기 · 오늘의 도전 → 「그 밖의 모드」(유희).
    들어가면 옛 화면(#tower의 등반 · 이야기 · 도전, 유희 쪽, 나락 쪽)이 그대로 열린다. 셈 · 저장은 건드리지 않는다.
    방 안이면 세 갈래 표(UI.vm.ROLE)를 따른다: 방장은 등반이 「함께 등반」이 되고 이야기 · 도전은 흐리게, 손님은 유희 말고 흐리게 */
 (()=>{ 'use strict';
@@ -8,17 +8,21 @@
 
   const draw=()=>{ const el=$('adv'); if(!el) return; const v=UI.vm.homeVM(),R=UI.vm.role(),role=UI.vm.roomRole();
     const card=(a,icon,name,sub,note,o)=>h`<button type="button" class="${'ae-entry'+(o&&o.cls?' '+o.cls:'')}" data-adv="${a}"${o&&o.off?raw(' disabled'):''}><span class="ae-av">${ic(icon)}</span><span class="ae-et"><b>${name}</b><small>${sub}</small>${note?h`<em>${note}</em>`:''}</span>${ic('chev')}</button>`;
-    const tw=R.tower==='co'?card('cotower','tower','함께 등반','방 사람 모두 같은 팀으로 층을 오른다','',{}):
-      card('tower','tower','등반',v.tower.floor?'이어서 '+v.tower.floor+'층':'최고 '+v.tower.best+'층','층마다 보상을 고르고 길을 고른다',{off:!R.tower});
+    /* 큰 카드 둘(등반 · 떨어지는 나락) → 보통 카드(이야기 · 오늘의 도전) → 「그 밖의 모드」(유희) */
+    const tw=R.tower==='co'?card('cotower','tower','함께 등반','방의 모두가 같은 팀','같은 팀으로 층을 오른다',{cls:'ae-entry--big'}):
+      card('tower','tower','등반',v.tower.floor?'이어서 '+v.tower.floor+'층':'최고 '+v.tower.best+'층','보상과 길을 골라 층을 오른다',{off:!R.tower,cls:'ae-entry--big'});
+    const nk=(()=>{ const n=UI.narak?UI.narak.info():{best:0,floor:0}; return card('abyss','skull','떨어지는 나락',n.floor?'이어서 '+n.floor+'층':'가장 깊이 '+n.best+'층','유물로 가방을 꾸려 35층을 내려간다',{off:role!=='solo',cls:'ae-entry--big'}); })();
     const off=role==='solo'?'':role==='host'?'방에 있는 동안은 혼자 하는 이야기 · 도전을 할 수 없다':'방장이 시작한 판만 함께 한다';
     const html=UI.h`<div class="ae-sech"><h2>모험</h2><span>${'코인 '+v.coin.toLocaleString()+' · 별무리 '+v.star.toLocaleString()}</span></div>
       ${off?h`<p class="note ae-roomnote">${off}</p>`:''}
+      <div class="ae-entries ae-entries--big">${tw}${nk}</div>
       <div class="ae-entries">
-        ${tw}
         ${card('story','book','이야기','★ '+v.story.st+' / '+v.story.sm,'장마다 정해진 전투 · 별 둘까지',{off:!R.story})}
         ${card('daily','flame','오늘의 도전',v.daily.done?(v.daily.win?'오늘 이겼다'+(v.daily.rank?' · '+v.daily.rank:''):'오늘 졌다'):'아직 도전하지 않았다',v.daily.streak?'연속 '+v.daily.streak+'일':'',{off:!R.daily,cls:v.daily.done?'':'ae-new'})}
-        ${card('yuhui','cards','유희','카드 결투 · 덱 편집 · 친구 결투','',{})}
-        ${(()=>{ const n=UI.narak?UI.narak.info():{best:0,floor:0}; return card('abyss','skull','떨어지는 나락',n.floor?'이어서 '+n.floor+'층':'가장 깊이 '+n.best+'층','유물과 석판으로 가방을 꾸려 일곱 구역 35층을 내려간다',{off:role!=='solo'}); })()}
+      </div>
+      <div class="ae-sech ae-sech--sub"><h2>그 밖의 모드</h2></div>
+      <div class="ae-entries ae-entries--sub">
+        ${card('yuhui','cards','유희','카드 결투 · 덱 편집 · 친구 결투','',{cls:'ae-entry--sub'})}
       </div>`;
     if(el.__h!==String(html)){ el.__h=String(html); el.innerHTML=html; } };
 

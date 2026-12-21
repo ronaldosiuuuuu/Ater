@@ -38,7 +38,9 @@ function tw294Chip(box,L){ const d=document.createElement('div'); d.className='s
 
 /* ── 7) 마지막에 보던 탭 기억 ── */
 if(typeof SAVEKEYS!=='undefined'&&!SAVEKEYS.includes('aetherTab')) SAVEKEYS.push('aetherTab');
-{ const gp=goPage; goPage=function(p){ const r=gp.apply(this,arguments); try{ if(page===p) localStorage.setItem('aetherTab',p); }catch(x){} return r; };
+{ const gp=goPage, go=p=>{ const r=gp(p); try{ if(page===p) localStorage.setItem('aetherTab',p); }catch(x){} return r; };
+  /* 탭을 눌러 옮길 때의 화면 전환(ui/platform.js가 goPage.vt를 건다): 걸린 것이 없거나 맡지 않으면(false) 앞과 같이 바로 옮긴다 */
+  goPage=function(p){ const f=goPage.vt; if(typeof f==='function'){ let did=false; try{ did=f(p,()=>go(p))===true; }catch(x){} if(did) return; } return go(p); };
   /* 초대 링크로 들어올 때 · 자동 시험 · ?bc에서는 건너뛴다(boot.js의 BOOTQ: 이 파일이 읽힐 때는 주소의 room이 이미 지워져 있다) */
   try{ const t=localStorage.getItem('aetherTab'); if(t&&t!=='play'&&t!=='abyss'&&t!=='tomb'&&/^[a-z]{2,8}$/.test(t)&&!BOOTQ.room&&!BOOTQ.bc&&!BOOTQ.auto&&document.querySelector('section[data-page="'+t+'"]')) setTimeout(()=>{ try{ if(page==='play'&&!running&&!(NET.host||NET.client)) gp(t), $('sel').dataset.pg=page; }catch(x){} },0); }catch(x){} }
 

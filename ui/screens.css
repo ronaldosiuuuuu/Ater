@@ -109,6 +109,15 @@ body.ae-guest section[data-page="play"]>#freeh,body.ae-guest section[data-page="
 .ae-home .tut b{font:700 var(--t3) var(--font-display);color:var(--gold-hi)}
 .ae-home .tut small{display:block;font-size:var(--t1);color:var(--ink-3)}
 .ae-home .tut i{margin-left:auto;font-style:normal;color:var(--gold);font-size:var(--t4)}
+/* 바로 대전: 홈 맨 위의 큰 버튼(혼자일 때만) */
+.ae-quick{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:0 0 10px;padding:10px 14px;border:0;background:linear-gradient(180deg,var(--gold-hi) 0,var(--gold) 55%,var(--gold-2) 100%);color:var(--on-gold);font:inherit;text-align:left;box-shadow:inset 2px 2px 0 var(--gold-hi),inset -2px -2px 0 var(--gold-lo),0 0 0 2px var(--shade)}
+.ae-quick .ae-qi{flex:none;display:inline-grid;place-items:center;width:40px;height:40px;background:var(--on-gold);color:var(--gold-hi)}
+.ae-quick .ae-qi .ic{width:24px;height:24px}
+.ae-quick .ae-qt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ae-quick b{font:800 var(--t5)/1.2 var(--font-display);text-shadow:none}
+.ae-quick small{font-size:var(--t1);font-weight:700;color:var(--on-gold);opacity:.82;word-break:keep-all}
+.ae-quick>i{flex:none;font-style:normal;font-size:var(--t4)}
+.ae-quick:active{filter:brightness(1.08)}
 .ae-todo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .ae-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;min-height:68px;padding:8px 8px 8px;border:1px solid var(--line-1);border-radius:var(--r2);background:var(--bg-3);box-shadow:var(--e1);color:var(--ink-1);font:inherit;text-align:left}
 .ae-tl{display:flex;align-items:center;gap:4px;min-width:0;font-size:var(--t2);color:var(--ink-2)}
@@ -156,6 +165,23 @@ body.ae-guest section[data-page="play"]>#freeh,body.ae-guest section[data-page="
 .ae-entry.ae-new::after{content:"";position:absolute;top:10px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
 .ae-entry.ae-soon{opacity:.7}
 .ae-roomnote{margin:0 0 8px}
+/* 큰 카드 둘(등반 · 떨어지는 나락): 세로로 쌓은 카드를 나란히 */
+.ae-entries--big{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:8px}
+.ae-entry--big{flex-direction:column;align-items:flex-start;gap:8px;min-height:148px;padding:12px;border-color:var(--gold-line);background:linear-gradient(180deg,var(--gold-a),transparent 62%),var(--bg-3)}
+.ae-entry--big .ae-av{width:56px;height:56px}
+.ae-entry--big .ae-av .ic{width:30px;height:30px}
+.ae-entry--big .ae-et{flex:none;width:100%}
+.ae-entry--big .ae-et b{font-size:var(--t5);line-height:1.2;color:var(--gold-hi);word-break:keep-all}
+.ae-entry--big .ae-et small{color:var(--ink-1);word-break:keep-all}
+.ae-entry--big .ae-et em{word-break:keep-all}
+.ae-entry--big>.ic{position:absolute;top:12px;right:10px}
+/* 그 밖의 모드(유희): 한 단계 낮춘 머리와 낮은 카드 */
+.ae-sech--sub{margin-top:18px}
+.ae-sech--sub h2{font-size:var(--t2);color:var(--ink-3)}
+.ae-entry--sub{min-height:56px;padding:6px 12px;background:var(--bg-2);box-shadow:none}
+.ae-entry--sub .ae-av{width:40px;height:40px;color:var(--ink-2);box-shadow:0 0 0 1px var(--line-2)}
+.ae-entry--sub .ae-av .ic{width:22px;height:22px}
+.ae-entry--sub .ae-et b{font-size:var(--t3)}
 
 /* ── 임시 방 시트 ── */
 .ae-sheetv{background:var(--scrim);display:flex;align-items:flex-end;justify-content:center}
@@ -1216,3 +1242,14 @@ body{word-break:keep-all;overflow-wrap:break-word}
   #yh .yh-top{gap:6px}
   #yh .yh-top button{padding:0 8px}
 }
+
+/* ── 화면 전환(View Transitions · ui/platform.js) ── 탭을 눌러 옮기는 동안에만 html.ae-vt가 붙고 내용 칸이 옆으로 밀린다(data-vt="b"면 반대로).
+   이 기능이 없는 브라우저는 아래 줄을 통째로 넘기고 앞과 같이 바로 바뀐다. 「모션 줄이기」에서는 전환을 걸지 않는다 */
+html.ae-vt #pages{view-transition-name:ae-page}
+html.ae-vt section[data-page]:not([hidden]){animation:none}
+html.ae-vt{--vtx:1}
+html.ae-vt[data-vt="b"]{--vtx:-1}
+::view-transition-old(ae-page){animation:ae-vt-out .12s steps(4,end) both}
+::view-transition-new(ae-page){animation:ae-vt-in .2s steps(6,end) both}
+@keyframes ae-vt-out{to{opacity:0;transform:translateX(calc(var(--vtx,1)*-18px))}}
+@keyframes ae-vt-in{from{opacity:0;transform:translateX(calc(var(--vtx,1)*18px))}}

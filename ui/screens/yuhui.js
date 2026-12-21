@@ -43,7 +43,9 @@
     el.innerHTML=html; };
 
   /* 끝 카드: yhDraw가 판이 끝나고 차례 보여 주기가 다 끝났을 때 부른다 */
-  const end=(S,v)=>{ const r=v.over.r,ai=S.mode==='ai',res=r==='win'?'승리':r==='lose'?'패배':'무승부';
+  const told=new WeakMap();   /* 결투마다 끝을 한 번만 알린다(UI 사건 'yh:over' · ui/modestat.js가 듣는다) */
+  const end=(S,v)=>{ if(told.get(S)!==v.over){ told.set(S,v.over); try{ UI.emit('yh:over'); }catch(e){} }
+    const r=v.over.r,ai=S.mode==='ai',res=r==='win'?'승리':r==='lose'?'패배':'무승부';
     const wait=!ai&&v.re?(S.gone?'상대가 나갔다':v.re[1]?'상대가 「한 판 더」를 눌렀다':v.re[0]?'상대를 기다리는 중…':''):'';
     const off=!ai&&(S.gone||v.re&&v.re[0]);
     return String(h`<div class="${'yh-info ae-yend '+r}"><span class="ae-yres">${ic(r==='win'?'trophy':r==='lose'?'skull':'swap')}<b>${res}</b></span>
