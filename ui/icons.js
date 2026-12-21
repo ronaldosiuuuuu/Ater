@@ -80,7 +80,7 @@
     document.body.insertAdjacentHTML('beforeend',UI.h`<svg id="ic-sprite" class="ic-sprite" aria-hidden="true" focusable="false"><defs>${Object.keys(P).map(n=>UI.raw('<symbol id="ic-'+n+'" viewBox="0 0 24 24">'+P[n]+'</symbol>'))}</defs></svg>`); };
 
   /* 아래 탭 줄: 글자 그림 칸(<i>)을 아이콘으로. 단추 글(대전 · 캐릭터 …)은 그대로다 */
-  const NAV={play:'swords',chars:'person',net:'people',yuhui:'cards',abyss:'skull',tomb:'tomb',bag:'bag',rec:'trophy',opts:'gear'};
+  const NAV={play:'swords',chars:'person',net:'people',yuhui:'cards',abyss:'skull',bag:'bag',rec:'trophy',opts:'gear'};
   const nav=()=>{ document.querySelectorAll('#nav button[data-p]>i').forEach(i=>{ const n=NAV[i.parentNode.dataset.p]; if(!n||i.querySelector('.ic')) return; i.replaceChildren(UI.icon.el(n)); i.setAttribute('aria-hidden','true'); }); };
 
   /* 재화 줄(game/v2.9.4.js): 이 파일보다 먼저 만들어진 줄에도 코인 · 별무리 그림을 붙인다(뒤에 만드는 줄은 그 파일이 붙인다) */

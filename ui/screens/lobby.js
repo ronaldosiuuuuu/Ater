@@ -7,7 +7,7 @@
   if(!window.UI) return;
   const URL_WS='wss://ater-lobby.ronaldosiuuuuu.workers.dev/ws';
   const MAXLOG=100,TTL=2*60*60*1000,MLEN=120,RATE=2,RWIN=1000,HIDE_MS=60000;
-  const STN={menu:'메뉴',fight:'대전 중',tower:'등반 중',narak:'떨어지는 나락',tomb:'전사의 무덤',yuhui:'유희',room:'방에서 대기'};
+  const STN={menu:'메뉴',fight:'대전 중',tower:'등반 중',narak:'떨어지는 나락',yuhui:'유희',room:'방에서 대기'};
   const $=id=>document.getElementById(id);
   const safe=(f,d)=>{ try{ return f(); }catch(x){ return d; } };
   const dev=()=>safe(()=>UI.store.get('dev').lobby===1,false);
@@ -22,7 +22,7 @@
 
   /* ━━ 지금 하는 일 ━━ */
   const shown=id=>{ const e=$(id); return !!(e&&!e.hidden&&e.getClientRects().length); };
-  const stNow=()=>{ if(fighting) return 'fight'; if(shown('nkv')) return 'narak'; if(shown('mdv')) return 'tomb';
+  const stNow=()=>{ if(fighting) return 'fight'; if(shown('nkv')) return 'narak';
     if(safe(()=>NET.host||NET.client,false)) return 'room';
     const p=safe(()=>page,''); if(p==='tower') return 'tower'; if(p==='yuhui') return 'yuhui'; return 'menu'; };
 
