@@ -105,7 +105,7 @@ The project's CLAUDE.md wins over anything here.
   `PXMK`, palette `PXPAL`, raid boss pictures `PXB`; render and check with
   `node tools/sprites.js [out.png] [--only key] [--scale 4] [--mobs]`), `look.js` (outfits `LOOK` that `pxChar` in
   `pix.js` puts on the fight sprite; `pxPortrait` renders it small for the dex, home and detail face slots), and
-  `ui/data/*-spr*.js` (tomb `mudeom-spr.js`; abyss weapons `narak-spr.js` and `narak-spr-rot.js`, relics
+  `ui/data/*-spr*.js` (abyss weapons `narak-spr.js` and `narak-spr-rot.js`, relics
   `narak-relic-spr.js`, characters and bosses `narak-chr-spr.js`, attacks `narak-atk-spr.js`, effects
   `narak-fx-spr.js`, zones `narak-zone-spr.js`, drawn by `ui/screens/narak-fx.js`).
 - Draft a new picture with `scripts/px.py`, then copy `Canvas.rows()` into the table with the letters mapped to that

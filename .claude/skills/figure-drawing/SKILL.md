@@ -102,7 +102,7 @@ The project's CLAUDE.md wins over anything here (drawing code never changes how 
 drawn; UI code uses `UI.rand`).
 
 - Fight sprites are tiny: character outfits in `look.js` (drawn by `pxChar` in `pix.js`), monsters and raid bosses in
-  `pxmon.js`, abyss characters in `ui/data/narak-chr-spr.js`, tomb pictures in `ui/data/mudeom-spr.js`. At that size
+  `pxmon.js`, abyss characters in `ui/data/narak-chr-spr.js`. At that size
   draw the silhouette, line of action, weapon angle and one colour per mass (`action-and-strain.md` §7, first row).
 - Portraits and illustrations may be any size (owner rule); draft them with `../pixel-art/scripts/px.py` and the bust
   recipe.
